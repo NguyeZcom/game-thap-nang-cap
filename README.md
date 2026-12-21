@@ -1,5 +1,5 @@
-# Game Tháp Nâng Cấp
+# Tháp Tháp Tháp
 
-Game tháp phòng thủ incremental roguelite trên trình duyệt. Mở index.html hoặc chơi tại GitHub Pages.
+Game tháp phòng thủ incremental roguelite chơi trên trình duyệt. Mở index.html hoặc chơi tại GitHub Pages: https://nguyezcom.github.io/game-thap-nang-cap/
 
-Phiên bản 0.1.22
+Phiên bản 0.1.26.
