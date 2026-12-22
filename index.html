@@ -1008,7 +1008,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div id="topbar">
     <div class="pill" id="hpwrap" aria-label="Máu lâu đài"><svg class="hudic" viewBox="0 0 24 24" fill="rgba(239,93,122,.30)" stroke="#ff8fab" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C6 16.5 3.5 13.2 3.5 9.6 3.5 6.8 5.6 4.8 8.1 4.8c1.6 0 3.1.9 3.9 2.2.8-1.3 2.3-2.2 3.9-2.2 2.5 0 4.6 2 4.6 4.8 0 3.6-2.5 6.9-8.5 10.9z"/></svg><div class="bar"><i id="hpfill"></i></div><span id="hptext">100</span></div>
     <div class="pill" aria-label="Cấp độ và EXP"><svg class="hudic" viewBox="0 0 24 24" fill="rgba(255,217,77,.30)" stroke="#ffd94d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/></svg><span id="lvtext">1</span><div class="bar" id="xpbar" style="width:90px"><i id="xpfill"></i></div></div>
-    <div class="pill" aria-label="Màn và wave"><svg class="hudic" viewBox="0 0 24 24" fill="none" stroke="#ff9a8a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 12 0v8c-5 2-8-2-12 0" fill="rgba(255,122,89,.30)"/></svg><span id="wavetext">1/10</span></div>
+    <div class="pill" aria-label="Màn và wave"><svg class="hudic" viewBox="0 0 24 24" fill="none" stroke="#ff9a8a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 12 0v8c-5 2-8-2-12 0" fill="rgba(255,122,89,.30)"/></svg><span id="wavetext">1 · 1</span></div>
     <div class="pill" id="runStats">
       <button type="button" class="statseg" aria-label="Thời gian trong trận">
         <svg viewBox="0 0 24 24" fill="none" stroke="#9fd8ff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
@@ -1027,25 +1027,25 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
       </button>
       <button type="button" class="statseg" id="minionpill" aria-label="Số Tướng hiện có / tối đa">
         <svg viewBox="0 0 24 24" fill="rgba(87,227,137,.25)" stroke="#8be28b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.8"/><path d="M4.5 20.5c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/></svg>
-        <span id="miniontext">0/4</span>
+        <span id="miniontext">0</span>
         <span class="tip" id="tipMinion">Tướng hiện có / tối đa</span>
       </button>
       <button type="button" class="statseg" id="towerpill" aria-label="Số trụ phụ hiện có / tối đa">
         <svg viewBox="0 0 24 24" fill="rgba(157,188,255,.25)" stroke="#9dbcff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V9M18 21V9M6 9h12M4.5 9V4.5h4V7h7V4.5h4V9M10 21v-4.5a2 2 0 0 1 4 0V21"/></svg>
-        <span id="towertext">0/2</span>
+        <span id="towertext">0</span>
         <span class="tip" id="tipTower">Trụ phụ hiện có / tối đa</span>
       </button>
       <button type="button" class="statseg" aria-label="Chỉ số May Mắn">
         <svg viewBox="0 0 24 24" fill="none" stroke="#ffd94d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c0-4 0-7 0-10"/><path d="M12 11c-3.5.3-6-1.8-6.2-5.2C9.2 5.5 11.7 7.6 12 11z" fill="rgba(255,217,77,.25)"/><path d="M12 11c3.5.3 6-1.8 6.2-5.2C14.8 5.5 12.3 7.6 12 11z" fill="rgba(255,217,77,.25)"/><path d="M12 8.5c-2.6-2.4-2.6-5.6 0-7.5 2.6 1.9 2.6 5.1 0 7.5z" fill="rgba(255,217,77,.35)"/></svg>
-        <span id="lucktext">0/10</span>
-        <span class="tip" id="tipLuck">May Mắn 0/10</span>
+        <span id="lucktext">0</span>
+        <span class="tip" id="tipLuck">May Mắn 0</span>
       </button>
     </div>
   </div>
   <div id="hudbtns">
     <button class="iconbtn" id="btnPause" title="Tạm dừng (Space; trên điện thoại bấm nhanh 2 lần)" aria-label="Tạm dừng"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M32 9 L51.2 15.719999999999999 L51.2 35.4 C51.2 47.4 41.6 54.120000000000005 32 57 C22.4 54.120000000000005 12.799999999999997 47.4 12.799999999999997 35.4 L12.799999999999997 15.719999999999999Z" fill="#4a5568" /><path d="M32 14.280000000000001 L45.92 19.799999999999997 L45.92 34.92 C45.92 43.8 39.2 48.84 32 51.72 C24.8 48.84 18.080000000000002 43.8 18.080000000000002 34.92 L18.080000000000002 19.799999999999997Z" fill="#ffffff" opacity=".28" stroke="none"/><rect x="24" y="22" width="6" height="22" rx="2" fill="#ffffff" /><rect x="34" y="22" width="6" height="22" rx="2" fill="#ffffff" /></g></svg></button>
   </div>
-  <div id="bosswrap" class="hidden"><div id="bossname">1/4</div><div class="bar armorbar"><i id="bossarmorfill"></i></div><div class="bar"><i id="bossfill"></i></div><div id="bosslayers"></div></div>
+  <div id="bosswrap" class="hidden"><div id="bossname">Pha 1</div><div class="bar armorbar"><i id="bossarmorfill"></i></div><div class="bar"><i id="bossfill"></i></div><div id="bosslayers"></div></div>
   <button id="btnSpeed" class="hidden" aria-label="Tăng tốc game">x1</button>
   <button id="rewardBtn" class="hidden tier1" aria-label="Mở rương phần thưởng lên cấp">
     <span class="chest" aria-hidden="true"><svg class="chest-svg" viewBox="0 0 180 140" aria-hidden="true" focusable="false">
@@ -1432,7 +1432,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="32" r="22" fill="#f5b921" /><circle cx="32" cy="32" r="14.96" fill="#ffd94d" /><polygon points="32.0,22.8 34.4,28.6 40.8,29.1 36.0,33.3 37.4,39.5 32.0,36.2 26.6,39.5 28.0,33.3 23.2,29.1 29.6,28.6" fill="#d98e04" /></g></svg></span><span class="lab">Vàng</span><span id="menuCoins">0</span></div>
       <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="14.399999999999999,24.1 24.3,12 39.7,12 49.6,24.1 32,56" fill="#2ec4b6" /><polygon points="14.399999999999999,24.1 49.6,24.1 32,56" fill="#ffffff" opacity=".25" stroke="none"/><path d="M24.3 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M39.7 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><span class="lab">Ngọc</span><span id="menuGems">0</span></div>
       <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="32,12 44.1,28.5 39.7,56 25.4,50.5 18.8,27.4" fill="#ef5d5d" /><polygon points="32,12 44.1,28.5 32,38.4" fill="#ffffff" opacity=".35" stroke="none"/><path d="M32 12L32 38.4" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><span class="lab">Mảnh Vỡ Tinh Thể</span><span id="menuShards">0</span></div>
-      <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M32 39.5 Q34.2 49.4 28.7 56" fill="none" stroke="#3d8b4f" stroke-width="3.6"/><circle cx="32" cy="23.44" r="9.24" fill="#58b368" /><circle cx="21.44" cy="35.1" r="9.24" fill="#58b368" /><circle cx="42.56" cy="35.1" r="9.24" fill="#58b368" /><circle cx="32" cy="31.36" r="3.52" fill="#b9e7a8" stroke="none"/></g></svg></span><span class="lab">May Mắn</span><span id="menuLuck">0/10</span></div>
+      <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M32 39.5 Q34.2 49.4 28.7 56" fill="none" stroke="#3d8b4f" stroke-width="3.6"/><circle cx="32" cy="23.44" r="9.24" fill="#58b368" /><circle cx="21.44" cy="35.1" r="9.24" fill="#58b368" /><circle cx="42.56" cy="35.1" r="9.24" fill="#58b368" /><circle cx="32" cy="31.36" r="3.52" fill="#b9e7a8" stroke="none"/></g></svg></span><span class="lab">May Mắn</span><span id="menuLuck">0</span></div>
       </div>
     <button class="mbtn primary" id="btnPlay"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span>Đốt Thời Gian</span></button>
     <button class="mbtn" id="btnUpgrades"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="23.0" y="20" width="30" height="38" rx="3" fill="#c9d2dc" /><rect x="23.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="35.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="47.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="23.0" y="20" width="30" height="7" rx="2" fill="#93a3b5" /><path d="M26.0 31.32L50.0 31.32" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M26.0 42.36L50.0 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M31.4 31.32L31.4 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.6 42.36L44.6 52.48" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="33.5" y="21.200000000000003" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M31 58 L31 43 A7 7 0 0 1 45 43 L45 58Z" fill="#6f4525" /><circle cx="41.4" cy="51" r="1.6" fill="#f5b921" stroke="none"/><path d="M38 13L38 2" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M38 2 L51 5.5 L38 9Z" fill="#e05252" /><polygon points="4,32 20,32 20,24 32,38 20,52 20,44 4,44" fill="#f5b921" /></g></svg></span><span>Chơi Thua Vào Đây</span></button>
@@ -1440,7 +1440,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <button class="mbtn" id="btnSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span>Cài Đặt</span></button>
     <button class="mbtn" id="btnCredits"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="12" width="32" height="40" rx="4" fill="#f6ecd7" /><circle cx="16" cy="14" r="5" fill="#9c6a3c" /><circle cx="48" cy="14" r="5" fill="#9c6a3c" /><circle cx="16" cy="50" r="5" fill="#9c6a3c" /><circle cx="48" cy="50" r="5" fill="#9c6a3c" /><path d="M23 24L41 24" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 32L41 32" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 40L35 40" fill="none" stroke="#b09a72" stroke-width="3"/></g></svg></span><span>Credits</span></button>
     <button class="mbtn danger" id="btnExit"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span>Bạn Sợ À?</span></button>
-    <div class="versionline"><span class="version-badge" id="menuVersion">Phiên bản 0.1.30</span></div>
+    <div class="versionline"><span class="version-badge" id="menuVersion">Phiên bản 0.1.31</span></div>
   </div>
 </div>
 
@@ -1514,7 +1514,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="toggle"><span>Tự mở rương khi lên cấp</span><button id="setChestAuto">Tắt</button></div>
   <div class="toggle gfxrow"><span>Đồ họa</span><div class="gfxseg" role="group" aria-label="Đồ họa"><button data-graphics="potato" aria-pressed="false">Củ Khoai Tây</button><button data-graphics="ram8" aria-pressed="true">Máy tính RAM 8Gb</button><button data-graphics="nasa" aria-pressed="false">Siêu Máy Tính Nasa</button></div></div>
   <div class="toggle hidden" id="mobileViewRow"><span>Tầm nhìn</span><div class="viewseg" role="group" aria-label="Tầm nhìn"><button data-mobile-view="near" aria-pressed="false">Gần</button><button data-mobile-view="balanced" aria-pressed="true">Cân bằng</button><button data-mobile-view="far" aria-pressed="false">Xa</button></div></div>
-  <div class="toggle"><span>Phiên bản game</span><span class="version-badge" id="settingsVersion">0.1.30</span></div>
+  <div class="toggle"><span>Phiên bản game</span><span class="version-badge" id="settingsVersion">0.1.31</span></div>
   <div class="rowbtns"><button class="mbtn primary" data-close="settings">Xong</button></div>
 </div></div>
 
@@ -1634,10 +1634,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
-/* Phiên bản game: đánh số từ 0.1.0, bản hiện tại 0.1.30.
-   Bản sau tăng dần 0.1.30, 0.1.31... chỉ sửa đúng hằng số này,
+/* Phiên bản game: đánh số từ 0.1.0, bản hiện tại 0.1.31.
+   Bản sau tăng dần 0.1.31, 0.1.32... chỉ sửa đúng hằng số này,
    menu chính và Cài đặt tự hiện theo. */
-const GAME_VERSION="0.1.30";
+const GAME_VERSION="0.1.31";
 /* Phân giải đường dẫn ảnh (0.1.20): MỌI ảnh trong game đi qua
    assetURL. Bản Muse có thư mục assets/ nên trả nguyên đường dẫn.
    Bản xuất một file (GitHub Pages) không có thư mục assets/, trình
@@ -2168,6 +2168,26 @@ function applyDerived(healDiff){
  G.ultDuration=val("ultDur");
  G.magnetRadius=Math.max(val("magnet"),G.cardMagnetRadius||0);
  G.magnet=1+G.magnetRadius/180;
+ G.magnetLevel=magnetLevel();
+ G.magnetFlySec=magnetFlySeconds(G.magnetLevel);
+}
+/* NAM CHÂM HÚT ĐỒ (0.1.31): vàng + EXP được hút bay về nhà
+   chính TỪ TỪ theo đường cong, không bay vèo nữa. Cấp nam châm
+   = cấp nút cây Chơi Thua Vào Đây + số lần chọn thẻ nam châm
+   trong trận, nâng tối đa 5 lần. Thời gian bay về căn cứ:
+   cấp 0/1/2/3/4/5 = 8 / 6,8 / 5,6 / 4,4 / 3,2 / 2 giây —
+   mỗi lần nâng bay nhanh hơn 1,2 giây, tối đa còn 2 giây. */
+function magnetLevel(){
+ const tree=(typeof statLv==="function")?statLv("magnet"):0;
+ const card=G&&G.cardMul?(G.cardMul.magnetXpPicks||0):0;
+ return clamp(Math.floor(tree+card),0,5);
+}
+function magnetFlySeconds(level){
+ const lv=clamp(level==null?magnetLevel():Math.floor(level),0,5);
+ return 8-1.2*lv;
+}
+function fmtSecondsVN(v){
+ return (Math.round(v*10)/10).toString().replace(".",",");
 }
 /* Sát thương kỹ năng tối thượng nguyên thật: gốc -> thẻ trong
    trận -> phần trăm cấp của đúng kỹ năng đó, làm tròn lên. */
@@ -3548,7 +3568,7 @@ const TOWERS=[
  {id:"flame",name:"Tháp Lửa",desc:"Để lại vùng cháy trên mặt đất rút máu quái đi qua",tier:"rare",range:256,rate:1.4,dmg:30,el:"fire",dmgType:"magic",behavior:"fireZone",proj:"projectiles/fireball-flight",hit:"fire/fireball-impact",icon:"fire/ground-flames",hidden5:"Lv5 ẩn: vòng lửa biên tròn quanh trụ, thiêu đốt mạnh dần theo cấp",hidden10:"Lv10: thêm 1 trụ ngẫu nhiên có vòng lửa, vùng cháy rộng 130",evo:{name:"Hỏa Diệm Tháp",color:"#ff7a3c",desc:"Vòng lửa cho thêm 1 trụ ngẫu nhiên, thiêu đốt cực mạnh"}},
  {id:"quake",name:"Tháp Địa Chấn",desc:"Dậm đất đẩy lùi và làm choáng quái mặt đất",tier:"epic",range:215,rate:2.2,dmg:38,el:"nature",dmgType:"physical",behavior:"quake",icon:"impacts/ground-slam",hidden5:"Lv5 ẩn: gom quái vào trụ, trụ bất tử 3 giây rồi đẩy văng xa, 15% choáng 3 giây",hidden10:"Lv10: gom quái, bất tử 5 giây, đẩy văng xa hơn, 30% choáng 5 giây",evo:{name:"Địa Chấn Thiên Tháp",color:"#ffb52e",desc:"Gom quái bất tử 5 giây rồi đẩy văng, 30% choáng 5 giây"}},
  {id:"void",name:"Tháp Hố Đen",desc:"Hút gom quái về một điểm cho pháo và mưa tên dọn",tier:"epic",range:300,rate:3.0,dmg:22,el:"shadow",dmgType:"physical",behavior:"void",icon:"arcane/gravity-well",hidden5:"Lv5 ẩn: ném bóng trọng lực tạo 1 hố đen siêu to, sau 5 giây vỡ thành hố nhỏ",hidden10:"Lv10: 2 hố đen siêu to, 50% nổ 2 lần, hố tồn tại lâu hơn mỗi cấp",evo:{name:"Hố Đen Vũ Trụ",color:"#b45cff",desc:"2 hố đen siêu to, 50% nổ 2 lần"}},
- {id:"light",name:"Tháp Ánh Sáng",desc:"Tia sáng chiếu liên tục, sát thương tăng dần, trị boss",tier:"epic",range:300,rate:0.25,dmg:16,el:"holy",dmgType:"magic",behavior:"beam",canFly:true,icon:"holy/divine-beam",hidden5:"Lv5 ẩn: tia laze ngang hoặc dọc quét hết bản đồ, hồi 22 giây; đánh lan 5 mục tiêu giảm dần",hidden10:"Lv10: laze hồi 18 giây, chạm vách quay về hoặc 2 tia ngang+dọc",evo:{name:"Thánh Quang Tháp",color:"#ffe27a",desc:"Laze quét bản đồ hồi 18 giây, quay về hoặc 2 tia"}},
+ {id:"light",name:"Tháp Ánh Sáng",desc:"Tia sáng chiếu liên tục, sát thương tăng dần, trị boss",tier:"epic",range:300,rate:0.25,dmg:16,el:"holy",dmgType:"magic",behavior:"beam",canFly:true,icon:"holy/divine-beam",hidden5:"Lv5 ẩn: tia sáng ngang hoặc dọc quét cố định toàn bản đồ, hồi 22 giây; đánh lan 5 mục tiêu giảm dần",hidden10:"Lv10: laze hồi 18 giây, quét chạm mép quay lại; 50% biến thành chữ thập ánh sáng xoay 2 vòng theo chiều kim đồng hồ",evo:{name:"Thánh Quang Tháp",color:"#ffe27a",desc:"Laze quét toàn bản đồ hồi 18 giây, chạm mép quay lại hoặc chữ thập xoay 2 vòng"}},
  {id:"heal",name:"Tháp Hồi Phục",desc:"Hồi máu và tạo giáp cho nhà chính, mọi trụ phụ và Tướng",tier:"epic",range:999,rate:1.4,dmg:0,el:"holy",dmgType:"magic",behavior:"heal",icon:"holy/healing-circle",hidden5:"Lv5 ẩn: mỗi 20 giây hồi đầy máu trụ thấp máu nhất",hidden10:"Lv10: mỗi 30 giây hồi phục 1 trụ vỡ gần đây",evo:{name:"Thần Y Tháp",color:"#7dffb0",desc:"Hồi đầy trụ thấp máu nhất và hồi phục trụ vỡ"}},
 ];
 const MINIONS=[
@@ -3597,13 +3617,13 @@ const POWER_CARDS=[
  {id:"p_castlebow",name:"Cung Nhà Chính",desc:"Nhà chính bắn cung mạnh hơn: sát thương +35%, bắn nhanh +8%, tầm +12",icon:"projectiles/arrow-flight",key:"castleBow",val:1,rarity:"rare"},
  {id:"p_miniondmg",name:"Tướng Mạnh Hơn",desc:"+20 điểm phần trăm sát thương và +15 điểm phần trăm máu mọi tướng",icon:"status/power-up-aura",key:"minionDmg",val:20},
  {id:"p_heal",name:"Hồi Máu Lớn",desc:"Hồi 80% máu tháp chính và toàn bộ tướng",icon:"holy/healing-rain",key:"healNow",val:80},
- {id:"p_moat_ice",name:"Bẫy Băng",desc:"Bẫy Hiếm 1/4 vòng tròn, tối đa 4 bẫy, nâng tối đa 5 lần: chậm 40% trong 6 giây, rút máu băng",icon:"hazards/frost-jet-vent",key:"trap",val:"ice",rarity:"rare"},
- {id:"p_moat_fire",name:"Bẫy Lửa",desc:"Bẫy Hiếm 1/4 vòng tròn, tối đa 4 bẫy, nâng tối đa 5 lần: thiêu đốt 8 giây rõ ràng",icon:"hazards/flame-jet-vent",key:"trap",val:"fire",rarity:"rare"},
- {id:"p_moat_poison",name:"Bẫy Độc",desc:"Bẫy Hiếm 1/4 vòng tròn, tối đa 4 bẫy, nâng tối đa 5 lần: độc rút máu và giáp 10 giây",icon:"hazards/acid-pool-bubble",key:"trap",val:"poison",rarity:"rare"},
- {id:"p_moat_lightning",name:"Bẫy Sét",desc:"Bẫy Hiếm 1/4 vòng tròn, tối đa 4 bẫy, nâng tối đa 5 lần: sét giật chuỗi, choáng và đốt điện 5 giây",icon:"lightning/chain-lightning",key:"trap",val:"lightning",rarity:"rare"},
- {id:"p_moat_light",name:"Bẫy Ánh Sáng",desc:"Bẫy Hiếm 1/4 vòng tròn, tối đa 4 bẫy, nâng tối đa 5 lần: xóa buff, thiêu sáng 6 giây",icon:"holy/divine-beam",key:"trap",val:"light",rarity:"rare"},
+ {id:"p_moat_ice",name:"Bẫy Băng",desc:"Bẫy Hiếm một góc phần tư vòng tròn: chậm 40% trong 6 giây, rút máu băng",icon:"hazards/frost-jet-vent",key:"trap",val:"ice",rarity:"rare"},
+ {id:"p_moat_fire",name:"Bẫy Lửa",desc:"Bẫy Hiếm một góc phần tư vòng tròn: thiêu đốt 8 giây rõ ràng",icon:"hazards/flame-jet-vent",key:"trap",val:"fire",rarity:"rare"},
+ {id:"p_moat_poison",name:"Bẫy Độc",desc:"Bẫy Hiếm một góc phần tư vòng tròn: độc rút máu và giáp 10 giây",icon:"hazards/acid-pool-bubble",key:"trap",val:"poison",rarity:"rare"},
+ {id:"p_moat_lightning",name:"Bẫy Sét",desc:"Bẫy Hiếm một góc phần tư vòng tròn: sét giật chuỗi, choáng và đốt điện 5 giây",icon:"lightning/chain-lightning",key:"trap",val:"lightning",rarity:"rare"},
+ {id:"p_moat_light",name:"Bẫy Ánh Sáng",desc:"Bẫy Hiếm một góc phần tư vòng tròn: xóa buff, thiêu sáng 6 giây",icon:"holy/divine-beam",key:"trap",val:"light",rarity:"rare"},
  {id:"p_nova",name:"Sóng Xung Kích",desc:"Mỗi 8 giây tháp phát sóng đẩy lùi quái quanh tháp",icon:"impacts/shockwave-ring",key:"nova",val:1,rarity:"epic"},
- {id:"p_magnet",name:"Nam Châm Hút Đồ",desc:"Tự hút vàng và EXP quanh chuột, +8 điểm phần trăm EXP",icon:"arcane/gravity-well",key:"magnet",val:130,rarity:"rare"},
+ {id:"p_magnet",name:"Nam Châm Hút Đồ",desc:"Tự hút vàng và EXP quanh chuột bay về nhà chính, nâng cấp bay nhanh dần từ 8 giây về 2 giây, +8 điểm phần trăm EXP",icon:"arcane/gravity-well",key:"magnet",val:130,rarity:"rare"},
  {id:"p_fortify",name:"Gia Cố Tất Cả Trụ Phụ",desc:"Tất cả trụ phụ cứng cáp hơn +30 điểm phần trăm máu, cầm cự lâu trước quái",icon:"holy/aegis-ward",key:"subTowerHp",val:30},
  {id:"p_repair",name:"Sửa Chữa Khẩn Cấp",desc:"Sửa mọi tháp phụ 130% máu và hồi đầy máu tướng",icon:"crafting/forge-sparks",key:"repair",val:130},
  {id:"p_minionhp",name:"Tướng Cứng Cáp",desc:"Tướng máu dày hơn +30 điểm phần trăm, chắn đường lâu hơn",icon:"status/power-up-aura",key:"minionHpCard",val:30},
@@ -3767,6 +3787,11 @@ function shiftWorld(dx,dy){
   if(!o||seen.has(o)||typeof o.x!=="number"||typeof o.y!=="number")return;
   seen.add(o);o.x+=dx;o.y+=dy;
   if(typeof o._px==="number"){o._px+=dx;o._py+=dy}
+  /* đồ đang bay về nhà chính: điểm đầu/điểm cong/vệt sáng dời
+     theo tâm thế giới như chính món đồ */
+  if(typeof o.flyFromX==="number"){o.flyFromX+=dx;o.flyFromY+=dy}
+  if(typeof o.flyCtrlX==="number"){o.flyCtrlX+=dx;o.flyCtrlY+=dy}
+  if(o.trail)o.trail.forEach(t=>{t.x+=dx;t.y+=dy});
  };
  mv(mouse);
  if(typeof fxInstances!=="undefined")fxInstances.forEach(mv);
@@ -4435,7 +4460,7 @@ function logReportData(){
   summary:[
    ["Kết quả / nguyên nhân",logCause(o)],
    ["Thời gian trận",fmtT(o.timeSeconds)+" ("+fmtN(o.timeSeconds)+" giây)"],
-   ["Đạt tới","Màn "+o.stage+" · Wave "+Math.min(10,o.wave)+"/10"],
+   ["Đạt tới","Màn "+o.stage+" · Wave "+Math.min(10,o.wave)],
    ["Cấp tháp",o.level+" · "+(G?G.picksDone:0)+" thẻ đã chọn"],
    ["Quái đã giết",fmtN(o.kills)],
    ["Máu lâu đài còn",fmtN(Math.max(0,o.castleHp))+" / "+fmtN(o.castleMaxHp)],
@@ -4522,7 +4547,7 @@ function renderBalanceReport(){
    ?fmtT((G.bossKillTime!=null?G.bossKillTime:G.time)-G.bossStartTime):null;
   const tiles=[
    ["assets/icons/p_fortify.svg","Đạt tới",
-    "Màn "+o.stage+" · Wave "+Math.min(10,o.wave)+"/10",
+    "Màn "+o.stage+" · Wave "+Math.min(10,o.wave),
     logCause(o)],
    ["assets/icons/p_speed.svg","Thời gian trận",fmtT(o.timeSeconds),
     bossDur?"Boss: "+bossDur:""],
@@ -4648,10 +4673,25 @@ function exportBalanceLog(){
 "use strict";
 /* ---------------- THẢ QUÁI / WAVE / BOSS ----------------
    Màn thường: wave 1–9, mỗi wave 15 giây (~2 phút 15 giây).
-   Wave 10: chọn thẻ trước, rồi boss trận dài 3–5 phút. */
+   Wave 10: chọn thẻ trước, rồi boss trận dài 3–5 phút.
+   Boss xuất hiện quái VẪN ra liên tục từ mép bản đồ (0.1.31)
+   để người chơi vẫn tăng EXP chậm rãi trong trận boss dài,
+   nhưng chỉ số quái tăng CHẬM hơn thường: wave hiệu dụng bắt
+   đầu 7,5 và chỉ +1 mỗi 40 giây (thường +1 mỗi 15 giây). */
 /* cân bằng 0.1.22: máu quái giảm 40% (giữ nguyên số lượng),
    chuỗi nâng cấp trụ giữ nguyên, màn 1 đa phần trụ Lv5 */
 function waveHpMul(){return 0.6*(1+(G.wave-1)*0.14)*Math.pow(1.5,G.stage-1)}
+/* Wave hiệu dụng tính chỉ số quái trong pha boss: mở đầu thấp
+   hơn wave 9 một chút (7,5) rồi tăng +1 mỗi 40 giây đánh boss
+   — chậm hơn gần 3 lần nhịp wave thường (15 giây/wave) nên
+   quái vẫn ra, EXP vẫn tăng chậm rãi mà không leo thang sốc.
+   Áp dụng cho MỌI quái trong pha boss: quái ra từ mép bản đồ,
+   đàn boss gọi và vòng quái khi boss biến hình. */
+function bossEffWave(){
+ if(!G||G.wave<10)return G?G.wave:1;
+ const t=G.bossStartTime!=null?Math.max(0,G.time-G.bossStartTime):0;
+ return 7.5+t/40;
+}
 function spawnMonster(defId,atX,atY,opts){
  let def=MONSTERS.find(m=>m.id===defId);
  if(!def){
@@ -4667,13 +4707,13 @@ function spawnMonster(defId,atX,atY,opts){
   else if(side===2){x=-m;y=rand(0,H)}else{x=W+m;y=rand(0,H)}
   if(Math.random()<0.3)fx("ambient/portal-idle",clamp(x,30,W-30),clamp(y,40,H-30),{scale:0.9,layer:0,alpha:0.85,life:1.6});
  }
- const effWave=G.wave>=10?6:G.wave;
+ const effWave=G.wave>=10?bossEffWave():G.wave;
  const hp=Math.ceil(def.hp*2.3*(1+(effWave-1)*0.24)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*rand(0.9,1.1));
  const mon={def,x,y,hp,maxHp:hp,armor:0,maxArmor:0,elite:false,
-  speed:def.speed*1.12*rand(0.9,1.1)*(1+(G.wave-1)*0.015),
+  speed:def.speed*1.12*rand(0.9,1.1)*Math.min(1.22,1+(effWave-1)*0.015),
   dmg:Math.ceil(def.dmg*3.9*(1+(effWave-1)*0.11)*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1)),
-  xp:def.xp*1.4*(1+(G.wave-1)*0.15)*Math.pow(1.3,G.stage-1),
-  gold:def.gold*1.6*(1+(G.wave-1)*0.12)*Math.pow(1.28,G.stage-1)*tierRewardMul(G.tier),
+  xp:def.xp*1.4*(1+(effWave-1)*0.15)*Math.pow(1.3,G.stage-1),
+  gold:def.gold*1.6*(1+(effWave-1)*0.12)*Math.pow(1.28,G.stage-1)*tierRewardMul(G.tier),
   fly:!!def.fly,armorPercent:def.armorPercent||0,flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,
   burnT:0,burnDps:0,poisonT:0,poisonDps:0,atkT:0,shootT:rand(1,2),dead:false,
   /* buff của quái (portal/bao vây): bẫy Ánh Sáng xóa được */
@@ -4778,11 +4818,16 @@ function estimatePlayerDps(){
  dps+=percentOfInt(35,G.skillDmgPercent); /* đóng góp trung bình của skill 1–5 */
  return Math.max(30,dps);
 }
-/* Quỷ Vương mỗi giai đoạn TO hơn 25% và MẠNH hơn 25% so với giai
-   đoạn trước, lũy tiến: kích thước giai đoạn 1/2/3/4 =
-   1 / 1,25 / 1,5625 / 1,953125 lần; sát thương cộng 25% trên số
-   nguyên của giai đoạn trước, làm tròn lên từng giai đoạn. */
-function bossPhaseScale(phase){return Math.pow(1.25,Math.max(1,phase||1)-1)}
+/* Quỷ Vương biến hình TO VƯỢT TRỘI sau mỗi 25% máu mất
+   (0.1.31): kích thước giai đoạn 1/2/3/4 = 1 / 1,45 / 2 / 2,65
+   lần — mỗi pha phình thêm khoảng 45% / 38% / 33% so với pha
+   trước, pha cuối cao gấp 2,65 lần lúc mới ra, kèm hào quang
+   đổi màu theo pha. Sát thương vẫn cộng 25% trên số nguyên
+   của giai đoạn trước, làm tròn lên từng giai đoạn. */
+const BOSS_PHASE_SCALES=[1,1.45,2,2.65];
+function bossPhaseScale(phase){
+ return BOSS_PHASE_SCALES[clamp(Math.floor(phase||1),1,4)-1];
+}
 function bossDmgForPhase(baseDmg,phase){
  let dmg=Math.ceil(baseDmg||0);
  for(let p=2;p<=(phase||1);p++)dmg=addPercentInt(dmg,25);
@@ -4792,11 +4837,15 @@ function bossTrapDmg(m){return bossDmgForPhase(m.trapBaseDmg||10,m.phase||1)}
 function spawnBoss(){
  const def=BOSSES[(G.stage-1)%BOSSES.length];
  /* Sức bền Quỷ Vương cân theo sức mạnh hiện tại của người chơi:
-    khoảng 235 giây DPS ước tính (trận boss 3-5 phút tính cả
-    thời gian né, hồi máu, dọn quái con boss gọi ra). Tổng sức
-    bền chia hai lớp: GIÁP 40% ngoài + MÁU 60% trong; phá hết
-    giáp mới vào máu. Giai đoạn tính theo tổng hai lớp còn lại. */
- const totalPool=Math.ceil(estimatePlayerDps()*235*tierHpMul(G.tier));
+    khoảng 190 giây DPS ước tính (trận boss 3-5 phút tính cả
+    thời gian né, hồi máu, dọn quái con). Từ 0.1.31 quái thường
+    ra liên tục trong pha boss nên trụ/tướng chia lửa, sát
+    thương thật vào boss còn khoảng 73% (đo bot 3 lượt 90 giây)
+    — hạ sức bền từ 235 xuống 190 để trận boss giữ đúng độ dài
+    cũ trong khi người chơi vẫn tăng EXP chậm rãi. Tổng sức bền
+    chia hai lớp: GIÁP 40% ngoài + MÁU 60% trong; phá hết giáp
+    mới vào máu. Giai đoạn tính theo tổng hai lớp còn lại. */
+ const totalPool=Math.ceil(estimatePlayerDps()*190*tierHpMul(G.tier));
  const maxArmor=Math.ceil(totalPool*0.40);
  const hp=totalPool-maxArmor;
  const side=irand(0,3);let x=CX,y=-70;
@@ -4813,10 +4862,14 @@ function spawnBoss(){
   phase:1,phaseScale:1,phaseScaleFrom:1,phaseScaleTarget:1,
   phaseGrowT:0,phaseGrowDur:0.75,summonT:3.5,hazardT:10,barrageT:8};
  G.monsters.push(boss);G.boss=boss;G.bossStartTime=G.time;
+ /* quái thường vẫn ra liên tục trong pha boss: đợt đầu sau
+    1,2 giây, đếm riêng để báo cáo trận đấu */
+ G.bossSpawnTimer=1.2;G.bossTrickle=0;
  $("bosswrap").classList.remove("hidden");
- $("bossname").textContent="1/4";
+ $("bossname").textContent="Pha 1";
  logEvent("boss_spawn",{detail:def.name+" màn "+G.stage+": giáp "+
-  fmtN(maxArmor)+" (40%) + máu "+fmtN(hp)+" (60%), tổng "+fmtN(totalPool)});
+  fmtN(maxArmor)+" (40%) + máu "+fmtN(hp)+" (60%), tổng "+fmtN(totalPool)+
+  "; quái vẫn ra liên tục, chỉ số tăng chậm (wave hiệu dụng 7,5, +1/40 giây)"});
  fxPool("bossRoar",x,y-40,{scale:2,layer:3});
  fx("shadow/void-rift",clamp(x,60,W-60),clamp(y,60,H-60),{scale:1.6,layer:1});
  sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?8:0);
@@ -4991,8 +5044,8 @@ function towerCardOptions(){
   weight:unitCardWeight(t,cur),minTier:unitTier(t).minTier,
   rarity:unitTierKey(t),
   /* cấp của đơn vị ngay cạnh tên: Tháp Độc Lv3 */
-  title:evolving&&t.evo?("Biến Hình "+t.evo.name+" Lv"+cur)
-   :cur?("Nâng Cấp "+t.name+" Lv"+cur):(t.name+" Lv1"),
+  title:evolving&&t.evo?("Biến Hình "+t.evo.name+" Lv"+cur+" → Lv"+(cur+1))
+   :cur?(t.name+" Lv"+cur+" → Lv"+(cur+1)):(t.name+" Lv1"),
   tag:(evolving?"Tháp phụ · biến hình":cur?"Tháp phụ · nâng cấp":"Tháp phụ")+" · "+unitTier(t).name,
   desc:t.desc+(cur>=5&&t.hidden5?". "+t.hidden5+(cur>=9&&t.hidden10?". "+t.hidden10:""):""),
   lvText:"",
@@ -5023,8 +5076,8 @@ function minionCardOptions(){
   exclusive:evolving?4:0,
   rarity:evolving&&unitTierKey(m)!=="mythic"?"legend":unitTierKey(m),
   /* cấp của Tướng ngay cạnh tên: Kiếm Sĩ Lv5 */
-  title:evolving?("Tiến Hóa "+m.name+" Lv"+cur)
-   :cur?("Nâng Cấp "+m.name+" Lv"+cur):("Gọi "+m.name+" Lv1"),
+  title:evolving?("Tiến Hóa "+m.name+" Lv"+cur+" → Lv"+(cur+1))
+   :cur?(m.name+" Lv"+cur+" → Lv"+(cur+1)):("Gọi "+m.name+" Lv1"),
   tag:(evolving?"Tướng · tiến hoá":cur?"Tướng · nâng cấp":"Tướng")+" · "+unitTier(m).name,
   desc:evolving&&m.evo?(m.evo.name+" — "+m.evo.desc):m.desc,
   lvText:"",
@@ -5088,27 +5141,27 @@ function powerCardOptions(){
    const placed=placedTrapSectors(c.val);
    const totalPlaced=placedTrapSectors().length;
    const trapFull=totalPlaced>=TRAP_MAX_PLACED;
-   const maxLv=placed.length?Math.max(...placed.map(p=>p.level)):1;
-   title=c.name+" Lv"+maxLv;
+   const lowLv=placed.length?Math.min(...placed.map(p=>p.level)):1;
    if(placed.length){
-    tag=trapFull?"Bẫy · đã đủ 4/4 · nâng cấp hoặc thay thế":
-     "Bẫy · đặt thêm hoặc nâng cấp";
+    /* thẻ nâng cấp trực tiếp: tên hiện đúng cấp cũ lên cấp mới
+       của đoạn sẽ được nâng (đoạn cấp thấp nhất) */
+    title=c.name+" Lv"+lowLv+" → Lv"+Math.min(5,lowLv+1);
+    tag="Bẫy · nâng cấp trực tiếp";
     lvText="Đã đặt "+placed.length+" đoạn · tổng "+totalPlaced+
-     "/4 bẫy · cấp "+placed.map(p=>p.level).join(", ");
-    desc=c.desc+(trapFull?
-     ". Đã đủ 4/4: bấm đoạn cũ để nâng cấp hoặc thay thế.":
-     ". Bấm góc trống để đặt thêm, đoạn cùng loại để nâng cấp.");
+     " bẫy · cấp "+placed.map(p=>p.level).join(", ");
+    desc=c.desc+
+     ". Nâng cấp trực tiếp đoạn đã đặt, không cần chọn hướng.";
    }else if(trapFull){
-    tag="Bẫy · đã đủ 4/4 · thay thế";
+    tag="Bẫy · đã đủ bẫy · thay thế";
     lvText="";
-    desc=c.desc+". Đã đủ 4/4: bấm đoạn cũ để thay thế.";
+    desc=c.desc+". Đã đủ bẫy: bấm đoạn cũ để thay thế.";
    }else{
     tag="Bẫy · đặt đoạn 1/4 vòng tròn";
     lvText="";
    }
   }else if(c.key==="castleBow"){
    const lv=G.castleBowLevel||1;
-   title=c.name+" Lv"+lv;lvText="Cấp "+lv+" → "+(lv+1);
+   title=c.name+" Lv"+lv+" → Lv"+(lv+1);lvText="Cấp "+lv+" → "+(lv+1);
   }
   const exclusive=c.exclusive||(c.id==="p_nova"?3:0);
   return{
@@ -5277,8 +5330,17 @@ function retitleGainCard(card){
    card.lvText="";
   }else if(card.def.key==="trap"){
    card.lvText="";
-   card.desc+=" Thẻ bậc cao: đoạn đặt mới bắt đầu cấp "+g+
-    ", bấm đoạn cùng loại đã đặt thì đoạn đó +"+g+" cấp.";
+   const placed=placedTrapSectors(card.def.val);
+   if(placed.length){
+    const low=Math.min(...placed.map(p=>p.level));
+    card.title=card.def.name+" Lv"+low+" → Lv"+Math.min(5,low+g);
+    card.desc=card.desc.replace(
+     ". Nâng cấp trực tiếp đoạn đã đặt, không cần chọn hướng.","")+
+     ". Nâng cấp trực tiếp đoạn đã đặt thêm "+g+
+     " cấp, không cần chọn hướng.";
+   }else{
+    card.desc+=" Thẻ bậc cao: đoạn đặt mới bắt đầu cấp "+g+".";
+   }
   }else card.lvText="";
  }
 }
@@ -5578,17 +5640,18 @@ function applyPowerCard(c,sector,gain){
   for(const id in G.minions){const m=G.minions[id];if(m.alive)m.hp=m.maxHp}
   for(let i=0;i<5;i++)fxPool("heal",CX+rand(-90,90),CY+rand(-70,30),{scale:1,layer:2});sfx("heal")}
  else if(k==="trap"){
-  /* đặt bẫy vào góc người chơi đã chọn (1/4 vòng tròn, tối đa
-     4 bẫy một trận); không có góc (bot) thì tự chọn góc trống
-     đầu tiên, hết hướng trống thì nâng đoạn cùng loại cấp thấp
-     nhất, không có đoạn cùng loại thì thay đoạn đầu tiên */
+  /* Bẫy cùng loại đã đặt thì thẻ là nâng cấp trực tiếp đoạn
+     cấp thấp nhất, không sinh đoạn mới (kể cả bot/không có góc
+     chọn). Chưa đặt loại này mới đặt vào góc người chơi đã
+     chọn (1/4 vòng tròn, tối đa 4 bẫy một trận); không có góc
+     thì góc trống đầu tiên, hết hướng trống thì thay đoạn đầu. */
   let sec=sector;
   if(sec==null){
-   const empty=G.trapSectors.findIndex(p=>!p);
-   if(empty>=0)sec=empty;
+   const own=placedTrapSectors(v).sort((a,b)=>a.level-b.level)[0];
+   if(own)sec=own.sector;
    else{
-    const own=placedTrapSectors(v).sort((a,b)=>a.level-b.level)[0];
-    sec=own?own.sector:0;
+    const empty=G.trapSectors.findIndex(p=>!p);
+    sec=empty>=0?empty:0;
    }
   }
   placeTrap(v,sec,gain);
@@ -5699,6 +5762,24 @@ function fireProjectile(fromX,fromY,target,opts){
  G.projectiles.push(p);sfx("shoot");
  return p;
 }
+/* Bắt đầu hút một món vàng/EXP bay về nhà chính: chốt thời
+   gian bay theo cấp nam châm lúc bị hút (8 giây ở cấp 0, mỗi
+   lần nâng nhanh hơn 1,2 giây, tối đa 5 lần còn 2 giây) và
+   điểm cong của đường bay. Nâng nam châm giữa chừng không đổi
+   món đang bay, món hút sau mới bay nhanh hơn. */
+function startOrbFly(o){
+ o.state="fly";o.flyT=0;
+ o.flyDur=magnetFlySeconds();
+ o.flyFromX=o.x;o.flyFromY=o.y;
+ const tx=CX,ty=CY-46;
+ const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy)||1;
+ const bend=clamp(d*0.24,20,140)*(o.phase>Math.PI?1:-1);
+ o.flyCtrlX=o.x+dx*0.5+(-dy/d)*bend;
+ o.flyCtrlY=o.y+dy*0.5+(dx/d)*bend-26;
+ o.trail=[];o.trailT=0;
+ fxPool(o.kind==="gold"?"coin":"xp",o.x,o.y-8,{scale:0.65,layer:2});
+ return o;
+}
 function updateGame(dt){
  if(G.state!=="playing")return;
  G.time+=dt;if(G.dpsUiT>0)G.dpsUiT-=dt;
@@ -5755,6 +5836,27 @@ function updateGame(dt){
     fxPool("ui",CX,CY-110,{scale:1.1,layer:3});
     for(const id in G.minions){const m=G.minions[id];
      if(m.alive&&Math.random()<0.5)fxPool("emotes",m.x,m.y-58,{scale:0.65,layer:3})}
+   }
+  }
+ }else if(G.boss&&!G.boss.dead&&!G.over){
+  /* PHA BOSS (0.1.31): quái thường VẪN ra liên tục từ mép bản
+     đồ để người chơi tăng EXP chậm rãi trong trận boss dài,
+     nhịp thưa hơn wave thường nhiều (khoảng 1 con/giây, pha
+     boss càng cao ra càng dày một chút) và chỉ số tăng chậm
+     theo bossEffWave (+1 wave hiệu dụng mỗi 40 giây thay vì
+     15 giây). Portal/bao vây vẫn nghỉ trong pha boss; đàn boss
+     tự gọi vẫn giữ nguyên. Quái thường còn sống chạm trần 85
+     thì tạm ngừng thả thêm, dọn bớt mới ra tiếp. */
+  G.bossSpawnTimer=(G.bossSpawnTimer==null?1.2:G.bossSpawnTimer)-dt;
+  if(G.bossSpawnTimer<=0){
+   const phase=G.boss.phase||1;
+   G.bossSpawnTimer=Math.max(0.72,1.12-phase*0.10)*rand(0.85,1.15);
+   const alive=G.monsters.reduce((n,m)=>n+(!m.dead&&!m.boss?1:0),0);
+   if(alive<85){
+    spawnMonster();G.bossTrickle=(G.bossTrickle||0)+1;
+    if(phase>=3&&Math.random()<0.25){
+     spawnMonster();G.bossTrickle++;
+    }
    }
   }
  }
@@ -5819,7 +5921,10 @@ function updateGame(dt){
  updateProjectiles(dt);
  updateZonesTraps(dt);
  /* Vàng/EXP trên đất: rơi nảy rồi nằm chờ. Rê chuột qua mới nhặt;
-    có nam châm thì đồ trong bán kính tự bay về lâu đài. */
+    có nam châm thì đồ trong bán kính tự hút. Mọi món được hút
+    bay về nhà chính TỪ TỪ theo đường cong đúng thời gian cấp
+    nam châm (cấp 0 = 8 giây, mỗi lần nâng nhanh hơn 1,2 giây,
+    tối đa 5 lần còn 2 giây), tới nơi mới cộng EXP/vàng. */
  for(const o of G.orbs){
   o.t+=dt;o.age=(o.age||0)+dt;
   if(o.state==="drop"){
@@ -5832,8 +5937,7 @@ function updateGame(dt){
    /* nhặt khi rê vòng chuột qua: bán kính nhặt bằng vòng đánh,
       đồ rớt trong vòng vừa giết quái không bị sót ở mép vòng */
    if(dMouse<=Math.max(54,G.mouseRadius)||(magnetR>0&&dMouse<=magnetR)){
-    o.state="fly";o.flyT=0;
-    fxPool(o.kind==="gold"?"coin":"xp",o.x,o.y-8,{scale:0.65,layer:2});
+    startOrbFly(o);
    }else if(o.life<=0){
     o.done=true;
     if(G.economy){if(o.kind==="gold")G.economy.goldMissed+=o.val;
@@ -5843,10 +5947,22 @@ function updateGame(dt){
    }
   }else if(o.state==="fly"){
    o.flyT=(o.flyT||0)+dt;
-   const dx=CX-o.x,dy=(CY-46)-o.y,d=Math.hypot(dx,dy)||1;
-   const sp=520+o.flyT*1500;
-   o.x+=dx/d*sp*dt;o.y+=dy/d*sp*dt;
-   if(d<36){o.done=true;
+   const dur=o.flyDur||magnetFlySeconds();
+   const p=clamp(o.flyT/dur,0,1);
+   /* chậm lúc rời đất, nhanh dần giữa đường, nhẹ nhàng đáp vào
+      nhà chính; đường bay cong lệch một bên như bị hút vòng */
+   const e=p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+   const q=1-e,tx=CX,ty=CY-46;
+   o.x=q*q*o.flyFromX+2*q*e*o.flyCtrlX+e*e*tx;
+   o.y=q*q*o.flyFromY+2*q*e*o.flyCtrlY+e*e*ty;
+   o.trailT=(o.trailT||0)+dt;
+   if(o.trailT>=0.09){
+    o.trailT=0;
+    if(!o.trail)o.trail=[];
+    o.trail.push({x:o.x,y:o.y});
+    if(o.trail.length>7)o.trail.shift();
+   }
+   if(p>=1){o.done=true;
     if(o.kind==="xp"){
      if(G.economy)G.economy.xpCollected+=o.val;
      addXp(o.val);
@@ -5950,8 +6066,9 @@ function updateMonsters(dt){
   const d=Math.hypot(tx-m.x,ty-m.y)||1;
   let stopD;
   /* Quái dừng NGOÀI tường thành đánh vào, không chui vào lòng thành.
-     Boss càng to theo giai đoạn càng dừng xa hơn một chút theo thân hình. */
-  if(m.boss)stopD=(target?104:168)+((m.phaseScale||1)-1)*40;
+     Boss biến hình càng to càng dừng xa hơn theo thân hình
+     (pha 4 hệ số 2,65: dừng cách lâu đài khoảng 259). */
+  if(m.boss)stopD=(target?104:168)+((m.phaseScale||1)-1)*55;
   else if(m.def.behavior==="ranged")stopD=target?205:228;
   else stopD=target?(targetKind==="tower"?52:36):122;
   if(!target&&!m.boss&&m.def.behavior!=="ranged"){
@@ -5965,7 +6082,7 @@ function updateMonsters(dt){
    m.face=(tx-m.x)>=0?1:-1;
    /* tường thành cứng: dù đuổi tướng/trụ cũng không lọt vào trong */
    const dc=Math.hypot(m.x-CX,m.y-CY),
-    wallR=m.boss?138+((m.phaseScale||1)-1)*30:104;
+    wallR=m.boss?138+((m.phaseScale||1)-1)*42:104;
    if(dc<wallR&&dc>0){m.x=CX+(m.x-CX)/dc*wallR;m.y=CY+(m.y-CY)/dc*wallR}
   }else{
    m.atkT-=dt*(m.atkSlowT>0?(m.atkSlowF||1):1);
@@ -6020,16 +6137,17 @@ function updateMonsters(dt){
  }
 }
 function updateBoss(m,dt){
- /* hoạt ảnh phình to khi chuyển giai đoạn: nở từ kích thước cũ
-    sang kích thước mới trong 0,75 giây, nảy nhẹ rồi đứng đúng
-    hệ số 1,25 lũy tiến của giai đoạn mới */
+ /* hoạt ảnh biến hình phình to khi qua mốc 25% máu: nở từ
+    kích thước cũ sang kích thước vượt trội của pha mới trong
+    1,15 giây, vọt quá đích rồi nảy về đúng hệ số pha
+    (1 / 1,45 / 2 / 2,65) */
  if(m.phaseGrowT>0){
   m.phaseGrowT=Math.max(0,m.phaseGrowT-dt);
-  const p=1-m.phaseGrowT/(m.phaseGrowDur||0.75);
+  const p=1-m.phaseGrowT/(m.phaseGrowDur||1.15);
   const ease=1-Math.pow(1-p,3);
   const from=m.phaseScaleFrom||1,target=m.phaseScaleTarget||bossPhaseScale(m.phase);
   m.phaseScale=p>=1?target:
-   from+(target-from)*ease+Math.sin(p*Math.PI)*0.07*(target-from);
+   from+(target-from)*ease+Math.sin(p*Math.PI)*0.16*(target-from);
  }
  /* giai đoạn theo tổng hai lớp giáp + máu còn lại */
  const frac=(m.hp+(m.armor||0))/((m.maxHp||1)+(m.maxArmor||0));
@@ -6043,28 +6161,35 @@ function updateBoss(m,dt){
   m.dmg=bossDmgForPhase(m.baseDmg||m.dmg,newPhase);
   m.phaseScaleFrom=m.phaseScale||bossPhaseScale(oldPhase);
   m.phaseScaleTarget=bossPhaseScale(newPhase);
-  m.phaseGrowDur=0.75;m.phaseGrowT=m.phaseGrowDur;
+  m.phaseGrowDur=1.15;m.phaseGrowT=m.phaseGrowDur;
   const grow=m.phaseScaleTarget;
   fxPool("bossRoar",m.x,m.y-40*grow,{scale:1.65*grow,layer:3});
   fxPool(newPhase>=4?"enrage":"el_shadow",m.x,m.y-30*grow,{scale:1.35*grow,layer:3});
   fx("status/power-up-aura",m.x,m.y-34*grow,{scale:1.25*grow,life:1.6,layer:3});
   fx("telegraphs/super-flash-ring",m.x,m.y-10,{scale:1.45*grow,layer:2});
+  /* sóng xung kích biến hình quét quanh chân, to theo thân mới */
+  fx("impacts/shockwave-ring",m.x,m.y,{scale:1.5*grow,layer:2});
+  fx("impacts/ground-slam",m.x,m.y+6,{scale:1.6*grow,layer:2});
   if(newPhase>=3)m.armorPercent=30;
   if(newPhase>=4)fx("status/berserk",m.x,m.y-30*grow,{scale:1.4*grow,life:2,layer:3});
-  $("bossname").textContent=newPhase+"/4";
+  $("bossname").textContent="Pha "+newPhase;
   logEvent("boss_phase",{detail:"Quỷ Vương giai đoạn "+oldPhase+" -> "+newPhase+
-   ": kích thước x"+grow.toFixed(4).replace(/0+$/,"").replace(/\.$/,"")+
+   ": biến hình kích thước x"+grow+
    ", sát thương "+fmtN(m.dmg)});
-  sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?9:0);
+  sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?8+newPhase*2:0);
   /* biến thân: dịch chuyển sang vị trí khác hẳn, xa vị trí cũ */
   const oldX=m.x,oldY=m.y;
   fx("shadow/void-rift",oldX,oldY-30,{scale:1.8*grow,layer:3});
   fxPool("smoke",oldX,oldY-20,{scale:1.5*grow,layer:2});
   let nx=m.x,ny=m.y;
+  /* thân càng to điểm dịch chuyển càng chừa lề: boss pha cuối
+     cao gấp 2,65 lần, chân phải đủ thấp để thấy rõ biến hình
+     thay vì mất đầu khỏi mép trên màn hình */
+  const mx=60+42*grow,myTop=Math.min(H*0.60,90+120*grow);
   for(let i=0;i<24;i++){
    const a=rand(0,Math.PI*2),r=rand(300,430);
-   nx=clamp(CX+Math.cos(a)*r,80,Math.max(90,W-80));
-   ny=clamp(CY+Math.sin(a)*r*0.78,110,Math.max(120,H-90));
+   nx=clamp(CX+Math.cos(a)*r,mx,Math.max(mx+10,W-mx));
+   ny=clamp(CY+Math.sin(a)*r*0.78,myTop,Math.max(myTop+10,H-80));
    if(Math.hypot(nx-oldX,ny-oldY)>320)break;
   }
   m.x=nx;m.y=ny;m.atkT=Math.max(m.atkT,0.6);
@@ -6265,13 +6390,28 @@ function updateTowerHidden(t,dt){
   if(!G.monsters.some(m=>!m.dead)){t.hiddenT=1;return}
   t.hiddenT=cd;t.atkT=0.3;
   if(!G.fxWaves)G.fxWaves=[];
-  const both=lv>=10&&Math.random()<0.5;
-  const axis=Math.random()<0.5?"h":"v";
-  const mkLaser=ax=>({kind:"laser",axis:ax,
-   pos:ax==="h"?t.y:t.x,t:0,dur:0.95,dmg:dmg*6,source:src,
-   ret:lv>=10&&!both,retDone:false,hit:new Set()});
-  G.fxWaves.push(mkLaser(axis));
-  if(both)G.fxWaves.push(mkLaser(axis==="h"?"v":"h"));
+  /* Tia sáng quét TOÀN BẢN ĐỒ (0.1.31): tia ngang hoặc dọc cố
+     định hướng, chạy từ mép này sang mép kia quét hết bản đồ,
+     không nháy ra rồi tắt như trước. Lv10: tia quét chạm mép
+     quay lại quét ngược một lượt nữa; hoặc 50% biến thể chữ
+     thập ánh sáng từ tháp xoay đúng 2 vòng theo chiều kim
+     đồng hồ, quái bị tia chiếu xuyên qua đều ăn sát thương. */
+  if(lv>=10&&Math.random()<0.5){
+   G.fxWaves.push({kind:"laserCross",host:t,x:t.x,y:t.y-30,
+    angle:rand(0,Math.PI*2),turned:0,total:Math.PI*4,
+    angSpeed:Math.PI,band:40,dmg:dmg*2.5,source:src,
+    hitCd:new Map()});
+  }else{
+   const axis=Math.random()<0.5?"h":"v";
+   const limit=axis==="h"?H:W;
+   const dir=Math.random()<0.5?1:-1;
+   const band=52;
+   G.fxWaves.push({kind:"laserSweep",axis:axis,dir:dir,band:band,
+    pos:dir>0?-band:limit+band,limit:limit,
+    speed:limit/3.4,dmg:dmg*6,source:src,
+    ret:lv>=10,retDone:false,hit:new Set()});
+  }
+  fx("holy/divine-beam",t.x,t.y-40,{scale:1.4,layer:3});
   sfx("zap");
  }else if(def.id==="heal"){
   t.hiddenT=cd;t.atkT=0.3;
@@ -6321,19 +6461,57 @@ function updateFxWaves(dt){
     else w.done=true;
    }
    if(w.dir<0&&w.r<=20)w.done=true;
-  }else if(w.kind==="laser"){
-   w.t+=dt;
-   const band=48;
+  }else if(w.kind==="laserSweep"){
+   /* tia ngang/dọc cố định quét toàn bản đồ: vị trí tia chạy
+      đều từ mép này sang mép kia, quái bị tia quét qua ăn sát
+      thương một lần mỗi lượt quét; Lv10 chạm mép quay lại */
+   w.limit=w.axis==="h"?H:W;
+   w.speed=w.limit/3.4;
+   w.pos+=w.dir*w.speed*dt;
    for(const m of G.monsters.slice()){
     if(m.dead||w.hit.has(m))continue;
     const d=w.axis==="h"?Math.abs(m.y-w.pos):Math.abs(m.x-w.pos);
-    if(d<=band){w.hit.add(m);
+    if(d<=w.band){w.hit.add(m);
+     if(Math.random()<0.6)fx("holy/divine-beam",m.x,m.y-20,
+      {scale:0.85,layer:2});
      damageMonster(m,w.dmg,"holy",{source:w.source,dmgType:"magic"})}
    }
-   if(w.t>=w.dur){
-    if(w.ret&&!w.retDone){w.retDone=true;w.t=0;w.hit=new Set()}
-    else w.done=true;
+   const pastEdge=w.dir>0?w.pos>=w.limit+w.band:w.pos<=-w.band;
+   if(pastEdge){
+    if(w.ret&&!w.retDone){
+     /* chạm mép quay lại: đảo chiều quét ngược, quái ăn thêm
+        một lượt sát thương khi tia quét về */
+     w.retDone=true;w.dir*=-1;w.hit=new Set();
+     w.pos=w.dir>0?-w.band:w.limit+w.band;
+     sfx("zap");
+    }else w.done=true;
    }
+  }else if(w.kind==="laserCross"){
+   /* chữ thập ánh sáng từ tháp xoay 2 vòng theo chiều kim đồng
+      hồ (góc tăng dần trong hệ tọa độ màn hình): 4 cánh tia
+      dài tới mép bản đồ, quái bị cánh tia chiếu xuyên qua ăn
+      sát thương, mỗi quái tối đa một lần mỗi 0,5 giây */
+   if(!w.host||!G.towers[w.host.def.id]){w.done=true;continue}
+   w.x=w.host.x;w.y=w.host.y-30;
+   const step=w.angSpeed*dt;
+   w.angle+=step;w.turned+=step;
+   for(const m of G.monsters.slice()){
+    if(m.dead)continue;
+    const dx=m.x-w.x,dy=m.y-w.y;
+    const dist=Math.hypot(dx,dy);
+    if(dist<26)continue;
+    const a=Math.atan2(dy,dx);
+    const rel=((a-w.angle)%(Math.PI/2)+Math.PI/2)%(Math.PI/2);
+    const diff=Math.min(rel,Math.PI/2-rel);
+    if(Math.sin(diff)*dist>w.band)continue;
+    const last=w.hitCd.get(m)||-9;
+    if(G.time-last<0.5)continue;
+    w.hitCd.set(m,G.time);
+    if(Math.random()<0.6)fx("holy/divine-beam",m.x,m.y-20,
+     {scale:0.85,layer:2});
+    damageMonster(m,w.dmg,"holy",{source:w.source,dmgType:"magic"});
+   }
+   if(w.turned>=w.total)w.done=true;
   }else if(w.kind==="quakeRing"){
    w.t+=dt;
    if(w.host){w.x=w.host.x;w.y=w.host.y}
@@ -7450,7 +7628,7 @@ function placeTrap(type,sector,gain){
  fxPool("build",px,py-16,{scale:1.05,layer:2});
  const def=trapTypeDef(type);
  logEvent("trap_"+action,{detail:"Bẫy "+def.name+" góc "+(sector+1)+
-  "/4 · 1/4 vòng tròn · cấp "+placed.level});
+  " · cấp "+placed.level});
  sfx("build");
  return{action:action,sector:sector,level:placed.level};
 }
@@ -8146,16 +8324,46 @@ function render(dt){
    ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,7);ctx.stroke();
    ctx.strokeStyle="rgba(255,255,255,.98)";ctx.lineWidth=8;
    ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,7);ctx.stroke();
-  }else if(w.kind==="laser"){
-   const a=0.55+0.45*Math.sin(Math.min(1,w.t/w.dur)*Math.PI);
+  }else if(w.kind==="laserSweep"){
+   /* tia sáng ngang/dọc cố định quét toàn bản đồ: dải sáng dài
+      hết màn hình chạy đều, mép dẫn đầu sáng nhất */
+   const lim=w.axis==="h"?H:W;
+   const prog=clamp(w.dir>0?w.pos/lim:1-w.pos/lim,0,1);
+   const a=0.35+0.65*Math.min(1,Math.min(prog,1-prog)*8+0.25);
    ctx.save();ctx.globalAlpha=a;
-   ctx.strokeStyle="rgba(255,215,80,.65)";ctx.lineWidth=64;
-   ctx.beginPath();
-   if(w.axis==="h"){ctx.moveTo(0,w.pos);ctx.lineTo(W,w.pos)}
-   else{ctx.moveTo(w.pos,0);ctx.lineTo(w.pos,H)}
-   ctx.stroke();
-   ctx.strokeStyle="rgba(255,250,220,.98)";ctx.lineWidth=20;ctx.stroke();
+   ctx.lineCap="round";
+   const line=(off,width,color)=>{
+    ctx.strokeStyle=color;ctx.lineWidth=width;
+    ctx.beginPath();
+    if(w.axis==="h"){ctx.moveTo(-10,w.pos+off);ctx.lineTo(W+10,w.pos+off)}
+    else{ctx.moveTo(w.pos+off,-10);ctx.lineTo(w.pos+off,H+10)}
+    ctx.stroke();
+   };
+   line(0,86,"rgba(255,205,60,.34)");
+   line(0,52,"rgba(255,225,110,.62)");
+   line(0,20,"rgba(255,252,230,.98)");
+   line(w.dir*34,7,"rgba(255,255,255,.95)");
    ctx.restore();
+  }else if(w.kind==="laserCross"){
+   /* chữ thập ánh sáng 4 cánh từ tháp xoay theo chiều kim đồng
+      hồ, cánh dài chạm mép bản đồ, tâm sáng tại tháp */
+   const fade=Math.min(1,Math.min(w.turned,w.total-w.turned)/0.5+0.2);
+   const len=Math.hypot(W,H);
+   ctx.save();ctx.globalAlpha=0.35+0.65*fade;
+   ctx.lineCap="round";
+   for(let k=0;k<4;k++){
+    const a=w.angle+k*Math.PI/2;
+    const ex=w.x+Math.cos(a)*len,ey=w.y+Math.sin(a)*len;
+    ctx.strokeStyle="rgba(255,205,60,.34)";ctx.lineWidth=64;
+    ctx.beginPath();ctx.moveTo(w.x,w.y);ctx.lineTo(ex,ey);ctx.stroke();
+    ctx.strokeStyle="rgba(255,225,110,.62)";ctx.lineWidth=38;
+    ctx.beginPath();ctx.moveTo(w.x,w.y);ctx.lineTo(ex,ey);ctx.stroke();
+    ctx.strokeStyle="rgba(255,252,230,.98)";ctx.lineWidth=15;
+    ctx.beginPath();ctx.moveTo(w.x,w.y);ctx.lineTo(ex,ey);ctx.stroke();
+   }
+   ctx.restore();
+   drawGlow(w.x,w.y,74,74,
+    ["rgba(255,240,180,.95)","rgba(255,205,60,.45)","rgba(255,205,60,0)"]);
   }else if(w.kind==="quakeRing"){
    const pr=1-(w.t/w.dur);
    for(let k=0;k<3;k++){
@@ -8182,6 +8390,19 @@ function render(dt){
  /* vàng + EXP rơi trên đất: phát sáng, nảy nhẹ, nhấp nháy khi sắp hết hạn */
  for(const o of G.orbs){
   if(o.done)continue;
+  /* vệt sáng sau món đồ đang bị nam châm hút bay về nhà chính:
+     chấm mờ dần theo đúng đường cong đã bay qua */
+  if(o.state==="fly"&&o.trail&&o.trail.length){
+   ctx.save();
+   o.trail.forEach((t,i)=>{
+    const f=(i+1)/o.trail.length;
+    ctx.globalAlpha=0.10+0.30*f;
+    ctx.fillStyle=o.kind==="gold"?"#ffd94d":"#67e8f9";
+    ctx.beginPath();
+    ctx.arc(t.x,t.y-10,2+5*f,0,7);ctx.fill();
+   });
+   ctx.restore();
+  }
   const bob=o.state==="fly"?0:Math.sin(tsec*5+o.phase)*3;
   const blink=o.state==="ground"&&o.life<6?(Math.sin(tsec*14)>0?1:0.25):1;
   ctx.save();ctx.globalAlpha=blink;
@@ -8343,12 +8564,29 @@ function render(dt){
    const attacking=G.state==="playing"&&(m.atkAnimT||0)>0;
    const a=entityAnim(m,dt,attacking,attacking?1-(m.atkAnimT||0)/0.43:0);
    const bob=m.fly?Math.sin(m.wob)*5-18:0;
-   /* boss to hơn 25% mỗi giai đoạn: hệ số vẽ nhân đúng phaseScale
-      (giai đoạn 1/2/3/4 = 1 / 1,25 / 1,5625 / 1,953125) */
+   /* boss biến hình to vượt trội mỗi pha: hệ số vẽ nhân đúng
+      phaseScale (pha 1/2/3/4 = 1 / 1,45 / 2 / 2,65) */
    const bs=m.boss?(m.phaseScale||1):1;
    const s=(m.boss?1.45*bs:m.def.id==="slime"?0.85:m.def.id==="bat"?0.9:m.def.scale*0.19)*
     (m.elite?1.22:1); /* tinh anh chỉ to hơn một tí */
-   shadow(m.x,m.y+2,(m.boss?72*bs:m.elite?26:20)*(m.fly?0.8:1),m.fly?0.18:0.28);
+   shadow(m.x,m.y+2,(m.boss?78*bs:m.elite?26:20)*(m.fly?0.8:1),m.fly?0.18:0.28);
+   if(m.boss&&(m.phase||1)>=2){
+    /* hào quang biến hình quanh thân, đổi màu và phình theo pha:
+       pha 2 tím, pha 3 hồng tím, pha 4 cam đỏ nhấp nháy */
+    const ph=m.phase||1;
+    const pulse=1+Math.sin(tsec*(ph>=4?6:3.6))*0.06;
+    const cols=ph>=4
+     ?["rgba(255,110,45,.55)","rgba(230,50,30,.26)","rgba(230,50,30,0)"]
+     :ph>=3
+     ?["rgba(235,80,215,.50)","rgba(170,45,200,.24)","rgba(170,45,200,0)"]
+     :["rgba(160,95,255,.46)","rgba(110,55,220,.22)","rgba(110,55,220,0)"];
+    drawGlow(m.x,m.y-95*bs,98*bs*pulse,128*bs*pulse,cols);
+    ctx.strokeStyle=ph>=4?"rgba(255,140,60,.9)":
+     ph>=3?"rgba(240,120,230,.85)":"rgba(185,140,255,.8)";
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.ellipse(m.x,m.y+4,62*bs*pulse,17*bs,0,0,7);ctx.stroke();
+   }
    if(m.elite&&!m.boss){
     /* hào quang xanh lá quanh quái tinh anh, không chữ không số */
     const auraR=52+Math.sin(tsec*4.5+m.x*0.05)*5;
@@ -8359,10 +8597,14 @@ function render(dt){
    }
    drawChar(m.def.id,m.x,m.y+bob,Object.assign(a,{scale:s,flash:m.flash,t:tsec}));
    if(m.freezeT>0){ctx.strokeStyle="rgba(160,225,255,.9)";ctx.lineWidth=3;
-    ctx.strokeRect(m.x-24*bs,m.y-58*bs,48*bs,58*bs)}
+    if(m.boss)ctx.strokeRect(m.x-40*bs,m.y-165*bs,80*bs,165*bs);
+    else ctx.strokeRect(m.x-24,m.y-58,48,58)}
    if(m.boss){
-    /* boss: hai thanh giáp/máu riêng kèm số cả hai lớp */
-    const barW=Math.min(200,132*bs),barY=m.y-176*bs;
+    /* boss: hai thanh giáp/máu riêng kèm số cả hai lớp, thanh
+       nằm trên đầu và rộng dần theo thân hình từng pha; boss
+       khổng lồ ở phía Bắc thì thanh kẹp lại dưới HUD, không
+       mất khỏi mép trên màn hình */
+    const barW=Math.min(270,150*bs),barY=Math.max(122,m.y-228*bs);
     hpBar(m.x,barY-12,barW,m.maxArmor?m.armor/m.maxArmor:0,"#7fb8d8");
     hpBar(m.x,barY-4,barW,m.hp/m.maxHp,"#b45cff");
     ctx.font="800 12px 'Be Vietnam Pro',sans-serif";
@@ -8522,35 +8764,35 @@ function updateHud(){updateRewardBtn();
  $("hptext").textContent=Math.ceil(G.hp)+"/"+G.maxHp+(G.shield>0?" +"+Math.ceil(G.shield):"");
  $("lvtext").textContent=G.level;
  $("xpfill").style.width=clamp(G.xp/G.xpNext*100,0,100)+"%";
- $("wavetext").textContent=G.stage+" · "+G.wave+"/10";
+ $("wavetext").textContent=G.stage+" · "+G.wave;
  $("timetext").textContent=fmtT(G.time);
  $("goldtext").textContent=fmtBig(G.goldRun||0);
  $("killtext").textContent=fmtN(G.kills);
- /* số Tướng hiện có / tối đa, ví dụ 1/4 */
- $("miniontext").textContent=Object.keys(G.minions).length+"/"+G.minionCap;
- /* số trụ phụ hiện có / tối đa, ví dụ 2/2 */
+ /* giản lược A lên B toàn bộ (0.1.31): HUD chỉ hiện số hiện
+    có, không lộ giới hạn tối đa kiểu 2/12 */
+ $("miniontext").textContent=Object.keys(G.minions).length;
  if($("towertext"))$("towertext").textContent=
-  Object.keys(G.towers).length+"/"+G.slots;
+  Object.keys(G.towers).length;
  /* tooltip cụm số gọn: hover/chạm mới đọc, ghi số đầy đủ */
  $("tipTime").textContent="Thời gian trong trận: "+fmtT(G.time);
  $("tipGold").textContent="Vàng nhặt trong trận: "+fmtN(G.goldRun||0);
  $("tipKill").textContent="Quái đã hạ: "+fmtN(G.kills);
- $("tipMinion").textContent="Tướng hiện có / tối đa: "+
-  Object.keys(G.minions).length+"/"+G.minionCap;
- if($("tipTower"))$("tipTower").textContent="Trụ phụ hiện có / tối đa: "+
-  Object.keys(G.towers).length+"/"+G.slots;
+ $("tipMinion").textContent="Tướng hiện có: "+
+  Object.keys(G.minions).length;
+ if($("tipTower"))$("tipTower").textContent="Trụ phụ hiện có: "+
+  Object.keys(G.towers).length;
  /* chỉ số May Mắn hiện ngay trên HUD: cấp Rương May Mắn
     0–10, tooltip ghi tỉ lệ rương Tím/Vàng hiện tại */
  const luck=chestLuckLevel();
- if($("lucktext"))$("lucktext").textContent=luck+"/10";
- /* May Mắn không lộ tỉ lệ: tooltip chỉ ghi cấp hiện tại */
- if($("tipLuck"))$("tipLuck").textContent="May Mắn "+luck+"/10";
+ if($("lucktext"))$("lucktext").textContent=luck;
+ /* May Mắn không lộ tỉ lệ hay tổng cấp: chỉ ghi cấp hiện tại */
+ if($("tipLuck"))$("tipLuck").textContent="May Mắn "+luck;
  if(G.boss&&!G.boss.dead){
   /* hai thanh riêng: giáp thép xanh trên, máu tím dưới */
   $("bossarmorfill").style.width=clamp(
    (G.boss.armor||0)/Math.max(1,G.boss.maxArmor||1)*100,0,100)+"%";
   $("bossfill").style.width=clamp(G.boss.hp/G.boss.maxHp*100,0,100)+"%";
-  $("bossname").textContent=(G.boss.phase||1)+"/4";
+  $("bossname").textContent="Pha "+(G.boss.phase||1);
   /* giáp/máu chỉ còn số, không chữ giải thích */
   $("bosslayers").textContent=fmtN(Math.ceil(G.boss.armor||0))+
    "/"+fmtN(G.boss.maxArmor||0)+" · "+fmtN(Math.ceil(G.boss.hp))+
@@ -8587,7 +8829,7 @@ function cardStatLines(card){
  if(card.kind==="tower"){
   const curLv=Math.max(1,lv);
   const nextLv=Math.min(TOWER_MAX_LEVEL,lv+gain);
-  const lines=[["Cấp","+"+gain+(lv?" ("+lv+" → "+nextLv+")":" (mới "+nextLv+")")],
+  const lines=[["Cấp",lv?lv+" → "+nextLv:"mới Lv"+nextLv],
    ["Sát thương",d.dmg
     ?(lv?fmtN(towerDamageFor(d,curLv))+" → ":"")+
       fmtN(towerDamageFor(d,nextLv))+" / đòn":"Hỗ trợ",
@@ -8613,7 +8855,7 @@ function cardStatLines(card){
  if(card.kind==="minion"){
   const curLv=Math.max(1,lv);
   const nextLv=Math.min(minionMaxLevel(),lv+gain);
-  const lines=[["Cấp","+"+gain+(lv?" ("+lv+" → "+nextLv+")":" (mới "+nextLv+")")],
+  const lines=[["Cấp",lv?lv+" → "+nextLv:"mới Lv"+nextLv],
    ["Máu",(lv?fmtN(minionMaxHp(d,curLv))+" → ":"")+
     fmtN(minionMaxHp(d,nextLv))],
    ["Sát thương",d.dmg
@@ -8735,25 +8977,34 @@ function cardStatLines(card){
    const dmgAt=l=>trapDmg(seg,l);
    
    lines.push(["Đã đặt",placed.length?
-    placed.length+" đoạn loại này · tổng "+totalPlaced+"/4 bẫy · cấp "+
-    placed.map(p=>p.level).join(", "):
-    "chưa đặt loại này · tổng "+totalPlaced+"/4 bẫy"]);
-   lines.push(["Cấp cộng","+"+gain+" cấp"]);
-   lines.push(["Sát thương",fmtN(dmgAt(gain))+" / 0,5 giây","dmg-magic"]);
+    placed.length+" đoạn · tổng "+totalPlaced+" · Lv"+
+    placed.map(p=>p.level).join(", Lv"):
+    "chưa đặt · tổng "+totalPlaced]);
+   if(placed.length){
+    /* nâng cấp trực tiếp đoạn cấp thấp nhất: hiện đúng cấp cũ
+       lên cấp mới và sát thương trước/sau, không chọn hướng */
+    const low=Math.min(...placed.map(p=>p.level));
+    const next=Math.min(5,low+gain);
+    lines.push(["Nâng cấp","Lv"+low+" → Lv"+next]);
+    lines.push(["Sát thương",fmtN(dmgAt(low))+" → "+fmtN(dmgAt(next))+
+     " / 0,5 giây","dmg-magic"]);
+   }else{
+    lines.push(["Cấp cộng","+"+gain+" cấp"]);
+    lines.push(["Sát thương",fmtN(dmgAt(gain))+" / 0,5 giây","dmg-magic"]);
+   }
    
    if(d.val==="ice")lines.push(["Làm chậm",
-    "40% trong 6 giây (cấp cao chậm hơn, tối đa 60%; boss một nửa)"]);
+    "40% · 6 giây (tối đa 60%)"]);
    else if(d.val==="fire")lines.push(["Đốt máu",
-    fmtN(Math.round(skillDamage(6,null)))+" /giây trong 8 giây (cấp 1)"]);
+    fmtN(Math.round(skillDamage(6,null)))+" /giây · 8 giây"]);
    else if(d.val==="poison"){
     lines.push(["Độc rút máu",
-     fmtN(Math.round(skillDamage(5,null)))+" /giây trong 10 giây (cấp 1)"]);
-    lines.push(["Đốt giáp","-4 điểm giáp / lần, tối đa 24 (cấp 1)"]);}
+     fmtN(Math.round(skillDamage(5,null)))+" /giây · 10 giây"]);
+    lines.push(["Đốt giáp","-4 / lần, tối đa 24"]);}
    else if(d.val==="lightning")lines.push(["Giật lan",
-    "2 quái gần ở 60% sát thương"]);
+    "2 quái gần · 60%"]);
    else if(d.val==="light")lines.push(["Xóa buff",
-    "xóa buff quái, bùng "+fmtN(Math.round(skillDamage(14,null)))+
-    " sát thương (cấp 1)"]);
+    "bùng "+fmtN(Math.round(skillDamage(14,null)))+" sát thương"]);
    break}
   case "nova":
    lines.push(["Sóng xung kích","mỗi 8 giây"]);
@@ -8763,6 +9014,12 @@ function cardStatLines(card){
    let nextR=G.cardMagnetRadius||0;
    for(let i=0;i<gain;i++)nextR=Math.max(nextR,130)+(nextR?70:0);
    lines.push(["Hút vàng + EXP","bán kính "+fmtN(nextR)]);
+   /* cấp nam châm tối đa 5: thời gian bay về nhà chính từ
+      8 giây, mỗi lần nâng nhanh hơn 1,2 giây, tối đa 2 giây */
+   const curLv=magnetLevel(),nextLv=Math.min(5,curLv+gain);
+   lines.push(["Bay về nhà chính",
+    fmtSecondsVN(magnetFlySeconds(curLv))+" → "+
+    fmtSecondsVN(magnetFlySeconds(nextLv))+" giây"]);
    pctLine("EXP nhận được",G.xpPercent,8*gain);
    break}
   case "subTowerHp": {
@@ -9143,7 +9400,7 @@ function openLevelUp(mode){
   ?"Rương Phần Thưởng 25 Giây"
   :(titles[context]||titles.normal);
  /* chỉ số May Mắn + số rương chờ hiện ngay trên màn chọn thẻ */
- $("lvHint").textContent="May Mắn "+chestLuckLevel()+"/10"+
+ $("lvHint").textContent="May Mắn "+chestLuckLevel()+
   (pickMode==="reward"&&waiting>0
    ?" · Còn "+waiting+" rương đang chờ":"");
  $("lvHint").classList.remove("hidden");
@@ -9206,9 +9463,22 @@ function renderCardOptions(options,context){
 }
 function chooseCard(card,context){
  if($("levelup").classList.contains("hidden"))return;
- /* thẻ bẫy: hiện vòng chia 4 góc phần tư (mỗi đoạn 1/4 vòng
-    tròn, tối đa 4 bẫy một trận), người chơi tự bấm góc muốn đặt
-    như đặt trụ (hủy được, chọn thẻ khác) */
+ /* thẻ bẫy ĐÃ ĐẶT cùng loại là thẻ NÂNG CẤP: nâng trực tiếp
+    đoạn cấp thấp nhất ngay khi bấm thẻ, tuyệt đối không bắt
+    chọn hướng sinh bẫy mới (sửa 0.1.31: bẫy Băng Lv2 từng bắt
+    chọn vị trí như đặt bẫy mới) */
+ if(card.kind==="power"&&card.def.key==="trap"){
+  const own=placedTrapSectors(card.def.val)
+   .sort((a,b)=>a.level-b.level)[0];
+  if(own){
+   applyCard(card,own.sector);
+   finishPick();
+   return;
+  }
+ }
+ /* thẻ bẫy chưa đặt loại này: hiện vòng chia 4 góc phần tư
+    (mỗi đoạn 1/4 vòng tròn, tối đa 4 bẫy một trận), người chơi
+    tự bấm góc muốn đặt như đặt trụ (hủy được, chọn thẻ khác) */
  if(card.kind==="power"&&card.def.key==="trap"&&!G.bot){
   G.placing={card,context,trap:true};
   G.state="placing";
@@ -9306,7 +9576,7 @@ function menuStats(){
  $("menuCoins").textContent=fmtBig(save.coins);
  if($("menuGems"))$("menuGems").textContent=fmtBig(save.gems||0);
  if($("menuShards"))$("menuShards").textContent=fmtBig(save.shards||0);
- if($("menuLuck"))$("menuLuck").textContent=chestLuckLevel()+"/10";
+ if($("menuLuck"))$("menuLuck").textContent=chestLuckLevel();
  currencyPills();
 }
 function toMenu(){
@@ -9390,6 +9660,21 @@ function gameOver(victory){
  const totalWave=(G.stage-1)*10+Math.min(10,G.wave);
  if(totalWave>(save.recordWave||0))save.recordWave=totalWave;
  save.recordStage=Math.max(save.recordStage||0,G.stage);
+ /* đồ đã bị nam châm hút đang bay về nhà chính (bay từ từ tới
+    8 giây) được cộng ngay khi trận kết thúc, không mất oan;
+    đồ còn nằm trên đất chưa nhặt thì vẫn mất như cũ */
+ for(const o of G.orbs||[]){
+  if(o.done||o.state!=="fly")continue;
+  o.done=true;
+  if(o.kind==="gold"){
+   if(G.economy)G.economy.goldCollected+=o.val;
+   G.goldRun=(G.goldRun||0)+o.val;
+  }else{
+   if(G.economy)G.economy.xpCollected+=o.val;
+   G.xp+=o.val;
+   while(G.xp>=G.xpNext){G.xp-=G.xpNext;G.level++;G.xpNext=xpNextFor(G.level)}
+  }
+ }
  let earned=0;
  if(!G.awarded){
   earned=awardRunGold(true);
@@ -9515,7 +9800,7 @@ SKILL_NODES.push({id:"evo_early",branch:"minions",color:"#ffd94d",kind:"evoEarly
 SKILL_LINKS.push(["respawn_fast","evo_early"]);
 SKILL_NODES.push({id:"magnet_pickup",branch:"towers",color:"#4dd8ff",stat:"magnet",per:1,important:true,
  name:"Nam Châm Hút Đồ",icon:"icons/p_magnet.svg",max:5,baseCost:260,costGrowth:1.50,
- lines:["Tự hút vàng và EXP trên đất"],x:520,y:330});
+ lines:["Tự hút vàng và EXP bay về nhà chính"],x:520,y:330});
 SKILL_LINKS.push(["towers_1","magnet_pickup"]);
 /* Rương May Mắn (0.1.15): đầu game rương đa phần Trắng, bậc cao
    hiếm; mỗi cấp nút này dịch tỉ lệ bậc thẻ/rương về phía bậc
@@ -9891,8 +10176,11 @@ function drawSkillTree(){
    }
    c.restore();
   }
-  /* nhãn cấp x/y; nút bí mật chưa lộ chỉ hiện ? */
-  const label=revealed?lv+"/"+n.max:"?";
+  /* nhãn cấp kiểu A lên B (0.1.31): chỉ hiện cấp hiện tại lên
+     cấp sau, không lộ tổng cấp tối đa kiểu 2/12; nút May Mắn
+     không hiện cấp, nút bí mật chưa lộ chỉ hiện ? */
+  const label=!revealed?"?":n.kind==="chestLuck"?"★":
+   lv>=n.max?String(lv):lv+"→"+(lv+1);
   c.font='800 '+Math.max(11,13*z)+'px "Be Vietnam Pro",sans-serif';
   const tw=c.measureText(label).width+12;
   c.fillStyle="#0a1512";c.strokeStyle=buyable?"#ffe27a":"#8a7434";c.lineWidth=1.4;
@@ -9973,6 +10261,17 @@ function treeNodeLines(n){
   return[(n.lines||[])[0]||"",
    "Hồi sinh Tướng: "+xy(cur,Math.max(5,20-3*(lv+1)))+" giây"];
  }
+ if(n.id==="magnet_pickup"){
+  /* nam châm tối đa 5 cấp: bán kính hút và thời gian đồ bay về
+     nhà chính (8 giây, mỗi cấp nhanh hơn 1,2 giây, tối đa
+     2 giây) đều hiện đúng X lên Y */
+  const def=statDef("magnet");
+  const curSec=fmtSecondsVN(magnetFlySeconds(lv));
+  const nextSec=fmtSecondsVN(magnetFlySeconds(Math.min(5,lv+1)));
+  return[(n.lines||[])[0]||def.name,
+   def.fmt(def.val(lv))+(maxed?"":" → "+def.fmt(def.val(lv+1))),
+   "Bay về nhà chính: "+curSec+(maxed?"":" → "+nextSec)+" giây"];
+ }
  if(n.stat){
   const def=statDef(n.stat);
   const eff=treeBonus(n.stat);
@@ -10001,7 +10300,8 @@ function treeTooltipHTML(n){
     currencyName(nodeCurrency(n))+'</div>');
  }
  return '<div class="tdname">'+n.name+'</div>'+
-  (n.center?"":'<div class="tdline">Lv '+lv+"/"+n.max+'</div>')+
+  (n.center?"":'<div class="tdline">Lv '+lv+
+   (lv>=n.max?"":" → "+(lv+1))+'</div>')+
   treeNodeLines(n).map(l=>'<div class="tdline">'+l+'</div>').join("")+
   (unlocked?"":'<div class="tdline tdlock">Chưa mở: nâng nút trước nó</div>')+
   (n.center?"":'<div class="tdline" style="margin-top:8px;font-weight:800;color:'+
@@ -10262,7 +10562,7 @@ function statRowHTML(def,lv,nextLv,btnLabel,btnSub,enabled,opts){
   '<span class="sicon" style="background:'+def.color+'">'+
   '<img src="'+assetURL("assets/icons/"+def.icon+".svg")+'" alt=""></span>'+
   '<span class="smain"><span class="sname">'+def.name+'</span>'+
-  '<span class="slv">Lv '+lv+'</span>'+
+  '<span class="slv">Lv '+lv+(count>0?" → "+nextLv:"")+'</span>'+
   subLines+'</span>'+
   '<span class="sval"><b>'+def.fmt(curVal)+'</b><small>hiện tại</small></span>'+
   '<span class="sarrow">→</span>'+
@@ -10362,7 +10662,7 @@ function renderWorkshop(){
    row.innerHTML='<img class="uwicon" alt="" src="'+assetURL("assets/icons/skill-"+sk.id+".svg")+'">'+
     '<span class="smain"><span class="sname">Phím '+sk.key+' · '+sk.name+'</span>'+
     '<span class="slv">'+sk.desc+'</span>'+
-    '<span class="slv">'+(unlocked?("Cấp "+lv):"Chưa mở ô")+'</span></span>'+
+    '<span class="slv">'+(unlocked?("Cấp "+lv+" → "+(lv+1)):"Chưa mở ô")+'</span></span>'+
     '<span class="sval"><b>'+fmtN(curDmg)+'</b><small>sát thương / nhịp</small></span>'+
     '<span class="sarrow">→</span>'+
     '<span class="sval next"><b>'+fmtN(nextDmg)+'</b><small>'+
@@ -10653,7 +10953,7 @@ function renderBook(tab){
   [["Kỷ lục",recTxt],["Số trận đã chơi",fmtN(save.runs||0)],
    ["Vàng",fmtN(save.coins||0)],["Ngọc",fmtN(save.gems||0)],
    ["Mảnh Vỡ Tinh Thể",fmtN(save.shards||0)],
-   ["May Mắn",chestLuckLevel()+"/10"]].forEach(([lab,val])=>{
+   ["May Mắn",chestLuckLevel()]].forEach(([lab,val])=>{
    const d=document.createElement("div");d.className="achstat";
    const sm=document.createElement("small");sm.textContent=lab;
    const b=document.createElement("b");b.textContent=val;
@@ -10931,6 +11231,8 @@ window.__game={
  get G(){return G},get save(){return save},PV,FX_POOLS,FX_POOL_USE,
  start:startRun,cast:castSkill,menu:toMenu,
  spawnMonster:spawnMonster,spawnBoss:spawnBoss,
+ bossEffWave:bossEffWave,bossPhaseScale:bossPhaseScale,
+ magnetLevel:magnetLevel,magnetFlySeconds:magnetFlySeconds,
  damageMonster:damageMonster,pauseGame:pauseGame,
  castleShieldStats:castleShieldStats,castleShieldMax:castleShieldMax,
  castleShieldUnlocked:castleShieldUnlocked,dpsRows:dpsRows,
