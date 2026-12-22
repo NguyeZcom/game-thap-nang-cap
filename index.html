@@ -65,6 +65,53 @@ h1,h2,h3,.baloo{font-family:"Baloo 2","Be Vietnam Pro",sans-serif}
 #bosswrap .bar.armorbar>i{background:linear-gradient(180deg,#bfe6ff,#4a90c2)}
 #bosslayers{font-size:13px;font-weight:800;color:#d8f2ff;text-shadow:0 2px 3px rgba(0,0,0,.8)}
 #bossname{font-family:"Baloo 2";font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.5);font-size:17px}
+/* ---------- GIỚI THIỆU BOSS (0.1.41, Ngài chốt) ----------
+   Boss xuất hiện thì DỪNG game, ảnh Boss chạy ra từ bên phải,
+   lộ đúng 3/4 thân (1/4 thân còn lại khuất ngoài mép phải),
+   chiều cao thân Boss bằng 1/2 chiều cao màn hình, kèm dòng
+   giới thiệu tên Boss; đúng 3 giây tự đóng và game chạy tiếp.
+   Sprite Boss trong trận là khung 320x320, thân thật nằm ở
+   x115-184, y48-198 (rộng 69, cao 150): khung cắt dưới đây
+   phóng thân thật lên đúng 50dvh, không phóng cả khung rỗng. */
+#bossIntro{position:fixed;inset:0;z-index:26;overflow:hidden;pointer-events:auto;
+ background:linear-gradient(90deg,rgba(10,6,18,.08) 0,rgba(10,6,18,.28) 52%,rgba(32,4,18,.72) 100%)}
+#bossIntro.hidden{display:none!important}
+#bossIntroArt{position:absolute;right:-5.75dvh;bottom:17dvh;
+ width:23dvh;height:50dvh;overflow:visible;pointer-events:none;
+ filter:drop-shadow(-18px 14px 18px rgba(0,0,0,.55))}
+#bossIntroArt:before{content:"";position:absolute;left:50%;top:52%;
+ width:34dvh;height:34dvh;transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(circle,rgba(255,64,64,.42) 0,rgba(139,47,201,.24) 42%,transparent 70%)}
+#bossIntroImg{position:absolute;left:-38.333dvh;top:-16dvh;
+ width:1280dvh;height:106.667dvh;max-width:none;image-rendering:pixelated}
+#bossIntroText{position:absolute;right:calc(17.25dvh + 22px);top:35dvh;
+ max-width:calc(100vw - 17.25dvh - 44px);text-align:right;color:#fff;pointer-events:none}
+#bossIntroStage{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;
+ font-size:clamp(15px,2.4vw,24px);font-weight:800;letter-spacing:.14em;color:#ffb3a7;
+ text-shadow:0 2px 0 #000,0 0 18px rgba(255,64,64,.8)}
+#bossIntroName{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;
+ font-size:clamp(42px,8vw,96px);line-height:.98;font-weight:800;color:#ffd94d;
+ text-shadow:0 4px 0 #6b1400,0 0 30px rgba(255,90,40,.75);white-space:nowrap}
+#bossIntroLine{margin-top:8px;font-size:clamp(14px,2vw,21px);font-weight:700;
+ color:#ffe9e4;text-shadow:0 2px 3px #000}
+#bossIntro.show #bossIntroArt{animation:bossIntroArt 3s cubic-bezier(.16,.84,.24,1) both}
+#bossIntro.show #bossIntroText{animation:bossIntroText 3s cubic-bezier(.16,.84,.24,1) both}
+@keyframes bossIntroArt{
+ 0%{transform:translateX(135%);opacity:0}
+ 18%,82%{transform:translateX(0);opacity:1}
+ 100%{transform:translateX(24%);opacity:0}}
+@keyframes bossIntroText{
+ 0%{transform:translateX(72px);opacity:0}
+ 22%,82%{transform:translateX(0);opacity:1}
+ 100%{transform:translateX(28px);opacity:0}}
+@media (max-width:760px){
+ #bossIntroArt{bottom:20dvh}
+ #bossIntroText{top:31dvh;right:calc(17.25dvh + 12px);
+  max-width:calc(100vw - 17.25dvh - 24px)}
+ #bossIntroName{font-size:clamp(34px,11vw,54px)}
+ #bossIntroLine{font-size:14px;line-height:1.35}}
+@media (prefers-reduced-motion:reduce){
+ #bossIntro.show #bossIntroArt,#bossIntro.show #bossIntroText{animation:none}}
 #hudbtns{position:absolute;left:12px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;gap:8px;pointer-events:auto;z-index:6}
 .iconbtn{min-width:46px;height:46px;padding:0 14px;border-radius:50%;border:2px solid rgba(245,185,33,.65);background:rgba(16,24,38,.90);color:#fff;font-size:16px;font-weight:800}
 .iconbtn:active{transform:translateY(2px)}
@@ -1024,6 +1071,60 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  .bookgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}
 }
 body.evo-gallery>*:not(#game){display:none!important}
+
+/* ---------- HUD MOBILE 0.1.39 (Ngài chốt) ----------
+   Dòng 1: máu / cấp / màn-wave. Dòng 2: cụm thông số trận
+   đúng MỘT dòng bên trái, DPS thu gọn một dòng ở phía phải
+   dòng 2 (ngay trái nút tạm dừng), không còn bảng DPS chiếm
+   dòng 3 bên trái che bản đồ. Bấm + mới mở chi tiết DPS
+   xuống dưới dòng 2. HUD dọc chỉ hiện đủ một dòng thông số
+   thiết yếu: thời gian / vàng / Tướng / trụ phụ; quái đã hạ
+   và May Mắn ẩn ở HUD dọc (May Mắn vẫn hiện trên màn chọn
+   rương) để số lớn cuối trận vẫn vừa một dòng, không tràn
+   sang DPS. */
+@media (max-width:760px){
+ #runStats{max-width:calc(100vw - 178px);flex-wrap:nowrap;
+  overflow:hidden;white-space:nowrap}
+ #runStats .statseg{height:28px;padding:2px 5px;font-size:11.5px;gap:3px}
+ #runStats .statseg svg{width:12px;height:12px}
+ #runStats .statseg:nth-child(3),
+ #runStats .statseg:nth-child(6){display:none}
+ #hudbtns{top:46px;right:6px}
+ #hudbtns .iconbtn{min-width:44px;width:44px;height:44px;padding:0}
+ #dpsBox.collapsed{top:49px;right:56px;left:auto;width:auto;
+  max-width:calc(100vw - 240px);min-height:38px;padding:3px 5px 3px 10px;
+  border-radius:999px;display:flex;align-items:center}
+ #dpsBox.collapsed #dpsHead{gap:5px;flex-wrap:nowrap;white-space:nowrap}
+ #dpsBox.collapsed #dpsHead b{flex:none;font-size:14px}
+ #dpsBox.collapsed #dpsTotal{font-size:12.5px;white-space:nowrap}
+ #dpsBox.collapsed #dpsToggle{min-height:30px;min-width:32px;
+  padding:2px 8px;border-radius:999px}
+ #dpsBox:not(.collapsed){top:92px;right:8px;left:auto;
+  width:min(320px,calc(100vw - 16px));padding:8px 10px}
+}
+@media (max-width:380px){
+ #runStats{max-width:calc(100vw - 164px)}
+ #runStats .statseg{padding:2px 4px;font-size:11.5px;gap:2px}
+ #runStats .statseg svg{width:11px;height:11px}
+ #dpsBox.collapsed{right:52px;max-width:calc(100vw - 220px);
+  padding-left:8px}
+ #dpsBox.collapsed #dpsHead b{font-size:13px}
+ #dpsBox.collapsed #dpsTotal{font-size:11.5px}
+ #dpsBox.collapsed #dpsToggle{min-width:28px;padding:2px 6px}
+ #hudbtns .iconbtn{min-width:40px;width:40px}
+}
+@media (max-height:500px) and (orientation:landscape){
+ #dpsBox.collapsed{top:52px;right:58px;left:auto;width:auto;
+  min-height:38px;padding:3px 5px 3px 10px;border-radius:999px;
+  display:flex;align-items:center}
+ #dpsBox.collapsed #dpsHead{gap:5px;flex-wrap:nowrap;white-space:nowrap}
+ #dpsBox.collapsed #dpsHead b{flex:none;font-size:14px}
+ #dpsBox.collapsed #dpsTotal{font-size:12.5px;white-space:nowrap}
+ #dpsBox.collapsed #dpsToggle{min-height:30px;min-width:32px;
+  padding:2px 8px;border-radius:999px}
+ #dpsBox:not(.collapsed){top:96px;right:8px;left:auto;
+  width:min(320px,calc(100vw - 16px));padding:8px 10px}
+}
 </style>
 </head>
 <body>
@@ -1449,6 +1550,16 @@ body.evo-gallery>*:not(#game){display:none!important}
   </div>
 </div>
 
+<!-- GIỚI THIỆU BOSS: dừng game 3 giây, Boss chạy ra bên phải lộ 3/4 thân -->
+<div id="bossIntro" class="hidden" role="status" aria-live="polite" aria-label="Boss xuất hiện">
+  <div id="bossIntroText">
+    <div id="bossIntroStage">BOSS MÀN 1</div>
+    <div id="bossIntroName">QUỶ VƯƠNG</div>
+    <div id="bossIntroLine">Khóa trụ 10 giây · Dậm AOE · Biến hình 4 pha</div>
+  </div>
+  <div id="bossIntroArt" aria-hidden="true"><img id="bossIntroImg" alt=""></div>
+</div>
+
 <!-- MENU CHÍNH -->
 <div id="menu" class="overlay">
   <div class="panel" id="menupanel">
@@ -1456,7 +1567,7 @@ body.evo-gallery>*:not(#game){display:none!important}
     <div class="menustats">
       <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M17.35 11L17.35 57" fill="none" stroke="#6f4525" stroke-width="4.4"/><circle cx="17.35" cy="11" r="3.22" fill="#f5b921" /><path d="M17.35 13.760000000000002 L49.55 19.740000000000002 L40.35 26.64 L49.55 32.85 L17.35 38.14Z" fill="#f5b921" /></g></svg></span><span class="lab">Kỷ lục</span><span id="menuRecord">Wave 0</span></div>
       <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="32" r="22" fill="#f5b921" /><circle cx="32" cy="32" r="14.96" fill="#ffd94d" /><polygon points="32.0,22.8 34.4,28.6 40.8,29.1 36.0,33.3 37.4,39.5 32.0,36.2 26.6,39.5 28.0,33.3 23.2,29.1 29.6,28.6" fill="#d98e04" /></g></svg></span><span class="lab">Vàng</span><span id="menuCoins">0</span></div>
-      <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="14.399999999999999,24.1 24.3,12 39.7,12 49.6,24.1 32,56" fill="#2ec4b6" /><polygon points="14.399999999999999,24.1 49.6,24.1 32,56" fill="#ffffff" opacity=".25" stroke="none"/><path d="M24.3 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M39.7 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><span class="lab">Ngọc</span><span id="menuGems">0</span></div>
+      <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="14.399999999999999,24.1 24.3,12 39.7,12 49.6,24.1 32,56" fill="#2ec4b6" /><polygon points="14.399999999999999,24.1 49.6,24.1 32,56" fill="#ffffff" opacity=".25" stroke="none"/><path d="M24.3 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M39.7 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><span class="lab">Linh Thạch</span><span id="menuGems">0</span></div>
       <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="32,12 44.1,28.5 39.7,56 25.4,50.5 18.8,27.4" fill="#ef5d5d" /><polygon points="32,12 44.1,28.5 32,38.4" fill="#ffffff" opacity=".35" stroke="none"/><path d="M32 12L32 38.4" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><span class="lab">Mảnh Vỡ Tinh Thể</span><span id="menuShards">0</span></div>
       <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M32 39.5 Q34.2 49.4 28.7 56" fill="none" stroke="#3d8b4f" stroke-width="3.6"/><circle cx="32" cy="23.44" r="9.24" fill="#58b368" /><circle cx="21.44" cy="35.1" r="9.24" fill="#58b368" /><circle cx="42.56" cy="35.1" r="9.24" fill="#58b368" /><circle cx="32" cy="31.36" r="3.52" fill="#b9e7a8" stroke="none"/></g></svg></span><span class="lab">May Mắn</span><span id="menuLuck">0</span></div>
       </div>
@@ -1466,7 +1577,7 @@ body.evo-gallery>*:not(#game){display:none!important}
     <button class="mbtn" id="btnSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span>Cài Đặt</span></button>
     <button class="mbtn" id="btnCredits"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="12" width="32" height="40" rx="4" fill="#f6ecd7" /><circle cx="16" cy="14" r="5" fill="#9c6a3c" /><circle cx="48" cy="14" r="5" fill="#9c6a3c" /><circle cx="16" cy="50" r="5" fill="#9c6a3c" /><circle cx="48" cy="50" r="5" fill="#9c6a3c" /><path d="M23 24L41 24" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 32L41 32" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 40L35 40" fill="none" stroke="#b09a72" stroke-width="3"/></g></svg></span><span>Credits</span></button>
     <button class="mbtn danger" id="btnExit"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span>Bạn Sợ À?</span></button>
-    <div class="versionline"><span class="version-badge" id="menuVersion">Phiên bản 0.1.38</span></div>
+    <div class="versionline"><span class="version-badge" id="menuVersion">Phiên bản 0.1.41</span></div>
   </div>
 </div>
 
@@ -1476,7 +1587,7 @@ body.evo-gallery>*:not(#game){display:none!important}
     <div class="uphead">
       <div class="currencies">
         <div class="cur gold"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="32" r="22" fill="#f5b921" /><circle cx="32" cy="32" r="14.96" fill="#ffd94d" /><polygon points="32.0,22.8 34.4,28.6 40.8,29.1 36.0,33.3 37.4,39.5 32.0,36.2 26.6,39.5 28.0,33.3 23.2,29.1 29.6,28.6" fill="#d98e04" /></g></svg></span><small>VÀNG</small><b id="curCoins">0</b></div>
-        <div class="cur gem"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="14.399999999999999,24.1 24.3,12 39.7,12 49.6,24.1 32,56" fill="#2ec4b6" /><polygon points="14.399999999999999,24.1 49.6,24.1 32,56" fill="#ffffff" opacity=".25" stroke="none"/><path d="M24.3 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M39.7 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><small>NGỌC</small><b id="curGems">0</b></div>
+        <div class="cur gem"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="14.399999999999999,24.1 24.3,12 39.7,12 49.6,24.1 32,56" fill="#2ec4b6" /><polygon points="14.399999999999999,24.1 49.6,24.1 32,56" fill="#ffffff" opacity=".25" stroke="none"/><path d="M24.3 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M39.7 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><small>LINH THẠCH</small><b id="curGems">0</b></div>
         <div class="cur shard"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="32,12 44.1,28.5 39.7,56 25.4,50.5 18.8,27.4" fill="#ef5d5d" /><polygon points="32,12 44.1,28.5 32,38.4" fill="#ffffff" opacity=".35" stroke="none"/><path d="M32 12L32 38.4" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><small>MẢNH VỠ TINH THỂ</small><b id="curShards">0</b></div>
       </div>
       <h2 id="upTitle"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="23.0" y="20" width="30" height="38" rx="3" fill="#c9d2dc" /><rect x="23.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="35.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="47.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="23.0" y="20" width="30" height="7" rx="2" fill="#93a3b5" /><path d="M26.0 31.32L50.0 31.32" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M26.0 42.36L50.0 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M31.4 31.32L31.4 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.6 42.36L44.6 52.48" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="33.5" y="21.200000000000003" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M31 58 L31 43 A7 7 0 0 1 45 43 L45 58Z" fill="#6f4525" /><circle cx="41.4" cy="51" r="1.6" fill="#f5b921" stroke="none"/><path d="M38 13L38 2" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M38 2 L51 5.5 L38 9Z" fill="#e05252" /><polygon points="4,32 20,32 20,24 32,38 20,52 20,44 4,44" fill="#f5b921" /></g></svg></span>Chơi Thua Vào Đây</h2>
@@ -1542,7 +1653,7 @@ body.evo-gallery>*:not(#game){display:none!important}
   <div class="toggle hidden" id="mobileViewRow"><span>Tầm nhìn</span><div class="viewseg" role="group" aria-label="Tầm nhìn"><button data-mobile-view="near" aria-pressed="false">Gần</button><button data-mobile-view="balanced" aria-pressed="true">Cân bằng</button><button data-mobile-view="far" aria-pressed="false">Xa</button></div></div>
   <div class="toggle"><span>Báo cáo trận đấu</span><button id="btnSettingsLogJson">Xuất (.json)</button></div>
   <div class="toggle"><span>Reset lần chơi</span><button id="btnResetRun" class="dangerbtn">Reset…</button></div>
-  <div class="toggle"><span>Phiên bản game</span><span class="version-badge" id="settingsVersion">0.1.38</span></div>
+  <div class="toggle"><span>Phiên bản game</span><span class="version-badge" id="settingsVersion">0.1.41</span></div>
   <div class="rowbtns"><button class="mbtn primary" data-close="settings">Xong</button></div>
 </div></div>
 
@@ -1551,7 +1662,7 @@ body.evo-gallery>*:not(#game){display:none!important}
   <h2>Reset lần chơi?</h2>
   <p>Toàn bộ tiến trình sẽ bị xóa và chơi lại từ đầu:</p>
   <ul class="resetlist">
-    <li>Vàng, ngọc và Mảnh Vỡ Tinh Thể về 0</li>
+    <li>Vàng, Linh Thạch và Mảnh Vỡ Tinh Thể về 0</li>
     <li>Nâng cấp Xưởng, Chơi Thua Vào Đây, Nghiên Cứu và Thần Thông về ban đầu</li>
     <li>Kỷ lục, số trận và lịch sử trận đấu bị xóa</li>
     <li>Trận đang chơi (nếu có) bị hủy, không nhận thưởng</li>
@@ -1678,10 +1789,10 @@ body.evo-gallery>*:not(#game){display:none!important}
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
-/* Phiên bản game: đánh số từ 0.1.0, bản hiện tại 0.1.38.
-   Bản sau tăng dần 0.1.39, 0.1.40... chỉ sửa đúng hằng số này,
+/* Phiên bản game: đánh số từ 0.1.0, bản hiện tại 0.1.41.
+   Bản sau tăng dần 0.1.42, 0.1.43... chỉ sửa đúng hằng số này,
    menu chính và Cài đặt tự hiện theo. */
-const GAME_VERSION="0.1.38";
+const GAME_VERSION="0.1.41";
 /* Phân giải đường dẫn ảnh (0.1.20): MỌI ảnh trong game đi qua
    assetURL. Bản Muse có thư mục assets/ nên trả nguyên đường dẫn.
    Bản xuất một file (GitHub Pages) không có thư mục assets/, trình
@@ -1755,19 +1866,19 @@ function mouseDamageAtLevel(lv){
 }
 
 /* ---------------- SAVE (có phiên bản) ----------------
-   0.1.6: KHÔI PHỤC Ngọc và Đá Sức Mạnh (đổi tên thành Mảnh Vỡ
+   0.1.6: KHÔI PHỤC Linh Thạch (trước 0.1.40 gọi là Ngọc) và Đá Sức Mạnh (đổi tên thành Mảnh Vỡ
    Tinh Thể) — hai tài nguyên NGOÀI trận. Trong trận chỉ có vàng
    (nâng cấp ngoài trận) và EXP (mở rương), tiền mặt bỏ vĩnh viễn.
    - Save trước 0.1.5 còn trường gems/stones: khôi phục nguyên
      số, stones đổi tên thành shards, không quy đổi, không mất.
-   - Save 0.1.5 (version 4) đã quy đổi ngọc/đá sang vàng và xóa
+   - Save 0.1.5 (version 4) đã quy đổi Linh Thạch/đá sang vàng và xóa
      hai trường: giữ nguyên số vàng đã quy đổi (giá trị không mất,
-     không nhân đôi bằng cách cấp lại ngọc/đá), gems/shards bắt
+     không nhân đôi bằng cách cấp lại Linh Thạch/đá), gems/shards bắt
      đầu từ 0 và kiếm lại theo luật mới. Mọi nâng cấp đã mua bằng
      vàng ở 0.1.5 giữ nguyên. */
 const CURRENCIES={
  coins:{name:"vàng",label:"VÀNG"},
- gems:{name:"ngọc",label:"NGỌC"},
+ gems:{name:"Linh Thạch",label:"LINH THẠCH"},
  shards:{name:"Mảnh Vỡ Tinh Thể",label:"MẢNH VỠ TINH THỂ"},
 };
 const currencyName=c=>(CURRENCIES[c]||CURRENCIES.coins).name;
@@ -1794,7 +1905,7 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
     Object.keys(save.tree).forEach(()=>refund+=200);
     save.coins=(save.coins||0)+refund;save.meta={};save.tree={};
    }
-   /* khôi phục ngọc + đá cũ (đổi tên Mảnh Vỡ Tinh Thể) nếu save
+   /* khôi phục Linh Thạch + đá cũ (đổi tên Mảnh Vỡ Tinh Thể) nếu save
       còn hai trường này; save 0.1.5 không còn thì bắt đầu từ 0,
       vàng đã quy đổi ở 0.1.5 giữ nguyên, không cấp lại hai lần */
    if(s.gems!=null)save.gems=Math.max(0,Math.ceil(Number(s.gems)||0));
@@ -1849,7 +1960,7 @@ function graphicsLevel(){return GRAPHICS_LEVELS[graphicsKey()]}
 /* ---------------- HỆ NÂNG CẤP NGOÀI TRẬN ----------------
    Trong trận chỉ có VÀNG (quái rơi, nhặt, cuối trận vào kho nâng
    cấp ngoài trận) và EXP (lên cấp mở rương chọn thẻ); tiền mặt
-   bỏ vĩnh viễn. Ngoài trận có thêm NGỌC (Nghiên Cứu mở hệ) và MẢNH VỠ TINH THỂ cực hiếm (mở slot trụ, Vũ Khí Tối
+   bỏ vĩnh viễn. Ngoài trận có thêm LINH THẠCH (Nghiên Cứu mở hệ) và MẢNH VỠ TINH THỂ cực hiếm (mở slot trụ, Vũ Khí Tối
    Thượng), chỉ nhận khi xong một màn chơi. */
 /* Số lớn rút gọn bằng hậu tố nguyên làm tròn lên, không bao giờ có
    phần thập phân: 12.345 -> 13K, 1.234.567 -> 2M. */
@@ -1894,7 +2005,7 @@ const STAT_TABS=[
    - Nghiên Cứu: chỉ mở hệ (tăng tốc x2), không cộng chỉ
      số nữa.
    - Thẻ Bài sưu tập: trùng toàn bộ chỉ số với Xưởng/Viện Nghiên
-     Cứu nên đã gộp bỏ, hoàn ngọc theo số thẻ đã mua.
+     Cứu nên đã gộp bỏ, hoàn Linh Thạch theo số thẻ đã mua.
    Thẻ roguelite trong trận là phần thưởng tạm thời trong một
    trận, không phải nguồn nâng cấp vĩnh viễn, vẫn giữ nguyên.
    sat = trần cấp hiệu lực của nguồn duy nhất đó. */
@@ -1919,9 +2030,9 @@ const STATS=[
   val:lv=>Math.ceil(lv*4/5),fmt:v=>fmtN(v)+" /giây"},
  {id:"armor",source:"workshop",tab:"defense",icon:"p_shield",color:"#9adcff",name:"Giáp Lâu Đài",max:40,sat:40,cost:34,growth:1.15,
   val:lv=>Math.min(60,Math.ceil(lv*3/2)),fmt:v=>"giảm "+fmtN(v)+"%"},
- {id:"goldReward",source:"workshop",tab:"utility",icon:"p_gold",color:"#ffc93c",name:"Vàng Quái Rơi",max:60,sat:60,cost:28,growth:1.14,gemAfter5:true,gemBase:12,
+ {id:"goldReward",source:"workshop",tab:"utility",icon:"p_gold",color:"#ffc93c",name:"Vàng Quái Rơi",max:60,sat:60,cost:28,growth:1.14,gemAfter5:true,gemBase:12,costMul:10,
   val:pctLinear(100,10),fmt:fmtPctTotal},
- {id:"xp",source:"workshop",tab:"utility",icon:"p_xp",color:"#57e389",name:"EXP Nhận Được",max:60,sat:60,cost:26,growth:1.14,gemAfter5:true,gemBase:12,
+ {id:"xp",source:"workshop",tab:"utility",icon:"p_xp",color:"#57e389",name:"EXP Nhận Được",max:60,sat:60,cost:26,growth:1.14,gemAfter5:true,gemBase:12,costMul:10,
   val:pctLinear(100,8),fmt:fmtPctTotal},
  /* --- Chơi Thua Vào Đây: nguồn duy nhất (không bán ở Xưởng) --- */
  {id:"chain",source:"tree",tab:"attack",icon:"p_chain",color:"#c77dff",name:"Sét Giật Chuỗi",max:25,sat:25,
@@ -1990,7 +2101,7 @@ const wsLv=id=>(save.workshop&&save.workshop[id])||0;
    Càng lũy tiến càng tốn: ngoài hệ số growth còn nhân thêm
    (1 + cấp*4%) nên giá cấp cao leo dốc dần, không phẳng.
    Vàng/EXP/chuột (gemAfter5): 5 cấp đầu trả VÀNG, từ cấp 6
-   trở đi trả NGỌC leo dốc lũy tiến, chặn lạm phát cày vàng. */
+   trở đi trả LINH THẠCH leo dốc lũy tiến, chặn lạm phát cày vàng. */
 function levelCost(def,fromLv){
  return Math.ceil(def.cost*Math.pow(def.growth,fromLv)*(1+fromLv*0.04));
 }
@@ -1999,11 +2110,16 @@ function statCurrency(def,fromLv){
  return def.gemAfter5&&fromLv>=GEM_AFTER_LV?"gems":"coins";
 }
 function statLevelCost(def,fromLv){
+ /* Giá Vàng Quái Rơi + EXP Nhận Được nhân 10 TOÀN BỘ
+    (0.1.41, Ngài chốt): nhân sau khi làm tròn lên nên mọi
+    cấp đều đúng gấp 10 giá cũ — vàng cấp 1-5 và Linh Thạch
+    từ cấp 6 trở đi, không lệch vài đơn vị vì làm tròn. */
+ const mul=def.costMul||1;
  if(statCurrency(def,fromLv)==="gems"){
   const k=fromLv-GEM_AFTER_LV;
-  return Math.ceil((def.gemBase||12)*Math.pow(1.15,k)*(1+k*0.10));
+  return Math.ceil((def.gemBase||12)*Math.pow(1.15,k)*(1+k*0.10))*mul;
  }
- return levelCost(def,fromLv);
+ return levelCost(def,fromLv)*mul;
 }
 
 </script>
@@ -2018,7 +2134,7 @@ function statLevelCost(def,fromLv){
    0.1.9 gộp nguồn trùng lặp: nghiên cứu cộng vàng/EXP đã bỏ
    (vàng/EXP chỉ nâng ở Xưởng), Thẻ Bài sưu tập trùng toàn bộ
    chỉ số với Xưởng/Chơi Thua Vào Đây nên đã gộp bỏ. Save cũ được
-   hoàn đúng tiền đã trả: thẻ hoàn 20 ngọc/thẻ, nghiên cứu đã
+   hoàn đúng tiền đã trả: thẻ hoàn 20 Linh Thạch/thẻ, nghiên cứu đã
    bỏ hoàn đúng giá gốc. */
 const LABS=[
  {id:"lab_speed",name:"Tăng Tốc Game x2",lines:["Nút tăng tốc trong trận","chơi nhanh gấp đôi"],cost:60,currency:"gems",time:45},
@@ -3896,7 +4012,7 @@ const POWER_CARDS=[
  {id:"p_moat_lightning",name:"Bẫy Sét",desc:"Bẫy Hiếm một đoạn cung giữa hai đường, chừa trống ở mép đường: sét giật chuỗi, choáng và đốt điện 5 giây",icon:"lightning/chain-lightning",key:"trap",val:"lightning",rarity:"rare"},
  {id:"p_moat_light",name:"Bẫy Ánh Sáng",desc:"Bẫy Hiếm một đoạn cung giữa hai đường, chừa trống ở mép đường: xóa buff, thiêu sáng 6 giây",icon:"holy/divine-beam",key:"trap",val:"light",rarity:"rare"},
  {id:"p_nova",name:"Sóng Xung Kích",desc:"Mỗi 8 giây tháp phát sóng đẩy lùi quái quanh tháp",icon:"impacts/shockwave-ring",key:"nova",val:1,rarity:"epic"},
- {id:"p_magnet",name:"Nam Châm Hút Đồ",desc:"Nam châm bị động kéo toàn bộ vàng và EXP về nhà chính, món xa nhất cấp 1 mất 8 giây, cấp 5 còn 4 giây, món gần về nhanh hơn; +8 điểm phần trăm EXP",icon:"arcane/gravity-well",key:"magnet",val:130,rarity:"rare"},
+ {id:"p_magnet",name:"Nam Châm Hút Đồ",desc:"Thẻ Hiếm: nam châm bị động kéo toàn bộ vàng và EXP về nhà chính, món xa nhất cấp 1 mất 8 giây, cấp 5 còn 4 giây, món gần về nhanh hơn; +8 điểm phần trăm EXP. Mỗi trận thẻ này xuất hiện tối đa 5 trừ số cấp Nam Châm đã nâng ở cây kỹ năng",icon:"arcane/gravity-well",key:"magnet",val:130,rarity:"rare"},
  {id:"p_fortify",name:"Gia Cố Tất Cả Trụ Phụ",desc:"Tất cả trụ phụ cứng cáp hơn +30 điểm phần trăm máu, cầm cự lâu trước quái",icon:"holy/aegis-ward",key:"subTowerHp",val:30},
  {id:"p_repair",name:"Sửa Chữa Khẩn Cấp",desc:"Sửa mọi tháp phụ 130% máu và hồi đầy máu tướng",icon:"crafting/forge-sparks",key:"repair",val:130},
  {id:"p_minionhp",name:"Tướng Cứng Cáp",desc:"Tướng máu dày hơn +30 điểm phần trăm, chắn đường lâu hơn",icon:"status/power-up-aura",key:"minionHpCard",val:30},
@@ -4100,7 +4216,7 @@ function newRun(stage){
   hp:300,maxHp:300,shield:0,shieldBonusMax:0,shieldRegenDelay:0,armor:0,regen:0,
   level:1,xp:0,xpNext:xpNextFor(1),pendingPicks:1,rewardPicks:0,pickContext:"start",picksDone:0,pausedFlag:false,
   goldRun:0,goldBonus:0,kills:0,coinsEarned:0,gemsEarned:0,shardsEarned:0,bossKills:0,
-  castleBowLevel:1,castleBowTimer:0.6,brokenTowers:[],logged:false,
+  castleBowLevel:1,castleBowTimer:0.6,brokenTowers:[],restorePending:false,restoreOfferChest:null,logged:false,
   cardMul:{mouseDmgPicks:0,mouseSpeedPicks:0,mouseRadius:0,crit:0,
    skillDmgPicks:0,cdrPicks:0,towerDmgPicks:0,minionDmgPicks:0,
    minionHpPicks:0,minionHpBonusPicks:0,castleHpFlat:0,castleHpTowerPercent:0,regen:0,
@@ -4114,7 +4230,7 @@ function newRun(stage){
   minionDmgPercent:100,towerHpPercent:100,minionHpPercent:100,
   respawnCut:0,placing:null,subTowerHpPicks:0,regenAcc:0,castleDmgAcc:0,
   xpPercent:100,goldPercent:100,armorPercent:0,
-  magnet:0,magnetLevel:0,magnetFlySec:0,magnetSpeed:0,magnetRadius:0,cardMagnetRadius:0,nova:0,novaTimer:8,rewardChest:null,rewardQueue:[],openChest:null,chestTimer:25,chestOpening:false,
+  magnet:0,magnetLevel:0,magnetFlySec:0,magnetSpeed:0,magnetRadius:0,cardMagnetRadius:0,magnetCardOffers:0,nova:0,novaTimer:8,rewardChest:null,rewardQueue:[],openChest:null,chestTimer:25,chestOpening:false,
   mapChest:null,mapChestTimer:rand(18,24),mapChestsOpened:0,mapChestsMissed:0,
   /* bẫy 4 đoạn cung giữa hai đường: mỗi ô null hoặc {type,level};
      đầu trận không có bẫy nào, chỉ đặt khi chọn thẻ bẫy */
@@ -4823,7 +4939,7 @@ function logReportData(){
    ["Rương bản đồ mở / bỏ lỡ",fmtN(G?G.mapChestsOpened||0:0)+" / "+fmtN(G?G.mapChestsMissed||0:0)],
    ["Thưởng cuối trận","+"+fmtN(o.coinsEarned)+" vàng (gồm "+fmtN(o.goldRun)+
     " vàng nhặt + "+fmtN(o.goldBonus)+" thưởng wave/boss)"],
-   ["Ngọc nhận","+"+fmtN(G?G.gemsEarned||0:0)+" ngọc"],
+   ["Linh Thạch nhận","+"+fmtN(G?G.gemsEarned||0:0)+" Linh Thạch"],
    ["Mảnh Vỡ Tinh Thể nhận",G&&G.shardsEarned
     ?"+"+fmtN(G.shardsEarned)+" mảnh (xong màn "+o.stage+")"
     :"0 (chỉ nhận khi xong một màn chơi)"],
@@ -4875,7 +4991,7 @@ function renderBalanceReport(){
    ["assets/icons/p_gold.svg","Vàng nhận","+"+fmtBig(o.coinsEarned),
     "nhặt "+fmtBig(o.economy.goldCollected||0)+
     " + thưởng "+fmtBig(o.goldBonus||0)],
-   ["assets/icons/p_gem.svg","Ngọc nhận",
+   ["assets/icons/p_gem.svg","Linh Thạch nhận",
     "+"+fmtBig(G.gemsEarned||0),"tổng "+fmtBig(save.gems||0)],
    ["assets/icons/p_shard.svg","Mảnh Vỡ Tinh Thể",
     "+"+fmtBig(G.shardsEarned||0),"tổng "+fmtBig(save.shards||0)],
@@ -5175,7 +5291,7 @@ function buildBalanceReportJson(source){
   language:"vi",
   units:{time:"seconds from run start unless the field name says At",
    timestamps:"ISO 8601 UTC",damage:"damage points",
-   percent:"0-100",gold:"vàng",gems:"ngọc",
+   percent:"0-100",gold:"vàng",gems:"Linh Thạch",
    crystalShards:"Mảnh Vỡ Tinh Thể"},
   glossary:{
    resultCodes:{victory:"thắng boss",defeat:"tháp sụp đổ",
@@ -5482,6 +5598,74 @@ function bossDmgForPhase(baseDmg,phase){
  return percentOfInt(Math.ceil(baseDmg||0),100+25*(ph-1));
 }
 function bossTrapDmg(m){return bossDmgForPhase(m.trapBaseDmg||10,m.phase||1)}
+/* BOSS MÀN 1 PHÁ TRỤ (0.1.41, Ngài chốt): Boss màn 1 phải đủ
+   sức phá 2 trụ Lv10 bậc Hiếm — người chơi chỉ nâng 2 trụ thì
+   5 ăn 5 thua. Riêng sát thương Boss đánh vào TRỤ PHỤ ở màn 1
+   tăng khoảng 50%: đòn đập % máu trụ 4/5/6/7 -> 6/8/9/11,
+   đạn chính % máu trụ 3/4/5/6 -> 5/6/8/9, đạn phụ
+   2/3/3/4 -> 3/5/5/6, dậm AOE 7/8/9/10 -> 11/12/14/15,
+   đòn cơ bản vào trụ x1,5. Không tăng sát thương vào Tướng
+   hay nhà chính, không đổi Boss các màn sau. */
+function bossTowerBasicMul(){return G&&G.stage===1?1.5:1}
+function bossTowerMeleePct(m){
+ const p=clamp(Math.floor((m&&m.phase)||1),1,4);
+ return (G&&G.stage===1?[6,8,9,11]:[4,5,6,7])[p-1];
+}
+function bossTowerShotPct(m,side){
+ const p=clamp(Math.floor((m&&m.phase)||1),1,4);
+ if(G&&G.stage===1)return (side?[3,5,5,6]:[5,6,8,9])[p-1];
+ return side?(p>=3?p:2):2+p;
+}
+function bossTowerStompPct(m){
+ const p=clamp(Math.floor((m&&m.phase)||1),1,4);
+ return (G&&G.stage===1?[11,12,14,15]:[7,8,9,10])[p-1];
+}
+/* GIỚI THIỆU BOSS 3 GIÂY (0.1.41): Boss vừa xuất hiện thì
+   dừng game (state bossIntro, vòng lặp không cập nhật trận),
+   ảnh Boss chạy ra bên phải lộ 3/4 thân, cao 1/2 màn hình,
+   kèm tên Boss; đúng 3 giây tự đóng và game chạy tiếp.
+   Timer gắn với đúng trận + đúng Boss đó: thoát về menu hay
+   bắt đầu trận mới trong 3 giây thì timer cũ không kéo trận
+   mới chạy. */
+let bossIntroTimer=null;
+function hideBossIntro(){
+ const o=$("bossIntro");
+ if(o){o.classList.add("hidden");o.classList.remove("show")}
+}
+function cancelBossIntro(){
+ if(bossIntroTimer){clearTimeout(bossIntroTimer);bossIntroTimer=null}
+ hideBossIntro();
+}
+function startBossIntro(def){
+ const overlay=$("bossIntro");
+ if(!overlay||!G||G.over)return false;
+ const img=$("bossIntroImg");
+ if(img)img.src=assetURL("assets/ts/boss-idle.png");
+ const stageEl=$("bossIntroStage"),nameEl=$("bossIntroName");
+ if(stageEl)stageEl.textContent="BOSS MÀN "+G.stage;
+ if(nameEl)nameEl.textContent=def.name;
+ G.state="bossIntro";
+ if(typeof syncPlacingCursor==="function")syncPlacingCursor();
+ if(typeof updateRewardBtn==="function")updateRewardBtn();
+ overlay.classList.remove("hidden","show");
+ void overlay.offsetWidth; /* chạy lại hoạt ảnh từ đầu */
+ overlay.classList.add("show");
+ if(bossIntroTimer)clearTimeout(bossIntroTimer);
+ const run=G,boss=G.boss;
+ bossIntroTimer=setTimeout(()=>{
+  bossIntroTimer=null;hideBossIntro();
+  if(G!==run||!G||G.boss!==boss||G.over)return;
+  if(G.state!=="bossIntro")return;
+  G.state="playing";
+  if(typeof syncPlacingCursor==="function")syncPlacingCursor();
+  if(typeof updateRewardBtn==="function")updateRewardBtn();
+  if(typeof updateHud==="function")updateHud();
+  if(typeof maybeAutoOpenChest==="function")maybeAutoOpenChest();
+ },3000);
+ logEvent("boss_intro",{detail:"giới thiệu "+def.name+
+  " màn "+G.stage+": dừng game 3 giây, Boss lộ 3/4 thân bên phải"});
+ return true;
+}
 function spawnBoss(){
  const def=BOSSES[(G.stage-1)%BOSSES.length];
  /* Sức bền Quỷ Vương cân theo sức mạnh hiện tại của người chơi:
@@ -5531,10 +5715,15 @@ function spawnBoss(){
  logEvent("boss_spawn",{detail:def.name+" màn "+G.stage+" lúc "+
   fmtT(G.time)+": giáp "+fmtN(maxArmor)+" (40%) + máu "+fmtN(hp)+
   " (60%), tổng "+fmtN(totalPool)+", sát thương gốc "+baseDmg+
-  "; quái vẫn ra liên tục, chỉ số tăng chậm (wave hiệu dụng 7,5, +1/40 giây)"});
+  "; quái vẫn ra liên tục, chỉ số tăng chậm (wave hiệu dụng 7,5, +1/40 giây)"+
+  (G.stage===1?"; sát thương vào trụ phụ +50% (đập 6/8/9/11% máu trụ, đạn 5/6/8/9%, dậm 11/12/14/15%)":"")});
  fxPool("bossRoar",x,y-40,{scale:2,layer:3});
  fx("shadow/void-rift",clamp(x,60,W-60),clamp(y,60,H-60),{scale:1.6,layer:1});
  sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?8:0);
+ /* Boss xuất hiện trong trận đang chạy: dừng game giới thiệu
+    3 giây rồi tự chạy tiếp (0.1.41) */
+ if(typeof screen!=="undefined"&&screen==="game"&&G.state==="playing")
+  startBossIntro(def);
 }
 function onBossKilled(m){
  G.bossKills++;G.bossKillTime=G.time;
@@ -5758,55 +5947,166 @@ function minionCardOptions(){
   };
  });
 }
-/* ----- KHÔI PHỤC THÁP VỠ -----
-   Tháp vừa vỡ: lần mở rương tiếp theo CHẮC CHẮN có thẻ khôi phục
-   cấp Lá, đúng nguyên trạng cấp/chỉ số/ô cũ. Từ 2 tháp vỡ trở
-   lên: 35% xuất hiện thêm thẻ cấp Tím khôi phục TOÀN BỘ tháp vỡ. */
+/* ----- KHÔI PHỤC THÁP VỠ (đúng bậc rương, 0.1.41 Ngài chốt) -----
+   Trụ vỡ thì bật cờ chờ khôi phục (G.restorePending), KHÔNG
+   chèn thẻ vào rương đang để dành. Chỉ rương ĐÚNG BẬC của trụ
+   vỡ mới có thẻ khôi phục: trụ Thường -> rương Thường, trụ
+   Hiếm -> rương Hiếm, trụ Sử thi -> rương Sử thi, Huyền
+   thoại -> Huyền thoại, Thần thoại -> Thần thoại. Rương
+   thấp hơn hay cao hơn đều KHÔNG khôi phục được, lượt chọn
+   thẻ không phải rương (khởi đầu/trước Boss) cũng không.
+   Rương đúng bậc mở đầu tiên sau khi trụ vỡ chắc chắn có thẻ
+   khôi phục đúng nguyên trạng cấp/chỉ số/ô cũ; rương khác
+   bậc quay bình thường và cờ chờ vẫn giữ cho rương đúng bậc
+   mở sau. Rương đúng bậc đã gắn thẻ mà ẩn xuống chờ thì giữ
+   nguyên thẻ đó, rương đúng bậc khác mở sau không bị gắn
+   trùng. Chọn thẻ khác thay vì khôi phục: cờ chờ vẫn giữ,
+   rương đúng bậc kế tiếp mở lại chắc chắn có thẻ. Khôi phục
+   xong mà hết trụ vỡ thì xóa cờ chờ; còn trụ vỡ khác thì cờ
+   chờ tiếp cho rương đúng bậc của trụ đó. Từ 2 tháp vỡ CÙNG
+   bậc trở lên: 35% xuất hiện thêm thẻ khôi phục toàn bộ các
+   tháp vỡ cùng bậc đó. */
 const RESTORE_ALL_CHANCE=0.35;
-function restoreCardOptions(){
+function restoreTierForDef(def){return unitTier(def).minTier}
+function restoreCardOptions(chestTier){
+ if(!chestTier)return[];
  const broken=(G.brokenTowers||[]).filter(b=>!G.towers[b.def.id]);
- if(!broken.length)return[];
- const first=broken[0];
+ const matching=broken.filter(b=>restoreTierForDef(b.def)===chestTier);
+ if(!matching.length)return[];
+ const first=matching[0],tierName=unitTier(first.def).name;
  const out=[{kind:"restore",def:first.def,level:first.level,broken:first,
-  rarity:"rare",tier:2,title:"Khôi Phục "+first.def.name+" Lv"+first.level,
-  tag:"Tháp phụ · khôi phục",
+  rarity:TIER_RARITY[chestTier],tier:chestTier,baseTier:chestTier,
+  title:"Khôi Phục "+first.def.name+" Lv"+first.level,
+  tag:"Tháp phụ · khôi phục · "+tierName,
   desc:"Dựng lại "+first.def.name+" cấp "+first.level+
-   " đúng nguyên trạng chỉ số đã nâng, máu đầy.",
+   " đúng nguyên trạng chỉ số đã nâng, máu đầy. Chỉ rương "+
+   tierName+" mới khôi phục được trụ "+tierName+".",
   lvText:"",icon:first.def.icon}];
- if(broken.length>=2&&Math.random()<RESTORE_ALL_CHANCE){
+ if(matching.length>=2&&Math.random()<RESTORE_ALL_CHANCE){
   out.push({kind:"restoreAll",def:first.def,level:first.level,
-   brokenList:broken.slice(),rarity:"epic",tier:3,
-   title:"Khôi Phục Toàn Bộ Tháp",
-   tag:"Tháp phụ · khôi phục toàn bộ",
-   desc:"Dựng lại cả "+broken.length+" tháp đã vỡ ("+
-    broken.map(b=>b.def.name+" cấp "+b.level).join(", ")+
-    "), giữ nguyên chỉ số đã nâng, máu đầy.",
+   brokenList:matching.slice(),rarity:TIER_RARITY[chestTier],
+   tier:chestTier,baseTier:chestTier,
+   title:matching.length===broken.length
+    ?"Khôi Phục Toàn Bộ Tháp"
+    :"Khôi Phục "+matching.length+" Tháp "+tierName,
+   tag:"Tháp phụ · khôi phục toàn bộ · "+tierName,
+   desc:"Dựng lại cả "+matching.length+" tháp "+tierName+
+    " đã vỡ ("+matching.map(b=>b.def.name+" cấp "+b.level).join(", ")+
+    "), giữ nguyên chỉ số đã nâng, máu đầy. Chỉ rương "+
+    tierName+" mới khôi phục được trụ "+tierName+".",
    lvText:"",icon:first.def.icon});
  }
  return out;
 }
-/* Chèn thẻ khôi phục vào bộ thẻ sắp mở, thay thẻ cuối cùng.
-   Thẻ khôi phục vẫn CHẮC CHẮN có mặt, nhưng bậc/màu của nó
-   không được nâng bậc rương vượt bậc đã quay theo May Mắn:
-   rương Trắng chứa thẻ khôi phục Trắng, rương Lá chứa thẻ
-   khôi phục tối đa Lá... Trước đây thẻ khôi phục Lá/Tím cố
-   định chèn sau khi quay bậc làm rương Trắng/Lá biến thành
-   Lá/Tím, tỉ lệ Tím thật vượt tỉ lệ công bố mỗi khi có trụ vỡ. */
-function injectRestoreOptions(options,capTier){
- const restore=restoreCardOptions();
+/* Chèn thẻ khôi phục vào bộ thẻ của rương ĐÚNG BẬC sắp mở,
+   thay thẻ cuối cùng. Bậc thẻ khôi phục bằng đúng bậc rương
+   và đúng phân cấp trụ, không nâng/hạ bậc rương. */
+function injectRestoreOptions(options,chestTier){
+ const restore=restoreCardOptions(chestTier);
  if(!restore.length||!options||!options.length)return options;
  if(options.some(c=>c.kind==="restore"||c.kind==="restoreAll"))return options;
- if(capTier)restore.forEach(c=>{
-  if(c.tier>capTier){c.tier=capTier;c.rarity=TIER_RARITY[capTier]}
- });
  /* giữ thẻ bậc cao nhất của rương, thẻ khôi phục thay thẻ còn lại */
  const hero=options.reduce((a,c)=>(c.tier||1)>(a.tier||1)?c:a,options[0]);
  const rest=options.filter(c=>c!==hero);
  const out=[hero,...rest.slice(0,Math.max(0,2-restore.length)),...restore];
  return out.slice(0,3);
 }
+function restorePendingBroken(){
+ return (G&&G.brokenTowers||[]).filter(b=>!G.towers[b.def.id]);
+}
+/* Gắn thẻ khôi phục vào ĐÚNG một rương đúng bậc đang mở đầu
+   tiên sau khi trụ vỡ. chestTier=null (lượt chọn không phải
+   rương) thì tuyệt đối không gắn. Rương khác bậc mở trước
+   quay bình thường, không tiêu cờ chờ. Đã gắn cho một rương
+   đúng bậc đang để dành thì mọi rương mở sau quay bình
+   thường, không còn cảnh để dành 3 rương thì cả 3 đều có
+   khôi phục. */
+function offerRestoreIfPending(options,chestTier,offerKey){
+ if(!G||!G.restorePending||!options||!options.length)return options;
+ if(!chestTier)return options;
+ if(G.restoreOfferChest&&G.restoreOfferChest!==offerKey)return options;
+ if(!restorePendingBroken().length){
+  G.restorePending=false;G.restoreOfferChest=null;return options;
+ }
+ const out=injectRestoreOptions(options,chestTier);
+ if(out.some(c=>c.kind==="restore"||c.kind==="restoreAll"))
+  G.restoreOfferChest=offerKey;
+ return out;
+}
+/* Thẻ khôi phục trong rương để dành có thể hết hiệu lực nếu
+   trụ đó đã được dựng lại bằng thẻ trụ thường ở rương khác,
+   hoặc bậc rương không còn đúng bậc trụ (thẻ cũ trước
+   0.1.41): thay bằng thẻ thường mới, không để người chơi
+   chọn phải thẻ chết mất lượt. */
+function sanitizeStaleRestoreOptions(options,context,chestTier){
+ if(!options||!options.some(c=>c.kind==="restore"||c.kind==="restoreAll"))
+  return options;
+ const broken=restorePendingBroken();
+ const stale=c=>{
+  if(!chestTier||c.tier!==chestTier)return true;
+  if(c.kind==="restore")
+   return restoreTierForDef(c.def)!==chestTier||
+    !broken.some(b=>b.def.id===c.def.id);
+  const list=c.brokenList||[];
+  return !list.length||list.some(b=>
+   restoreTierForDef(b.def)!==chestTier||
+   !broken.some(x=>x.def.id===b.def.id));
+ };
+ if(!options.some(stale))return options;
+ const fresh=makeCardOptions(context||"normal").filter(c=>
+  c.kind!=="restore"&&c.kind!=="restoreAll"&&
+  !(c.kind==="power"&&c.def.key==="magnet")&&
+  !options.some(o=>o.kind===c.kind&&o.def&&c.def&&o.def.id===c.def.id));
+ let fi=0;
+ const out=options.map(c=>stale(c)?(fresh[fi++]||c):c);
+ if(G&&!broken.length){
+  G.restorePending=false;
+  if(G.restoreOfferChest&&G.restoreOfferChest===G.openChest)
+   G.restoreOfferChest=null;
+ }
+ return out;
+}
+/* Sau mỗi lần chọn thẻ: chọn từ đúng rương đã gắn thẻ khôi
+   phục thì gỡ gắn kết đó (chọn thẻ khác = cờ chờ vẫn giữ,
+   rương đúng bậc kế tiếp lại chắc chắn có thẻ). Hết trụ vỡ
+   thì xóa cờ chờ và mọi gắn kết còn sót. */
+function settleRestoreAfterPick(card){
+ if(!G||!card)return;
+ const isOfferPick=G.restoreOfferChest==="immediate"?!G.openChest:
+  !!G.restoreOfferChest&&G.restoreOfferChest===G.openChest;
+ if(isOfferPick)G.restoreOfferChest=null;
+ if(!restorePendingBroken().length){
+  G.restorePending=false;G.restoreOfferChest=null;
+ }else if(card.kind==="restore"||card.kind==="restoreAll")
+  G.restorePending=true;
+}
+/* THẺ NAM CHÂM TRONG TRẬN (0.1.39, Ngài chốt): rank Hiếm.
+   Mỗi trận thẻ chỉ XUẤT HIỆN tối đa bằng 5 trừ số lần đã nâng
+   Nam Châm ở cây kỹ năng: cây cấp 5 thì không còn xuất hiện
+   nữa, cây cấp 4 thì cao lắm xuất hiện đúng 1 lần nữa là hết
+   (dù lần đó có chọn thẻ hay không), cây cấp 0 tối đa 5 lần.
+   Đã đạt cấp nam châm 5 trong trận (nhờ thẻ cộng nhiều cấp)
+   cũng không xuất hiện thêm. Số lần xuất hiện tính ngay lúc
+   bộ thẻ được bốc (kể cả rương chờ/rương bản đồ), nên tổng số
+   lần người chơi nhìn thấy không bao giờ vượt ngân sách này. */
+function magnetTreeLevel(){
+ const lv=(typeof skillLv==="function")?skillLv("magnet_pickup")
+  :(typeof statLv==="function"?statLv("magnet"):0);
+ return clamp(Math.floor(lv||0),0,5);
+}
+function magnetCardBudget(){return Math.max(0,5-magnetTreeLevel())}
+function magnetCardOffers(){
+ return G?Math.max(0,Math.floor(G.magnetCardOffers||0)):0;
+}
+function magnetCardRemaining(){
+ return Math.max(0,magnetCardBudget()-magnetCardOffers());
+}
+function magnetCardEligible(){
+ return magnetCardRemaining()>0&&magnetLevel()<5;
+}
 function powerCardOptions(){
- return POWER_CARDS.map(c=>{
+ return POWER_CARDS.filter(c=>c.key!=="magnet"||magnetCardEligible())
+ .map(c=>{
   /* thẻ nâng đơn vị/bẫy hiện cấp hiện tại ngay cạnh tên;
      chữ mô tả bẫy chỉ hiện trên thẻ, bản đồ chỉ có dải màu */
   let title=c.name,lvText="",desc=c.desc,tag="Tăng sức mạnh";
@@ -5832,6 +6132,11 @@ function powerCardOptions(){
     tag="Bẫy · đặt đoạn cung giữa hai đường";
     lvText="";
    }
+  }else if(c.key==="magnet"){
+   const left=magnetCardRemaining();
+   tag="Tăng sức mạnh · Hiếm · "+
+    (left<=1?"lần xuất hiện cuối trong trận":
+     "còn "+left+" lần xuất hiện trong trận");
   }else if(c.key==="castleBow"){
    const lv=G.castleBowLevel||1;
    title=c.name+" Lv"+lv+" → Lv"+(lv+1);lvText="Cấp "+lv+" → "+(lv+1);
@@ -5844,7 +6149,9 @@ function powerCardOptions(){
   baseTier:{common:1,rare:2,epic:3,legend:4,mythic:5}[c.rarity||"common"]||1,
   /* thẻ hiếm riêng bậc cao cũng thưa dần đầu game, nâng Rương
      May Mắn trong Chơi Thua Vào Đây mới xuất hiện nhiều hơn */
-  minTier:c.key==="trap"?2:1,
+  /* bẫy và Nam Châm đều rank Hiếm: bậc thẻ tối thiểu 2,
+     không bao giờ nằm trong rương Thường bậc 1 */
+  minTier:(c.key==="trap"||c.key==="magnet")?2:1,
   weight:(c.key==="trap"?0.55:c.rarity==="mythic"?0.04:c.rarity==="legend"?0.12:
    c.rarity==="epic"?0.35:c.rarity==="rare"?0.75:1)*
    (exclusive>=3?0.15+0.85*chestLuckLevel()/10:1),
@@ -5873,8 +6180,8 @@ function powerCardOptions(){
    Lá 30 · Tím 13 · Vàng 5 · Bảy Màu 2 (%) → rương Trắng
    ~12,5%, Lá ~38,7%, Tím ~29,2%, Vàng ~13,7%, Bảy Màu ~5,9%.
    Mỗi cấp nút dịch tỉ lệ đều từ bảng đầu tới bảng tối đa.
-   Thẻ khôi phục tháp vỡ (Lá/Tím chắc chắn) và thẻ hiếm riêng
-   giữ bậc cố định là ngoại lệ đã chốt trước.
+   Thẻ khôi phục tháp vỡ chỉ vào rương đúng bậc trụ (0.1.41)
+   và thẻ hiếm riêng giữ bậc cố định là ngoại lệ đã chốt.
    SỬA 0.1.28 — nguyên nhân rương Tím ra liên tục ở May Mắn 0:
    trước đây bộ thẻ bốc trước rồi mới quay bậc từng thẻ, mà thẻ
    Sử thi/Huyền thoại bị ép bậc tối thiểu đúng phân cấp
@@ -5891,8 +6198,8 @@ function powerCardOptions(){
    trước boss cũng qua cùng cổng tỉ lệ này. Riêng lượt khởi
    đầu không phải rương, giữ nguyên luật cũ (tối đa một Sử
    thi trở lên, trọng số đơn vị mới theo May Mắn).
-   Ngoại lệ duy nhất còn ép bậc rương là thẻ khôi phục tháp
-   vỡ chắc chắn như đã chốt. */
+   Thẻ khôi phục tháp vỡ không ép bậc rương: chỉ rương đúng
+   bậc trụ mới được gắn thẻ (0.1.41). */
 /* QUY CHUẨN THẺ (0.1.36, Ngài chốt): cấp cộng = CẤP RƯƠNG TRỪ
    CẤP VẬT, tối thiểu +1. Cấp vật = phân cấp của đơn vị/thẻ
    (Thường 1 · Hiếm 2 · Sử thi 3 · Huyền thoại 4 · Thần thoại 5).
@@ -6133,10 +6440,13 @@ function makeCardOptions(context){
      thi cấp 3: đồ Thường +2, đồ Hiếm +1, đồ Sử thi +1. */
   out.forEach(c=>{c.maxTier=chestTier;rollCardTier(c,chestTier)});
  }
- /* tháp đang vỡ thì bộ thẻ nào cũng chắc chắn có thẻ khôi phục
-    cấp Lá/Tím cố định, không quay bậc */
- const withRestore=injectRestoreOptions(out,chestTier||0);
- if(withRestore!==out){out.length=0;out.push(...withRestore)}
+ /* KHÔNG chèn thẻ khôi phục lúc bốc thẻ: rương để dành quay
+    bình thường, thẻ khôi phục chỉ gắn vào rương ĐÚNG BẬC trụ
+    mở đầu tiên sau khi trụ vỡ qua offerRestoreIfPending() */
+ /* thẻ Nam Châm lọt vào bộ thẻ cuối cùng = tính 1 lần xuất
+    hiện trong trận, trừ vào ngân sách 5 trừ cấp cây */
+ if(G&&out.some(c=>c.kind==="power"&&c.def.key==="magnet"))
+  G.magnetCardOffers=magnetCardOffers()+1;
  /* xáo vị trí thẻ */
  return out.sort(()=>Math.random()-0.5);
 }
@@ -6178,19 +6488,15 @@ function damageSubTower(t,amount){
  t.hp-=amount;t.flash=0.1;
  if(Math.random()<0.35)fxPool("hit",t.x,t.y-34,{scale:0.75,layer:2});
  if(t.hp>0)return;
- /* tháp phụ bị phá: ghi lại nguyên trạng để rương tiếp theo
-    chắc chắn có thẻ khôi phục cấp Lá */
+ /* tháp phụ bị phá: ghi lại nguyên trạng + bật cờ chờ khôi
+    phục; chỉ rương ĐÚNG BẬC trụ mở đầu tiên sau đó chắc chắn
+    có thẻ, rương khác bậc và rương đang để dành không bị
+    chèn thẻ khôi phục hàng loạt */
  delete G.towers[t.def.id];
  if(!G.brokenTowers)G.brokenTowers=[];
  G.brokenTowers=G.brokenTowers.filter(b=>b.def.id!==t.def.id);
  G.brokenTowers.push({def:t.def,level:t.level,slot:t.slot});
- if(G.rewardQueue&&G.rewardQueue.length){
-  const chest=G.rewardQueue[0];
-  /* thẻ khôi phục chèn vào rương đang chờ không nâng bậc rương */
-  chest.options=injectRestoreOptions(chest.options,chest.tier);
-  chest.tierName=CHEST_TIERS[chest.tier];
-  if(typeof updateRewardBtn==="function")updateRewardBtn();
- }
+ G.restorePending=true;
  fx("explosions/big-explosion",t.x,t.y-24,{scale:1.5,layer:3});
  fxPool("explosions",t.x,t.y-24,{scale:1.2,layer:3});
  fxPool("smoke",t.x,t.y-14,{scale:1.3,layer:2});
@@ -6282,6 +6588,14 @@ function restoreTower(broken){
 function summonMinion(def,gain){
  gain=Math.max(1,gain||1);
  const existing=G.minions[def.id];
+ /* CHỐT CHẶN TRẦN TƯỚNG KHI TRIỆU HỒI (0.1.39): Tướng MỚI
+    không bao giờ vượt trần slot Tướng hiện tại (khởi đầu
+    2 slot trụ = tối đa 4 Tướng; mở thêm slot mới tăng trần).
+    Thẻ trong rương chờ bốc từ trước lúc chưa đủ Tướng cũng
+    không lách được trần này. Nâng cấp Tướng đã có vẫn bình
+    thường. */
+ if(!existing&&Object.keys(G.minions).length>=G.minionCap)
+  return null;
  if(existing){
   const wasEvolved=existing.level>=minionMaxLevel();
   const oldLv=existing.level;
@@ -6392,9 +6706,10 @@ function applyPowerCard(c,sector,gain){
   fxPool("card",CX,CY-110,{scale:1.1,layer:3});
  }
  else if(k==="nova")G.nova+=v*gain;
- else if(k==="magnet"){/* +cấp nam châm (trần 5 ở magnetLevel):
+ else if(k==="magnet"){/* +cấp nam châm, trần tổng 5 cấp:
    cấp 1-5 kéo bị động toàn bộ vàng/EXP, xa nhất 8→4 giây */
-  G.cardMul.magnetXpPicks+=gain}
+  G.cardMul.magnetXpPicks+=
+   Math.min(gain,Math.max(0,5-magnetLevel()))}
  else if(k==="aegis"){
   G.shieldBonusMax=(G.shieldBonusMax||0)+v*gain;
   G.shield=castleShieldMax();
@@ -6438,6 +6753,7 @@ function applyCard(card,slotIdx){
  else if(card.kind==="restoreAll")(card.brokenList||[]).forEach(b=>restoreTower(b));
  else if(card.kind==="minion")summonMinion(card.def,gain);
  else applyPowerCard(card.def,slotIdx,gain);
+ settleRestoreAfterPick(card);
  G.picksDone++;
  if(G.balanceLog)G.balanceLog.cards.push({t:Math.ceil(G.time),
   title:card.title,rarity:card.rarity,tier:card.tier||1,
@@ -6874,7 +7190,9 @@ function updateMonsters(dt){
        TỐI ĐA của trụ (pha 1/2/3/4 = 4/5/6/7% máu tối đa trụ
        phụ, nhà chính 3/4/5/6%) — trụ nâng cấp máu càng dày
        đòn % càng đau, không còn gãi ngứa trụ cấp cao. Tướng
-       luôn chịu 150% sát thương cơ bản. */
+       luôn chịu 150% sát thương cơ bản. Màn 1 (0.1.41) riêng
+       đòn vào trụ phụ +50%: cơ bản 315%, % máu trụ
+       6/8/9/11 theo pha, đủ phá 2 trụ Lv10 bậc Hiếm. */
     const bs=m.phaseScale||1;
     bossShoot(m,dt,tx,ty,targetKind,target);
     if(m.atkT<=0){
@@ -6889,11 +7207,12 @@ function updateMonsters(dt){
      for(const id in G.towers){const t=G.towers[id];
       if(Math.hypot(t.x-tx,t.y-ty)<=138){
        if(pctHit){
-        const pct=3+phase,dmg=percentOfInt(t.maxHp,pct);
+        const pct=bossTowerMeleePct(m),dmg=percentOfInt(t.maxHp,pct);
         addText(t.x,t.y-84,"-"+fmtN(dmg)+" ("+pct+"% máu trụ)",
          "#ff7ac4",14);
         damageSubTower(t,dmg);
-       }else damageSubTower(t,percentOfInt(m.dmg,210));
+       }else damageSubTower(t,percentOfInt(m.dmg,
+        Math.round(210*bossTowerBasicMul())));
       }}
      if(!Object.keys(G.towers).length&&
       (!target||Math.hypot(CX-tx,CY-ty)<=150))
@@ -6917,7 +7236,9 @@ function updateMonsters(dt){
    thương gốc; loạt kế tiếp theo % máu tối đa của trụ (đạn
    chính pha 1/2/3/4 = 3/4/5/6%, đạn phụ 2/3/3/4%), tính
    lúc đạn trúng đích (pctMaxHp). Đạn trúng Tướng vẫn tính
-   sát thương cơ bản. */
+   sát thương cơ bản. Màn 1 (0.1.41) đạn vào trụ phụ +50%:
+   cơ bản chính 225% / phụ 173%, % máu trụ chính 5/6/8/9,
+   phụ 3/5/5/6 (towerDmg chỉ áp cho trụ, không áp Tướng). */
 function bossShoot(m,dt,tx,ty,targetKind,target){
  const bs=m.phaseScale||1;
  m.shootT-=dt;
@@ -6926,14 +7247,17 @@ function bossShoot(m,dt,tx,ty,targetKind,target){
  const pctHit=!!m.shootFlip;m.shootFlip=!m.shootFlip;
  const phase=m.phase||1;
  G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx,ty:ty-30,speed:265,
-  dmg:percentOfInt(m.dmg,150),pctMaxHp:pctHit?2+phase:0,dead:false,
+  dmg:percentOfInt(m.dmg,150),
+  towerDmg:percentOfInt(m.dmg,Math.round(150*bossTowerBasicMul())),
+  pctMaxHp:pctHit?bossTowerShotPct(m,false):0,dead:false,
   targetKind:targetKind||"castle",targetRef:target,
   fxInst:fx("shadow/shadow-bolt",m.x,m.y-44*bs,
    {scale:(pctHit?1.2:0.95)*bs,layer:2,loop:true,life:3})});
  if(m.phase>=2)for(let i=-1;i<=1;i+=2)
   G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx+i*80,ty:ty-16,speed:255,
    dmg:percentOfInt(m.dmg,115),
-   pctMaxHp:pctHit?(phase>=3?phase:2):0,dead:false,
+   towerDmg:percentOfInt(m.dmg,Math.round(115*bossTowerBasicMul())),
+   pctMaxHp:pctHit?bossTowerShotPct(m,true):0,dead:false,
    targetKind:targetKind||"castle",targetRef:target,
    fxInst:fx("projectiles/shadow-bolt-flight",m.x,m.y-44*bs,{scale:0.8*bs,layer:2,loop:true,life:3})});
  fxPool("el_shadow",m.x,m.y-48*bs,{scale:0.9*bs,layer:2});
@@ -6988,7 +7312,8 @@ function bossLockTowers(m){
 }
 /* KỸ NĂNG BOSS: DẬM AOE (0.1.38): gồng 0,85 giây với vòng
    đỏ cảnh báo rồi dậm xuống: trụ phụ trong vòng mất
-   7/8/9/10% máu tối đa theo pha, Tướng trong vòng chịu
+   7/8/9/10% máu tối đa theo pha (màn 1: 11/12/14/15%),
+   Tướng trong vòng chịu
    180% sát thương cơ bản và bị ĐẨY LÙI ra xa Boss. Không
    còn trụ phụ thì nhà chính trong vòng mất 5% máu tối đa.
    Bán kính pha 1/2/3/4 = 235/260/285/310, hồi chiêu
@@ -7003,7 +7328,7 @@ function bossStomp(m){
  for(const id in G.towers){const t=G.towers[id];
   if(Math.hypot(t.x-m.x,t.y-m.y)<=r){
    towersHit++;
-   const pct=6+phase,dmg=percentOfInt(t.maxHp,pct);
+   const pct=bossTowerStompPct(m),dmg=percentOfInt(t.maxHp,pct);
    addText(t.x,t.y-84,"-"+fmtN(dmg)+" ("+pct+"% máu trụ)",
     "#ff9f2e",15);
    damageSubTower(t,dmg);
@@ -8377,17 +8702,21 @@ function updateProjectiles(dt){
   if(d<26){p.dead=true;if(p.fxInst)p.fxInst.dead=true;
    fx("projectiles/shadow-bolt-impact",p.tx,p.ty,{scale:1,layer:2});
    /* đạn % máu trụ của Boss (0.1.38): tính theo máu TỐI ĐA
-      của trụ trúng đạn; trúng Tướng vẫn sát thương cơ bản */
-   const pctDmg=maxHp=>p.pctMaxHp?percentOfInt(maxHp,p.pctMaxHp):p.dmg;
+      của trụ trúng đạn; trúng Tướng vẫn sát thương cơ bản.
+      Màn 1 đạn cơ bản vào trụ phụ dùng towerDmg (+50%,
+      0.1.41), nhà chính vẫn chịu dmg thường. */
+   const pctDmg=(maxHp,isTower)=>p.pctMaxHp
+    ?percentOfInt(maxHp,p.pctMaxHp)
+    :(isTower&&p.towerDmg?p.towerDmg:p.dmg);
    /* đạn nhắm tướng/trụ đã ngã/bị phá thì tan tại chỗ, không tự chuyển sang đánh lâu đài */
    if(p.targetKind==="minion"&&p.targetRef&&p.targetRef.alive)damageMinion(p.targetRef,p.dmg);
    else if(p.targetKind==="tower"&&p.targetRef&&G.towers[p.targetRef.def.id]===p.targetRef)
-    damageSubTower(p.targetRef,pctDmg(p.targetRef.maxHp));
+    damageSubTower(p.targetRef,pctDmg(p.targetRef.maxHp,true));
    else if(p.targetKind==="castle"||!p.targetKind){
     /* đạn cũ nhắm nhà chính mà nay còn trụ phụ: trụ nhận đòn thay nhà chính */
     const towers=Object.values(G.towers).filter(t=>t.hp>0)
      .sort((a,b)=>dist2(a.x,a.y,p.x,p.y)-dist2(b.x,b.y,p.x,p.y));
-    if(towers.length)damageSubTower(towers[0],pctDmg(towers[0].maxHp));
+    if(towers.length)damageSubTower(towers[0],pctDmg(towers[0].maxHp,true));
     else damageTower(pctDmg(G.maxHp),p.x,p.y);
    }
   }else{p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt;
@@ -9145,6 +9474,7 @@ function drawPauseRanges(tsec){
 /* ----- TRANG KIỂM CHỨNG LỘT XÁC / RƯƠNG (0.1.36) -----
    Mở game với ?lotxac=tru (trụ) · ?lotxac=tuong (Tướng) ·
    ?lotxac=ruong (rương 5 cấp bậc) · ?lotxac=bay (bẫy 5 cấp)
+   · ?lotxac=tuong1/tuong5/tuong10 (3 ảnh riêng đủ 10 Tướng)
    để chụp ảnh trước/sau:
    mỗi đơn vị một hàng, ba cột Lv4 (trước) · Lv5 lột xác ·
    Lv10 lột xác, vẽ bằng đúng hàm vẽ trong trận. */
@@ -9216,6 +9546,44 @@ function drawEvoGallery(tsec){
    drawMapChest({tier:i+1,tierName:name,x:cx,y:cy,hp:100,maxHp:100,
     life:50,wob:i*1.3,flash:0},tsec);
    ctx.restore();
+  });
+  return;
+ }
+ /* 3 ảnh riêng từng mốc Tướng (0.1.40): ?lotxac=tuong1 ·
+    tuong5 · tuong10 — đủ 10 Tướng một ảnh, lưới 5x2, vẽ bằng
+    đúng drawChar + drawMinionStageFx trong trận, kích thước
+    theo đúng minionScale từng cấp (Lv1 nhỏ, Lv5 lột xác I to
+    hơn, Lv10 lột xác II to vượt trội), tên từng Tướng dưới
+    chân; Lv10 ghi thêm tên tiến hoá. */
+ const soloLv=EVO_GALLERY==="tuong1"?1:EVO_GALLERY==="tuong5"?5:
+  EVO_GALLERY==="tuong10"?10:0;
+ if(soloLv){
+  ctx.fillStyle=soloLv===10?"#ffd94d":soloLv===5?"#7dffb0":"#ffe9a8";
+  ctx.font="800 54px 'Baloo 2','Be Vietnam Pro',sans-serif";
+  ctx.fillText("10 Tướng · Lv"+soloLv+
+   (soloLv===5?" — Lột xác I":soloLv===10?" — Lột xác II":""),W/2,58);
+  const top=100,cellW=W/5,cellH=(H-top-10)/2;
+  MINIONS.forEach((def,i)=>{
+   const cx=cellW*((i%5)+0.5),row=Math.floor(i/5);
+   const y0=top+row*cellH,baseY=y0+cellH-104;
+   ctx.strokeStyle="rgba(255,255,255,.13)";ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(cellW*(i%5)+14,y0+cellH);
+   ctx.lineTo(cellW*(i%5+1)-14,y0+cellH);ctx.stroke();
+   const zoom=cellW/235;
+   const sc=minionScale(def.id,soloLv)*zoom;
+   const bob=def.behavior==="dragon"?Math.sin(tsec*3.2+i)*5*zoom-16*zoom:0;
+   const mn={def:def,level:soloLv,x:cx,y:baseY};
+   drawMinionStageFx(mn,cx,baseY+bob,sc,tsec,null);
+   shadow(cx,baseY+2,20*(sc/0.44),0.28);
+   drawChar(def.id,cx,baseY+bob,{scale:sc,anim:"idle",t:tsec,phase:i});
+   ctx.fillStyle="#ffffff";
+   ctx.font="800 34px 'Baloo 2','Be Vietnam Pro',sans-serif";
+   ctx.fillText(def.name,cx,baseY+58);
+   ctx.fillStyle=unitElementColor(def);
+   ctx.font="700 23px 'Be Vietnam Pro',sans-serif";
+   ctx.fillText(unitTier(def).name+
+    (soloLv===10&&def.evo?" · "+def.evo.name:"")+" · Lv"+soloLv,
+    cx,baseY+90);
   });
   return;
  }
@@ -10206,7 +10574,9 @@ function cardStatLines(card){
   const list=card.kind==="restoreAll"?(card.brokenList||[]):[card.broken];
   return[["Tháp",list.map(b=>b.def.name+" cấp "+b.level).join(", ")],
    ["Sát thương",list.map(b=>b.def.dmg?fmtN(towerDamageFor(b.def,b.level)):"Hỗ trợ").join(", ")+" / đòn"],
-   ["Máu",list.map(b=>fmtN(subTowerMaxHp(b.def,b.level))).join(", ")]];
+   ["Máu",list.map(b=>fmtN(subTowerMaxHp(b.def,b.level))).join(", ")],
+   ["Phân cấp",unitTier(card.def).name,"rarity-"+unitTierKey(card.def)],
+   ["Rương khôi phục","Rương "+unitTier(card.def).name+" (đúng bậc)"]];
  }
  if(card.kind==="minion"){
   const curLv=Math.max(1,lv);
@@ -10377,6 +10747,11 @@ function cardStatLines(card){
    lines.push(["Món xa nhất về nhà chính",
     secText(curLv)+" → "+secText(nextLv)]);
    lines.push(["Món gần","về nhanh hơn"]);
+   lines.push(["Phân cấp thẻ","Hiếm"]);
+   lines.push(["Xuất hiện trong trận",
+    (typeof magnetCardRemaining==="function"&&magnetCardRemaining()>0)
+     ?"còn "+magnetCardRemaining()+" lần sau lần này"
+     :"lần cuối trong trận"]);
    pctLine("EXP nhận được",G.xpPercent,8*gain);
    break}
   case "subTowerHp": {
@@ -10764,8 +11139,15 @@ function openLevelUp(mode){
  $("btnDeferChest").classList.toggle("hidden",pickMode!=="reward");
  let options=pickMode==="reward"&&G.openChest?
   G.openChest.options:makeCardOptions(context);
- options=injectRestoreOptions(options,
-  pickMode==="reward"&&G.openChest?G.openChest.tier:0);
+ /* cờ chờ khôi phục (0.1.41): CHỈ rương đúng bậc trụ vỡ mới
+    được gắn thẻ khôi phục (trụ Hiếm -> rương Hiếm), rương
+    khác bậc và lượt chọn không phải rương quay bình thường;
+    thẻ khôi phục hết hiệu lực/sai bậc được thay bằng thẻ
+    thường trước khi hiện */
+ const chestTier=pickMode==="reward"&&G.openChest?G.openChest.tier:null;
+ options=sanitizeStaleRestoreOptions(options,context,chestTier);
+ options=offerRestoreIfPending(options,chestTier,
+  pickMode==="reward"?G.openChest:"immediate");
  if(pickMode==="reward"&&G.openChest)G.openChest.options=options;
  renderCardOptions(options,context);
 }
@@ -10814,12 +11196,26 @@ function renderCardOptions(options,context){
    if(o.level>0)return 52+g*6;
    return (o.kind==="tower"?44:40)+g*6;
   };
-  const c=options.slice().sort((a,b)=>score(b)-score(a))[0];
+  const usable=options.filter(o=>!(o.kind==="minion"&&
+   !G.minions[o.def.id]&&
+   Object.keys(G.minions).length>=G.minionCap));
+  const c=(usable.length?usable:options).slice()
+   .sort((a,b)=>score(b)-score(a))[0];
   chooseCard(c,context);
  },60);
 }
 function chooseCard(card,context){
  if($("levelup").classList.contains("hidden"))return;
+ /* thẻ Tướng mới trong rương chờ cũ mà nay đã đủ trần Tướng
+    (khởi đầu 4): không cho chọn, giữ nguyên lượt để chọn thẻ
+    khác, không mất thẻ oan và không vượt trần */
+ if(card.kind==="minion"&&!G.minions[card.def.id]&&
+  Object.keys(G.minions).length>=G.minionCap){
+  $("lvHint").textContent="Đã đủ Tướng tối đa "+
+   G.minionCap+"/"+G.minionCap+" — chọn thẻ khác";
+  $("lvHint").classList.remove("hidden");
+  sfx("click");return;
+ }
  /* thẻ bẫy ĐÃ ĐẶT cùng loại là thẻ NÂNG CẤP: nâng trực tiếp
     đoạn cấp thấp nhất ngay khi bấm thẻ, tuyệt đối không bắt
     chọn hướng sinh bẫy mới (sửa 0.1.31: bẫy Băng Lv2 từng bắt
@@ -10938,6 +11334,7 @@ function menuStats(){
  currencyPills();
 }
 function toMenu(){
+ if(typeof cancelBossIntro==="function")cancelBossIntro();
  screen="menu";G=null;fxInstances=[];ringFx=null;
  show("menu",true);show("hud",false);show("upgrades",false);show("summary",false);
  show("pause",false);show("levelup",false);show("bosswrap",false);show("exitScreen",false);show("dpsBox",false);show("chestOpen",false);show("creditsScreen",false);
@@ -10945,6 +11342,7 @@ function toMenu(){
  menuStats();
 }
 function startRun(stage){
+ if(typeof cancelBossIntro==="function")cancelBossIntro();
  audioInit();
  G=newRun(stage||1);
  /* vẽ lại nền để vòng đá ôm đúng số slot trụ đã mở */
@@ -10956,6 +11354,14 @@ function startRun(stage){
  document.body.classList.add("playing");
  mouse.x=CX;mouse.y=CY-120;
  if(G.startMinion)summonMinion(MINIONS[0]);
+ /* Tháp Cung Khởi Đầu (0.1.40): nâng nút sau Mở Slot Trụ thì
+    đầu trận có sẵn 1 Tháp Cung ở slot trống đầu tiên, cấp
+    trụ bằng cấp nút (1/2/3), chiếm 1 slot như trụ thường */
+ const startArcherLv=(typeof skillLv==="function")?skillLv("archer_start"):0;
+ if(startArcherLv>0){
+  const archerDef=TOWERS.find(t=>t.id==="archer");
+  if(archerDef)buildTower(archerDef,null,Math.min(3,startArcherLv));
+ }
  buildSkillBar();
  /* điện thoại: bảng DPS thu gọn sẵn để không che bản đồ */
  const dpsBox=$("dpsBox");
@@ -10970,12 +11376,13 @@ function startRun(stage){
  openLevelUp();
 }
 function continueStage(){
+ if(typeof cancelBossIntro==="function")cancelBossIntro();
  /* thắng boss: đánh tiếp màn khó hơn, giữ tháp/tướng/cấp, chọn thẻ đầu màn */
  G.stage++;G.wave=1;G.waveTime=0;G.waveDur=15;
  G.encircleTimer=30;G.portalTimer=18;G.portal=null;
  G.boss=null;G.bossIntroDone=false;
  G.mapChest=null;G.mapChestTimer=rand(18,24);G.coinsEarned=0;G.goldBonus=0;
- G.gemsEarned=0;G.shardsEarned=0;G.logged=false;G.brokenTowers=[];
+ G.gemsEarned=0;G.shardsEarned=0;G.logged=false;G.brokenTowers=[];G.restorePending=false;G.restoreOfferChest=null;
  G.bossStartTime=null;G.bossKillTime=null;
  G.hp=Math.min(G.maxHp,G.hp+percentOfInt(G.maxHp,110));
  G.kills=0;G.bossKills=0;G.over=false;G.victory=false;G.awarded=false;
@@ -10989,7 +11396,7 @@ function continueStage(){
 /* Thưởng cuối trận vào kho đúng một lần, dù thua, thắng, hay
    thoát giữa trận về menu:
    - Vàng: nhặt trong trận + thưởng wave/boss.
-   - Ngọc: wave x3 (tối đa wave 10) + hạ boss 35 ngọc.
+   - Linh Thạch: wave x3 (tối đa wave 10) + hạ boss 35 Linh Thạch.
    - Mảnh Vỡ Tinh Thể: CỰC HIẾM, chỉ khi xong một màn chơi
      (thắng boss) mới nhận, màn N nhận N mảnh. Slot trụ đầu tiên
      mở bằng 5.000 vàng; mảnh dùng cho các slot sau, Tiến Hoá
@@ -11011,6 +11418,7 @@ function awardRunGold(countRun){
 }
 function gameOver(victory){
  if(!G||G.over)return;
+ if(typeof cancelBossIntro==="function")cancelBossIntro();
  G.over=true;G.victory=victory;G.state=victory?"victory":"over";
  if(G.balanceLog)G.balanceLog.result=victory?"thắng boss":"tháp sụp đổ";
  logEvent("run_end",{detail:victory?"thắng boss":"tháp sụp đổ ở wave "+G.wave+
@@ -11149,6 +11557,20 @@ SKILL_NODES.push({id:"slot_tower",branch:"towers",color:"#ff9f2e",kind:"slot",im
  name:"Mở Slot Trụ",icon:"icons/p_fortify.svg",max:10,currency:"shards",
  lines:["Mở thêm slot trụ và slot Tướng"],x:325,y:-145});
 SKILL_LINKS.push(["towers_0","slot_tower"]);
+/* Tháp Cung Khởi Đầu (0.1.40, Ngài chốt): nút mở SAU nút Mở
+   Slot Trụ, tối đa đúng 3 lần nâng. Đầu mỗi trận có sẵn 1
+   Tháp Cung đặt ở slot trống đầu tiên, cấp trụ bằng cấp nút:
+   nâng 1 = trụ Lv1, nâng 2 = Lv2, nâng 3 (max) = Lv3.
+   Giá từng cấp: 999 vàng + 1 đá đỏ / 4.999 vàng + 3 đá đỏ /
+   14.999 vàng + 5 đá đỏ (đá đỏ = Mảnh Vỡ Tinh Thể).
+   Tổng cả 3 cấp = 20.997 vàng + 9 đá đỏ. Trụ này chiếm 1
+   slot như trụ thường; thẻ Tháp Cung trong trận thành thẻ
+   nâng cấp tiếp từ cấp khởi đầu. */
+SKILL_NODES.push({id:"archer_start",branch:"towers",color:"#57e389",kind:"startArcher",important:true,
+ name:"Tháp Cung Khởi Đầu",icon:"towers/tower-archer.webp",max:3,baseCost:999,
+ costs:[999,4999,14999],shardCosts:[1,3,5],
+ lines:["Đầu trận có sẵn 1 Tháp Cung"],x:500,y:-230});
+SKILL_LINKS.push(["slot_tower","archer_start"]);
 SKILL_NODES.push({id:"respawn_fast",branch:"minions",color:"#57e389",kind:"respawn",important:true,
  name:"Tướng Hồi Sinh Nhanh",icon:"icons/p_heal.svg",max:6,baseCost:100,costGrowth:1.40,
  lines:["Tướng ngã hồi sinh nhanh hơn"],x:-185,y:300});
@@ -11159,8 +11581,15 @@ SKILL_NODES.push({id:"evo_early",branch:"minions",color:"#ffd94d",kind:"evoEarly
  name:"Tiến Hoá Sớm",icon:"icons/p_nova.svg",max:3,currency:"shards",
  lines:["Tướng tiến hoá sớm hơn"],x:-330,y:430});
 SKILL_LINKS.push(["respawn_fast","evo_early"]);
+/* Nam Châm (0.1.39, Ngài chốt): tối đa đúng 5 lần nâng ở cây.
+   Giá vàng từng cấp: 999 / 4.999 / 24.999 / 99.999 / 666.666.
+   Từ bậc 3 phải trả thêm đá đỏ (Mảnh Vỡ Tinh Thể): bậc 3 tốn
+   1, bậc 4 tốn 5, bậc 5 tốn 9. Tổng cả 5 cấp = 796.661 vàng
+   + 15 đá đỏ. Thẻ Nam Châm trong trận là rank Hiếm và mỗi
+   trận xuất hiện tối đa 5 trừ số cấp đã nâng ở cây này. */
 SKILL_NODES.push({id:"magnet_pickup",branch:"towers",color:"#4dd8ff",stat:"magnet",per:1,important:true,
- name:"Nam Châm Hút Đồ",icon:"icons/p_magnet.svg",max:5,baseCost:260,costGrowth:1.50,
+ name:"Nam Châm Hút Đồ",icon:"icons/p_magnet.svg",max:5,baseCost:999,
+ costs:[999,4999,24999,99999,666666],shardCosts:[0,0,1,5,9],
  lines:["Kéo bị động toàn bộ vàng + EXP về nhà chính"],x:520,y:330});
 SKILL_LINKS.push(["towers_1","magnet_pickup"]);
 /* Rương May Mắn (0.1.15): đầu game rương đa phần Trắng, bậc cao
@@ -11265,6 +11694,23 @@ function skillCost(node){
 const nodeCurrency=node=>
  (node.kind==="slot"&&skillLv(node.id)===0)?"coins":(node.currency||"coins");
 const nodeBalance=node=>save[nodeCurrency(node)]||0;
+/* chi phí phụ bằng đá đỏ (Mảnh Vỡ Tinh Thể) của cấp tiếp theo:
+   Nam Châm bậc 3/4/5 tốn 1 / 5 / 9 đá đỏ; Tháp Cung Khởi Đầu
+   cả 3 cấp tốn 1 / 3 / 5 đá đỏ */
+function skillShardCost(node){
+ if(!node||!node.shardCosts)return 0;
+ return node.shardCosts[Math.min(skillLv(node.id),node.shardCosts.length-1)]||0;
+}
+function nodeCanAfford(node){
+ return nodeBalance(node)>=skillCost(node)&&
+  (save.shards||0)>=skillShardCost(node);
+}
+function skillCostText(node){
+ const main=fmtN(skillCost(node))+" "+currencyName(nodeCurrency(node));
+ const shards=skillShardCost(node);
+ return shards>0
+  ?main+" + "+fmtN(shards)+" đá đỏ (Mảnh Vỡ Tinh Thể)":main;
+}
 function skillRevealed(node){
  if(!node.secret)return true;
  if(skillLv(node.id)>0||skillUnlocked(node.id))return true;
@@ -11275,7 +11721,7 @@ function buySkillNode(node){
  if(!node||node.center)return false;
  if(isTempLockedUltNode(node))return false; /* Thần Thông tạm khóa */
  const lv=skillLv(node.id),cost=skillCost(node);
- if(!skillUnlocked(node.id)||lv>=node.max||nodeBalance(node)<cost)return false;
+ if(!skillUnlocked(node.id)||lv>=node.max||!nodeCanAfford(node))return false;
  /* CHẶN TRẦN HIỆU LỰC: gốc rễ vụ sát thương lên hàng tỉ là nút cây
     cộng 3-8 cấp hiệu lực mỗi lần bấm mà không ai chặn trần, mười
     lần bấm nút chuột đầu tiên đã đẩy cấp hiệu lực lên 30. Nay cấp
@@ -11286,6 +11732,7 @@ function buySkillNode(node){
    return false;
  }
  save[nodeCurrency(node)]-=cost;
+ if(skillShardCost(node)>0)save.shards-=skillShardCost(node);
  if(!save.skilltree)save.skilltree={};
  save.skilltree[node.id]=lv+1;treeBonusCache=null;
  if(node.kind==="ultUnlock"){
@@ -11465,7 +11912,7 @@ function drawSkillTree(){
   const p=pos(n),lv=skillLv(n.id);
   const unlocked=skillUnlocked(n.id),owned=lv>0,maxed=lv>=n.max;
   const buyable=unlocked&&!maxed&&!isTempLockedUltNode(n)&&
-   nodeBalance(n)>=skillCost(n);
+   nodeCanAfford(n);
   const revealed=skillRevealed(n);
   const hovered=treeHover===n.id;
   const important=isImportantNode(n);
@@ -11634,6 +12081,13 @@ function treeNodeLines(n){
   return[(n.lines||[])[0]||"",
    "Hồi sinh Tướng: "+xy(cur,Math.max(5,20-3*(lv+1)))+" giây"];
  }
+ if(n.kind==="startArcher"){
+  /* cấp nút = cấp Tháp Cung có sẵn đầu trận: 0 chưa có,
+     1/2/3 = trụ Lv1/Lv2/Lv3, tối đa 3 lần nâng */
+  return[(n.lines||[])[0]||"",
+   "Tháp Cung đầu trận: "+(lv===0?"chưa có":"Lv"+lv)+
+    (maxed?" (tối đa)":" → Lv"+(lv+1))];
+ }
  if(n.id==="magnet_pickup"){
   /* nam châm tối đa 5 cấp (0.1.37): cấp 0 chưa hút, cấp 1-5
      món xa nhất về nhà chính trong 8/7/6/5/4 giây, món gần
@@ -11641,7 +12095,9 @@ function treeNodeLines(n){
   const def=statDef("magnet");
   return[(n.lines||[])[0]||def.name,
    def.fmt(def.val(lv))+(maxed?"":" → "+def.fmt(def.val(lv+1))),
-   "Món gần nhà chính về nhanh hơn"];
+   "Món gần nhà chính về nhanh hơn",
+   "Thẻ Hiếm trong trận: xuất hiện tối đa "+(5-lv)+
+    " lần mỗi trận (5 trừ cấp cây)"];
  }
  if(n.stat){
   const def=statDef(n.stat);
@@ -11662,7 +12118,7 @@ function treeTooltipHTML(n){
  const lv=skillLv(n.id),unlocked=skillUnlocked(n.id),maxed=lv>=n.max;
  const cost=n.center?0:skillCost(n);
  const buyable=unlocked&&!maxed&&!isTempLockedUltNode(n)&&
-  nodeBalance(n)>=cost;
+  nodeCanAfford(n);
  if(n.kind==="chestLuck"){
   /* chỉ tên cấp sau + giá, không tên nút, không cấp, không tỉ lệ */
   return '<div class="tdname">'+
@@ -11680,8 +12136,8 @@ function treeTooltipHTML(n){
   (unlocked?"":'<div class="tdline tdlock">Chưa mở: nâng nút trước nó</div>')+
   (n.center?"":'<div class="tdline" style="margin-top:8px;font-weight:800;color:'+
    (buyable?"#7dffb0":maxed?"#ffd94d":"#ffb3a7")+'">'+
-   (isTempLockedUltNode(n)?"Tạm khóa — chỉ mở Thiên Kiếp":maxed?"Đã đạt mức cao nhất":buyable?"Bấm vào nút để nâng · "+fmtN(cost)+" "+currencyName(nodeCurrency(n)):
-    unlocked?"Cần "+fmtN(cost)+" "+currencyName(nodeCurrency(n)):"Giá "+fmtN(cost)+" "+currencyName(nodeCurrency(n)))+'</div>');
+   (isTempLockedUltNode(n)?"Tạm khóa — chỉ mở Thiên Kiếp":maxed?"Đã đạt mức cao nhất":buyable?"Bấm vào nút để nâng · "+skillCostText(n):
+    unlocked?"Cần "+skillCostText(n):"Giá "+skillCostText(n))+'</div>');
 }
 let treeTipNodeId=null,treeTipHideTimer=null,treeTipStamp="";
 function showTreeTooltip(n,clientX,clientY){
@@ -12102,7 +12558,7 @@ function openSettings(from){
  show("settings",true);syncSettings();
 }
 /* RESET LẦN CHƠI (0.1.38): xóa toàn bộ tiến trình vĩnh viễn
-   về ban đầu — vàng/ngọc/Mảnh về 0, Xưởng/Chơi Thua Vào Đây/
+   về ban đầu — vàng/Linh Thạch/Mảnh về 0, Xưởng/Chơi Thua Vào Đây/
    Nghiên Cứu/Thần Thông về 0, kỷ lục + lịch sử trận bị xóa,
    trận đang chơi bị hủy không nhận thưởng. Chỉ giữ cài đặt
    nhạc/tiếng/rung/đồ họa/tầm nhìn. Xác thực bằng giữ nút
@@ -12119,7 +12575,7 @@ function wipePlayerProgress(){
   workshop:{},labs:{done:{},queue:null},
   cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},
   tier:1,maxTier:1,skilltree:{},
-  goldReset0138:true,fullReset0138:true,settings});
+  goldReset0138:true,fullReset0138:true,fullReset0141:true,settings});
  delete save.stones;
  if(typeof treeBonusCache!=="undefined")treeBonusCache=null;
  try{localStorage.removeItem(RUN_LOG_KEY)}catch(e){}
@@ -12400,7 +12856,7 @@ function renderBook(tab){
   const recTxt=rec?("Màn "+(Math.floor((rec-1)/10)+1)+" · Wave "+(((rec-1)%10)+1)):"Chưa có";
   const stats=document.createElement("div");stats.className="achstats";
   [["Kỷ lục",recTxt],["Số trận đã chơi",fmtN(save.runs||0)],
-   ["Vàng",fmtN(save.coins||0)],["Ngọc",fmtN(save.gems||0)],
+   ["Vàng",fmtN(save.coins||0)],["Linh Thạch",fmtN(save.gems||0)],
    ["Mảnh Vỡ Tinh Thể",fmtN(save.shards||0)],
    ["May Mắn",chestLuckLevel()]].forEach(([lab,val])=>{
    const d=document.createElement("div");d.className="achstat";
@@ -12695,15 +13151,15 @@ function loop(now){labTick();
  render(dt);
 }
 /* ---------------- KHỞI ĐỘNG ---------------- */
-/* RESET TOÀN BỘ NGƯỜI CHƠI CŨ ĐÚNG MỘT LẦN (0.1.38): mở bản
-   này lần đầu thì toàn bộ thông số cũ bị xóa về ban đầu —
-   vàng/ngọc/Mảnh về 0, mọi nâng cấp/kỷ lục/lịch sử trận về
-   0, chỉ giữ cài đặt. Cờ fullReset0138 trong save bảo đảm
-   chỉ reset đúng một lần: các bản sau KHÔNG tự reset nữa,
-   chỉ bản nào Ngài báo reset mới thêm một đợt reset một lần
-   mới. Chạy ở đây, sau mọi hoàn tiền nâng cấp lúc nạp save,
-   để thông số cũ không bị cộng ngược lại. */
-if(!save.fullReset0138)wipePlayerProgress();
+/* RESET TOÀN BỘ NGƯỜI CHƠI CŨ ĐÚNG MỘT LẦN (0.1.41, Ngài
+   chốt riêng cho bản này): mở bản này lần đầu thì toàn bộ
+   thông số cũ bị xóa về ban đầu — vàng/Linh Thạch/Mảnh về 0,
+   mọi nâng cấp/kỷ lục/lịch sử trận về 0, chỉ giữ Setting.
+   Cờ fullReset0141 trong save bảo đảm chỉ reset đúng một
+   lần; mở lại các lần sau không reset nữa. Chạy ở đây, sau
+   mọi hoàn tiền nâng cấp lúc nạp save, để thông số cũ không
+   bị cộng ngược lại. */
+if(!save.fullReset0141)wipePlayerProgress();
 resize();
 bindUI();
 buildSkillBar();
@@ -12719,6 +13175,13 @@ window.__game={
  spawnMonster:spawnMonster,spawnBoss:spawnBoss,
  bossEffWave:bossEffWave,bossPhaseScale:bossPhaseScale,
  magnetLevel:magnetLevel,magnetFlySeconds:magnetFlySeconds,
+ magnetTreeLevel:typeof magnetTreeLevel==="function"?magnetTreeLevel:null,
+ magnetCardBudget:typeof magnetCardBudget==="function"?magnetCardBudget:null,
+ magnetCardRemaining:typeof magnetCardRemaining==="function"?magnetCardRemaining:null,
+ skillCost:typeof skillCost==="function"?skillCost:null,
+ skillShardCost:typeof skillShardCost==="function"?skillShardCost:null,
+ skillCostText:typeof skillCostText==="function"?skillCostText:null,
+ buySkillNode:typeof buySkillNode==="function"?buySkillNode:null,
  magnetSpeed:magnetSpeed,magnetMaxDist:magnetMaxDist,
  trapSpan:typeof trapSpan==="function"?trapSpan:null,
  trapAt:typeof trapAt==="function"?trapAt:null,
