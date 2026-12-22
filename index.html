@@ -69,10 +69,10 @@ h1,h2,h3,.baloo{font-family:"Baloo 2","Be Vietnam Pro",sans-serif}
 .iconbtn{min-width:46px;height:46px;padding:0 14px;border-radius:50%;border:2px solid rgba(245,185,33,.65);background:rgba(16,24,38,.90);color:#fff;font-size:16px;font-weight:800}
 .iconbtn:active{transform:translateY(2px)}
 #skillbar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:10px;pointer-events:auto}
-.skill{width:68px;height:68px;border-radius:12px;border:3px solid rgba(245,185,33,.70);background:rgba(16,24,38,.92);color:#fff;position:relative;overflow:hidden;padding:5px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.40)}
-.skill img{width:50px;height:50px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
-.skill .nm{font-size:11px;font-weight:700;line-height:1.05;text-align:center}
-.skill .key{position:absolute;right:3px;bottom:3px;background:rgba(16,24,38,.92);color:#ffd94d;border:1.5px solid rgba(245,185,33,.8);font-weight:800;font-size:11px;line-height:1.25;border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center}
+.skill{width:68px;height:68px;border-radius:12px;border:3px solid rgba(245,185,33,.70);background:rgba(16,24,38,.92);color:#fff;position:relative;overflow:hidden;padding:3px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 3px 0 rgba(0,0,0,.40)}
+.skill img{width:40px;height:40px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.skill .nm{font-size:11px;font-weight:800;line-height:1.05;text-align:center;text-shadow:0 1px 2px #000;white-space:nowrap;max-width:100%}
+.skill .key{position:absolute;right:3px;top:3px;background:rgba(16,24,38,.92);color:#ffd94d;border:1.5px solid rgba(245,185,33,.8);font-weight:800;font-size:11px;line-height:1.25;border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center}
 .skill .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(8,12,20,.72);height:0%}
 .skill .cdt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Baloo 2";font-size:24px;font-weight:800;text-shadow:0 2px 0 #000}
 .skill.ready{border-color:#ffd94d;box-shadow:0 0 14px rgba(255,210,60,.55),0 3px 0 rgba(0,0,0,.35)}
@@ -174,6 +174,12 @@ h2 .ic{display:inline-flex;width:34px;height:34px;vertical-align:-8px;margin-rig
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.12);font-weight:600}
 .toggle button{min-width:96px;border-radius:10px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-weight:800}
 .toggle button.on{background:#57b52e;border-color:#b6f09a}
+.toggle button.dangerbtn{color:#ffb3a7;border-color:rgba(255,120,100,.55);background:rgba(160,40,30,.18)}
+/* nút giữ để xác thực Reset: thanh đỏ đầy dần trong lúc giữ */
+#btnResetHold{position:relative;overflow:hidden}
+#btnResetHold .holdfill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(224,60,40,.55);pointer-events:none}
+#btnResetHold .holdlabel{position:relative;z-index:1}
+#confirmReset .resetlist{margin:10px 0;padding-left:22px;line-height:1.65;text-align:left}
 /* tầm nhìn mobile: 3 mốc Gần/Cân bằng/Xa trong một hàng nút,
    chỉ hiện ở layout mobile (JS ẩn trên PC) */
 .viewseg{display:flex;gap:6px;flex:1 1 auto;max-width:300px}
@@ -346,7 +352,7 @@ kbd{background:#fff;color:#222;border-radius:5px;padding:0 7px;font-weight:800;f
    padding-bottom:calc(130px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #menupanel{padding-bottom:max(110px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   #menupanel{width:100vw;border-right:none;background:rgba(16,28,26,.9)}
-  .skill{width:60px;height:60px}.skill img{width:44px;height:44px}.skill .nm{font-size:10px}
+  .skill{width:60px;height:60px}.skill img{width:36px;height:36px}.skill .nm{font-size:10px}
   #hpwrap{min-width:140px}
   .card{width:min(250px,86vw);min-height:0}
   #cards{flex-direction:column;align-items:center}
@@ -664,7 +670,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  #wavebanner{width:94vw;white-space:normal;font-size:30px;top:24%}
  #skillbar{left:8px;right:8px;transform:none;gap:6px}
  .skill{flex:1 1 0;width:auto;min-width:0;height:62px;padding:4px}
- .skill img{width:42px;height:42px}
+ .skill img{width:36px;height:36px}
  .skill .nm{font-size:10.5px;overflow-wrap:anywhere}
  .skill .key{font-size:11px;padding:0 5px}
  #btnSpeed{right:8px;bottom:calc(98px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -780,7 +786,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  #skillbar{left:50%;right:auto;transform:translateX(-50%);gap:7px;
   bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  .skill{flex:none;width:62px;height:62px}
- .skill img{width:44px;height:44px}
+ .skill img{width:37px;height:37px}
  .skill .nm{font-size:10px}
  #btnSpeed{right:8px;bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   font-size:14.5px;padding:9px 13px;min-height:52px}
@@ -1460,7 +1466,7 @@ body.evo-gallery>*:not(#game){display:none!important}
     <button class="mbtn" id="btnSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span>Cài Đặt</span></button>
     <button class="mbtn" id="btnCredits"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="12" width="32" height="40" rx="4" fill="#f6ecd7" /><circle cx="16" cy="14" r="5" fill="#9c6a3c" /><circle cx="48" cy="14" r="5" fill="#9c6a3c" /><circle cx="16" cy="50" r="5" fill="#9c6a3c" /><circle cx="48" cy="50" r="5" fill="#9c6a3c" /><path d="M23 24L41 24" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 32L41 32" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 40L35 40" fill="none" stroke="#b09a72" stroke-width="3"/></g></svg></span><span>Credits</span></button>
     <button class="mbtn danger" id="btnExit"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span>Bạn Sợ À?</span></button>
-    <div class="versionline"><span class="version-badge" id="menuVersion">Phiên bản 0.1.37</span></div>
+    <div class="versionline"><span class="version-badge" id="menuVersion">Phiên bản 0.1.38</span></div>
   </div>
 </div>
 
@@ -1479,7 +1485,7 @@ body.evo-gallery>*:not(#game){display:none!important}
       <button class="wstab" data-tab="tree" role="tab">CHƠI THUA VÀO ĐÂY</button>
       <button class="wstab" data-tab="workshop" role="tab">XƯỞNG</button>
       <button class="wstab" data-tab="labs" role="tab">NGHIÊN CỨU</button>
-      <button class="wstab" data-tab="uw" role="tab">KỸ NĂNG TỐI THƯỢNG</button>
+      <button class="wstab" data-tab="uw" role="tab">THẦN THÔNG</button>
     </div>
     <div id="upContent">
       <div id="treeWrap" class="hidden">
@@ -1535,8 +1541,27 @@ body.evo-gallery>*:not(#game){display:none!important}
   <div class="toggle gfxrow"><span>Đồ họa</span><div class="gfxseg" role="group" aria-label="Đồ họa"><button data-graphics="potato" aria-pressed="false">Củ Khoai Tây</button><button data-graphics="ram8" aria-pressed="true">Máy tính RAM 8Gb</button><button data-graphics="nasa" aria-pressed="false">Siêu Máy Tính Nasa</button></div></div>
   <div class="toggle hidden" id="mobileViewRow"><span>Tầm nhìn</span><div class="viewseg" role="group" aria-label="Tầm nhìn"><button data-mobile-view="near" aria-pressed="false">Gần</button><button data-mobile-view="balanced" aria-pressed="true">Cân bằng</button><button data-mobile-view="far" aria-pressed="false">Xa</button></div></div>
   <div class="toggle"><span>Báo cáo trận đấu</span><button id="btnSettingsLogJson">Xuất (.json)</button></div>
-  <div class="toggle"><span>Phiên bản game</span><span class="version-badge" id="settingsVersion">0.1.37</span></div>
+  <div class="toggle"><span>Reset lần chơi</span><button id="btnResetRun" class="dangerbtn">Reset…</button></div>
+  <div class="toggle"><span>Phiên bản game</span><span class="version-badge" id="settingsVersion">0.1.38</span></div>
   <div class="rowbtns"><button class="mbtn primary" data-close="settings">Xong</button></div>
+</div></div>
+
+<!-- XÁC THỰC RESET LẦN CHƠI -->
+<div id="confirmReset" class="overlay modal hidden" style="z-index:60"><div class="panel" style="width:min(460px,94vw)">
+  <h2>Reset lần chơi?</h2>
+  <p>Toàn bộ tiến trình sẽ bị xóa và chơi lại từ đầu:</p>
+  <ul class="resetlist">
+    <li>Vàng, ngọc và Mảnh Vỡ Tinh Thể về 0</li>
+    <li>Nâng cấp Xưởng, Chơi Thua Vào Đây, Nghiên Cứu và Thần Thông về ban đầu</li>
+    <li>Kỷ lục, số trận và lịch sử trận đấu bị xóa</li>
+    <li>Trận đang chơi (nếu có) bị hủy, không nhận thưởng</li>
+  </ul>
+  <p>Cài đặt nhạc, tiếng, rung và đồ họa được giữ nguyên. Việc này <b>không thể hoàn lại</b>.</p>
+  <p>Giữ nút đỏ trong <b>2 giây</b> để xác thực, thả tay ra là hủy.</p>
+  <div class="rowbtns">
+    <button class="mbtn primary" id="btnResetCancel" style="justify-content:center">Không, giữ lại</button>
+    <button class="mbtn danger" id="btnResetHold" style="justify-content:center"><span class="holdfill"></span><span class="holdlabel">Giữ 2 giây để Reset</span></button>
+  </div>
 </div></div>
 
 <!-- TẠM DỪNG -->
@@ -1653,10 +1678,10 @@ body.evo-gallery>*:not(#game){display:none!important}
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
-/* Phiên bản game: đánh số từ 0.1.0, bản hiện tại 0.1.37.
-   Bản sau tăng dần 0.1.38, 0.1.39... chỉ sửa đúng hằng số này,
+/* Phiên bản game: đánh số từ 0.1.0, bản hiện tại 0.1.38.
+   Bản sau tăng dần 0.1.39, 0.1.40... chỉ sửa đúng hằng số này,
    menu chính và Cài đặt tự hiện theo. */
-const GAME_VERSION="0.1.37";
+const GAME_VERSION="0.1.38";
 /* Phân giải đường dẫn ảnh (0.1.20): MỌI ảnh trong game đi qua
    assetURL. Bản Muse có thư mục assets/ nên trả nguyên đường dẫn.
    Bản xuất một file (GitHub Pages) không có thư mục assets/, trình
@@ -1864,7 +1889,7 @@ const STAT_TABS=[
      nam châm, khiên nhà chính, cung nhà chính (sát thương/tốc
      độ/số mũi tên là ba nút riêng), slot trụ, hồi sinh, Tiến
      Hoá Sớm.
-   - Kỹ Năng Tối Thượng: sát thương skill theo từng skill (chỉ số
+   - Thần Thông: sát thương theo từng Thần Thông (chỉ số
      sát thương skill chung đã bỏ).
    - Nghiên Cứu: chỉ mở hệ (tăng tốc x2), không cộng chỉ
      số nữa.
@@ -1909,14 +1934,14 @@ const STATS=[
   val:pctLinear(100,6),fmt:fmtPctTotal},
  {id:"minionHp",source:"tree",tab:"defense",icon:"p_minionhp",color:"#57e389",name:"Máu Của Tướng",max:60,sat:60,
   val:pctLinear(100,6),fmt:fmtPctTotal},
- /* Hồi chiêu tối thượng (Ngài chốt 22/12/2026): đúng 5 cấp,
+ /* Hồi chiêu Thần Thông (Ngài chốt 22/12/2026): đúng 5 cấp,
     mỗi cấp giảm 3 giây, 60 -> 57 -> 54 -> 51 -> 48 -> 45 giây.
     val là phần trăm của 60 giây (100 -> 75, mỗi cấp -5 điểm). */
- {id:"cdr",source:"tree",tab:"utility",icon:"p_cdr",color:"#9adcff",name:"Hồi Chiêu Kỹ Năng Tối Thượng",max:5,sat:5,
+ {id:"cdr",source:"tree",tab:"utility",icon:"p_cdr",color:"#9adcff",name:"Hồi Chiêu Thần Thông",max:5,sat:5,
   val:lv=>100-5*clamp(Math.floor(lv||0),0,5),fmt:v=>fmtN(Math.round(60*v/100))+" giây"},
- /* Thời lượng tối thượng (Ngài chốt 22/12/2026): đúng 5 cấp,
+ /* Thời lượng Thần Thông (Ngài chốt 22/12/2026): đúng 5 cấp,
     mỗi cấp tăng 1 giây, 5 -> 6 -> 7 -> 8 -> 9 -> 10 giây. */
- {id:"ultDur",source:"tree",tab:"utility",icon:"p_nova",color:"#c77dff",name:"Thời Lượng Kỹ Năng Tối Thượng",max:5,sat:5,
+ {id:"ultDur",source:"tree",tab:"utility",icon:"p_nova",color:"#c77dff",name:"Thời Lượng Thần Thông",max:5,sat:5,
   val:lv=>5+clamp(Math.floor(lv||0),0,5),fmt:v=>fmtN(v)+" giây"},
  {id:"magnet",source:"tree",tab:"utility",icon:"p_magnet",color:"#4dd8ff",name:"Nam Châm Hút Vàng + EXP",max:5,sat:5,
   /* giá trị = giây món XA NHẤT bị kéo về nhà chính (0.1.37):
@@ -1985,7 +2010,7 @@ function statLevelCost(def,fromLv){
 <script>
 /* assets/js/progression/labs-cards-uw-tier.js */
 /* ============================================================
-   03-labs-cards-uw-tier.js — Nghiên Cứu mở hệ, Kỹ Năng Tối Thượng, tính chỉ số trận
+   03-labs-cards-uw-tier.js — Nghiên Cứu mở hệ, Thần Thông, tính chỉ số trận
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
@@ -2037,20 +2062,24 @@ function labTick(){
  }
  if(changed)persist();
 })();
-/* ----- Kỹ Năng Tối Thượng (5 skill toàn màn hình) ----- */
-/* Ô Sét mở sẵn từ đầu. 4 ô còn lại mở ở Chơi Thua Vào Đây
-   bằng Mảnh Vỡ Tinh Thể (đá đỏ): 1/2/3/5 mảnh. Nâng sát
-   thương từng kỹ năng ở tab Kỹ Năng Tối Thượng, cũng bằng
-   Mảnh, giá leo dốc lũy tiến theo cấp. Hồi chiêu: đúng 5 cấp
-   nâng ở Chơi Thua Vào Đây, mỗi cấp giảm 3 giây, 60 -> 45
-   giây. Thời lượng: đúng 5 cấp nâng, mỗi cấp tăng 1 giây,
-   5 -> 10 giây, mọi kỹ năng tối thượng cùng một thời lượng. */
+/* ----- THẦN THÔNG (5 ô toàn màn hình, 0.1.38) ----- */
+/* TẠM THỜI KHÓA ô 2-5: chỉ mở duy nhất ô 1 Thiên Kiếp ⚡.
+   Save cũ đã mở/nâng ô 2-5 vẫn giữ nguyên cấp và trạng thái
+   mở trong save, chỉ không dùng/nâng/mua thêm được cho tới
+   khi mở lại; uwUnlocked() là cổng duy nhất quyết định.
+   Hồi chiêu: đúng 5 cấp nâng ở Chơi Thua Vào Đây, mỗi cấp
+   giảm 3 giây, 60 -> 45 giây. Thời lượng: đúng 5 cấp nâng,
+   mỗi cấp tăng 1 giây, 5 -> 10 giây. */
+const THAN_THONG_OPEN_ID="lightning"; /* ô duy nhất đang mở */
+const thanThongTempLocked=id=>id!==THAN_THONG_OPEN_ID;
 const UW_COST={lightning:0,arrows:1,blizzard:2,meteor:3,thunder:5};
 const UW_CURRENCY="shards";
 const uwLevelCost=lv=>1+Math.floor(Math.max(0,lv)/2)+
  Math.floor(Math.max(0,lv)*Math.max(0,lv)/20);
-/* sát thương gốc MỖI NHỊP của từng kỹ năng tối thượng */
-const SKILL_BASE_DMG={lightning:85,arrows:70,blizzard:65,meteor:130,thunder:150};
+/* sát thương gốc MỖI NHỊP của từng Thần Thông. Thiên Kiếp
+   giảm 25% vì quá bá (0.1.38): 85 -> 64 (85 x 75% = 63,75,
+   làm tròn lên thành số nguyên 64). */
+const SKILL_BASE_DMG={lightning:64,arrows:70,blizzard:65,meteor:130,thunder:150};
 const ULT_CD_BASE=60,ULT_CD_MIN=45,ULT_CD_PER_LV=3,ULT_CD_MAX_LV=5;
 const ULT_DUR_BASE=5,ULT_DUR_MAX=10,ULT_DUR_PER_LV=1,ULT_DUR_MAX_LV=5;
 function ultCooldownLevel(){
@@ -2065,9 +2094,10 @@ function ultDurationLevel(){
 function ultDuration(){
  return ULT_DUR_BASE+ULT_DUR_PER_LV*ultDurationLevel();
 }
-const uwUnlocked=id=>id==="lightning"||!!(save.uw&&save.uw.unlocked&&save.uw.unlocked[id]);
+/* tạm khóa ô 2-5 (0.1.38): dù save cũ đã mở cũng chưa dùng được */
+const uwUnlocked=id=>id===THAN_THONG_OPEN_ID;
 const uwLv=id=>(save.uw&&save.uw.levels&&save.uw.levels[id])||0;
-/* mỗi cấp Kỹ Năng Tối Thượng cộng 10 điểm phần trăm sát thương */
+/* mỗi cấp Thần Thông cộng 10 điểm phần trăm sát thương */
 const uwPercent=(id,lv)=>100+10*(lv==null?uwLv(id):lv);
 /* ----- hệ số nội bộ cũ, không còn giao diện chọn độ khó ----- */
 const tierHpMul=t=>Math.pow(1.6,t-1);
@@ -2189,7 +2219,7 @@ function applyDerived(healDiff){
  G.minionHpPercent=val("minionHp");
  G.xpPercent=val("xp");
  G.goldPercent=val("goldReward");
- /* sát thương kỹ năng tối thượng vĩnh viễn theo từng kỹ năng;
+ /* sát thương Thần Thông vĩnh viễn theo từng kỹ năng;
     phần trăm này chỉ là thẻ roguelite trong trận */
  G.skillDmgPercent=100+25*(G.cardMul.skillDmgPicks||0);
  G.cdrPercent=val("cdr");
@@ -2244,7 +2274,7 @@ const MANUAL_PICKUP_SPEED=1150;
 function fmtSecondsVN(v){
  return (Math.round(v*10)/10).toString().replace(".",",");
 }
-/* Sát thương kỹ năng tối thượng nguyên thật: gốc -> thẻ trong
+/* Sát thương Thần Thông nguyên thật: gốc -> thẻ trong
    trận -> phần trăm cấp của đúng kỹ năng đó, làm tròn lên. */
 function skillDamage(base,id,skillPercent,uwLvOverride){
  let dmg=percentOfInt(base,skillPercent==null?(G?G.skillDmgPercent:100):skillPercent);
@@ -3785,9 +3815,11 @@ function drawCastle(cx,cy,flash){
    Thêm tháp phụ/tướng/skill/quái/thẻ mới = thêm 1 mục vào bảng tương
    ứng. behavior dùng lại các hành vi có sẵn; hành vi mới thì thêm
    1 nhánh trong hàm update tương ứng. */
+/* 5 ô kỹ năng toàn màn hình gọi là THẦN THÔNG (0.1.38).
+   Tạm thời khóa ô 2-5, chỉ mở duy nhất ô 1 Thiên Kiếp. */
 const SKILLS=[
- {id:"lightning",key:"1",name:"Sấm Sét",cd:60,dur:5,tick:0.5,icon:"lightning/lightning-strike",kind:"global",dmgType:"magic",
-  desc:"Toàn màn hình: sét giáng mọi quái, choáng ngắn"},
+ {id:"lightning",key:"1",name:"Thiên Kiếp",cd:60,dur:5,tick:0.5,icon:"lightning/lightning-strike",kind:"global",dmgType:"magic",
+  desc:"Thần Thông ⚡ toàn màn hình: sét giáng mọi quái, choáng ngắn"},
  {id:"arrows",key:"2",name:"Mưa Tên",cd:60,dur:5,tick:0.5,icon:"projectiles/arrow-flight",kind:"global",dmgType:"physical",
   desc:"Toàn màn hình: mưa tên trút xuống mọi quái"},
  {id:"blizzard",key:"3",name:"Bão Tuyết",cd:60,dur:5,tick:1,icon:"ice/blizzard",kind:"global",dmgType:"magic",
@@ -3843,8 +3875,8 @@ const POWER_CARDS=[
  {id:"p_radius",name:"Vòng Chuột Rộng Hơn",desc:"+16 phạm vi vòng đánh quanh con trỏ",icon:"telegraphs/aoe-circle-loop",key:"mouseRadius",val:16},
  {id:"p_speed",name:"Đánh Nhanh Hơn",desc:"Chiêu chuột đánh nhanh thêm 15 điểm phần trăm",icon:"status/haste",key:"mouseSpeed",val:15},
  {id:"p_crit",name:"Chí Mạng",desc:"+12% tỉ lệ chí mạng, sát thương chí mạng 220%",icon:"impacts/crit-hit",key:"crit",val:12},
- {id:"p_skill",name:"Kỹ Năng Tối Thượng Mạnh Hơn",desc:"+25 điểm phần trăm sát thương Kỹ Năng Tối Thượng",icon:"arcane/arcane-burst",key:"skillDmg",val:25,rarity:"rare"},
- /* thẻ hồi chiêu đã bỏ (0.1.30): hồi chiêu tối thượng chỉ giảm
+ {id:"p_skill",name:"Thần Thông Mạnh Hơn",desc:"+25 điểm phần trăm sát thương Thần Thông",icon:"arcane/arcane-burst",key:"skillDmg",val:25,rarity:"rare"},
+ /* thẻ hồi chiêu đã bỏ (0.1.30): hồi chiêu Thần Thông chỉ giảm
     bằng đúng 5 cấp nâng ở Chơi Thua Vào Đây, mỗi cấp -3 giây */
  {id:"p_towerhp",name:"Tháp Cứng Cáp",desc:"+60 máu tối đa, hồi 120 máu nhà chính và +10 điểm % máu mọi trụ phụ",icon:"holy/aegis-ward",key:"towerHp",val:60},
  {id:"p_regen",name:"Hồi Phục Tháp",desc:"Tháp chính hồi +4 máu/giây",icon:"holy/regen-aura",key:"regen",val:4},
@@ -4061,7 +4093,10 @@ let screen="menu"; /* menu | game */
 let G=null;
 function newRun(stage){
  const g={
-  stage:stage||1,tier:1,wave:1,waveTime:0,waveDur:15,time:0,state:"pick",
+  /* màn 1 đúng 2:30 Boss ra (0.1.38): 9 wave chia đều 150
+     giây; màn khác giữ 15 giây/wave */
+  stage:stage||1,tier:1,wave:1,waveTime:0,
+  waveDur:(stage||1)===1?150/9:15,time:0,state:"pick",
   hp:300,maxHp:300,shield:0,shieldBonusMax:0,shieldRegenDelay:0,armor:0,regen:0,
   level:1,xp:0,xpNext:xpNextFor(1),pendingPicks:1,rewardPicks:0,pickContext:"start",picksDone:0,pausedFlag:false,
   goldRun:0,goldBonus:0,kills:0,coinsEarned:0,gemsEarned:0,shardsEarned:0,bossKills:0,
@@ -4370,11 +4405,23 @@ function killMonster(m){
  /* Tướng tiến hoá giết quái: rớt x2 EXP và x2 vàng */
  const evoMul=m.evolvedKill?2:1;
  const xpVal=Math.max(1,Math.ceil(m.xp*Number(G.xpPercent)/100))*evoMul;
- const goldVal=Math.max(1,Math.ceil(m.gold*Number(G.goldPercent)/100))*evoMul;
+ /* TỈ LỆ RƠI VÀNG GIẢM 20% (0.1.38): quái thường chỉ 80%
+    rơi vàng, không phải quái nào cũng rơi. Tinh anh và Boss
+    luôn rơi. Quái càng TO vàng càng nhiều: hệ số theo kích
+    thước thân (Dơi nhỏ x0,82 · quái thường x1 · thân 3,4
+    x1,18 · Quỷ Trâu x1,9), cộng trên vàng gốc vốn đã cao
+    hơn ở quái to. EXP vẫn luôn rơi. */
+ const sizeGoldMul=clamp(1+(m.def.scale-3.2)*0.9,0.82,1.9);
+ const goldChance=(m.boss||m.elite)?1:0.8;
+ const goldDrops=Math.random()<goldChance;
+ const goldVal=goldDrops?Math.max(1,Math.ceil(
+  m.gold*sizeGoldMul*Number(G.goldPercent)/100))*evoMul:0;
  spawnPickup("xp",xpVal,m.x,m.y-8);
- spawnPickup("gold",goldVal,m.x+rand(-14,14),m.y-4);
- if(G.economy){G.economy.xpDropped+=xpVal;G.economy.goldDropped+=goldVal}
- logEvent("kill",{detail:m.def.name+" rớt "+goldVal+" vàng + "+xpVal+" EXP"});
+ if(goldDrops)spawnPickup("gold",goldVal,m.x+rand(-14,14),m.y-4);
+ if(G.economy){G.economy.xpDropped+=xpVal;
+  if(goldDrops)G.economy.goldDropped+=goldVal}
+ logEvent("kill",{detail:m.def.name+(goldDrops?
+  " rớt "+goldVal+" vàng":" không rơi vàng")+" + "+xpVal+" EXP"});
  if(m.boss)onBossKilled(m);
 }
 function spawnPickup(kind,val,x,y){
@@ -4733,8 +4780,8 @@ const LOG_EVENT_LABELS={run_start:"Bắt đầu trận",stage_continue:"Đánh t
  wave:"Wave mới",level_up:"Lên cấp",chest_queue:"Rương xuất hiện",chest_open:"Mở rương",card_pick:"Chọn thẻ",
  map_chest_spawn:"Rương bản đồ xuất hiện",map_chest_open:"Đánh vỡ rương bản đồ",
  map_chest_missed:"Rương bản đồ biến mất",
- build:"Xây / nâng trụ",skill:"Tung skill",
- minion_down:"Tướng ngã",minion_respawn:"Tướng hồi sinh",minion_evolve:"Tướng tiến hoá",boss_phase:"Boss chuyển giai đoạn",boss_teleport:"Boss biến thân",run_end:"Kết thúc trận"};
+ build:"Xây / nâng trụ",skill:"Tung Thần Thông",
+ minion_down:"Tướng ngã",minion_respawn:"Tướng hồi sinh",minion_evolve:"Tướng tiến hoá",boss_phase:"Boss chuyển giai đoạn",boss_teleport:"Boss biến thân",boss_lock:"Boss khóa trụ",boss_stomp:"Boss dậm AOE",run_end:"Kết thúc trận"};
 function logTimeline(o){
  return (o.events||[]).filter(e=>LOG_EVENT_LABELS[e.type])
   .map(e=>({t:e.t,wave:e.wave,label:LOG_EVENT_LABELS[e.type],
@@ -4797,7 +4844,7 @@ function reportSourceIcon(source){
   return d?"assets/icons/"+prefix+"-"+d.id+".svg":null};
  if(source.startsWith("Tháp ·"))return find(TOWERS,"tower")||"assets/icons/p_fortify.svg";
  if(source.startsWith("Tướng ·"))return find(MINIONS,"minion")||"assets/icons/p_miniondmg.svg";
- if(source.startsWith("Skill ·"))return find(SKILLS,"skill")||"assets/icons/p_skill.svg";
+ if(source.startsWith("Thần Thông ·"))return find(SKILLS,"skill")||"assets/icons/p_skill.svg";
  if(source.startsWith("Nhà chính"))return "assets/icons/p_castlebow.svg";
  if(source.startsWith("Bẫy"))return "assets/icons/p_trap_spike.svg";
  if(source.includes("chuột")||source.includes("Chuột"))return "assets/icons/p_dmg.svg";
@@ -4941,7 +4988,8 @@ const REPORT_SCHEMA_VERSION=1;
 const REPORT_EVENT_LABELS_VI=Object.assign({},LOG_EVENT_LABELS,{
  kill:"Giết quái",pickup_missed:"Bỏ sót đồ rơi",
  chest_defer:"Ẩn rương chọn sau",elite_spawn:"Quái tinh anh xuất hiện",
- portal:"Cổng quái mở",encircle:"Đợt bao vây",
+ portal:"Cổng quái mở",encircle:"Đợt quái xen kẽ tinh anh",
+ boss_lock:"Boss khóa trụ",boss_stomp:"Boss dậm AOE",
  boss_spawn:"Boss xuất hiện",tower_transform:"Tháp biến hình",
  trap_place:"Đặt bẫy",trap_upgrade:"Nâng cấp bẫy",
  trap_replace:"Thay bẫy"});
@@ -5229,12 +5277,24 @@ function exportBalanceLog(source){
    ============================================================ */
 "use strict";
 /* ---------------- THẢ QUÁI / WAVE / BOSS ----------------
-   Màn thường: wave 1–9, mỗi wave 15 giây (~2 phút 15 giây).
-   Wave 10: chọn thẻ trước, rồi boss trận dài 3–5 phút.
-   Boss xuất hiện quái VẪN ra liên tục từ mép bản đồ (0.1.31)
-   để người chơi vẫn tăng EXP chậm rãi trong trận boss dài,
-   nhưng chỉ số quái tăng CHẬM hơn thường: wave hiệu dụng bắt
-   đầu 7,5 và chỉ +1 mỗi 40 giây (thường +1 mỗi 15 giây). */
+   Màn 1 (0.1.38): wave 1–9 kéo dài đều để đúng 2:30 (150
+   giây) Boss ra; chọn thẻ trước boss lúc đồng hồ đứng 2:30.
+   Màn khác giữ wave 15 giây (~2 phút 15 giây). Wave 10: chọn
+   thẻ trước, rồi boss trận dài 3–5 phút. Boss xuất hiện quái
+   VẪN ra liên tục từ mép bản đồ (0.1.31) để người chơi vẫn
+   tăng EXP chậm rãi trong trận boss dài, nhưng chỉ số quái
+   tăng CHẬM hơn thường: wave hiệu dụng bắt đầu 7,5 và chỉ
+   +1 mỗi 40 giây (thường +1 mỗi 15 giây). */
+/* ĐỘ KHÓ MÀN 1 +30% (0.1.38): TOÀN BỘ chỉ số chiến đấu của
+   quái và Boss ở màn 1 nhân 1,3 — máu/giáp, sát thương, tốc
+   độ di chuyển và giáp % (Xương Giáp 45% -> 59%). EXP/vàng
+   là phần thưởng, không phải độ khó, không nhân ở đây
+   (vàng còn giảm tỉ lệ rơi riêng, xem killMonster). */
+const STAGE1_DIFF_MUL=1.3;
+function stageDiffMul(stage){
+ const st=stage==null?(G?G.stage:1):stage;
+ return st===1?STAGE1_DIFF_MUL:1;
+}
 /* cân bằng 0.1.22: máu quái giảm 40% (giữ nguyên số lượng),
    chuỗi nâng cấp trụ giữ nguyên, màn 1 đa phần trụ Lv5 */
 function waveHpMul(){return 0.6*(1+(G.wave-1)*0.14)*Math.pow(1.5,G.stage-1)}
@@ -5265,13 +5325,15 @@ function spawnMonster(defId,atX,atY,opts){
   if(Math.random()<0.3)fx("ambient/portal-idle",clamp(x,30,W-30),clamp(y,40,H-30),{scale:0.9,layer:0,alpha:0.85,life:1.6});
  }
  const effWave=G.wave>=10?bossEffWave():G.wave;
- const hp=Math.ceil(def.hp*2.3*(1+(effWave-1)*0.24)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*rand(0.9,1.1));
+ const diff=stageDiffMul();
+ const hp=Math.ceil(def.hp*2.3*(1+(effWave-1)*0.24)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*rand(0.9,1.1));
  const mon={def,x,y,hp,maxHp:hp,armor:0,maxArmor:0,elite:false,
-  speed:def.speed*1.12*rand(0.9,1.1)*Math.min(1.22,1+(effWave-1)*0.015),
-  dmg:Math.ceil(def.dmg*3.9*(1+(effWave-1)*0.11)*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1)),
+  speed:def.speed*1.12*diff*rand(0.9,1.1)*Math.min(1.22,1+(effWave-1)*0.015),
+  dmg:Math.ceil(def.dmg*3.9*(1+(effWave-1)*0.11)*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1)*diff),
   xp:def.xp*1.4*(1+(effWave-1)*0.15)*Math.pow(1.3,G.stage-1),
   gold:def.gold*1.6*(1+(effWave-1)*0.12)*Math.pow(1.28,G.stage-1)*tierRewardMul(G.tier),
-  fly:!!def.fly,armorPercent:def.armorPercent||0,flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,
+  fly:!!def.fly,armorPercent:def.armorPercent?Math.min(85,Math.ceil(def.armorPercent*diff)):0,
+  flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,
   burnT:0,burnDps:0,poisonT:0,poisonDps:0,atkT:0,shootT:rand(1,2),dead:false,
   /* buff của quái (portal/bao vây): bẫy Ánh Sáng xóa được */
   buffSpeed:1,buffArmor:0,buffT:0,armorCut:0,trapT:0,portal:false,
@@ -5280,18 +5342,24 @@ function spawnMonster(defId,atX,atY,opts){
     anh (tối đa 3 con cùng lúc, không sinh trong wave boss): to
     hơn 45%, tổng sức bền gấp 6 quái thường cùng loại chia hai lớp
     GIÁP 45% ngoài + MÁU 55% trong, sát thương x1,6, chậm hơn 8%,
-    vàng/EXP gấp 6. Phép phá giáp, vật lý dứt máu. */
+    vàng/EXP gấp 6. Phép phá giáp, vật lý dứt máu.
+    Tinh anh ĐỢT 30 GIÂY (0.1.38, opts.eliteWave): nhẹ hơn để
+    đủ tạo áp lực mà không quá khó — sức bền gấp 4, sát thương
+    x1,4, vàng/EXP gấp 4. */
  const eliteAlive=G.monsters.filter(o=>o.elite&&!o.dead).length;
  if((opts&&opts.elite)||(G.wave>=3&&G.wave<10&&eliteAlive<3&&
      Math.random()<0.04)){
-  const total=hp*6;
-  mon.elite=true;
+  const waveElite=!!(opts&&opts.eliteWave);
+  const mul=waveElite?4:6;
+  const total=hp*mul;
+  mon.elite=true;mon.eliteWave=waveElite;
   mon.maxArmor=Math.ceil(total*0.45);mon.armor=mon.maxArmor;
   mon.maxHp=total-mon.maxArmor;mon.hp=mon.maxHp;
-  mon.dmg=Math.ceil(mon.dmg*1.6);mon.speed*=0.92;
-  mon.xp*=6;mon.gold*=6;
+  mon.dmg=Math.ceil(mon.dmg*(waveElite?1.4:1.6));mon.speed*=0.92;
+  mon.xp*=mul;mon.gold*=mul;
   fxPool("warn",clamp(x,40,W-40),clamp(y,50,H-40),{scale:1.1,layer:3});
-  logEvent("elite_spawn",{detail:def.name+" tinh anh: giáp "+
+  logEvent("elite_spawn",{detail:def.name+" tinh anh"+
+   (waveElite?" đợt 30 giây":"")+": giáp "+
    fmtN(mon.maxArmor)+" + máu "+fmtN(mon.maxHp)});
  }
  G.monsters.push(mon);return mon;
@@ -5301,8 +5369,8 @@ function spawnMonster(defId,atX,atY,opts){
    mở ở một hướng ngẫu nhiên, thả 4 + wave/2 quái có buff Cuồng Nộ
    (+12% tốc độ, +8 điểm giáp trong 10 giây; bẫy Ánh Sáng xóa
    được). Tướng ưu tiên tấn công hướng portal (chooseMinionTarget).
-   Bao vây: đúng mỗi 30 giây một đợt quái spawn thành vòng tròn
-   tứ phía quanh lâu đài (8 + wave quái, buff nhẹ +10% tốc độ).
+   Đợt 30 giây: đúng mỗi 30 giây một đợt quái vòng tròn tứ
+   phía xen kẽ tinh anh (8 + wave quái, buff nhẹ +10% tốc độ).
    Cả hai chỉ chạy wave 1-9; wave boss boss tự gọi quái vòng tròn. */
 function portalDirectionName(a){
  const names=["hướng Đông","hướng Đông Nam","hướng Nam","hướng Tây Nam",
@@ -5341,30 +5409,53 @@ function updatePortal(dt){
  if(p.spawnLeft>0&&p.spawnT<=0&&G.monsters.length<210){
   p.spawnT=0.55;p.spawnLeft--;
   const mon=spawnMonster(null,p.x+rand(-26,26),p.y+rand(-18,18));
-  mon.portal=true;mon.buffSpeed=1.12;mon.buffArmor=8;mon.buffT=10;
+  mon.portal=true;mon.buffSpeed=1.12;
+  mon.buffArmor=Math.ceil(8*stageDiffMul());mon.buffT=10;
   fxPool("summon",mon.x,mon.y-14,{scale:0.95,layer:2});
  }
  if(p.spawnLeft<=0||G.time>p.until){
   G.portal=null;G.portalTimer=rand(24,30);
  }
 }
+/* ĐỢT QUÁI XEN KẼ TINH ANH MỖI 30 GIÂY (0.1.38): đúng các
+   giây chia hết cho 30 (30/60/90/120...) một đợt quái vòng
+   tròn tứ phía, tinh anh XEN KẼ đều trong vòng: đợt 1-2 có
+   1 tinh anh, đợt 3-4 có 2, đợt sau tối đa 3; tổng tinh anh
+   cùng lúc không quá 4. Tinh anh đợt này nhẹ hơn tinh anh
+   ngẫu nhiên (sức bền x4, sát thương x1,4 — xem spawnMonster)
+   và không lấy Quỷ Trâu/Quái Nổ làm tinh anh đợt, đủ tạo áp
+   lực mà không quá khó. Đợt này thay đợt bao vây cũ, không
+   chồng hai đợt cùng một mốc 30 giây. */
 function spawnEncircleWave(){
  const g=typeof trapGeom==="function"?trapGeom():{rx:250,ry:220};
  const rx=Math.min(W/2-26,g.rx+175),ry=Math.min(H/2-64,g.ry+145);
  const n=8+G.wave;
+ const waveNo=(G.encircleCount||0)+1;
+ const eliteAlive=G.monsters.filter(o=>o.elite&&!o.dead).length;
+ const planned=waveNo<=2?1:waveNo<=4?2:3;
+ const eliteN=Math.max(0,Math.min(planned,4-eliteAlive));
+ const eliteIdx=new Set();
+ for(let k=0;k<eliteN;k++)
+  eliteIdx.add(Math.floor((k+0.5)*n/eliteN));
+ const elitePool=MONSTERS.filter(m=>G.wave>=m.fromWave&&
+  m.id!=="ogre"&&m.id!=="bomber");
  const off=rand(0,Math.PI*2);
  for(let i=0;i<n;i++){
   const a=off+i/n*Math.PI*2;
-  const mon=spawnMonster(null,
+  const isElite=eliteIdx.has(i)&&elitePool.length>0;
+  const mon=spawnMonster(isElite?pick(elitePool).id:null,
    clamp(CX+Math.cos(a)*rx,24,W-24),
-   clamp(CY+Math.sin(a)*ry,44,H-24));
+   clamp(CY+Math.sin(a)*ry,44,H-24),
+   isElite?{elite:true,eliteWave:true}:null);
   mon.buffSpeed=1.10;mon.buffT=8;
   fxPool("summon",mon.x,mon.y-12,{scale:0.85,layer:2});
  }
- G.encircleCount=(G.encircleCount||0)+1;
+ G.encircleCount=waveNo;
  sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?4:0);
- logEvent("encircle",{detail:"đợt bao vây thứ "+G.encircleCount+
-  " lúc "+Math.ceil(G.time)+" giây, "+n+" quái vòng tròn tứ phía"});
+ if(eliteN>0)banner("Đợt quái tinh anh!");
+ logEvent("encircle",{detail:"đợt quái xen kẽ tinh anh thứ "+
+  waveNo+" lúc "+Math.ceil(G.time)+" giây, "+n+
+  " quái vòng tròn tứ phía, "+eliteN+" tinh anh"});
  return n;
 }
 function estimatePlayerDps(){
@@ -5372,23 +5463,23 @@ function estimatePlayerDps(){
  for(const id in G.towers){const t=G.towers[id];dps+=towerDmg(t)/Math.max(0.2,t.def.rate)*1.2}
  for(const id in G.minions){const m=G.minions[id];dps+=minionDmg(m)/Math.max(0.3,m.def.rate)}
  const bow=castleBowStats();dps+=bow.dmg/bow.rate;
- dps+=percentOfInt(35,G.skillDmgPercent); /* đóng góp trung bình của skill 1–5 */
+ dps+=percentOfInt(26,G.skillDmgPercent); /* Thiên Kiếp sau khi giảm 25% */
  return Math.max(30,dps);
 }
 /* Quỷ Vương biến hình TO VƯỢT TRỘI sau mỗi 25% máu mất
    (0.1.31): kích thước giai đoạn 1/2/3/4 = 1 / 1,45 / 2 / 2,65
    lần — mỗi pha phình thêm khoảng 45% / 38% / 33% so với pha
    trước, pha cuối cao gấp 2,65 lần lúc mới ra, kèm hào quang
-   đổi màu theo pha. Sát thương vẫn cộng 25% trên số nguyên
-   của giai đoạn trước, làm tròn lên từng giai đoạn. */
+   đổi màu theo pha. Sát thương mỗi lần biến hình cộng 25%
+   VÀO BASE GỐC (0.1.38, không lũy tiến): pha 1/2/3/4 =
+   100% / 125% / 150% / 175% của sát thương gốc. */
 const BOSS_PHASE_SCALES=[1,1.45,2,2.65];
 function bossPhaseScale(phase){
  return BOSS_PHASE_SCALES[clamp(Math.floor(phase||1),1,4)-1];
 }
 function bossDmgForPhase(baseDmg,phase){
- let dmg=Math.ceil(baseDmg||0);
- for(let p=2;p<=(phase||1);p++)dmg=addPercentInt(dmg,25);
- return dmg;
+ const ph=clamp(Math.floor(phase||1),1,4);
+ return percentOfInt(Math.ceil(baseDmg||0),100+25*(ph-1));
 }
 function bossTrapDmg(m){return bossDmgForPhase(m.trapBaseDmg||10,m.phase||1)}
 function spawnBoss(){
@@ -5402,33 +5493,44 @@ function spawnBoss(){
     cũ trong khi người chơi vẫn tăng EXP chậm rãi. Tổng sức bền
     chia hai lớp: GIÁP 40% ngoài + MÁU 60% trong; phá hết giáp
     mới vào máu. Giai đoạn tính theo tổng hai lớp còn lại. */
- const totalPool=Math.ceil(estimatePlayerDps()*190*tierHpMul(G.tier));
+ const totalPool=Math.ceil(estimatePlayerDps()*190*tierHpMul(G.tier)*
+  stageDiffMul()); /* màn 1: sức bền Boss +30% */
  const maxArmor=Math.ceil(totalPool*0.40);
  const hp=totalPool-maxArmor;
  const side=irand(0,3);let x=CX,y=-70;
  if(side===1){y=H+70}else if(side===2){x=-70;y=CY}else if(side===3){x=W+70;y=CY}
- /* Sát thương gốc giai đoạn 1 (0.1.33): def.dmg 20 (tăng từ 12),
-    các giai đoạn sau cộng 25% lũy tiến: 20 -> 25 -> 32 -> 40.
-    Tốc độ gốc 40 (tăng từ 22) và boss không đứng yên một chỗ:
-    đánh vài giây là lao vòng sang góc khác quanh lâu đài. */
- const baseDmg=Math.ceil(def.dmg*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1));
+ /* Sát thương gốc giai đoạn 1 (0.1.38): def.dmg 20. Màn 1
+    nhân 1,3 độ khó toàn bộ chỉ số RỒI tăng thêm 30% sát
+    thương cơ bản: 20 x 1,3 x 1,3 = 33,8 -> 34. Mỗi lần biến
+    hình cộng 25% vào base gốc 34: pha 1/2/3/4 = 34/43/51/60.
+    Tốc độ màn 1 cũng +30%: 40 -> 52, boss lao vòng đổi vị
+    trí liên tục, không đứng yên ăn đạn. */
+ const diff=stageDiffMul();
+ const baseDmg=Math.ceil(def.dmg*Math.pow(1.25,G.stage-1)*
+  Math.pow(1.3,G.tier-1)*diff*(G.stage===1?1.3:1));
  const boss={def,x,y,hp,maxHp:hp,armor:maxArmor,maxArmor,elite:false,
-  speed:def.speed,dmg:baseDmg,baseDmg,
-  trapBaseDmg:Math.ceil(16*Math.pow(1.25,G.stage-1)),
+  speed:def.speed*diff,dmg:baseDmg,baseDmg,
+  trapBaseDmg:Math.ceil(16*Math.pow(1.25,G.stage-1)*diff*
+   (G.stage===1?1.3:1)),
   xp:def.xp*1.4*Math.pow(1.3,G.stage-1),gold:def.gold*1.6*Math.pow(1.28,G.stage-1),
   fly:false,armorPercent:0,flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,burnT:0,burnDps:0,
   poisonT:0,poisonDps:0,atkT:0,shootT:1.2,dead:false,wob:0,emoteT:6,boss:true,
   phase:1,phaseScale:1,phaseScaleFrom:1,phaseScaleTarget:1,
   phaseGrowT:0,phaseGrowDur:0.75,summonT:3.5,hazardT:7,barrageT:8,
-  repositionT:4.2,dashT:0,dashDur:0,dashFromA:0,dashDelta:0,dashR:0,dashFxT:0};
+  repositionT:4.2,dashT:0,dashDur:0,dashFromA:0,dashDelta:0,dashR:0,dashFxT:0,
+  /* kỹ năng Boss (0.1.38): khóa trụ 10 giây, dậm AOE, đòn
+     thường xen kẽ sát thương cơ bản / % máu tối đa của trụ */
+  atkFlip:false,shootFlip:false,lockT:9,stompT:6.5,
+  stompWindup:0,stompR:0};
  G.monsters.push(boss);G.boss=boss;G.bossStartTime=G.time;
  /* quái thường vẫn ra liên tục trong pha boss: đợt đầu sau
     1,2 giây, đếm riêng để báo cáo trận đấu */
  G.bossSpawnTimer=1.2;G.bossTrickle=0;
  $("bosswrap").classList.remove("hidden");
  $("bossname").textContent="Pha 1";
- logEvent("boss_spawn",{detail:def.name+" màn "+G.stage+": giáp "+
-  fmtN(maxArmor)+" (40%) + máu "+fmtN(hp)+" (60%), tổng "+fmtN(totalPool)+
+ logEvent("boss_spawn",{detail:def.name+" màn "+G.stage+" lúc "+
+  fmtT(G.time)+": giáp "+fmtN(maxArmor)+" (40%) + máu "+fmtN(hp)+
+  " (60%), tổng "+fmtN(totalPool)+", sát thương gốc "+baseDmg+
   "; quái vẫn ra liên tục, chỉ số tăng chậm (wave hiệu dụng 7,5, +1/40 giây)"});
  fxPool("bossRoar",x,y-40,{scale:2,layer:3});
  fx("shadow/void-rift",clamp(x,60,W-60),clamp(y,60,H-60),{scale:1.6,layer:1});
@@ -5453,20 +5555,20 @@ function banner(txt){
 <script>
 /* assets/js/skills/skills.js */
 /* ============================================================
-   10-skills.js — Kỹ Năng Tối Thượng phím 1–5, toàn màn hình
+   10-skills.js — Thần Thông phím 1–5, toàn màn hình
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
-/* ---------------- KỸ NĂNG TỐI THƯỢNG 1–5 (0.1.30) ----------------
-   Đúng nghĩa tối thượng: MỌI kỹ năng đánh TOÀN MÀN HÌNH theo
-   từng nhịp, sát thương cao. Ô 1 Sấm Sét mở sẵn từ đầu; 4 ô
-   còn lại mở ở Chơi Thua Vào Đây bằng Mảnh Vỡ Tinh Thể.
-   Hồi chiêu 60 giây, nâng đúng 5 cấp mỗi cấp -3 giây xuống
-   45 giây. Thời lượng 5 giây, nâng đúng 5 cấp mỗi cấp +1
-   giây lên 10 giây. */
+/* ---------------- THẦN THÔNG 1–5 (0.1.38) ----------------
+   MỌI Thần Thông đánh TOÀN MÀN HÌNH theo từng nhịp. Tạm thời
+   khóa ô 2-5, chỉ mở duy nhất ô 1 Thiên Kiếp ⚡ (sát thương
+   đã giảm 25%: 85 -> 64 mỗi nhịp). Hồi chiêu 60 giây, nâng
+   đúng 5 cấp mỗi cấp -3 giây xuống 45 giây. Thời lượng 5
+   giây, nâng đúng 5 cấp mỗi cấp +1 giây lên 10 giây. */
 const SKILLS_1_5_ENABLED=true;
 function skillReady(id){
  return SKILLS_1_5_ENABLED&&!!G&&!!G.skillUnlocks[id]&&
+  !(typeof thanThongTempLocked==="function"&&thanThongTempLocked(id))&&
   (!G.skillCd[id]||G.skillCd[id]<=0);
 }
 function castSkill(id){
@@ -5477,7 +5579,7 @@ function castSkill(id){
  if(G.balanceLog)G.balanceLog.skills[def.name]=
   (G.balanceLog.skills[def.name]||0)+1;
  const dur=ultDuration();
- logEvent("skill",{detail:"tung Kỹ Năng Tối Thượng "+def.name+
+ logEvent("skill",{detail:"tung Thần Thông "+def.name+
   " toàn màn hình "+dur+" giây, hồi chiêu "+ultCooldown()+" giây"});
  if(!G.ultimates)G.ultimates=[];
  /* tung lại cùng kỹ năng khi đang chạy: làm mới thời lượng */
@@ -5494,7 +5596,7 @@ function castSkill(id){
 /* một nhịp sát thương: MỌI quái trên màn hình đều trúng */
 function ultDamageTick(def){
  const dmg=skillDamage(SKILL_BASE_DMG[def.id],def.id);
- const src="Kỹ Năng Tối Thượng · "+def.name;
+ const src="Thần Thông · "+def.name;
  const opts={source:src,dmgType:def.dmgType};
  if(def.id==="lightning")opts.stun=0.25;
  else if(def.id==="blizzard"){opts.slow=0.45;opts.slowDur=2.2;opts.freeze=0.35}
@@ -5550,7 +5652,7 @@ function ultTickFx(def,first){
   G.shake=Math.max(G.shake,save.settings.shake?6:0);
  }
 }
-/* cập nhật các kỹ năng tối thượng đang chạy, gọi mỗi khung trận */
+/* cập nhật các Thần Thông đang chạy, gọi mỗi khung trận */
 function updateUltimates(dt){
  if(!G||!G.ultimates||!G.ultimates.length)return;
  for(const u of G.ultimates){
@@ -6442,12 +6544,16 @@ function updateGame(dt){
  if(typeof updateMapChest==="function")updateMapChest(dt);
  /* ----- wave / thả quái ----- */
  if(G.wave<=9){
-  /* portal quái theo hướng + đợt bao vây tròn đúng mỗi 30 giây */
+  /* portal quái theo hướng + đợt quái xen kẽ tinh anh đúng
+     mỗi 30 giây (30/60/90/120). Mốc 150 giây màn 1 là Boss
+     ra, không chồng thêm đợt tinh anh cùng lúc. */
   if(typeof updatePortal==="function")updatePortal(dt);
   G.encircleTimer-=dt;
   if(G.encircleTimer<=0){
    G.encircleTimer+=30;
-   if(typeof spawnEncircleWave==="function")spawnEncircleWave();
+   const bossMoment=G.stage===1&&G.time>=149.9;
+   if(!bossMoment&&typeof spawnEncircleWave==="function")
+    spawnEncircleWave();
   }
   G.waveTime+=dt;
   G.spawnTimer-=dt;
@@ -6672,8 +6778,11 @@ function updateMonsters(dt){
   if(m.stunT>0){m.stunT-=dt;
    if(Math.random()<dt*2.5)fx("status/stun-stars",m.x,m.y-40,{scale:0.65,life:0.7,layer:3});
    continue}
-  /* boss: giai đoạn theo mốc máu */
-  if(m.boss)updateBoss(m,dt);
+  /* boss: giai đoạn theo mốc máu + kỹ năng khóa trụ/dậm */
+  if(m.boss){updateBoss(m,dt);
+   /* đang gồng dậm AOE: Boss đứng gồng, vòng đỏ cảnh báo
+      hiện dưới chân, không di chuyển/bắn/đập trong lúc gồng */
+   if(m.stompWindup>0)continue;}
   /* chọn mục tiêu: còn trụ phụ thì quái đánh trụ gần nhất trước,
      phá hết trụ mới đánh nhà chính. Chỉ khiêu khích của Khiên Binh
      mới kéo quái khỏi trụ; hết trụ mới xét tướng chắn đường. */
@@ -6759,23 +6868,37 @@ function updateMonsters(dt){
      fxPool("el_shadow",m.x,m.y-34,{scale:0.8,layer:2});
     }
    }else if(m.boss){
-    /* boss: đòn diện rộng trúng cả cụm phòng thủ + đạn vào tuyến
-       phòng thủ (0.1.33: đạn mỗi 2,4 giây, đập mỗi 0,95 giây,
-       sát thương gốc 20 thay vì 12 — tổng sát thương mỗi giây
-       khoảng gấp đôi trước). */
+    /* Boss đập mỗi 0,95 giây + bắn đạn mỗi 2,4 giây. Đòn đập
+       XEN KẼ (0.1.38): một đòn sát thương cơ bản (trụ chịu
+       210% dmg gốc, nhà chính 125%), đòn kế tiếp theo % MÁU
+       TỐI ĐA của trụ (pha 1/2/3/4 = 4/5/6/7% máu tối đa trụ
+       phụ, nhà chính 3/4/5/6%) — trụ nâng cấp máu càng dày
+       đòn % càng đau, không còn gãi ngứa trụ cấp cao. Tướng
+       luôn chịu 150% sát thương cơ bản. */
     const bs=m.phaseScale||1;
     bossShoot(m,dt,tx,ty,targetKind,target);
     if(m.atkT<=0){
      m.atkT=0.95;m.atkAnimT=0.5;
+     const pctHit=!!m.atkFlip;m.atkFlip=!m.atkFlip;
+     const phase=m.phase||1;
      fx("impacts/ground-slam",tx,ty,{scale:1.7*bs,layer:2});
-     fxPool("melee",tx,ty-26,{scale:1.25*bs,layer:2});
+     fxPool(pctHit?"el_shadow":"melee",tx,ty-26,{scale:1.25*bs,layer:2});
      G.shake=Math.max(G.shake,save.settings.shake?5:0);sfx("boom");
      for(const id in G.minions){const mn=G.minions[id];
       if(mn.alive&&Math.hypot(mn.x-tx,mn.y-ty)<=128)damageMinion(mn,percentOfInt(m.dmg,150))}
      for(const id in G.towers){const t=G.towers[id];
-      if(Math.hypot(t.x-tx,t.y-ty)<=138)damageSubTower(t,percentOfInt(m.dmg,210))}
+      if(Math.hypot(t.x-tx,t.y-ty)<=138){
+       if(pctHit){
+        const pct=3+phase,dmg=percentOfInt(t.maxHp,pct);
+        addText(t.x,t.y-84,"-"+fmtN(dmg)+" ("+pct+"% máu trụ)",
+         "#ff7ac4",14);
+        damageSubTower(t,dmg);
+       }else damageSubTower(t,percentOfInt(m.dmg,210));
+      }}
      if(!Object.keys(G.towers).length&&
-      (!target||Math.hypot(CX-tx,CY-ty)<=150))damageTower(percentOfInt(m.dmg,125),m.x,m.y);
+      (!target||Math.hypot(CX-tx,CY-ty)<=150))
+      damageTower(pctHit?percentOfInt(G.maxHp,2+phase)
+       :percentOfInt(m.dmg,125),m.x,m.y);
     }
    }else if(m.atkT<=0){
     m.atkT=0.85;m.atkAnimT=0.43;
@@ -6787,21 +6910,30 @@ function updateMonsters(dt){
   }
  }
 }
-/* Boss bắn đạn bóng tối vào tuyến phòng thủ (0.1.33): đạn chính
-   150% sát thương mỗi 2,4 giây, từ giai đoạn 2 thêm hai đạn phụ
-   115% hai bên. Bắn cả khi đang lao đổi vị trí, không đứng yên
-   ăn đạn. Mọi sát thương suy ra từ m.dmg nên tự tăng 25% mỗi
-   giai đoạn. */
+/* Boss bắn đạn bóng tối vào tuyến phòng thủ: đạn chính mỗi
+   2,4 giây, từ giai đoạn 2 thêm hai đạn phụ hai bên. Bắn cả
+   khi đang lao đổi vị trí. Loạt đạn XEN KẼ như đòn đập
+   (0.1.38): loạt cơ bản đạn chính 150% / phụ 115% sát
+   thương gốc; loạt kế tiếp theo % máu tối đa của trụ (đạn
+   chính pha 1/2/3/4 = 3/4/5/6%, đạn phụ 2/3/3/4%), tính
+   lúc đạn trúng đích (pctMaxHp). Đạn trúng Tướng vẫn tính
+   sát thương cơ bản. */
 function bossShoot(m,dt,tx,ty,targetKind,target){
  const bs=m.phaseScale||1;
  m.shootT-=dt;
  if(m.shootT>0)return;
  m.shootT=2.4;
- G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx,ty:ty-30,speed:265,dmg:percentOfInt(m.dmg,150),dead:false,
+ const pctHit=!!m.shootFlip;m.shootFlip=!m.shootFlip;
+ const phase=m.phase||1;
+ G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx,ty:ty-30,speed:265,
+  dmg:percentOfInt(m.dmg,150),pctMaxHp:pctHit?2+phase:0,dead:false,
   targetKind:targetKind||"castle",targetRef:target,
-  fxInst:fx("shadow/shadow-bolt",m.x,m.y-44*bs,{scale:0.95*bs,layer:2,loop:true,life:3})});
+  fxInst:fx("shadow/shadow-bolt",m.x,m.y-44*bs,
+   {scale:(pctHit?1.2:0.95)*bs,layer:2,loop:true,life:3})});
  if(m.phase>=2)for(let i=-1;i<=1;i+=2)
-  G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx+i*80,ty:ty-16,speed:255,dmg:percentOfInt(m.dmg,115),dead:false,
+  G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx+i*80,ty:ty-16,speed:255,
+   dmg:percentOfInt(m.dmg,115),
+   pctMaxHp:pctHit?(phase>=3?phase:2):0,dead:false,
    targetKind:targetKind||"castle",targetRef:target,
    fxInst:fx("projectiles/shadow-bolt-flight",m.x,m.y-44*bs,{scale:0.8*bs,layer:2,loop:true,life:3})});
  fxPool("el_shadow",m.x,m.y-48*bs,{scale:0.9*bs,layer:2});
@@ -6834,6 +6966,72 @@ function bossDashStep(m,dt,tx,ty,targetKind,target){
   fx("impacts/ground-slam",m.x,m.y+4,{scale:1.15*(m.phaseScale||1),layer:2})}
  return true;
 }
+/* KỸ NĂNG BOSS: KHÓA TRỤ 10 GIÂY (0.1.38): khóa TOÀN BỘ trụ
+   phụ — trụ bị xích không tấn công, không hồi máu, không
+   tung tính năng ẩn trong 10 giây (đếm ngược hiện trên trụ).
+   Cung nhà chính không bị khóa. Hồi chiêu tính từ lúc tung:
+   pha 1/2/3/4 = 24/22/20/18 giây. */
+function bossLockTowers(m){
+ const towers=Object.values(G.towers).filter(t=>t.hp>0);
+ if(!towers.length)return false;
+ towers.forEach(t=>{
+  t.lockT=10;t.beamTarget=null;t.beamTargets=null;
+  fx("shadow/void-rift",t.x,t.y-40,{scale:1.1,layer:3});
+  fxPool("el_shadow",t.x,t.y-34,{scale:1.1,layer:3});
+  addText(t.x,t.y-92,"KHÓA TRỤ 10s","#ff7ac4",15);
+ });
+ banner("Quỷ Vương khóa trụ 10 giây!");
+ sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?6:0);
+ logEvent("boss_lock",{detail:"Quỷ Vương khóa "+towers.length+
+  " trụ phụ trong 10 giây"});
+ return true;
+}
+/* KỸ NĂNG BOSS: DẬM AOE (0.1.38): gồng 0,85 giây với vòng
+   đỏ cảnh báo rồi dậm xuống: trụ phụ trong vòng mất
+   7/8/9/10% máu tối đa theo pha, Tướng trong vòng chịu
+   180% sát thương cơ bản và bị ĐẨY LÙI ra xa Boss. Không
+   còn trụ phụ thì nhà chính trong vòng mất 5% máu tối đa.
+   Bán kính pha 1/2/3/4 = 235/260/285/310, hồi chiêu
+   9/8/7/6 giây tính từ lúc dậm. */
+function bossStomp(m){
+ const phase=m.phase||1,bs=m.phaseScale||1,r=m.stompR||235;
+ fx("impacts/ground-slam",m.x,m.y+6,{scale:2.6*bs,layer:2});
+ fx("impacts/shockwave-ring",m.x,m.y,{scale:2.2*bs,layer:2});
+ fxPool("melee",m.x,m.y-20,{scale:1.8*bs,layer:2});
+ G.shake=Math.max(G.shake,save.settings.shake?10:0);sfx("boom");
+ let towersHit=0,heroesHit=0;
+ for(const id in G.towers){const t=G.towers[id];
+  if(Math.hypot(t.x-m.x,t.y-m.y)<=r){
+   towersHit++;
+   const pct=6+phase,dmg=percentOfInt(t.maxHp,pct);
+   addText(t.x,t.y-84,"-"+fmtN(dmg)+" ("+pct+"% máu trụ)",
+    "#ff9f2e",15);
+   damageSubTower(t,dmg);
+  }}
+ if(!Object.keys(G.towers).length&&
+  Math.hypot(CX-m.x,CY-m.y)<=r)
+  damageTower(percentOfInt(G.maxHp,5),m.x,m.y);
+ for(const id in G.minions){const mn=G.minions[id];
+  if(!mn.alive)continue;
+  const dx=mn.x-m.x,dy=mn.y-m.y,d=Math.hypot(dx,dy);
+  if(d>r)continue;
+  heroesHit++;
+  damageMinion(mn,percentOfInt(m.dmg,180));
+  /* đẩy lùi: vận tốc văng ra xa Boss, tắt dần trong ~0,5
+     giây; Rồng bay bị đẩy nhẹ hơn bằng độ lệch vị trí */
+  const ux=d>1?dx/d:1,uy=d>1?dy/d:0;
+  if(mn.def.behavior==="dragon"){
+   mn.kbOx=(mn.kbOx||0)+ux*80;mn.kbOy=(mn.kbOy||0)+uy*80;
+   mn.kbX=ux*260;mn.kbY=uy*260;mn.kbT=0.5;
+  }else{
+   mn.kbX=ux*440;mn.kbY=uy*440;mn.kbT=0.5;
+   mn.timer=Math.max(mn.timer||0,0.4);
+  }
+  fxPool("knock",mn.x,mn.y-16,{scale:0.9,layer:2});
+ }
+ logEvent("boss_stomp",{detail:"Quỷ Vương dậm AOE bán kính "+
+  r+": trúng "+towersHit+" trụ, đẩy lùi "+heroesHit+" Tướng"});
+}
 function updateBoss(m,dt){
  /* hoạt ảnh biến hình phình to khi qua mốc 25% máu: nở từ
     kích thước cũ sang kích thước vượt trội của pha mới trong
@@ -6853,10 +7051,12 @@ function updateBoss(m,dt){
  if(newPhase>m.phase){
   const oldPhase=m.phase;
   m.phase=newPhase;
-  /* mạnh hơn 25% mỗi giai đoạn, tính lại từ sát thương gốc giai
-     đoạn 1 để nhảy cóc giai đoạn (dồn sát thương) vẫn đúng chuỗi;
-     không còn mức cộng 50% riêng ở giai đoạn 4 như trước */
+  /* mỗi lần biến hình cộng 25% VÀO BASE GỐC (0.1.38):
+     100% -> 125% -> 150% -> 175% của sát thương gốc */
   m.dmg=bossDmgForPhase(m.baseDmg||m.dmg,newPhase);
+  /* pha mới tung kỹ năng sớm: khóa trụ/dậm sắp tới gần hơn */
+  m.lockT=Math.min(m.lockT==null?9:m.lockT,5);
+  m.stompT=Math.min(m.stompT==null?6.5:m.stompT,4);
   m.phaseScaleFrom=m.phaseScale||bossPhaseScale(oldPhase);
   m.phaseScaleTarget=bossPhaseScale(newPhase);
   m.phaseGrowDur=1.15;m.phaseGrowT=m.phaseGrowDur;
@@ -6923,6 +7123,32 @@ function updateBoss(m,dt){
   fxPool("hazards",hx,hy,{scale:1.2,layer:0});
   /* sát thương bẫy cũng tăng 25% mỗi giai đoạn như đòn của boss */
   G.zones.push({x:hx,y:hy,r:74,dps:0,until:G.time+5,el:"shadow",kind:"bossHazard",fxT:0,towerDps:bossTrapDmg(m)});
+ }
+ /* kỹ năng khóa trụ + dậm AOE: chỉ đếm khi Boss đã áp sát
+    tuyến phòng thủ, không tung từ ngoài mép bản đồ */
+ const distCastle=Math.hypot(CX-m.x,CY-m.y);
+ if(m.stompWindup>0){
+  m.stompWindup-=dt;
+  if(m.stompWindup<=0){
+   m.stompWindup=0;m.atkAnimT=0.5;
+   bossStomp(m);
+   m.stompT=10-(m.phase||1);
+  }
+ }else if(distCastle<=430){
+  m.lockT=(m.lockT==null?9:m.lockT)-dt;
+  if(m.lockT<=0){
+   if(bossLockTowers(m))m.lockT=26-2*(m.phase||1);
+   else m.lockT=3; /* chưa có trụ phụ: chờ rồi thử lại */
+  }
+  m.stompT=(m.stompT==null?6.5:m.stompT)-dt;
+  if(m.stompT<=0&&!(m.dashT>0)){
+   m.stompR=235+25*((m.phase||1)-1);
+   m.stompWindup=0.85;m.dashT=0;
+   addText(m.x,m.y-150*(m.phaseScale||1),"DẬM!","#ff5a3c",22);
+   fxPool("warn",m.x,m.y-60*(m.phaseScale||1),
+    {scale:1.4*(m.phaseScale||1),layer:3});
+   sfx("roar");
+  }
  }
  if(m.phase>=4&&Math.random()<dt*1.6)
   fxPool("enrage",m.x,m.y-34*(m.phaseScale||1),{scale:1.2*(m.phaseScale||1),layer:2,alpha:0.9});
@@ -7242,6 +7468,15 @@ function updateTowers(dt){
   t.atkT=Math.max(0,(t.atkT||0)-dt); /* nhịp animation đánh của trụ */
   /* vị trí ô xây cập nhật theo kích thước màn hình */
   const pos=slotPos(t.slot);t.x=pos.x;t.y=pos.y;
+  /* BỊ BOSS KHÓA TRỤ (0.1.38): 10 giây không tấn công, không
+     hồi máu, không tung tính năng ẩn; hồi chiêu đóng băng */
+  if(t.lockT>0){
+   t.lockT=Math.max(0,t.lockT-dt);
+   t.beamTarget=null;t.beamTargets=null;
+   if(Math.random()<dt*2)
+    fxPool("el_shadow",t.x,t.y-40,{scale:0.8,layer:3});
+   continue;
+  }
   updateTowerHidden(t,dt);
   t.timer-=dt;
   const range=towerRange(t),dmg=towerDmg(t);
@@ -7829,6 +8064,15 @@ function updateMinions(dt){
    return;
   }
   mn.flash=Math.max(0,mn.flash-dt);mn.timer-=dt;
+  /* bị Boss dậm đẩy lùi (0.1.38): văng ra xa rồi tắt dần,
+     AI vẫn kéo Tướng quay lại vị trí sau khi hết lực đẩy */
+  if(mn.kbT>0){
+   mn.kbT-=dt;
+   mn.x=clamp(mn.x+(mn.kbX||0)*dt,30,W-30);
+   mn.y=clamp(mn.y+(mn.kbY||0)*dt,60,H-30);
+   const decay=Math.pow(0.02,dt);
+   mn.kbX=(mn.kbX||0)*decay;mn.kbY=(mn.kbY||0)*decay;
+  }
   mn.skillCdT=Math.max(0,(mn.skillCdT||0)-dt);
   mn.shieldT=Math.max(0,(mn.shieldT||0)-dt);
   mn.stealthT=Math.max(0,(mn.stealthT||0)-dt);
@@ -7866,6 +8110,14 @@ function updateMinions(dt){
     mn.orbitA+=dt*0.55;
     const r=clamp(Math.min(W,H)*0.235,84,190)+86;
     mn.x=CX+Math.cos(mn.orbitA)*r;mn.y=CY+Math.sin(mn.orbitA)*r*0.82-26;
+    /* độ lệch do Boss dậm đẩy lùi, tự thu về quỹ đạo bay */
+    if(mn.kbOx||mn.kbOy){
+     mn.x+=mn.kbOx||0;mn.y+=mn.kbOy||0;
+     const decay=Math.pow(0.05,dt);
+     mn.kbOx=(mn.kbOx||0)*decay;mn.kbOy=(mn.kbOy||0)*decay;
+     if(Math.abs(mn.kbOx)<1)mn.kbOx=0;
+     if(Math.abs(mn.kbOy)<1)mn.kbOy=0;
+    }
     mn.face=Math.cos(mn.orbitA)>=0?-1:1;
    }
    if(mn.skillCdT<=0&&castMinionSkill(mn,list,guard))return;
@@ -8124,16 +8376,19 @@ function updateProjectiles(dt){
   const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy)||1;
   if(d<26){p.dead=true;if(p.fxInst)p.fxInst.dead=true;
    fx("projectiles/shadow-bolt-impact",p.tx,p.ty,{scale:1,layer:2});
+   /* đạn % máu trụ của Boss (0.1.38): tính theo máu TỐI ĐA
+      của trụ trúng đạn; trúng Tướng vẫn sát thương cơ bản */
+   const pctDmg=maxHp=>p.pctMaxHp?percentOfInt(maxHp,p.pctMaxHp):p.dmg;
    /* đạn nhắm tướng/trụ đã ngã/bị phá thì tan tại chỗ, không tự chuyển sang đánh lâu đài */
    if(p.targetKind==="minion"&&p.targetRef&&p.targetRef.alive)damageMinion(p.targetRef,p.dmg);
    else if(p.targetKind==="tower"&&p.targetRef&&G.towers[p.targetRef.def.id]===p.targetRef)
-    damageSubTower(p.targetRef,p.dmg);
+    damageSubTower(p.targetRef,pctDmg(p.targetRef.maxHp));
    else if(p.targetKind==="castle"||!p.targetKind){
     /* đạn cũ nhắm nhà chính mà nay còn trụ phụ: trụ nhận đòn thay nhà chính */
     const towers=Object.values(G.towers).filter(t=>t.hp>0)
      .sort((a,b)=>dist2(a.x,a.y,p.x,p.y)-dist2(b.x,b.y,p.x,p.y));
-    if(towers.length)damageSubTower(towers[0],p.dmg);
-    else damageTower(p.dmg,p.x,p.y);
+    if(towers.length)damageSubTower(towers[0],pctDmg(towers[0].maxHp));
+    else damageTower(pctDmg(G.maxHp),p.x,p.y);
    }
   }else{p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt;
    if(p.fxInst){p.fxInst.x=p.x;p.fxInst.y=p.y}}
@@ -9367,6 +9622,22 @@ function render(dt){
    ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,7);ctx.stroke();ctx.setLineDash([]);
   }
  }
+ /* vòng cảnh báo Boss dậm AOE (0.1.38): vòng đỏ đúng bán
+    kính dậm, vòng trong co dần theo thời gian gồng */
+ if(G.boss&&!G.boss.dead&&G.boss.stompWindup>0){
+  const b=G.boss,prog=1-clamp(b.stompWindup/0.85,0,1);
+  ctx.save();
+  ctx.fillStyle="rgba(255,60,30,"+(0.10+0.16*prog)+")";
+  ctx.beginPath();ctx.arc(b.x,b.y,b.stompR,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(255,70,40,.95)";ctx.lineWidth=4;
+  ctx.setLineDash([16,10]);ctx.lineDashOffset=-tsec*70;
+  ctx.beginPath();ctx.arc(b.x,b.y,b.stompR,0,7);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle="rgba(255,210,90,.95)";ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.arc(b.x,b.y,Math.max(18,b.stompR*(1-prog)),0,7);ctx.stroke();
+  ctx.restore();
+ }
  /* sóng hào quang Băng / laze Ánh Sáng / bóng hố đen vòng cung */
  if(G.fxWaves)for(const w of G.fxWaves){
   if(w.kind==="frostWave"){
@@ -9580,6 +9851,34 @@ function render(dt){
    }
   }else if(e.kind==="tower"){
    drawTower(e.o,e.o.x,e.o.y,tsec);
+   /* trụ bị Boss khóa (0.1.38): xích tím quanh thân + ổ khóa
+      + đếm ngược giây còn bị khóa ngay trên trụ */
+   if(e.o.lockT>0){
+    const t=e.o;
+    ctx.save();
+    ctx.strokeStyle="rgba(200,110,255,.95)";ctx.lineWidth=3.5;
+    ctx.setLineDash([10,7]);ctx.lineDashOffset=tsec*36;
+    ctx.beginPath();ctx.ellipse(t.x,t.y-34,46,58,0,0,7);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle="rgba(120,50,200,.8)";ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.ellipse(t.x,t.y-34,38,50,0,0,7);ctx.stroke();
+    /* ổ khóa vẽ tay giữa thân trụ */
+    ctx.fillStyle="#f5b921";ctx.strokeStyle="#33241a";ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.roundRect(t.x-13,t.y-46,26,22,4);
+    ctx.fill();ctx.stroke();
+    ctx.strokeStyle="#93a3b5";ctx.lineWidth=5;
+    ctx.beginPath();ctx.arc(t.x,t.y-46,9,Math.PI,0);ctx.stroke();
+    ctx.fillStyle="#33241a";
+    ctx.beginPath();ctx.arc(t.x,t.y-37,3.4,0,7);ctx.fill();
+    ctx.fillRect(t.x-1.6,t.y-37,3.2,7);
+    ctx.font="800 14px 'Be Vietnam Pro',sans-serif";
+    ctx.textAlign="center";ctx.lineWidth=4;
+    ctx.strokeStyle="rgba(0,0,0,.7)";
+    const lockTxt="KHÓA "+Math.ceil(t.lockT)+"s";
+    ctx.strokeText(lockTxt,t.x,t.y-100);
+    ctx.fillStyle="#e9c6ff";ctx.fillText(lockTxt,t.x,t.y-100);
+    ctx.restore();
+   }
   }else if(e.kind==="minion"){
    const m=e.o,rate=m.def.rate;
    const attacking=G.state==="playing"&&m.timer>rate-0.42;
@@ -9783,13 +10082,16 @@ function render(dt){
 const skillEls={};
 function buildSkillBar(){
  const bar=$("skillbar");bar.innerHTML="";
- /* thanh Kỹ Năng Tối Thượng: đủ 5 ô, ô chưa mở hiện khóa */
+ /* thanh Thần Thông: đủ 5 ô kèm tên, ô tạm khóa hiện khóa */
  bar.classList.toggle("hidden",!SKILLS_1_5_ENABLED);
  if(!SKILLS_1_5_ENABLED)return;
  SKILLS.forEach(s=>{
   const b=document.createElement("button");
-  b.className="skill";b.title="Kỹ Năng Tối Thượng "+s.name+" — "+s.desc+" (phím "+s.key+")";
+  const tempLocked=typeof thanThongTempLocked==="function"&&thanThongTempLocked(s.id);
+  b.className="skill";
+  b.title="Thần Thông "+s.name+" — "+(tempLocked?"Tạm khóa. ":s.desc+" ")+"(phím "+s.key+")";
   b.innerHTML='<span class="key">'+s.key+'</span><img alt="" src="'+assetURL("assets/icons/skill-"+s.id+".svg")+'">'+
+   '<span class="nm">'+s.name+'</span>'+
    '<span class="cd"></span><span class="cdt"></span>';
   b.addEventListener("pointerdown",e=>{
    e.preventDefault();e.stopPropagation();audioInit();castSkill(s.id)});
@@ -10669,7 +10971,9 @@ function startRun(stage){
 }
 function continueStage(){
  /* thắng boss: đánh tiếp màn khó hơn, giữ tháp/tướng/cấp, chọn thẻ đầu màn */
- G.stage++;G.wave=1;G.waveTime=0;G.boss=null;G.bossIntroDone=false;
+ G.stage++;G.wave=1;G.waveTime=0;G.waveDur=15;
+ G.encircleTimer=30;G.portalTimer=18;G.portal=null;
+ G.boss=null;G.bossIntroDone=false;
  G.mapChest=null;G.mapChestTimer=rand(18,24);G.coinsEarned=0;G.goldBonus=0;
  G.gemsEarned=0;G.shardsEarned=0;G.logged=false;G.brokenTowers=[];
  G.bossStartTime=null;G.bossKillTime=null;
@@ -10689,7 +10993,7 @@ function continueStage(){
    - Mảnh Vỡ Tinh Thể: CỰC HIẾM, chỉ khi xong một màn chơi
      (thắng boss) mới nhận, màn N nhận N mảnh. Slot trụ đầu tiên
      mở bằng 5.000 vàng; mảnh dùng cho các slot sau, Tiến Hoá
-     Sớm và Kỹ Năng Tối Thượng. */
+     Sớm và Thần Thông. */
 function awardRunGold(countRun){
  if(!G||G.awarded)return G?G.coinsEarned||0:0;
  G.awarded=true;
@@ -10758,22 +11062,22 @@ function gameOver(victory){
 /* ---------------- TRANG NÂNG CẤP ---------------- */
 /* ---------------- VIỆN NGHIÊN CỨU (mạng lưới nút icon, pan/zoom) ---------------- */
 /* Cây Chơi Thua Vào Đây là NGUỒN DUY NHẤT của: tháp phụ, Tướng,
-   skill (hồi chiêu + sét lan), nhà chính (cung 3 chỉ số riêng +
+   Thần Thông (hồi chiêu + sét lan), nhà chính (cung 3 chỉ số riêng +
    khiên). Chiêu chuột/máu lâu đài/kinh tế chỉ nâng ở Xưởng,
-   sát thương skill chỉ ở Kỹ Năng Tối Thượng. Dữ liệu nhánh khai
+   sát thương Thần Thông chỉ ở tab Thần Thông. Dữ liệu nhánh khai
    báo dạng bảng [tên, icon, chỉ số, cấp hiệu lực mỗi cấp nút,
    cấp nút tối đa, giá gốc, dòng mô tả, dòng phụ] để dễ tinh
    chỉnh sau: đổi số trong bảng là cây tự dựng lại. */
 const TREE_BRANCHES2=[
- {id:"skills",name:"KỸ NĂNG TỐI THƯỢNG",color:"#c77dff",angle:-90,nodes:[
-  ["Mở Ô Mưa Tên","icons/skill-arrows.svg","ult:arrows",0,1,1,"Mở ô Kỹ Năng Tối Thượng Mưa Tên, phím 2",""],
-  ["Mở Ô Bão Tuyết","icons/skill-blizzard.svg","ult:blizzard",0,1,2,"Mở ô Kỹ Năng Tối Thượng Bão Tuyết, phím 3",""],
-  ["Hồi Chiêu Tối Thượng","icons/p_cdr.svg","cdr",1,1,300,"Giảm hồi chiêu Kỹ Năng Tối Thượng",""],
-  ["Mở Ô Thiên Thạch","icons/skill-meteor.svg","ult:meteor",0,1,3,"Mở ô Kỹ Năng Tối Thượng Thiên Thạch, phím 4",""],
+ {id:"skills",name:"THẦN THÔNG",color:"#c77dff",angle:-90,nodes:[
+  ["Mở Ô Mưa Tên","icons/skill-arrows.svg","ult:arrows",0,1,1,"Thần Thông Mưa Tên, phím 2 — tạm khóa",""],
+  ["Mở Ô Bão Tuyết","icons/skill-blizzard.svg","ult:blizzard",0,1,2,"Thần Thông Bão Tuyết, phím 3 — tạm khóa",""],
+  ["Hồi Chiêu Thần Thông","icons/p_cdr.svg","cdr",1,1,300,"Giảm hồi chiêu Thần Thông",""],
+  ["Mở Ô Thiên Thạch","icons/skill-meteor.svg","ult:meteor",0,1,3,"Thần Thông Thiên Thạch, phím 4 — tạm khóa",""],
   ["Sét Giật Chuỗi","icons/p_chain.svg","chain",1,5,400,"Chiêu chuột sét lan thêm quái",""],
-  ["Mở Ô Thiên Lôi","icons/skill-thunder.svg","ult:thunder",0,1,5,"Mở ô Kỹ Năng Tối Thượng Thiên Lôi, phím 5",""],
-  ["Hồi Chiêu Tối Thượng","icons/p_cdr.svg","cdr",1,2,1500,"Giảm hồi chiêu Kỹ Năng Tối Thượng",""],
-  ["Chúa Tể Bầu Trời","icons/p_nova.svg","cdr",1,1,4500,"Giảm hồi chiêu Kỹ Năng Tối Thượng",""]]},
+  ["Mở Ô Thiên Lôi","icons/skill-thunder.svg","ult:thunder",0,1,5,"Thần Thông Thiên Lôi, phím 5 — tạm khóa",""],
+  ["Hồi Chiêu Thần Thông","icons/p_cdr.svg","cdr",1,2,1500,"Giảm hồi chiêu Thần Thông",""],
+  ["Chúa Tể Bầu Trời","icons/p_nova.svg","cdr",1,1,4500,"Giảm hồi chiêu Thần Thông",""]]},
  {id:"towers",name:"TẤT CẢ TRỤ PHỤ",color:"#ff9f2e",angle:0,nodes:[
   ["Sát Thương Mọi Trụ Phụ","icons/p_skill.svg","towerDmg",3,10,50,"Tăng sát thương cho TẤT CẢ trụ phụ","mỗi cấp +3 cấp hiệu lực, kèm máu mọi trụ"],
   ["Máu Mọi Trụ Phụ","icons/p_fortify.svg","subHp",3,10,70,"Tăng máu cho TẤT CẢ trụ phụ","mỗi cấp +3 cấp hiệu lực"],
@@ -10823,7 +11127,7 @@ const SKILL_NODES=[];const SKILL_LINKS=[];
     important:isUlt||i===br.nodes.length-1,
     lines:[nd[6]],x:ux*dist+px*zig,y:uy*dist+py*zig});
    SKILL_LINKS.push([prev,id]);prev=id;
-   /* nút rẽ nhánh phụ (nút mở ô tối thượng không có nhánh phụ) */
+   /* nút rẽ nhánh phụ (nút mở ô Thần Thông không có nhánh phụ) */
    if((i===2||i===5)&&!isUlt){
     const fid=id+"_f";
     /* nút rẽ nhánh hồi chiêu (ult_2_f) chỉ 1 cấp -3 giây để
@@ -10874,14 +11178,14 @@ SKILL_NODES.push({id:"chest_luck",branch:"castle",color:"#ffd94d",kind:"chestLuc
  costs:[999,3160,9995,31615,99999,160684,258197,414887,666666,999999],
  lines:["Tăng tỉ lệ rương bậc cao"],x:-290,y:-185});
 SKILL_LINKS.push(["center","chest_luck"]);
-/* Thời Lượng Tối Thượng (0.1.30): nút riêng 5 cấp, mỗi cấp
+/* Thời Lượng Thần Thông (0.1.30): nút riêng 5 cấp, mỗi cấp
    +1 giây, 5 -> 10 giây. Rẽ nhánh từ nút Hồi Chiêu đầu tiên.
    Hồi chiêu tổng đúng 5 lần nâng trên cả nhánh: nút đầu 1 +
    nút rẽ nhánh phụ 1 + nút giữa 2 + Chúa Tể Bầu Trời 1,
    mỗi lần -3 giây, 60 -> 45 giây. */
 SKILL_NODES.push({id:"ult_duration",branch:"skills",color:"#c77dff",stat:"ultDur",per:1,important:true,
- name:"Thời Lượng Tối Thượng",icon:"icons/p_nova.svg",max:5,baseCost:600,costGrowth:1.60,
- lines:["Kéo dài Kỹ Năng Tối Thượng"],x:-245,y:-505});
+ name:"Thời Lượng Thần Thông",icon:"icons/p_nova.svg",max:5,baseCost:600,costGrowth:1.60,
+ lines:["Kéo dài Thần Thông"],x:-245,y:-505});
 SKILL_LINKS.push(["ult_2","ult_duration"]);
 /* Save cũ (trước 0.1.30): nút hồi chiêu từng có trần cao hơn
    (3/3/2/2 cấp hiệu lực, tổng 15). Nay tổng đúng 5 cấp:
@@ -10916,7 +11220,7 @@ SKILL_LINKS.push(["ult_2","ult_duration"]);
  if(changed){save.coins=(save.coins||0)+refund;persist()}
 })();
 const skillLv=id=>id==="center"?1:((save.skilltree&&save.skilltree[id])||0);
-/* save cũ đã mở ô tối thượng ở hệ cũ: đánh dấu nút cây tương ứng
+/* save cũ đã mở ô Thần Thông ở hệ cũ: đánh dấu nút cây tương ứng
    đã mở, không bắt trả Mảnh lần nữa */
 (function syncUltUnlockNodes(){
  let changed=false;
@@ -10932,9 +11236,17 @@ const skillLv=id=>id==="center"?1:((save.skilltree&&save.skilltree[id])||0);
 function skillParent(id){
  const link=SKILL_LINKS.find(l=>l[1]===id);return link?link[0]:null;
 }
+/* nút mở ô Thần Thông đang tạm khóa (0.1.38): không mua được,
+   nhưng đường cây đi xuyên qua để hồi chiêu/thời lượng phía
+   sau vẫn nâng được, không chặn cả nhánh */
+const isTempLockedUltNode=n=>!!n&&n.kind==="ultUnlock"&&
+ typeof thanThongTempLocked==="function"&&thanThongTempLocked(n.ultSkill);
 function skillUnlocked(id){
  if(id==="center")return true;
- const p=skillParent(id);return !p||skillLv(p)>=1;
+ const p=skillParent(id);if(!p)return true;
+ if(skillLv(p)>=1)return true;
+ const pn=SKILL_NODES.find(n=>n.id===p);
+ return isTempLockedUltNode(pn)&&skillUnlocked(p);
 }
 function skillCost(node){
  /* mở slot trụ (0.1.21): LẦN ĐẦU (slot thứ 3, kèm +2 slot
@@ -10961,6 +11273,7 @@ function skillRevealed(node){
 }
 function buySkillNode(node){
  if(!node||node.center)return false;
+ if(isTempLockedUltNode(node))return false; /* Thần Thông tạm khóa */
  const lv=skillLv(node.id),cost=skillCost(node);
  if(!skillUnlocked(node.id)||lv>=node.max||nodeBalance(node)<cost)return false;
  /* CHẶN TRẦN HIỆU LỰC: gốc rễ vụ sát thương lên hàng tỉ là nút cây
@@ -11141,7 +11454,7 @@ function drawSkillTree(){
  SKILL_LINKS.forEach(([a,b])=>{
   const na=SKILL_NODES.find(n=>n.id===a),nb=SKILL_NODES.find(n=>n.id===b);
   const pa=pos(na),pb=pos(nb);
-  const active=skillLv(a)>=1;
+  const active=skillLv(a)>=1||isTempLockedUltNode(na);
   c.strokeStyle=active?"#ffb52e":"rgba(120,160,150,.4)";
   c.lineWidth=active?3.4:2;
   c.beginPath();c.moveTo(pa.x,pa.y);c.lineTo(pb.x,pb.y);c.stroke();
@@ -11151,7 +11464,8 @@ function drawSkillTree(){
  SKILL_NODES.forEach(n=>{
   const p=pos(n),lv=skillLv(n.id);
   const unlocked=skillUnlocked(n.id),owned=lv>0,maxed=lv>=n.max;
-  const buyable=unlocked&&!maxed&&nodeBalance(n)>=skillCost(n);
+  const buyable=unlocked&&!maxed&&!isTempLockedUltNode(n)&&
+   nodeBalance(n)>=skillCost(n);
   const revealed=skillRevealed(n);
   const hovered=treeHover===n.id;
   const important=isImportantNode(n);
@@ -11236,7 +11550,8 @@ function drawSkillTree(){
   /* nhãn cấp kiểu A lên B (0.1.31): chỉ hiện cấp hiện tại lên
      cấp sau, không lộ tổng cấp tối đa kiểu 2/12; nút May Mắn
      không hiện cấp, nút bí mật chưa lộ chỉ hiện ? */
-  const label=!revealed?"?":n.kind==="chestLuck"?"★":
+  const label=!revealed?"?":isTempLockedUltNode(n)?"TẠM KHÓA":
+   n.kind==="chestLuck"?"★":
    lv>=n.max?String(lv):lv+"→"+(lv+1);
   c.font='800 '+Math.max(11,13*z)+'px "Be Vietnam Pro",sans-serif';
   const tw=c.measureText(label).width+12;
@@ -11294,7 +11609,8 @@ function treeNodeLines(n){
     (typeof ultDuration==="function"?ultDuration():5)+
     " giây · hồi chiêu "+
     (typeof ultCooldown==="function"?ultCooldown():60)+" giây"):"",
-   maxed?"Đã mở ô":"Chưa mở ô"].filter(Boolean);
+   isTempLockedUltNode(n)?"Tạm khóa — chưa dùng được":
+    maxed?"Đã mở ô":"Chưa mở ô"].filter(Boolean);
  }
  if(n.kind==="slot"){
   const count=Math.min(12,2+lv);
@@ -11345,7 +11661,8 @@ function treeTooltipHTML(n){
  }
  const lv=skillLv(n.id),unlocked=skillUnlocked(n.id),maxed=lv>=n.max;
  const cost=n.center?0:skillCost(n);
- const buyable=unlocked&&!maxed&&nodeBalance(n)>=cost;
+ const buyable=unlocked&&!maxed&&!isTempLockedUltNode(n)&&
+  nodeBalance(n)>=cost;
  if(n.kind==="chestLuck"){
   /* chỉ tên cấp sau + giá, không tên nút, không cấp, không tỉ lệ */
   return '<div class="tdname">'+
@@ -11355,13 +11672,15 @@ function treeTooltipHTML(n){
     currencyName(nodeCurrency(n))+'</div>');
  }
  return '<div class="tdname">'+n.name+'</div>'+
-  (n.center?"":'<div class="tdline">Lv '+lv+
+  (n.center?"":isTempLockedUltNode(n)?
+   '<div class="tdline">Tạm khóa</div>':
+   '<div class="tdline">Lv '+lv+
    (lv>=n.max?"":" → "+(lv+1))+'</div>')+
   treeNodeLines(n).map(l=>'<div class="tdline">'+l+'</div>').join("")+
   (unlocked?"":'<div class="tdline tdlock">Chưa mở: nâng nút trước nó</div>')+
   (n.center?"":'<div class="tdline" style="margin-top:8px;font-weight:800;color:'+
    (buyable?"#7dffb0":maxed?"#ffd94d":"#ffb3a7")+'">'+
-   (maxed?"Đã đạt mức cao nhất":buyable?"Bấm vào nút để nâng · "+fmtN(cost)+" "+currencyName(nodeCurrency(n)):
+   (isTempLockedUltNode(n)?"Tạm khóa — chỉ mở Thiên Kiếp":maxed?"Đã đạt mức cao nhất":buyable?"Bấm vào nút để nâng · "+fmtN(cost)+" "+currencyName(nodeCurrency(n)):
     unlocked?"Cần "+fmtN(cost)+" "+currencyName(nodeCurrency(n)):"Giá "+fmtN(cost)+" "+currencyName(nodeCurrency(n)))+'</div>');
 }
 let treeTipNodeId=null,treeTipHideTimer=null,treeTipStamp="";
@@ -11523,7 +11842,7 @@ function bindSkillTree(){
 <script>
 /* assets/js/progression/workshop-ui.js */
 /* ============================================================
-   18-workshop-ui.js — Giao diện Chơi Thua Vào Đây/Xưởng/Nghiên Cứu/Kỹ Năng Tối Thượng (nâng cấp ngoài trận, mỗi chỉ số một nguồn)
+   18-workshop-ui.js — Giao diện Chơi Thua Vào Đây/Xưởng/Nghiên Cứu/Thần Thông (nâng cấp ngoài trận, mỗi chỉ số một nguồn)
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
@@ -11534,7 +11853,7 @@ const UP_TABS={
  tree:{title:"Chơi Thua Vào Đây"},
  workshop:{title:"Xưởng Nâng Cấp"},
  labs:{title:"Nghiên Cứu"},
- uw:{title:"Kỹ Năng Tối Thượng"},
+ uw:{title:"Thần Thông"},
 };
 
 /* Giá trị hiển thị là số nguyên thật vào trận: cấp ở nguồn duy
@@ -11702,11 +12021,12 @@ function renderWorkshop(){
    body.appendChild(row);
   });
  }else if(wsTab==="uw"){
-  /* Kỹ Năng Tối Thượng: ô Sét mở sẵn, 4 ô còn lại mở ở
-     Chơi Thua Vào Đây bằng Mảnh Vỡ Tinh Thể. Tab này chỉ
-     nâng sát thương từng kỹ năng, cũng bằng Mảnh. */
+  /* Thần Thông (0.1.38): tạm khóa ô 2-5, chỉ mở ô 1 Thiên
+     Kiếp. Ô tạm khóa không nâng được, cấp cũ trong save giữ
+     nguyên. Tab này nâng sát thương Thiên Kiếp bằng Mảnh. */
   SKILLS.forEach(sk=>{
    const unlocked=uwUnlocked(sk.id),lv=uwLv(sk.id);
+   const tempLocked=thanThongTempLocked(sk.id);
    const cost=unlocked?uwLevelCost(lv):UW_COST[sk.id];
    const curDmg=skillDamage(SKILL_BASE_DMG[sk.id],sk.id,100,lv);
    const nextDmg=skillDamage(SKILL_BASE_DMG[sk.id],sk.id,100,
@@ -11715,16 +12035,16 @@ function renderWorkshop(){
    row.innerHTML='<img class="uwicon" alt="" src="'+assetURL("assets/icons/skill-"+sk.id+".svg")+'">'+
     '<span class="smain"><span class="sname">Phím '+sk.key+' · '+sk.name+'</span>'+
     '<span class="slv">'+sk.desc+'</span>'+
-    '<span class="slv">'+(unlocked?("Cấp "+lv+" → "+(lv+1)):"Chưa mở ô")+'</span></span>'+
+    '<span class="slv">'+(tempLocked?"Tạm khóa":unlocked?("Cấp "+lv+" → "+(lv+1)):"Chưa mở ô")+'</span></span>'+
     '<span class="sval"><b>'+fmtN(curDmg)+'</b><small>sát thương / nhịp</small></span>'+
     '<span class="sarrow">→</span>'+
     '<span class="sval next"><b>'+fmtN(nextDmg)+'</b><small>'+
-     (unlocked?"cấp tiếp theo":"khi mở ô")+'</small></span>'+
+     (tempLocked?"tạm khóa":unlocked?"cấp tiếp theo":"khi mở ô")+'</small></span>'+
     '<span class="sval"><b>'+ultDuration()+' giây</b><small>kéo dài</small></span>'+
     '<span class="sval"><b>'+ultCooldown()+' giây</b><small>hồi chiêu</small></span>'+
     '<button class="sbuy" '+((!unlocked||(save.shards||0)<cost)?"disabled":"")+'>'+
-    (unlocked?"NÂNG 1 CẤP":"MỞ Ở CHƠI THUA VÀO ĐÂY")+
-    '<small>'+fmtN(cost)+' Mảnh Vỡ Tinh Thể</small></button>';
+    (tempLocked?"TẠM KHÓA":unlocked?"NÂNG 1 CẤP":"MỞ Ở CHƠI THUA VÀO ĐÂY")+
+    '<small>'+(tempLocked?"chỉ mở Thiên Kiếp":fmtN(cost)+' Mảnh Vỡ Tinh Thể')+'</small></button>';
    row.querySelector(".sbuy").onclick=()=>{
     if(!unlocked||(save.shards||0)<cost)return;save.shards-=cost;
     save.uw.levels[sk.id]=lv+1;
@@ -11780,6 +12100,65 @@ function syncSettings(){
 function openSettings(from){
  settingsReturn=from||null;
  show("settings",true);syncSettings();
+}
+/* RESET LẦN CHƠI (0.1.38): xóa toàn bộ tiến trình vĩnh viễn
+   về ban đầu — vàng/ngọc/Mảnh về 0, Xưởng/Chơi Thua Vào Đây/
+   Nghiên Cứu/Thần Thông về 0, kỷ lục + lịch sử trận bị xóa,
+   trận đang chơi bị hủy không nhận thưởng. Chỉ giữ cài đặt
+   nhạc/tiếng/rung/đồ họa/tầm nhìn. Xác thực bằng giữ nút
+   2 giây trong hộp xác nhận, bấm nhầm một cái không sao. */
+/* xóa toàn bộ thông số người chơi về ban đầu, giữ cài đặt.
+   Dùng cho nút Reset lần chơi và cho đợt reset toàn bộ người
+   chơi cũ đúng một lần ở bản 0.1.38 (loop-boot). Các bản sau
+   KHÔNG tự reset nữa, chỉ khi Ngài báo reset mới thêm đợt
+   reset một lần mới. */
+function wipePlayerProgress(){
+ const settings=save.settings;
+ Object.assign(save,{version:SAVE_VERSION,coins:0,gems:0,
+  shards:0,recordWave:0,recordStage:0,runs:0,meta:{},tree:{},
+  workshop:{},labs:{done:{},queue:null},
+  cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},
+  tier:1,maxTier:1,skilltree:{},
+  goldReset0138:true,fullReset0138:true,settings});
+ delete save.stones;
+ if(typeof treeBonusCache!=="undefined")treeBonusCache=null;
+ try{localStorage.removeItem(RUN_LOG_KEY)}catch(e){}
+ persist();
+}
+function resetPlaythrough(){
+ wipePlayerProgress();
+ cancelResetHold();
+ show("confirmReset",false);show("settings",false);
+ show("pause",false);hidePauseTip();
+ toMenu();syncSettings();menuStats();
+ sfx("level");
+}
+let resetHoldRaf=null,resetHoldStart=0;
+function cancelResetHold(){
+ if(resetHoldRaf)cancelAnimationFrame(resetHoldRaf);
+ resetHoldRaf=null;
+ const btn=$("btnResetHold");if(!btn)return;
+ const fill=btn.querySelector(".holdfill");
+ const label=btn.querySelector(".holdlabel");
+ if(fill)fill.style.width="0%";
+ if(label)label.textContent="Giữ 2 giây để Reset";
+}
+function startResetHold(){
+ if(resetHoldRaf)return;
+ audioInit();
+ resetHoldStart=performance.now();
+ const btn=$("btnResetHold");
+ const fill=btn.querySelector(".holdfill");
+ const label=btn.querySelector(".holdlabel");
+ const tick=now=>{
+  const p=(now-resetHoldStart)/2000;
+  if(p>=1){resetHoldRaf=null;resetPlaythrough();return}
+  if(fill)fill.style.width=Math.round(p*100)+"%";
+  if(label)label.textContent="Đang giữ… "+
+   Math.max(1,Math.ceil(2-(now-resetHoldStart)/1000))+" giây";
+  resetHoldRaf=requestAnimationFrame(tick);
+ };
+ resetHoldRaf=requestAnimationFrame(tick);
 }
 function pauseGame(on){
  if(!G||G.over)return;
@@ -12055,7 +12434,7 @@ function renderBook(tab){
   [["assets/icons/p_dmg.svg","Chơi Thua Vào Đây"],
    ["assets/icons/p_castlebow.svg","Xưởng"],
    ["assets/icons/p_fate.svg","Nghiên Cứu"],
-   ["assets/icons/p_storm.svg","Kỹ Năng Tối Thượng"],
+   ["assets/icons/p_storm.svg","Thần Thông"],
    ["assets/icons/p_gold.svg","May Mắn"]].forEach(([icon,name])=>
    grid.appendChild(bookCard(icon,name,"")));
  body.appendChild(grid);
@@ -12099,6 +12478,25 @@ function bindUI(){
     dừng thì kèm trận đang chơi */
  $("btnSettingsLogJson").onclick=()=>{
   audioInit();sfx("click");exportBalanceLog("settings")};
+ /* Reset lần chơi: mở hộp xác thực, giữ nút đỏ 2 giây mới
+    reset thật; thả tay/Esc/bấm giữ lại đều hủy */
+ $("btnResetRun").onclick=()=>{
+  audioInit();sfx("click");cancelResetHold();
+  show("confirmReset",true);$("btnResetCancel").focus()};
+ $("btnResetCancel").onclick=()=>{
+  cancelResetHold();show("confirmReset",false);sfx("click")};
+ const holdBtn=$("btnResetHold");
+ holdBtn.addEventListener("pointerdown",e=>{
+  e.preventDefault();holdBtn.setPointerCapture(e.pointerId);
+  startResetHold()});
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>
+  holdBtn.addEventListener(ev,cancelResetHold));
+ holdBtn.addEventListener("keydown",e=>{
+  if((e.key===" "||e.key==="Enter")&&!e.repeat){
+   e.preventDefault();startResetHold()}});
+ holdBtn.addEventListener("keyup",e=>{
+  if(e.key===" "||e.key==="Enter")cancelResetHold()});
+ holdBtn.addEventListener("contextmenu",e=>e.preventDefault());
  canvas.addEventListener("pointerdown",e=>{
   const p=toWorld(e.clientX,e.clientY);
   mouse.x=p.x;mouse.y=p.y;mouse.inside=true;
@@ -12177,6 +12575,8 @@ function bindUI(){
     typeof deferRewardChest==="function"&&deferRewardChest()){}
    else if(!$("help").classList.contains("hidden"))show("help",false);
    else if(!$("creditsScreen").classList.contains("hidden"))show("creditsScreen",false);
+   else if(!$("confirmReset").classList.contains("hidden")){
+    cancelResetHold();show("confirmReset",false)}
    else if(!$("confirmExit").classList.contains("hidden"))show("confirmExit",false);
    else if(!$("settings").classList.contains("hidden"))show("settings",false);
    else if(G&&G.state==="paused")pauseGame(false);
@@ -12295,6 +12695,15 @@ function loop(now){labTick();
  render(dt);
 }
 /* ---------------- KHỞI ĐỘNG ---------------- */
+/* RESET TOÀN BỘ NGƯỜI CHƠI CŨ ĐÚNG MỘT LẦN (0.1.38): mở bản
+   này lần đầu thì toàn bộ thông số cũ bị xóa về ban đầu —
+   vàng/ngọc/Mảnh về 0, mọi nâng cấp/kỷ lục/lịch sử trận về
+   0, chỉ giữ cài đặt. Cờ fullReset0138 trong save bảo đảm
+   chỉ reset đúng một lần: các bản sau KHÔNG tự reset nữa,
+   chỉ bản nào Ngài báo reset mới thêm một đợt reset một lần
+   mới. Chạy ở đây, sau mọi hoàn tiền nâng cấp lúc nạp save,
+   để thông số cũ không bị cộng ngược lại. */
+if(!save.fullReset0138)wipePlayerProgress();
 resize();
 bindUI();
 buildSkillBar();
@@ -12306,6 +12715,7 @@ requestAnimationFrame(loop);
 window.__game={
  get G(){return G},get save(){return save},PV,FX_POOLS,FX_POOL_USE,
  start:startRun,cast:castSkill,menu:toMenu,
+ resetPlaythrough:resetPlaythrough,
  spawnMonster:spawnMonster,spawnBoss:spawnBoss,
  bossEffWave:bossEffWave,bossPhaseScale:bossPhaseScale,
  magnetLevel:magnetLevel,magnetFlySeconds:magnetFlySeconds,
