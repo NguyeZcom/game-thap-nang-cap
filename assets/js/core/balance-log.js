@@ -124,6 +124,23 @@ function dpsRows(){
   magic:rows.reduce((a,r)=>a+r.magic,0)};
  return rows;
 }
+/* tên nguồn sát thương hiển thị theo ngôn ngữ: khóa nội bộ
+   ("Tướng · X", "Tháp · X"...) giữ nguyên để thống kê không
+   tách khóa, chỉ dịch tiền tố lúc vẽ (chuẩn Godot: khóa dịch
+   tách khỏi dữ liệu). Tên đơn vị đã theo ngôn ngữ hiện tại. */
+function displaySourceName(source){
+ const src=String(source||"Khác");
+ const cut=prefix=>src.slice(prefix.length);
+ if(src.startsWith("Tướng · "))
+  return tr("SOURCE_HERO",{name:cut("Tướng · ")});
+ if(src.startsWith("Tháp · "))
+  return tr("SOURCE_TOWER",{name:cut("Tháp · ")});
+ if(src.startsWith("Thần Thông · "))
+  return tr("SOURCE_ULTIMATE",{name:cut("Thần Thông · ")});
+ if(src.startsWith("Bẫy "))
+  return tr("SOURCE_TRAP",{name:trSource(cut("Bẫy "))});
+ return trSource(src);
+}
 function renderDpsPanel(force){
  const box=$("dpsBox");if(!box)return;
  const show=!!G&&screen==="game"&&!G.over;
@@ -155,7 +172,7 @@ function renderDpsPanel(force){
   /* tên nguồn tô màu theo loại chiếm đa số; thanh chia đoạn
      xanh dương (vật lý) / cam (phép) đúng tỉ lệ, không ghi chữ */
   const src=el.querySelector(".src");
-  src.textContent=(i+1)+". "+r.source;
+  src.textContent=(i+1)+". "+displaySourceName(r.source);
   src.className="src "+(r.type==="physical"?"dmg-phys":
    r.type==="mixed"?"dmg-mixed":"dmg-magic");
   el.querySelector(".num").textContent=fmtBig(r.dps)+" · "+fmtBig(r.total)+
@@ -249,58 +266,81 @@ const LOG_EVENT_LABELS={run_start:"Bắt đầu trận",stage_continue:"Đánh t
  map_chest_spawn:"Rương bản đồ xuất hiện",map_chest_open:"Đánh vỡ rương bản đồ",
  map_chest_missed:"Rương bản đồ biến mất",
  build:"Xây / nâng tháp",skill:"Tung Thần Thông",
- minion_down:"Tướng ngã",minion_respawn:"Tướng hồi sinh",minion_evolve:"Tướng tiến hoá",boss_phase:"Boss chuyển giai đoạn",boss_teleport:"Boss biến thân",boss_lock:"Boss khóa tháp",boss_stomp:"Boss dậm AOE",run_end:"Kết thúc trận"};
+ minion_down:"Tướng ngã",minion_respawn:"Tướng hồi sinh",minion_evolve:"Tướng tiến hoá",boss_phase:"Boss chuyển giai đoạn",boss_teleport:"Boss biến thân",boss_lock:"Boss khóa tháp",boss_stomp:"Boss dậm diện rộng",run_end:"Kết thúc trận"};
 function logTimeline(o){
  return (o.events||[]).filter(e=>LOG_EVENT_LABELS[e.type])
-  .map(e=>({t:e.t,wave:e.wave,label:LOG_EVENT_LABELS[e.type],
+  .map(e=>({t:e.t,wave:e.wave,
+   label:trSource(LOG_EVENT_LABELS[e.type]),
    detail:e.detail||""}));
 }
 function logCause(o){
- if(o.result==="thắng boss")return "Thắng boss màn "+o.stage;
+ if(o.result==="thắng boss")
+  return tr("REPORT_CAUSE_WIN",{n:o.stage});
  if(o.result==="lâu đài sụp đổ"||o.result==="tháp sụp đổ")
-  return "Lâu đài bị phá ở wave "+Math.min(10,o.wave);
- return "Trận chưa kết thúc";
+  return tr("REPORT_CAUSE_LOSE",{n:Math.min(10,o.wave)});
+ return tr("REPORT_CAUSE_NONE");
 }
 function logReportData(){
  const o=balanceLogObject();
  const time=Math.max(1,o.timeSeconds||1);
  return{o,time,
   summary:[
-   ["Kết quả / nguyên nhân",logCause(o)],
-   ["Thời gian trận",fmtT(o.timeSeconds)+" ("+fmtN(o.timeSeconds)+" giây)"],
-   ["Đạt tới","Màn "+o.stage+" · Wave "+Math.min(10,o.wave)],
-   ["Cấp",o.level+" · "+(G?G.picksDone:0)+" thẻ đã chọn"],
-   ["Quái đã giết",fmtN(o.kills)],
-   ["Máu lâu đài còn",fmtN(Math.max(0,o.castleHp))+" / "+fmtN(o.castleMaxHp)],
-   ["Mốc lên cấp",o.levelTimes.length?o.levelTimes.map(t=>fmtT(t)).join(" · "):"Chưa lên cấp"],
+   [tr("REPORT_RESULT"),logCause(o)],
+   [tr("REPORT_TIME"),tr("REPORT_TIME_VALUE",
+    {t:fmtT(o.timeSeconds),n:fmtN(o.timeSeconds)})],
+   [tr("REPORT_REACHED"),tr("REPORT_STAGE_WAVE",
+    {stage:o.stage,wave:Math.min(10,o.wave)})],
+   [tr("REPORT_LEVEL"),o.level+" · "+
+    tr("REPORT_CARDS_PICKED",{n:G?G.picksDone:0})],
+   [tr("REPORT_KILLS"),fmtN(o.kills)],
+   [tr("REPORT_CASTLE_HP_LEFT"),
+    fmtN(Math.max(0,o.castleHp))+" / "+fmtN(o.castleMaxHp)],
+   [tr("REPORT_LEVEL_TIMES"),o.levelTimes.length
+    ?o.levelTimes.map(t=>fmtT(t)).join(" · ")
+    :tr("REPORT_NO_LEVEL")],
   ],
   damage:o.dpsBySource.map(r=>({source:r.source,type:r.type,
    physical:r.physical,magic:r.magic,kills:r.kills,total:r.total,
    avgDps:r.total/time,pct:r.percent})),
   taken:[
-   ["Lâu đài nhận",fmtN(o.damageTaken.castle||0)],
-   ["Khiên hấp thụ",fmtN(o.damageTaken.shieldAbsorbed||0)],
-   ["Tháp phụ nhận",fmtN(o.damageTaken.subTower||0)],
-   ["Tướng nhận",fmtN(o.damageTaken.minion||0)],
+   [tr("REPORT_CASTLE_TAKEN"),fmtN(o.damageTaken.castle||0)],
+   [tr("REPORT_SHIELD_ABSORBED"),
+    fmtN(o.damageTaken.shieldAbsorbed||0)],
+   [tr("REPORT_TOWERS_TAKEN"),fmtN(o.damageTaken.subTower||0)],
+   [tr("REPORT_HEROES_TAKEN"),fmtN(o.damageTaken.minion||0)],
   ],
   economy:[
-   ["Vàng rơi / nhặt",fmtN(o.economy.goldDropped||0)+" / "+fmtN(o.economy.goldCollected||0)],
-   ["Vàng bỏ sót / còn trên đất",fmtN(o.economy.goldMissed||0)+" / "+fmtN(o.economy.onGroundGold||0)],
-   ["Vàng nhặt trong trận",fmtN(o.goldRun)],
-   ["EXP rơi / nhặt",fmtN(o.economy.xpDropped||0)+" / "+fmtN(o.economy.xpCollected||0)],
-   ["EXP bỏ sót / còn trên đất",fmtN(o.economy.xpMissed||0)+" / "+fmtN(o.economy.onGroundXp||0)],
-   ["Rương bản đồ mở / bỏ lỡ",fmtN(G?G.mapChestsOpened||0:0)+" / "+fmtN(G?G.mapChestsMissed||0:0)],
-   ["Thưởng cuối trận","+"+fmtN(o.coinsEarned)+" vàng (gồm "+fmtN(o.goldRun)+
-    " vàng nhặt + "+fmtN(o.goldBonus)+" thưởng wave/boss)"],
-   ["Linh Thạch nhận","+"+fmtN(G?G.gemsEarned||0:0)+" Linh Thạch"],
-   ["Mảnh Vỡ Tinh Thể nhận",G&&G.shardsEarned
-    ?"+"+fmtN(G.shardsEarned)+" mảnh (xong màn "+o.stage+")"
-    :"0 (chỉ nhận khi xong một màn chơi)"],
+   [tr("REPORT_GOLD_DROP_PICK"),
+    fmtN(o.economy.goldDropped||0)+" / "+
+    fmtN(o.economy.goldCollected||0)],
+   [tr("REPORT_GOLD_MISSED"),
+    fmtN(o.economy.goldMissed||0)+" / "+
+    fmtN(o.economy.onGroundGold||0)],
+   [tr("REPORT_GOLD_PICKED"),fmtN(o.goldRun)],
+   [tr("REPORT_EXP_DROP_PICK"),
+    fmtN(o.economy.xpDropped||0)+" / "+
+    fmtN(o.economy.xpCollected||0)],
+   [tr("REPORT_EXP_MISSED"),
+    fmtN(o.economy.xpMissed||0)+" / "+
+    fmtN(o.economy.onGroundXp||0)],
+   [tr("REPORT_MAP_CHESTS"),
+    fmtN(G?G.mapChestsOpened||0:0)+" / "+
+    fmtN(G?G.mapChestsMissed||0:0)],
+   [tr("REPORT_END_REWARD"),"+"+tr("REPORT_END_REWARD_VALUE",
+    {total:fmtN(o.coinsEarned),picked:fmtN(o.goldRun),
+     bonus:fmtN(o.goldBonus)})],
+   [tr("REPORT_GEMS_GOT"),
+    tr("REPORT_GEMS_VALUE",{n:fmtN(G?G.gemsEarned||0:0)})],
+   [tr("REPORT_SHARDS_GOT"),G&&G.shardsEarned
+    ?"+"+tr("REPORT_SHARDS_VALUE",
+      {n:fmtN(G.shardsEarned),stage:o.stage})
+    :tr("REPORT_SHARDS_ZERO")],
   ],
   /* KHÔNG đưa thống kê nội bộ (số trận/kho log) vào báo cáo
      người chơi xem; log ngầm chỉ phục vụ cân bằng phía sau */
   skills:Object.keys(o.skillsCast).sort((a,b)=>o.skillsCast[b]-o.skillsCast[a])
-   .map(k=>[k,o.skillsCast[k]+" lần"]),
+   .map(k=>[trSource(k),
+    tr("REPORT_TIMES",{n:o.skillsCast[k]})]),
   timeline:logTimeline(o),
  };
 }
@@ -343,22 +383,28 @@ function renderBalanceReport(){
   const bossDur=G.bossStartTime!=null
    ?fmtT((G.bossKillTime!=null?G.bossKillTime:G.time)-G.bossStartTime):null;
   const tiles=[
-   ["assets/icons/p_fortify.svg","Đạt tới",
-    "Màn "+o.stage+" · Wave "+Math.min(10,o.wave),
+   ["assets/icons/p_fortify.svg",tr("REPORT_REACHED"),
+    tr("REPORT_STAGE_WAVE",
+     {stage:o.stage,wave:Math.min(10,o.wave)}),
     logCause(o)],
-   ["assets/icons/p_speed.svg","Thời gian trận",fmtT(o.timeSeconds),
+   ["assets/icons/p_speed.svg",tr("REPORT_TIME"),
+    fmtT(o.timeSeconds),
     bossDur?"Boss: "+bossDur:""],
-   ["assets/icons/p_dmg.svg","Quái đã giết",fmtN(o.kills),""],
-   ["assets/icons/p_xp.svg","Cấp",fmtN(o.level),
-    fmtN(G.picksDone||0)+" thẻ đã chọn"],
-   ["assets/icons/p_gold.svg","Vàng nhận","+"+fmtBig(o.coinsEarned),
-    "nhặt "+fmtBig(o.economy.goldCollected||0)+
-    " + thưởng "+fmtBig(o.goldBonus||0)],
-   ["assets/icons/p_gem.svg","Linh Thạch nhận",
-    "+"+fmtBig(G.gemsEarned||0),"tổng "+fmtBig(save.gems||0)],
-   ["assets/icons/p_shard.svg","Mảnh Vỡ Tinh Thể",
-    "+"+fmtBig(G.shardsEarned||0),"tổng "+fmtBig(save.shards||0)],
-   ["assets/icons/p_towerhp.svg","Máu lâu đài còn",
+   ["assets/icons/p_dmg.svg",tr("REPORT_KILLS"),fmtN(o.kills),""],
+   ["assets/icons/p_xp.svg",tr("REPORT_LEVEL"),fmtN(o.level),
+    tr("REPORT_CARDS_PICKED",{n:fmtN(G.picksDone||0)})],
+   ["assets/icons/p_gold.svg",tr("REPORT_GOLD_GOT"),
+    "+"+fmtBig(o.coinsEarned),
+    tr("REPORT_GOLD_GOT_VALUE",
+     {picked:fmtBig(o.economy.goldCollected||0),
+      bonus:fmtBig(o.goldBonus||0)})],
+   ["assets/icons/p_gem.svg",tr("REPORT_GEMS_GOT"),
+    "+"+fmtBig(G.gemsEarned||0),
+    tr("REPORT_TOTAL_VALUE",{n:fmtBig(save.gems||0)})],
+   ["assets/icons/p_shard.svg",trSource("Mảnh Vỡ Tinh Thể"),
+    "+"+fmtBig(G.shardsEarned||0),
+    tr("REPORT_TOTAL_VALUE",{n:fmtBig(save.shards||0)})],
+   ["assets/icons/p_towerhp.svg",tr("REPORT_CASTLE_HP_LEFT"),
     fmtN(Math.max(0,o.castleHp))+" / "+fmtN(o.castleMaxHp),""],
   ];
   tiles.forEach(([icon,label,value,sub])=>{
@@ -375,9 +421,9 @@ function renderBalanceReport(){
     vật lý xanh dương / phép cam; thống kê dài nằm trong
     #sumDetail ẩn, bấm nút mới hiện ----- */
  box.innerHTML="";
- box.appendChild(mk("div","topdmgtitle","Sát thương cao nhất"));
+ box.appendChild(mk("div","topdmgtitle",tr("REPORT_TOP_DAMAGE")));
  if(!r.damage.length)
-  box.appendChild(mk("div","logempty","Chưa gây sát thương."));
+  box.appendChild(mk("div","logempty",tr("REPORT_NO_DAMAGE")));
  const maxTotal=Math.max(1,...r.damage.map(d=>d.total));
  const dmgRow=(d,i,parent)=>{
   const item=mk("div","logdmg"),top=mk("div","top");
@@ -385,13 +431,14 @@ function renderBalanceReport(){
   srcEl.appendChild(iconImg(reportSourceIcon(d.source)));
   const nameEl=mk("span",d.type==="Vật lý"?"dmg-phys":
    d.type&&d.type.indexOf("50%")===0?"dmg-mixed":"dmg-magic",
-   (i+1)+". "+d.source);
+   (i+1)+". "+displaySourceName(d.source));
   srcEl.appendChild(nameEl);top.appendChild(srcEl);
   const numEl=mk("span","num");
   numEl.append(mk("span","dmg-phys",fmtN(d.physical||0)),
    document.createTextNode(" · "),
    mk("span","dmg-magic",fmtN(d.magic||0)),
-   document.createTextNode(" · DPS TB "+fmtN(d.avgDps)+" · "+
+   document.createTextNode(" · "+
+    tr("DPS_AVG",{n:fmtN(d.avgDps)})+" · "+
     fmtN(d.pct)+"%"+(d.kills?" · "+fmtN(d.kills)+" kill":"")));
   top.appendChild(numEl);
   const bar=mk("div","logbar");
@@ -412,17 +459,21 @@ function renderBalanceReport(){
    row.appendChild(mk("span","lv",x[0]));
    row.appendChild(mk("span","rv",x[1]));parent.appendChild(row)});
  };
- rows(section("Tóm tắt trận"),r.summary,"Chưa có dữ liệu trận.");
- const dmgSec=section("Sát thương theo nguồn (toàn bộ)");
+ rows(section(tr("REPORT_SUMMARY")),r.summary,
+  tr("REPORT_NO_DATA"));
+ const dmgSec=section(tr("REPORT_DAMAGE_BY_SOURCE"));
  if(!r.damage.length)
-  dmgSec.appendChild(mk("div","logempty","Chưa gây sát thương."));
+  dmgSec.appendChild(mk("div","logempty",tr("REPORT_NO_DAMAGE")));
  r.damage.forEach((d,i)=>dmgRow(d,i,dmgSec));
- rows(section("Sát thương nhận"),r.taken,"Chưa nhận sát thương.");
- rows(section("Vàng / EXP"),r.economy,"Chưa có dữ liệu kinh tế.");
- rows(section("Skill đã tung"),r.skills,"Chưa tung skill nào.");
- const tlSec=section("Dòng thời gian trận đấu");
+ rows(section(tr("REPORT_DAMAGE_TAKEN")),r.taken,
+  tr("REPORT_NO_DAMAGE_TAKEN"));
+ rows(section(tr("REPORT_ECONOMY")),r.economy,
+  tr("REPORT_NO_ECONOMY"));
+ rows(section(tr("REPORT_SKILLS_CAST")),r.skills,
+  tr("REPORT_NO_SKILLS"));
+ const tlSec=section(tr("REPORT_TIMELINE"));
  if(!r.timeline.length)
-  tlSec.appendChild(mk("div","logempty","Chưa có sự kiện."));
+  tlSec.appendChild(mk("div","logempty",tr("REPORT_NO_EVENTS")));
  else{
   const list=mk("div","loglist");
   r.timeline.forEach(e=>{
@@ -437,12 +488,13 @@ function renderBalanceReport(){
  /* nút ẩn/hiện thống kê chi tiết, mặc định ẩn mỗi lần mở báo cáo */
  const toggle=$("btnLogToggle");
  if(toggle){
-  toggle.textContent="Xem thống kê chi tiết";
+  toggle.textContent=tr("SUMMARY_DETAIL_SHOW");
   toggle.setAttribute("aria-expanded","false");
   toggle.onclick=()=>{
    const show=detail.classList.contains("hidden");
    detail.classList.toggle("hidden",!show);
-   toggle.textContent=show?"Ẩn thống kê chi tiết":"Xem thống kê chi tiết";
+   toggle.textContent=show?tr("SUMMARY_DETAIL_HIDE")
+    :tr("SUMMARY_DETAIL_SHOW");
    toggle.setAttribute("aria-expanded",show?"true":"false");
    sfx("click");
   };
@@ -469,7 +521,7 @@ const REPORT_EVENT_LABELS_VI=Object.assign({},LOG_EVENT_LABELS,{
  chest_defer:"Ẩn rương chọn sau",elite_spawn:"Quái tinh anh xuất hiện",
  portal:"Cổng dịch chuyển mở",encircle:"Bầy tinh anh vòng vây",
  giant_spawn:"Quái khổng lồ xuất hiện",giant_chest:"Rương quái khổng lồ",
- boss_lock:"Boss khóa tháp",boss_stomp:"Boss dậm AOE",
+ boss_lock:"Boss khóa tháp",boss_stomp:"Boss dậm diện rộng",
  boss_spawn:"Boss xuất hiện",tower_transform:"Tháp biến hình",
  trap_place:"Đặt bẫy",trap_upgrade:"Nâng cấp bẫy",
  trap_replace:"Thay bẫy"});
@@ -655,7 +707,7 @@ function buildBalanceReportJson(source){
   exportedAt:new Date().toISOString(),
   exportSource:source==="settings"||source==="summary"
    ?source:"unknown",
-  language:"vi",
+  language:getLocale(),
   units:{time:"seconds from run start unless the field name says At",
    timestamps:"ISO 8601 UTC",damage:"damage points",
    percent:"0-100",gold:"vàng",gems:"Linh Thạch",

@@ -57,6 +57,12 @@ const STAGE1_DIFF_MUL=1.3;
 const MONSTER_HP_MUL=3.68;
 const MONSTER_DMG_MUL=2.816;
 const MONSTER_SPEED_MUL=0.8;
+/* 0.1.87 (Ngài chốt): quái MÀN 1 máu, sát thương và tốc độ
+   giảm tiếp 20% vì đang quá khó — hệ số 0,8 riêng màn 1 áp
+   tại spawnMonster (tinh anh/khổng lồ/portal suy từ quái
+   thường nên giảm theo, kẹp sức bền khổng lồ màn 1 cũng
+   nhân 0,8). Boss giữ nguyên như các lần giảm trước. */
+const STAGE1_MONSTER_MUL=0.8;
 function stageDiffMul(stage){
  const st=stage==null?(G?G.stage:1):stage;
  return st===1?STAGE1_DIFF_MUL:1;
@@ -113,11 +119,12 @@ function spawnMonster(defId,atX,atY,opts){
  }
  const effWave=G.wave>=10?bossEffWave():G.wave;
  const diff=stageDiffMul();
- const hp=Math.max(1,Math.ceil(def.hp*2.3*(1+(effWave-1)*0.24)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*MONSTER_HP_MUL*HORDE_HP_MUL*rand(0.9,1.1)));
+ const s1=G.stage===1?STAGE1_MONSTER_MUL:1;
+ const hp=Math.max(1,Math.ceil(def.hp*2.3*(1+(effWave-1)*0.24)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*MONSTER_HP_MUL*HORDE_HP_MUL*s1*rand(0.9,1.1)));
  const mon={def,x,y,hp,maxHp:hp,armor:0,maxArmor:0,elite:false,
   eliteLight:false,captain:false,giant:false,atkRate:0.85,
-  speed:def.speed*1.12*diff*MONSTER_SPEED_MUL*rand(0.9,1.1)*Math.min(1.22,1+(effWave-1)*0.015),
-  dmg:Math.max(1,Math.ceil(def.dmg*3.9*(1+(effWave-1)*0.11)*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1)*diff*MONSTER_DMG_MUL*HORDE_DMG_MUL)),
+  speed:def.speed*1.12*diff*MONSTER_SPEED_MUL*s1*rand(0.9,1.1)*Math.min(1.22,1+(effWave-1)*0.015),
+  dmg:Math.max(1,Math.ceil(def.dmg*3.9*(1+(effWave-1)*0.11)*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1)*diff*MONSTER_DMG_MUL*HORDE_DMG_MUL*s1)),
   xp:def.xp*1.4*(1+(effWave-1)*0.15)*Math.pow(1.3,G.stage-1)*HORDE_XP_MUL,
   gold:def.gold*1.6*(1+(effWave-1)*0.12)*Math.pow(1.28,G.stage-1)*tierRewardMul(G.tier)*HORDE_GOLD_MUL,
   fly:!!def.fly,armorPercent:def.armorPercent?Math.min(85,Math.ceil(def.armorPercent*diff)):0,
@@ -175,7 +182,7 @@ function spawnMonster(defId,atX,atY,opts){
     tốc độ còn 55%. Chết chắc chắn rơi nhiều vàng, nhiều
     EXP và 1 rương Hiếm trở lên (xem killMonster). */
  if(opts.giant){
-  const total=Math.round(clamp(hp*18,1360,3840));
+  const total=Math.round(clamp(hp*18,1360*s1,3840*s1));
   mon.giant=true;mon.elite=false;mon.eliteLight=false;
   mon.maxArmor=Math.ceil(total*0.35);mon.armor=mon.maxArmor;
   mon.maxHp=total-mon.maxArmor;mon.hp=mon.maxHp;
@@ -205,7 +212,7 @@ function spawnGiantMonster(){
   {scale:2.4,layer:2});
  fxPool("warn",clamp(x,60,W-60),clamp(y,80,H-60),{scale:1.8,layer:3});
  sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?6:0);
- banner("Quái khổng lồ xuất hiện!");
+ banner(tr("BANNER_GIANT_MONSTER"));
  return mon;
 }
 /* ----- ĐỢT BẦY TINH ANH MỖI 30 GIÂY (0.1.55, Ngài chốt) -----
@@ -293,7 +300,7 @@ function spawnEncircleWave(){
    if(i%4===0)fxPool("summon",clamp(mon.x,30,W-30),
     clamp(mon.y,44,H-30),{scale:0.85,layer:2});
   }
-  banner("Bầy tinh anh bao vây!");
+  banner(tr("BANNER_ELITE_PACK"));
   logEvent("encircle",{detail:"đợt "+waveNo+" lúc "+
    Math.ceil(G.time)+" giây: "+n+
    " quái tinh anh nhẹ vòng tròn bao vây từ ngoài bò vào, "+
@@ -408,7 +415,7 @@ function startBossIntro(def){
  const img=$("bossIntroImg");
  if(img)img.src=assetURL("assets/ts/boss-idle.png");
  const stageEl=$("bossIntroStage"),nameEl=$("bossIntroName");
- if(stageEl)stageEl.textContent="BOSS MÀN "+G.stage;
+ if(stageEl)stageEl.textContent=tr("BOSS_INTRO_STAGE",{n:G.stage});
  if(nameEl)nameEl.textContent=def.name;
  G.state="bossIntro";
  if(typeof syncPlacingCursor==="function")syncPlacingCursor();

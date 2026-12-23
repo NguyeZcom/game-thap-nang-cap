@@ -1,5 +1,5 @@
 /* ============================================================
-   skilltree.js — Chơi Thua Vào Đây: cây kỹ năng 63 nút duy nhất
+   skilltree.js — Chơi Thua Vào Đây: cây kỹ năng 64 nút duy nhất
    Game Tháp Tháp Tháp · module classic script
    ============================================================ */
 "use strict";
@@ -14,13 +14,24 @@
    Nhóm: Chung 001-010 · Lâu Đài 101-107 · Tháp phụ 201-214 ·
    Tướng 301-312 · Thần Thông 401-415. Trung tâm gộp vào Lâu
    Đài: nút 107 Lâu Đài mở 50 vàng khai mở cây.
-   Bố cục: Tháp phụ xa ra bên phải, Tướng thẳng xuống dưới,
-   Thần Thông chéo lên phải, Lâu Đài chéo xuống trái. Nhánh
-   Chung từ trung tâm thẳng lên rồi rẽ trái (đoạn trái xa gấp
-   đôi đoạn lên), chia đôi trên/dưới: trên Vàng 009 / EXP 001,
-   dưới Sát Thương Chuột 004 / Nam Châm 002; 4 nút tạo hình
-   vuông chĩa chéo vào Nhân Phẩm 003 ở tâm hình vuông, đường
-   chính không đâm thẳng vào 003. Cả 4 nút ngoài đạt Lv1 mới
+   Bố cục (0.1.89, Ngài chốt theo sơ đồ Untitled_Diagram.json
+   Ngài gửi: 64 nút gồm 001 EXP Nhận Được Max Lv10 đầy đủ,
+   đường treo nối thành 102 -> 104): TỌA ĐỘ MỌI NÚT lấy đúng
+   từ file drawio chính thức cay-ky-nang-chinh-xac.drawio
+   (lưới bước 270, tâm nút 107 làm gốc), áp tỉ lệ đồng nhất
+   480/270 vào game (bước lưới 480), không tự xếp lại.
+   Tháp phụ xa ra bên phải (3 hàng
+   Thường/Hiếm/Sử thi), Tướng thẳng xuống dưới, Thần Thông
+   chéo lên phải, Lâu Đài chéo xuống trái theo trục
+   107 -> 101 -> 102 -> 104 và 3 cặp rẽ ngang 101 -> 103
+   (Cung -> Tốc Độ Bắn), 102 -> 105 (Khiên -> Giáp),
+   104 -> 106 (Máu -> Hồi Máu). Nhánh Chung từ trung tâm
+   thẳng lên 480 rồi rẽ trái 960 (đoạn trái xa gấp đôi đoạn
+   lên, đúng điểm rẽ trong drawio) rồi chia đôi chéo vào
+   trên/dưới: trên Vàng 009 / EXP 001, dưới Sát Thương Chuột
+   004 / Nam Châm 002; 4 nút tạo hình vuông cạnh 960 chĩa
+   chéo vào Nhân Phẩm 003 đúng tâm hình vuông, đường chính
+   không đâm thẳng vào 003. Cả 4 nút ngoài đạt Lv1 mới
    mở Nhân Phẩm Lv1 để cộng điểm; Nhân Phẩm Lv2 phải nâng cả
    4 nút ngoài lên Lv2, tương tự các cấp sau.
    Ban đầu cây ẩn hết, chỉ thấy 107. Mở một nút thì line xanh
@@ -29,7 +40,7 @@
    đúng tên nút (treeFx() là nguồn hiệu lực duy nhất).
    0.1.50 sửa 2 điểm Ngài chốt: nút 106 hồi theo % máu tối đa
    /giây (CASTLE_REGEN_PCT), không còn hồi phẳng 25->2200;
-   nút 101 các mốc +1/+2/+3/+5 cộng dồn, trần tổng 11 mũi/lượt. */
+   nút 101 các mốc +1/+2/+3/+5 cộng dồn, trần tổng 11 mũi tên. */
 const TREE_P=[25,41,68,111,183,301,495,813,1338,2200];
 /* Nút 106 Hồi Máu Lâu Đài (0.1.50): hồi theo % máu tối đa
    mỗi giây, Lv1-10. Máu tối đa trần 6.900 (300 +2200% nút 104)
@@ -106,18 +117,20 @@ const MOUSE_TIER_COSTS=[0,1,2,3,4].map(t=>
 const MOUSE_TIER_GATES=[null,null,{count:3,lv:3},{count:3,lv:5},
  {count:3,lv:7},{count:3,lv:9}]; /* index theo Bậc 1-5 */
 const MOUSE_TIER_CODES=["004","215","313","416","011"];
-/* tốc độ chuột dùng chung mọi Bậc: gốc 2,0 đòn/giây, 10 cấp
-   lên tối đa 5,0 đòn/giây, giá đắt bằng thang Nhân Phẩm */
-const MOUSE_SPEED_BASE=2,MOUSE_SPEED_MAX=5;
-const MOUSE_SPEED_VALS=[2.2,2.4,2.6,2.9,3.2,3.5,3.8,4.2,4.6,5];
+/* tốc độ chuột dùng chung mọi Bậc: gốc 1,25 đòn/giây ở cấp
+   đầu (0.1.89, Ngài chốt giảm lại từ 1,6 của 0.1.87), bảng
+   10 cấp nhân tỉ lệ 1,25/1,6 như đợt giảm trước, tối đa
+   3,125 đòn/giây, giá đắt bằng thang Nhân Phẩm */
+const MOUSE_SPEED_BASE=1.25,MOUSE_SPEED_MAX=3.125;
+const MOUSE_SPEED_VALS=[1.375,1.5,1.625,1.8125,2,2.1875,2.375,2.625,2.875,3.125];
 const MOUSE_SPEED_COSTS=[1500,3300,7260,15972,35138,77304,
  170069,374152,823134,1810895].map(coins=>({coins}));
 const TREE_BRANCHES={
- chung:{name:"CHUNG",color:"#4dd8ff",first:"n001",label:[-1730,-1430]},
- castle:{name:"LÂU ĐÀI",color:"#ffd94d",first:"n101",label:[-860,270]},
- towers:{name:"THÁP PHỤ",color:"#ff9f2e",first:"n201",label:[1390,-330]},
- minions:{name:"TƯỚNG",color:"#57e389",first:"n301",label:[470,700]},
- skills:{name:"THẦN THÔNG",color:"#c77dff",first:"n401",label:[1330,-560]},
+ chung:{name:"CHUNG",color:"#4dd8ff",first:"n001",label:[-1920,-1200]},
+ castle:{name:"LÂU ĐÀI",color:"#ffd94d",first:"n101",label:[-720,1440]},
+ towers:{name:"THÁP PHỤ",color:"#ff9f2e",first:"n201",label:[1680,-300]},
+ minions:{name:"TƯỚNG",color:"#57e389",first:"n301",label:[340,1250]},
+ skills:{name:"THẦN THÔNG",color:"#c77dff",first:"n401",label:[1850,-1100]},
 };
 const goldCosts=a=>a.map(coins=>({coins}));
 const shardCosts=a=>a.map(shards=>({shards}));
@@ -138,37 +151,38 @@ function treeNode(code,branch,name,icon,x,y,o){
 function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,via:via||null})}
 (function buildSkillTree58(){
  /* --- Chung 001-010: hình vuông Nhân Phẩm --- */
- treeNode("001","chung","EXP Nhận Được","icons/p_xp.svg",-1300,-1080,
+ treeNode("001","chung","EXP Nhận Được","icons/p_xp.svg",-1440,-960,
   {vals:TREE_P,effLabel:"EXP nhận được"});
- treeNode("009","chung","Vàng Quái Rơi","icons/p_gold.svg",-2160,-1080,
+ treeNode("009","chung","Vàng Quái Rơi","icons/p_gold.svg",-2400,-960,
   {vals:TREE_P,effLabel:"Vàng quái rơi"});
- treeNode("004","chung","Sát Thương Chuột Bậc 1","icons/p_dmg.svg",-2160,-220,
+ treeNode("004","chung","Sát Thương Chuột Bậc 1","icons/p_dmg.svg",-2400,0,
   {vals:MOUSE_TIER_VALS[0],costs:MOUSE_TIER_COSTS[0],mouseTier:1,
    important:true,fmt:"mouseDmg",effLabel:"Sát thương chuột"});
- treeNode("002","chung","Nam Châm Hút Đồ","icons/p_magnet.svg",-1300,-220,
+ treeNode("002","chung","Nam Châm Hút Đồ","icons/p_magnet.svg",-1440,0,
   {vals:[8,7,6,5,4],fmt:"magnet",max:5,effLabel:"Nam châm hút vàng + EXP",
    costs:[{coins:999},{coins:4999},{coins:24999,shards:1},
     {coins:99999,shards:5},{coins:666666,shards:9}]});
- treeNode("003","chung","Nhân Phẩm","icons/p_fate.svg",-1730,-650,
+ treeNode("003","chung","Nhân Phẩm","icons/p_fate.svg",-1920,-480,
   {vals:[1,2,3,4,5,6,7,8,9,10],kind:"chestLuck",important:true,
    costs:goldCosts([999,3160,9995,31615,99999,160684,258197,414887,666666,999999])});
- treeNode("005","chung","Tốc Độ Đánh Chuột","icons/p_speed.svg",-2625,-220,
-  {vals:MOUSE_SPEED_VALS,costs:MOUSE_SPEED_COSTS,baseVal:2,
+ treeNode("005","chung","Tốc Độ Đánh Chuột","icons/p_speed.svg",-2880,0,
+  {vals:MOUSE_SPEED_VALS,costs:MOUSE_SPEED_COSTS,baseVal:1.25,
    fmt:"mouseSpeed",effLabel:"Tốc độ đánh chuột"});
- treeNode("006","chung","Tỉ Lệ Chí Mạng Chuột","icons/p_crit.svg",-3090,-220,
+ treeNode("006","chung","Tỉ Lệ Chí Mạng Chuột","icons/p_crit.svg",-3360,0,
   {vals:[7,9,11,13,16,19,22,26,30,35],fmt:"critRate",baseVal:5,
    effLabel:"Tỉ lệ chí mạng chuột"});
- treeNode("007","chung","Sát Thương Chí Mạng Chuột","icons/p_nova.svg",-3555,-220,
+ treeNode("007","chung","Sát Thương Chí Mạng Chuột","icons/p_nova.svg",-3840,0,
   {vals:TREE_P,fmt:"critDmg",effLabel:"Sát thương chí mạng chuột"});
- treeNode("008","chung","Phạm Vi Vòng Chuột","icons/p_radius.svg",-4020,-220,
+ treeNode("008","chung","Phạm Vi Vòng Chuột","icons/p_radius.svg",-4320,0,
   {vals:[75,80,85,92,100,110,122,136,152,170],fmt:"abs",baseVal:72,
    effLabel:"Phạm vi vòng chuột"});
- treeNode("010","chung","Tăng Tốc Game x2","icons/p_speed.svg",-2160,-1545,
+ treeNode("010","chung","Tăng Tốc Game x2","icons/p_speed.svg",-2400,-1440,
   {vals:[1],kind:"speedUnlock",important:true,max:1,
    costs:[{gems:60}],lines:["Mở nút tăng tốc x2 trong trận"]});
- /* đường chính Chung: lên (650) rồi trái (1300, gấp đôi),
-    chia đôi trên/dưới vào 2 nút phải của hình vuông */
- const chungVia=[[0,-650],[-1300,-650]];
+ /* đường chính Chung đúng điểm rẽ drawio: lên (480) rồi
+    trái (960, gấp đôi), chia đôi chéo vào EXP 001 / Nam
+    Châm 002, không đâm thẳng vào Nhân Phẩm */
+ const chungVia=[[0,-480],[-960,-480]];
  treeLink("107","001",chungVia);treeLink("107","002",chungVia);
  treeLink("001","009");treeLink("002","004");
  treeLink("009","003");treeLink("001","003");
@@ -181,70 +195,84 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,via:via||null})}
     cấp +1 lượt, tổng tối đa 12 lượt/trận; giá thang cao
     đúng như EXP (001)/vàng (009) TREE_COST_P. Đặt trên nút
     EXP đối xứng nút Tăng Tốc trên nút Vàng. */
- treeNode("012","chung","Thay Lòng Đổi Dạ","icons/p_reroll.svg",-1300,-1545,
+ treeNode("012","chung","Thay Lòng Đổi Dạ","icons/p_reroll.svg",-1440,-1440,
   {vals:[3,4,5,6,7,8,9,10,11,12],kind:"reroll",important:true,
    baseVal:2,effLabel:"Thay Lòng Đổi Dạ",
    lines:["Chọn lại phần thưởng"]});
  treeLink("001","012");
+ /* An Ủi Bậc 1 (0.1.87, Ngài chốt): nút đi ra từ nhánh tăng
+    tỉ lệ vàng 009, tạm thời chỉ Bậc 1 như chuột có các Bậc ở
+    nút khác; 5 nâng cấp giá 99/299/599/999/1999 vàng, sống
+    qua 30 giây mỗi lần chơi nhận 19/49/99/219/399 vàng. */
+ treeNode("013","chung","An Ủi Bậc 1","icons/tree/013-comfort-coin.svg",-2880,-960,
+  {vals:[19,49,99,219,399],kind:"comfort",max:5,
+   costs:goldCosts([99,299,599,999,1999]),
+   effLabel:"An Ủi Bậc 1"});
+ treeLink("009","013");
  /* Bậc 5 ở cuối nhánh Chung, sau Phạm Vi Vòng Chuột 008 */
- treeNode("011","chung","Sát Thương Chuột Bậc 5","icons/p_dmg.svg",-4485,-220,
+ treeNode("011","chung","Sát Thương Chuột Bậc 5","icons/p_dmg.svg",-4800,0,
   {vals:MOUSE_TIER_VALS[4],costs:MOUSE_TIER_COSTS[4],mouseTier:5,
    important:true,fmt:"mouseDmg",effLabel:"Sát thương chuột"});
  treeLink("008","011");
- /* --- Lâu Đài 101-107: chéo xuống trái --- */
+ /* --- Lâu Đài 101-107: trục chéo xuống trái 107->101->102->104,
+     3 cặp rẽ ngang trái 101->103, 102->105, 104->106 (0.1.89) --- */
  treeNode("107","castle","Lâu Đài","towers/castle.webp",0,0,
   {vals:[1],kind:"centerOpen",center:true,important:true,max:1,
    costs:[{coins:50}],lines:["Khai mở cây kỹ năng"]});
- treeNode("101","castle","Sát thương Lâu Đài (Cung)","icons/p_castlebow.svg",-495,495,
+ treeNode("101","castle","Sát thương Lâu Đài (Cung)","icons/p_castlebow.svg",-480,480,
   {vals:TREE_P,fmt:"bowDmg",effLabel:"Sát thương Lâu Đài (Cung)"});
- treeNode("102","castle","Khiên Lâu Đài","icons/p_aegis.svg",-824,824,
+ treeNode("102","castle","Khiên Lâu Đài","icons/p_aegis.svg",-960,960,
   {vals:[16,29,51,92,164,293,524,938,1677,3000],fmt:"shield",
    effLabel:"Khiên lâu đài"});
- treeNode("103","castle","Tốc Độ Bắn Cung","icons/p_speed.svg",-1153,1153,
+ treeNode("103","castle","Tốc Độ Bắn Cung","icons/p_speed.svg",-1440,1440,
   {vals:TREE_P,effLabel:"Tốc độ bắn cung lâu đài"});
- treeNode("104","castle","Máu Lâu Đài","icons/p_towerhp.svg",-1482,1482,
+ treeNode("104","castle","Máu Lâu Đài","icons/p_towerhp.svg",-1920,1920,
   {vals:TREE_P,effLabel:"Máu lâu đài"});
- treeNode("105","castle","Giáp Lâu Đài","icons/p_shield.svg",-1811,1811,
+ treeNode("105","castle","Giáp Lâu Đài","icons/p_shield.svg",-2400,2400,
   {vals:TREE_P,armorFlat:CASTLE_ARMOR_FLAT,
    effLabel:"Giáp lâu đài (lớp riêng)"});
- treeNode("106","castle","Hồi Máu Lâu Đài","icons/p_regen.svg",-2140,2140,
+ treeNode("106","castle","Hồi Máu Lâu Đài","icons/p_regen.svg",-2880,2880,
   {vals:CASTLE_REGEN_PCT,fmt:"regenPct",effLabel:"Hồi máu lâu đài"});
- treeLink("107","101");treeLink("101","102");treeLink("102","103");
- treeLink("103","104");treeLink("104","105");treeLink("105","106");
+ treeLink("107","101");treeLink("101","102");treeLink("102","104");
+ /* 3 cặp rẽ cong nhẹ sang phải trục chéo để phân biệt với
+    trục chính (6 nút Lâu Đài thẳng hàng đúng tọa độ drawio) */
+ treeLink("101","103",[[-768,1152]]);
+ treeLink("102","105",[[-1440,1920]]);
+ treeLink("104","106",[[-2208,2592]]);
  /* --- Tháp phụ 201-214: xa ra bên phải --- */
- treeNode("201","towers","Máu + Giáp Toàn Bộ Tháp","icons/p_fortify.svg",700,0,
+ treeNode("201","towers","Máu + Giáp Toàn Bộ Tháp","icons/p_fortify.svg",960,0,
   {vals:TREE_P,armorFlat:TOWER_ARMOR_FLAT_ALL,
    effLabel:"Máu + Giáp toàn bộ tháp"});
- treeNode("202","towers","Sát Thương Toàn Bộ Tháp","icons/p_towerdmg.svg",1165,0,
+ treeNode("202","towers","Sát Thương Toàn Bộ Tháp","icons/p_towerdmg.svg",1440,0,
   {vals:TREE_P,effLabel:"Sát thương toàn bộ tháp"});
- treeNode("203","towers","Tốc Độ Bắn Toàn Bộ Tháp","icons/p_speed.svg",1630,0,
+ treeNode("203","towers","Tốc Độ Bắn Toàn Bộ Tháp","icons/p_speed.svg",1920,0,
   {vals:TREE_P,effLabel:"Tốc độ bắn toàn bộ tháp"});
  const tierRows=[
-  ["204","205","206","Thường (Cung, Pháo)",-560],
+  ["204","205","206","Thường (Cung, Pháo)",-480],
   ["207","208","209","Hiếm (Băng, Độc, Lửa, Sét)",0],
-  ["210","211","212","Sử thi (Địa Chấn, Hố Đen, Ánh Sáng, Hồi Phục)",560]];
+  ["210","211","212","Sử thi (Địa Chấn, Hố Đen, Ánh Sáng, Hồi Phục)",480]];
  tierRows.forEach(([hp,dmg,rate,label,y])=>{
-  treeNode(hp,"towers","Máu + Giáp Tháp "+label,"icons/p_fortify.svg",2095,y,
+  treeNode(hp,"towers","Máu + Giáp Tháp "+label,"icons/p_fortify.svg",2400,y,
    {vals:TREE_PH,armorFlat:TOWER_ARMOR_FLAT_TIER,
     effLabel:"Máu + Giáp tháp "+label});
-  treeNode(dmg,"towers","Sát Thương Tháp "+label,"icons/p_towerdmg.svg",2560,y,
+  treeNode(dmg,"towers","Sát Thương Tháp "+label,"icons/p_towerdmg.svg",2880,y,
    {vals:TREE_PH,effLabel:"Sát thương tháp "+label});
-  treeNode(rate,"towers","Tốc Độ Bắn Tháp "+label,"icons/p_speed.svg",3025,y,
+  treeNode(rate,"towers","Tốc Độ Bắn Tháp "+label,"icons/p_speed.svg",3360,y,
    {vals:TREE_PH,effLabel:"Tốc độ bắn tháp "+label});
   treeLink("203",hp);treeLink(hp,dmg);treeLink(dmg,rate);
  });
- treeNode("213","towers","Mở Slot Tháp","icons/p_fortify.svg",1165,560,
+ treeNode("213","towers","Mở Slot Tháp","icons/p_fortify.svg",1440,480,
   {vals:[3,4,5,6,7,8,9,10,11,12],kind:"slot",important:true,
    costs:[{coins:15000}].concat(shardCosts([2,3,4,5,6,7,8,9,10])),
-   lines:["Mở thêm slot tháp và slot Tướng"]});
- treeNode("214","towers","Tháp Cung Khởi Đầu","towers/tower-archer.webp",1630,560,
+   lines:["Mở thêm ô tháp và ô Tướng"]});
+ treeNode("214","towers","Tháp Cung Khởi Đầu","towers/tower-archer.webp",1920,480,
   {vals:[1,2,3],kind:"startArcher",important:true,max:3,
    costs:[{coins:999,shards:1},{coins:4999,shards:3},{coins:14999,shards:5}],
    lines:["Đầu trận có sẵn 1 Tháp Cung"]});
  treeLink("107","201");treeLink("201","202");treeLink("202","203");
  treeLink("201","213");treeLink("213","214");
  /* Bậc 2 ở đầu hàng Hiếm phía phải nhánh Tháp phụ */
- treeNode("215","towers","Sát Thương Chuột Bậc 2","icons/p_dmg.svg",3565,0,
+ treeNode("215","towers","Sát Thương Chuột Bậc 2","icons/p_dmg.svg",3840,0,
   {vals:MOUSE_TIER_VALS[1],costs:MOUSE_TIER_COSTS[1],mouseTier:2,
    important:true,fmt:"mouseDmg",effLabel:"Sát thương chuột"});
  treeLink("209","215");
@@ -277,7 +305,7 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,via:via||null})}
    [48,96,144,192,240],[12000,18548,28338,42891,64411]]];
  minionNodes.forEach(([code,name,icon,kind,vals,costs],i)=>{
   treeNode(code,"minions",name,icon,
-   i===0?0:(i%2?260:-260),700+i*465,
+   0,960+i*480,
    {vals,costs:goldCosts(costs),minionKind:kind,
     armorFlat:minionArmorFlatTable(vals),
     effLabel:(kind==="dmg"
@@ -285,25 +313,21 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,via:via||null})}
      :"Máu + Giáp mọi Tướng")});
   treeLink(i===0?"107":minionNodes[i-1][0],code);
  });
- treeNode("311","minions","Tướng Hồi Sinh Nhanh","icons/p_respawn.svg",-260,5350,
+ treeNode("311","minions","Tướng Hồi Sinh Nhanh","icons/p_respawn.svg",0,5760,
   {vals:[17.5,15,12.5,10,7.5,5],kind:"respawn",max:6,
    costs:goldCosts([300,471,730,1120,1706,2582]),
    lines:["Tướng ngã hồi sinh nhanh hơn"]});
- treeNode("312","minions","Tiến Hoá Sớm","icons/p_nova.svg",260,5815,
+ treeNode("312","minions","Tiến Hoá Sớm","icons/p_nova.svg",0,6240,
   {vals:[9,8,7],kind:"evoEarly",important:true,max:3,
    costs:shardCosts([2,3,4]),lines:["Tướng tiến hoá sớm hơn"]});
  treeLink("310","311");treeLink("311","312");
  /* Bậc 3 ở cuối nhánh Tướng */
- treeNode("313","minions","Sát Thương Chuột Bậc 3","icons/p_dmg.svg",-260,6280,
+ treeNode("313","minions","Sát Thương Chuột Bậc 3","icons/p_dmg.svg",0,6720,
   {vals:MOUSE_TIER_VALS[2],costs:MOUSE_TIER_COSTS[2],mouseTier:3,
    important:true,fmt:"mouseDmg",effLabel:"Sát thương chuột"});
  treeLink("312","313");
  /* --- Thần Thông 401-415: chéo lên phải --- */
- const ultPos=i=>{
-  if(i===0)return[495,-495];
-  const off=(i%2?134:-134);
-  return[495+304*i+off,-495-304*i+off];
- };
+ const ultPos=i=>[480*(i+1),-480*(i+1)];
  const ultNodes=[
   ["401","Mở Ô Mưa Tên","icons/skill-arrows.svg",
    {kind:"ultUnlock",ultSkill:"arrows",vals:[1],max:1,important:true,
@@ -353,11 +377,91 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,via:via||null})}
   treeLink(i===0?"107":ultNodes[i-1][0],code);
  });
  /* Bậc 4 ở cuối nhánh Thần Thông */
- treeNode("416","skills","Sát Thương Chuột Bậc 4","icons/p_dmg.svg",4950,-5218,
+ treeNode("416","skills","Sát Thương Chuột Bậc 4","icons/p_dmg.svg",7680,-7680,
   {vals:MOUSE_TIER_VALS[3],costs:MOUSE_TIER_COSTS[3],mouseTier:4,
    important:true,fmt:"mouseDmg",effLabel:"Sát thương chuột"});
  treeLink("415","416");
 })();
+
+/* Icon nút cây (0.1.85, Ngài chốt): icon MỚI game-icons.net,
+   đủ 64 nút, MỖI NÚT MỘT ICON RIÊNG đúng nghĩa của nút đó,
+   không lặp icon khác nghĩa (bỏ cảnh p_speed/p_dmg/p_fortify
+   dùng chung nhiều nút): EXP mũi tên lên cấp, vàng chồng xu,
+   chuột Bậc 1-5 con trỏ -> click -> nắm đấm thép -> nắm đấm
+   Thor -> bàn tay thần, Nhân Phẩm cỏ bốn lá, reroll xúc xắc,
+   tháp Thường tường gạch/pháo/dây cung, Hiếm khối băng/vòng
+   phép/nhịp sét, Sử thi tinh thể/hố đen/tia sáng, Tướng đúng
+   hình từng loại, Thần Thông đúng chiêu, hồi chiêu đồng hồ
+   cát -> báo thức -> máy đồng hồ -> vương miện Chúa Tể.
+   File ở assets/icons/tree/<mã>-<tên>.svg, giấy phép CC BY
+   3.0 ghi ở Credits. Godot: mỗi nút một Texture2D riêng. */
+const TREE_NODE_ICONS={
+ "001":"icons/tree/001-upgrade.svg",
+ "009":"icons/tree/009-coins-pile.svg",
+ "004":"icons/tree/004-arrow-cursor.svg",
+ "002":"icons/tree/002-magnet.svg",
+ "003":"icons/tree/003-clover.svg",
+ "005":"icons/tree/005-sprint.svg",
+ "006":"icons/tree/006-crosshair.svg",
+ "007":"icons/tree/007-bright-explosion.svg",
+ "008":"icons/tree/008-expand.svg",
+ "010":"icons/tree/010-fast-forward-button.svg",
+ "012":"icons/tree/012-dice-twenty-faces-twenty.svg",
+ "013":"icons/tree/013-comfort-coin.svg",
+ "011":"icons/tree/011-hand-of-god.svg",
+ "107":"icons/tree/107-castle.svg",
+ "101":"icons/tree/101-bow-arrow.svg",
+ "102":"icons/tree/102-cross-shield.svg",
+ "103":"icons/tree/103-arrow-wings.svg",
+ "104":"icons/tree/104-heart-plus.svg",
+ "105":"icons/tree/105-chest-armor.svg",
+ "106":"icons/tree/106-regeneration.svg",
+ "201":"icons/tree/201-stone-wall.svg",
+ "202":"icons/tree/202-crossed-swords.svg",
+ "203":"icons/tree/203-speedometer.svg",
+ "204":"icons/tree/204-brick-wall.svg",
+ "205":"icons/tree/205-cannon.svg",
+ "206":"icons/tree/206-bow-string.svg",
+ "207":"icons/tree/207-frozen-block.svg",
+ "208":"icons/tree/208-magic-swirl.svg",
+ "209":"icons/tree/209-lightning-frequency.svg",
+ "210":"icons/tree/210-crystal-cluster.svg",
+ "211":"icons/tree/211-vortex.svg",
+ "212":"icons/tree/212-beams-aura.svg",
+ "213":"icons/tree/213-divided-square.svg",
+ "214":"icons/tree/214-watchtower.svg",
+ "215":"icons/tree/215-click.svg",
+ "301":"icons/tree/301-biceps.svg",
+ "302":"icons/tree/302-roman-shield.svg",
+ "303":"icons/tree/303-archer.svg",
+ "304":"icons/tree/304-archery-target.svg",
+ "305":"icons/tree/305-wizard-staff.svg",
+ "306":"icons/tree/306-hooded-assassin.svg",
+ "307":"icons/tree/307-mounted-knight.svg",
+ "308":"icons/tree/308-black-knight-helm.svg",
+ "309":"icons/tree/309-rock-golem.svg",
+ "310":"icons/tree/310-dragon-head.svg",
+ "311":"icons/tree/311-cycle.svg",
+ "312":"icons/tree/312-butterfly.svg",
+ "313":"icons/tree/313-mailed-fist.svg",
+ "401":"icons/tree/401-arrow-cluster.svg",
+ "402":"icons/tree/402-snowflake-1.svg",
+ "403":"icons/tree/403-hourglass.svg",
+ "404":"icons/tree/404-alarm-clock.svg",
+ "405":"icons/tree/405-burning-meteor.svg",
+ "406":"icons/tree/406-chain-lightning.svg",
+ "407":"icons/tree/407-heavy-lightning.svg",
+ "408":"icons/tree/408-clockwork.svg",
+ "409":"icons/tree/409-imperial-crown.svg",
+ "410":"icons/tree/410-duration.svg",
+ "411":"icons/tree/411-thunder-struck.svg",
+ "412":"icons/tree/412-split-arrows.svg",
+ "413":"icons/tree/413-snowflake-2.svg",
+ "414":"icons/tree/414-meteor-impact.svg",
+ "415":"icons/tree/415-lightning-storm.svg",
+ "416":"icons/tree/416-thor-fist.svg"};
+SKILL_NODES.forEach(n=>{if(TREE_NODE_ICONS[n.code])
+ n.icon=TREE_NODE_ICONS[n.code]});
 const treeNodeById=id=>SKILL_NODES.find(n=>n.id===id);
 const treeNodeByCode=code=>treeNodeById("n"+code);
 const skillLv=id=>((save.skilltree&&save.skilltree[id])||0);
@@ -454,20 +558,20 @@ function nodeCanAfford(node){
 }
 function skillCostText(node){
  const p=skillCostParts(node),parts=[];
- if(p.coins)parts.push(fmtN(p.coins)+" vàng");
- if(p.gems)parts.push(fmtN(p.gems)+" Linh Thạch");
- if(p.shards)parts.push(fmtN(p.shards)+" đá đỏ (Mảnh Vỡ Tinh Thể)");
- return parts.join(" + ")||"0 vàng";
+ if(p.coins)parts.push(tr("COST_GOLD",{n:fmtN(p.coins)}));
+ if(p.gems)parts.push(tr("COST_GEMS",{n:fmtN(p.gems)}));
+ if(p.shards)parts.push(tr("COST_SHARDS",{n:fmtN(p.shards)}));
+ return parts.join(" + ")||tr("COST_GOLD",{n:0});
 }
 /* ----- HIỆU LỰC THẬT CỦA CÂY: nguồn duy nhất mọi chỉ số ----- */
 let treeBonusCache=null;
 /* Mũi tên cung lâu đài (0.1.50, Ngài chốt): các mốc
    Lv4 +1, Lv6 +2, Lv8 +3, Lv10 +5 CỘNG DỒN với nhau
-   (1+2+3+5=11), trần tổng 11 mũi/lượt ở Lv10 — không phải
+   (1+2+3+5=11), trần tổng 11 mũi tên ở Lv10 — không phải
    lấy mốc cao nhất làm trần như bản 0.1.49 (tối đa 6 mũi).
    Tổng mũi theo cấp: Lv0-3: 1, Lv4-5: 2, Lv6-7: 4,
    Lv8-9: 7, Lv10: 11; hàm này trả số mũi cộng thêm trên
-   mũi gốc 1. */
+   mũi tên gốc 1. */
 function bowArrowsExtra(lv){
  return lv>=10?10:lv>=8?6:lv>=6?3:lv>=4?1:0;
 }
@@ -493,6 +597,8 @@ function treeFx(){
   critRate:lv("006")?v("006"):5,critDmgPct:v("007"),
   mouseRange:lv("008")?v("008"):72,goldPct:v("009"),
   speedUnlock:lv("010")>=1,
+  /* An Ủi Bậc 1: vàng nhận khi sống qua 30 giây mỗi lần chơi */
+  comfortGold:v("013"),comfortLv:lv("013"),
   /* Thay Lòng Đổi Dạ: mặc định 2 lượt/trận + cấp nút 012,
      tối đa 12 (0.1.75) */
   rerollMax:Math.min(12,2+lv("012")),
@@ -972,10 +1078,76 @@ function treeIconImg(src){
  }
  return treeSvgCache[src];
 }
+/* Nền bảng kỹ năng (0.1.85, Ngài chốt): ảnh giả giấy hoa văn
+   góc HÌNH HỌC không cong tròn Ngài duyệt, mặt giấy rõ sợi/
+   vân, tối ưu 1920x1080 WebP, vẽ 9-SLICE/NINE-PATCH phủ kín
+   full khung: 4 góc giữ nguyên tỉ lệ không biến dạng khi co
+   giãn màn hình, chỉ cạnh và giữa giãn (Godot: NinePatchRect,
+   patch margins trái/phải 20.5%, trên/dưới 36.5% ảnh)
+   viền để khung giấy + 4 hoa văn góc luôn trọn trong màn hình
+   mọi tỉ lệ. 0.1.86 (Ngài chốt): lớp phủ đen giảm từ 45%
+   xuống 22% để mặt giấy kem ấm sáng và sợi/vân giấy hiện rõ,
+   không còn tông ô-liu xám đục; hoa văn góc giữ nguyên kích
+   thước đã giảm một nửa, nút/icon/banner không đổi.
+   Nút/đường nối là đúng nút game hiện tại vẽ trên canvas,
+   không chế nút giả. Godot: TextureRect anchors full rect,
+   stretch scale + ColorRect đen alpha 0.22. */
+const TREE_BG_SOURCES=["assets/tree-bg-parchment-geo.webp"];
+const TREE_BG_DARKEN=0.22;
+const treeBgImages=TREE_BG_SOURCES.map(src=>{
+ const img=new Image();img.src=assetURL(src);
+ img.onload=()=>{if(!$("upgrades").classList.contains("hidden"))
+  drawSkillTree()};
+ return img;
+});
+/* Nút/nhãn cây (0.1.85, Ngài chốt): CHỈ tài nguyên Tiny Swords
+   có sẵn trong assets/ui, không tự chế khung nút: nút thường
+   btn-square-blue (đã mở/đã mua), btn-square-red (mua được),
+   btn-square-blue-pressed (chưa đủ điều kiện/tiền), nút quan
+   trọng + Lâu Đài btn-round-blue/red, nhãn cấp
+   ribbon-small-blue. Godot: TextureButton/TextureRect cùng
+   các texture này. */
+const treeUiCache={};
+function treeUiImg(name){
+ if(!treeUiCache[name]){
+  const img=new Image();img.src=assetURL("assets/ui/"+name);
+  img.onload=()=>{if(!$("upgrades").classList.contains("hidden"))
+   drawSkillTree()};
+  treeUiCache[name]=img;
+ }
+ return treeUiCache[name];
+}
+let treeBgIndex=Math.floor(Math.random()*TREE_BG_SOURCES.length);
+function pickTreeBackground(){
+ treeBgIndex=Math.floor(Math.random()*TREE_BG_SOURCES.length);
+}
+/* 9-slice: góc nguồn vuông ~20.5% chiều ngang / 36.5% chiều
+   dọc ảnh (trọn hoa văn góc), vẽ ra ô vuông cạnh cd nên góc
+   không méo ở mọi tỉ lệ màn hình; cạnh giãn một chiều, giữa
+   giãn hai chiều. */
+function drawTreeBackground(c,img,w,h){
+ const iw=img.naturalWidth,ih=img.naturalHeight;
+ const sx=Math.round(iw*0.205),sy=Math.round(ih*0.365);
+ let cd=Math.round(Math.min(w,h)*0.15); /* hoa văn góc nhỏ lại một nửa (Ngài chốt) */
+ cd=Math.max(40,Math.min(160,cd,Math.floor(w/2)-30,
+  Math.floor(h/2)-30));
+ const srcX=[0,sx,iw-sx,iw],srcY=[0,sy,ih-sy,ih];
+ const dstX=[0,cd,w-cd,w],dstY=[0,cd,h-cd,h];
+ c.imageSmoothingEnabled=true;
+ for(let j=0;j<3;j++)for(let i=0;i<3;i++){
+  const sw=srcX[i+1]-srcX[i],sh=srcY[j+1]-srcY[j];
+  const dw=dstX[i+1]-dstX[i],dh=dstY[j+1]-dstY[j];
+  if(sw>0&&sh>0&&dw>0&&dh>0)
+   c.drawImage(img,srcX[i],srcY[j],sw,sh,dstX[i],dstY[j],dw,dh);
+ }
+}
 const treeIconCache={};
 function treeIcon(src){
  if(!treeIconCache[src]){
-  const img=new Image();img.src=assetURL("assets/"+src);treeIconCache[src]=img;
+  const img=new Image();img.src=assetURL("assets/"+src);
+  img.onload=()=>{if(!$("upgrades").classList.contains("hidden"))
+   drawSkillTree()};
+  treeIconCache[src]=img;
  }
  return treeIconCache[src];
 }
@@ -996,20 +1168,22 @@ function drawSkillTree(){
  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
  const c=cv.getContext("2d");
  c.setTransform(dpr,0,0,dpr,0,0);
- /* nền gradient đệm theo kích thước, không tạo lại mỗi khung */
- if(!treeBgCache||treeBgCache.w!==r.width||treeBgCache.h!==r.height){
-  const grad=c.createRadialGradient(r.width/2,r.height/2,60,r.width/2,r.height/2,r.width*0.75);
-  grad.addColorStop(0,"#0d2b26");grad.addColorStop(1,"#06110f");
-  treeBgCache={w:r.width,h:r.height,grad:grad};
+ /* nền giả giấy 9-slice phủ kín full khung viền (góc không
+    biến dạng) + phủ đen 22% (0.1.86); ảnh chưa tải xong thì
+    đệm gradient giấy kem cùng tông, tải xong tự vẽ lại */
+ const bgImg=treeBgImages[treeBgIndex];
+ if(bgImg&&bgImg.complete&&bgImg.naturalWidth>0){
+  drawTreeBackground(c,bgImg,r.width,r.height);
+ }else{
+  if(!treeBgCache||treeBgCache.w!==r.width||treeBgCache.h!==r.height){
+   const grad=c.createRadialGradient(r.width/2,r.height/2,60,r.width/2,r.height/2,r.width*0.75);
+   grad.addColorStop(0,"#f3e7cb");grad.addColorStop(1,"#e3d2ae");
+   treeBgCache={w:r.width,h:r.height,grad:grad};
+  }
+  c.fillStyle=treeBgCache.grad;c.fillRect(0,0,r.width,r.height);
  }
- c.fillStyle=treeBgCache.grad;c.fillRect(0,0,r.width,r.height);
- /* sao nền */
- c.fillStyle="rgba(255,255,255,.55)";
- for(let i=0;i<130;i++){
-  const sx=((i*137.5)%1000)/1000*r.width,sy=((i*89.3)%1000)/1000*r.height;
-  c.globalAlpha=0.25+((i*7)%10)/16;c.fillRect(sx,sy,1.6,1.6);
- }
- c.globalAlpha=1;
+ c.fillStyle="rgba(0,0,0,"+TREE_BG_DARKEN+")";
+ c.fillRect(0,0,r.width,r.height);
  const ox=r.width/2+treeView.x,oy=r.height/2+treeView.y,z=treeView.zoom;
  const pos=n=>({x:ox+n.x*z,y:oy+n.y*z});
  const nowMs=performance.now();
@@ -1022,11 +1196,20 @@ function drawSkillTree(){
   const st=treeRevealState(first.id,nowMs);
   if(st&&st.phase==="wait")return;
   const tw=c.measureText(br.name).width;
-  const lx=clamp(ox+br.label[0]*z,tw/2+18,
-   Math.max(tw/2+18,r.width-tw/2-18));
-  const ly=clamp(oy+br.label[1]*z,20,Math.max(20,r.height-12));
+  const lx=clamp(ox+br.label[0]*z,tw/2+34,
+   Math.max(tw/2+34,r.width-tw/2-34));
+  const ly=clamp(oy+br.label[1]*z,30,Math.max(30,r.height-16));
+  /* nhãn nhánh: nền tối chữ sáng (0.1.87, cấm nền sáng viết
+     chữ) — pill xám nâu đậm sau tên nhánh trên giấy sáng */
+  c.globalAlpha=.96*(st&&st.phase==="draw"?st.p:1);
+  c.fillStyle="rgba(43,33,25,.94)";
+  const bw=tw+34,bh=30;
+  c.beginPath();
+  if(c.roundRect)c.roundRect(lx-bw/2,ly-bh/2-6,bw,bh,9);
+  else c.rect(lx-bw/2,ly-bh/2-6,bw,bh);
+  c.fill();
+  c.strokeStyle="rgba(255,217,77,.55)";c.lineWidth=1.5;c.stroke();
   c.fillStyle=br.color;
-  c.globalAlpha=.9*(st&&st.phase==="draw"?st.p:1);
   c.fillText(br.name,lx,ly);c.globalAlpha=1;
  });
  /* dây nối: chỉ vẽ line tới nút đã lộ, theo đường gấp khúc
@@ -1127,66 +1310,63 @@ function drawSkillTree(){
   if(important)scale*=1+Math.sin(now*2.8+n.x*0.01+n.y*0.013)*0.018;
   scale*=revealScale;
   const size=(n.center?TREE_CENTER_SIZE:TREE_NODE_SIZE)*z*scale;
-  c.save();c.globalAlpha=revealAlpha;
-  if(important){
-   /* nút quan trọng: ánh sáng ở viền thở mạnh dần, không vòng xoay */
-   c.shadowColor=buyable?"#ffd94d":n.color;
-   c.shadowBlur=(buyable?24:14)+pulse*(buyable?20:12);
-  }else if(buyable){
-   /* nút thường đủ điều kiện: chỉ viền có ánh sáng nổi bật, đứng yên */
-   c.shadowColor="#ffe27a";c.shadowBlur=15;
-  }else if(owned){c.shadowColor=n.color;c.shadowBlur=11}
-  c.fillStyle=buyable?"#1b4d39":owned?"#164636":unlocked?"#12332b":"#08120f";
-  c.strokeStyle=hovered?"#ffffff":important&&buyable?"#ffd94d":
-   buyable?"#ffe9a8":owned||unlocked?n.color:"rgba(95,115,108,.5)";
-  c.lineWidth=hovered?4.5:important?3.6+pulse*1.3:buyable?3.4:2.4;
-  const rr=13*z*scale;
-  c.beginPath();c.roundRect(p.x-size/2,p.y-size/2,size,size,rr);c.fill();c.stroke();
-  if(buyable||important){
-   /* vệt sáng sát mặt trong của viền, thay cho hào quang vòng ngoài */
-   c.shadowBlur=0;
-   c.strokeStyle="rgba(255,255,255,"+(important?0.35+pulse*0.35:0.42)+")";
-   c.lineWidth=1.4;
-   const inset=3.5;
-   c.beginPath();
-   c.roundRect(p.x-size/2+inset,p.y-size/2+inset,size-inset*2,size-inset*2,Math.max(4,rr-inset));
-   c.stroke();
-  }
-  c.restore();
-  if(important){
-   /* hạt sáng bay lên quanh nút quan trọng, không quay vòng */
-   c.save();
-   for(let k=0;k<6;k++){
-    const phase=(now*0.5+k/6+((n.x+n.y)%97)/97)%1;
-    const sx=p.x+(k-2.5)*size*0.17+Math.sin(now*2+k*1.7)*3;
-    const sy=p.y+size/2+4-phase*(size+20);
-    c.globalAlpha=revealAlpha*Math.sin(phase*Math.PI)*(buyable?0.95:0.5);
-    c.fillStyle=k%2?"#fff3c4":"#ffd94d";
-    c.shadowColor="#ffd94d";c.shadowBlur=8;
-    c.beginPath();c.arc(sx,sy,1.5+((k*7)%3)*0.7,0,6.29);c.fill();
-   }
+  /* khung nút = ảnh Tiny Swords có sẵn, không vẽ khung tự chế:
+     mua được -> đỏ, đã mua/đã mở -> xanh, chưa mua được ->
+     xanh nhấn tối; nút quan trọng/Lâu Đài dùng nút tròn */
+  const btnName=(n.center||important)
+   ?(buyable?"btn-round-red.png":"btn-round-blue.png")
+   :buyable?"btn-square-red.png"
+   :(owned||maxed)?"btn-square-blue.png"
+   :"btn-square-blue-pressed.png";
+  const btnImg=treeUiImg(btnName);
+  /* đủ tài nguyên nâng thì SÁNG LÊN (0.1.87, Ngài chốt): hào
+     quang vàng + viền sáng + mặt nút sáng hơn hẳn; chưa đủ
+     để bình thường, không mờ đi */
+  if(buyable){
+   c.save();c.globalAlpha=revealAlpha;
+   const glowR=size*0.78;
+   const grad=c.createRadialGradient(p.x,p.y,size*0.2,p.x,p.y,glowR);
+   grad.addColorStop(0,"rgba(255,217,77,.55)");
+   grad.addColorStop(0.65,"rgba(255,185,33,.28)");
+   grad.addColorStop(1,"rgba(255,185,33,0)");
+   c.fillStyle=grad;
+   c.beginPath();c.arc(p.x,p.y,glowR,0,6.29);c.fill();
+   c.strokeStyle="#ffd94d";c.lineWidth=Math.max(2.5,4*z);
+   c.shadowColor="rgba(255,185,33,.95)";
+   c.shadowBlur=Math.max(10,22*z);
+   c.beginPath();c.arc(p.x,p.y,size*0.56,0,6.29);c.stroke();
    c.restore();
   }
+  c.save();c.globalAlpha=revealAlpha;
+  c.shadowColor=buyable?"rgba(255,185,33,.9)":"rgba(0,0,0,.5)";
+  c.shadowBlur=buyable?Math.max(14,26*z):10;c.shadowOffsetY=4;
+  if(buyable)c.filter="brightness(1.16) saturate(1.18)";
+  if(btnImg.complete&&btnImg.naturalWidth){
+   c.imageSmoothingEnabled=false;
+   c.drawImage(btnImg,p.x-size/2,p.y-size/2,size,size);
+  }
+  c.restore();
   {
    c.save();
-   if(!unlocked&&!owned)c.globalAlpha=revealAlpha*.30;
-   else if(!owned&&!buyable)c.globalAlpha=revealAlpha*.62;
+   if(!unlocked&&!owned)c.globalAlpha=revealAlpha*.45;
    else c.globalAlpha=revealAlpha;
-   const isz=size*(n.center?0.94:0.72);
+   if(buyable)c.filter="brightness(1.14) saturate(1.12)";
+   const isz=size*(n.center?0.66:important?0.62:0.66);
    /* icon vector nhúng sẵn trong mã: luôn hiện, kể cả bản xuất
       một file không có thư mục assets/ */
-   const emb=treeIconImg(n.icon);
-   if(emb&&emb.complete&&emb.naturalWidth){
+   /* icon mới riêng của nút (assets/icons/tree/*.svg) vẽ trên
+      mặt nút Tiny Swords; chưa tải xong thì icon nhúng cũ đỡ */
+   const img=treeIcon(n.icon);
+   if(img.complete&&img.naturalWidth){
     c.imageSmoothingEnabled=true;
-    c.drawImage(emb,p.x-isz/2,p.y-isz/2,isz,isz);
-   }
-   /* nút tháp/lâu đài: phủ model ảnh đã duyệt lên trên khi có
-      file (bản Muse); bản một file thiếu ảnh vẫn còn icon trên */
-   if(n.icon.endsWith(".webp")||n.icon.endsWith(".png")){
-    const img=treeIcon(n.icon);
-    if(img.complete&&img.naturalWidth){
+    c.shadowColor="rgba(0,30,45,.55)";c.shadowBlur=0;
+    c.shadowOffsetY=Math.max(1.5,isz*0.035);
+    c.drawImage(img,p.x-isz/2,p.y-isz/2,isz,isz);
+   }else{
+    const emb=treeIconImg(n.icon);
+    if(emb&&emb.complete&&emb.naturalWidth){
      c.imageSmoothingEnabled=true;
-     c.drawImage(img,p.x-isz/2,p.y-isz/2,isz,isz);
+     c.drawImage(emb,p.x-isz/2,p.y-isz/2,isz,isz);
     }
    }
    c.restore();
@@ -1195,36 +1375,42 @@ function drawSkillTree(){
      hiện tại TRẮNG, mũi tên giãn cách hai bên, số cấp sau
      XANH LÁ; khung nhãn hạ thấp hơn, không dính mép dưới nút.
      Nút Nhân Phẩm không hiện cấp; Lâu Đài chưa mở ghi 50 vàng. */
-  const labelParts=n.center?[{t:owned?"★":"50 vàng",
-    c:owned?"#ffd94d":(save.coins||0)>=50?"#fff3c4":"#c96f16"}]:
-   isTempLockedUltNode(n)?[{t:"TẠM KHÓA",c:"#9c8f68"}]:
+  const labelParts=n.center?[{t:owned?"★":tr("COST_GOLD",{n:50}),
+    c:owned?"#ffd94d":(save.coins||0)>=50?"#ffffff":"#ffb37a"}]:
+   isTempLockedUltNode(n)?[{t:tr("TREE_LOCKED_BADGE"),c:"#d8c9a3"}]:
    n.kind==="chestLuck"?[{t:"★",c:"#ffd94d"}]:
    lv>=n.max?[{t:String(lv),c:"#ffffff"}]:
    [{t:String(lv),c:"#ffffff"},{t:" → ",c:"#cfe8dc"},
     {t:String(lv+1),c:"#57e389"}];
   c.save();c.globalAlpha=revealAlpha;
-  c.font='800 '+Math.max(11,13*z)+'px "Libertinus Sans",sans-serif';
+  c.font='800 '+Math.max(12,16*z)+'px "Libertinus Sans",sans-serif';
   const labelW=labelParts.reduce(
    (a,q)=>a+c.measureText(q.t).width,0);
-  const tw=labelW+16;
-  c.fillStyle="#0a1512";c.strokeStyle=buyable?"#ffe27a":"#8a7434";c.lineWidth=1.4;
-  c.beginPath();c.roundRect(p.x-tw/2,p.y+size/2+8,tw,20,5);c.fill();c.stroke();
+  /* nhãn nút thường (0.1.87, Ngài chốt): bỏ hẳn banner/ribbon
+     dưới nút, nhãn xám nâu bo góc chữ trắng/xanh lá dễ đọc,
+     đặt SÁT icon nút, đè nhẹ lên mép dưới nút */
+  const ribH=Math.max(20,Math.min(34,36*z)),ribW=labelW+22;
+  const ribY=p.y+size/2-ribH*0.42;
+  const ribGrad=c.createLinearGradient(0,ribY,0,ribY+ribH);
+  ribGrad.addColorStop(0,"#5d4c3c");ribGrad.addColorStop(1,"#3e3229");
+  c.fillStyle=ribGrad;
+  c.strokeStyle=buyable?"#ffd94d":"#2b2119";
+  c.lineWidth=buyable?2.2:1.6;
+  c.shadowColor="rgba(0,0,0,.45)";c.shadowBlur=5;c.shadowOffsetY=2;
+  c.beginPath();
+  if(c.roundRect)c.roundRect(p.x-ribW/2,ribY,ribW,ribH,ribH/2);
+  else c.rect(p.x-ribW/2,ribY,ribW,ribH);
+  c.fill();c.stroke();
+  c.shadowBlur=0;c.shadowOffsetY=0;
   c.textAlign="left";c.textBaseline="middle";
+  c.shadowColor="rgba(0,0,0,.7)";c.shadowOffsetY=1.5;
   let labelX=p.x-labelW/2;
   labelParts.forEach(q=>{
-   c.fillStyle=q.c;
-   c.fillText(q.t,labelX,p.y+size/2+18.5);
+   c.fillStyle=q.c==="#57e389"?"#8dffab":q.c;
+   c.fillText(q.t,labelX,ribY+ribH/2+1);
    labelX+=c.measureText(q.t).width;
   });
   c.textAlign="center";c.textBaseline="alphabetic";
-  if(buyable){
-   /* huy hiệu + đứng yên ở nút thường, chỉ nút quan trọng mới nhấp nhô */
-   const bob=important?Math.sin(now*5+n.y*0.02)*2:0;
-   c.fillStyle="#2ee66b";c.beginPath();
-   c.arc(p.x+size/2-2,p.y-size/2+2+bob,11,0,6.29);c.fill();
-   c.fillStyle="#06340f";c.font='900 16px "Libertinus Sans",sans-serif';
-   c.fillText("+",p.x+size/2-2,p.y-size/2+7.5+bob);
-  }
   c.restore();
  });
 }
@@ -1279,31 +1465,33 @@ function treeFmtVal(n,v){
   case "abs":return fmtN(v);
   case "sec":return fmtN(v);
   case "mouseDmg":return fmtN(v);
-  case "mouseSpeed":
-   return (Math.round(v*10)/10).toString().replace(".",",");
+  case "mouseSpeed":return fmtDecimal(v,2);
   case "critRate":return fmtN(v)+"%";
   case "critDmg":return fmtN(220+v)+"%";
-  case "magnet":return v>0?fmtN(v)+" giây":"chưa hút";
+  case "magnet":return v>0?tr("STAT_FMT_SECONDS",{n:fmtN(v)})
+   :tr("TREE_NOT_PULLING");
   case "shield":return fmtN(v);
   case "regenPct":
-   return (v>0?v.toString().replace(".",","):"0")+"%";
+   return (v>0?fmtDecimal(v,2):"0")+"%";
   default:return fmtN(v);
  }
 }
 /* nhãn ngắn cột 1 cho dòng chỉ số chính của nút */
 function treeStatLabel(n){
- const byCode={"001":"EXP","009":"Vàng","004":"Sát thương",
-  "011":"Sát thương","215":"Sát thương","313":"Sát thương",
-  "416":"Sát thương",
-  "005":"Tốc độ đánh","006":"Chí mạng","007":"ST chí mạng",
-  "008":"Phạm vi","101":"Sát thương","102":"Khiên tối đa",
-  "103":"Tốc độ bắn","104":"Máu","105":"Giáp","106":"Hồi Máu",
-  "410":"Thời lượng"};
- if(byCode[n.code])return byCode[n.code];
+ const byCode={"001":"EXP","009":"STAT_GOLD",
+  "004":"STAT_DAMAGE","011":"STAT_DAMAGE","215":"STAT_DAMAGE",
+  "313":"STAT_DAMAGE","416":"STAT_DAMAGE",
+  "005":"STAT_ATTACK_SPEED","006":"STAT_CRIT",
+  "007":"STAT_CRIT_DAMAGE","008":"STAT_RANGE",
+  "101":"STAT_DAMAGE","102":"STAT_SHIELD_MAX",
+  "103":"STAT_FIRE_RATE","104":"STAT_HP","105":"STAT_ARMOR",
+  "106":"STAT_REGEN","410":"STAT_DURATION"};
+ if(byCode[n.code])return tr(byCode[n.code]);
  if(n.branch==="towers")
-  return n.name.indexOf("Sát")===0?"Sát thương":"Tốc độ bắn";
- if(n.branch==="minions")return "Máu";
- if(n.branch==="skills")return "Sát thương";
+  return tr(["202","205","208","211"].includes(n.code)
+   ?"STAT_DAMAGE":"STAT_FIRE_RATE");
+ if(n.branch==="minions")return tr("STAT_HP");
+ if(n.branch==="skills")return tr("STAT_DAMAGE");
  return n.effLabel;
 }
 /* Dòng tooltip: {row:[nhãn, hiện tại, cấp sau|null, hậu tố]}
@@ -1316,55 +1504,67 @@ function treeNodeLines(n){
   maxed||b==null?null:b,suffix||""]});
  if(n.kind==="ultUnlock"){
   const sk=SKILLS.find(x=>x.id===n.ultSkill);
-  return[row("Phím",sk?sk.key:"—",null),
-   row("Toàn màn hình",
-    (typeof ultDuration==="function"?ultDuration():5),null,"giây"),
-   row("Hồi chiêu",
-    (typeof ultCooldown==="function"?ultCooldown():60),null,"giây")];
+  return[row(tr("TREE_KEY"),sk?sk.key:"—",null),
+   row(tr("TREE_FULLSCREEN"),
+    (typeof ultDuration==="function"?ultDuration():5),null,
+    tr("UNIT_SECONDS")),
+   row(tr("TREE_COOLDOWN"),
+    (typeof ultCooldown==="function"?ultCooldown():60),null,
+    tr("UNIT_SECONDS"))];
  }
  if(n.kind==="slot"){
   const count=Math.min(12,2+lv);
-  return[row("Slot tháp",fmtN(count),fmtN(Math.min(12,count+1))),
-   row("Slot Tướng",fmtN(count*2),
+  return[row(tr("TREE_TOWER_SLOTS"),fmtN(count),
+    fmtN(Math.min(12,count+1))),
+   row(tr("TREE_HERO_SLOTS"),fmtN(count*2),
     fmtN(Math.min(12,count+1)*2))];
  }
  if(n.kind==="evoEarly"){
-  return[row("Mốc tiến hoá",fmtN(10-lv),fmtN(9-lv),"lần nâng")];
+  return[row(tr("TREE_EVO_MILESTONE"),fmtN(10-lv),fmtN(9-lv),
+   tr("UNIT_UPGRADES"))];
  }
  if(n.kind==="chestLuck")return[];
  if(n.kind==="respawn"){
-  const fmtSec=s=>(Math.round(s*10)/10).toString().replace(".",",");
-  return[row("Hồi sinh",fmtSec(lv>0?cur:20),fmtSec(next),"giây")];
+  return[row(tr("TREE_RESPAWN"),fmtDecimal(lv>0?cur:20),
+   fmtDecimal(next),tr("UNIT_SECONDS"))];
  }
  if(n.kind==="startArcher"){
-  return[row("Đầu trận",lv===0?"chưa có":"Tháp Cung Lv"+lv,
-   lv===0?"Tháp Cung Lv1":"Lv"+(lv+1))];
+  return[row(tr("TREE_START"),
+   lv===0?tr("TREE_NOT_YET"):trSource("Tháp Cung")+" Lv"+lv,
+   lv===0?trSource("Tháp Cung")+" Lv1":"Lv"+(lv+1))];
  }
  if(n.kind==="cdr"){
   const total=treeFx().cdrLv;
-  return[row("Hồi chiêu",fmtN(60-3*total),
-   fmtN(60-3*(total+1)),"giây")];
+  return[row(tr("TREE_COOLDOWN"),fmtN(60-3*total),
+   fmtN(60-3*(total+1)),tr("UNIT_SECONDS"))];
  }
  if(n.kind==="chain"){
-  return[row("Lan thêm",fmtN(cur),fmtN(next),"quái")];
+  return[row(tr("TREE_CHAIN_EXTRA"),fmtN(cur),fmtN(next))];
  }
  if(n.kind==="speedUnlock"){
-  return[{text:kwHTML("Hiện nút x2 trong trận")}];
+  return[{text:kwHTML(tr("TREE_SHOW_SPEED_BTN"))}];
+ }
+ if(n.kind==="comfort"){
+  return[row(tr("TREE_COMFORT_GOLD"),fmtN(cur),fmtN(next),
+    tr("STAT_GOLD").toLowerCase()),
+   {text:kwHTML(tr("TREE_COMFORT_DESC"))}];
  }
  if(n.kind==="reroll"){
-  return[row("Lượt/trận",fmtN(Math.min(12,2+lv)),
+  return[row(tr("TREE_REROLLS_PER_RUN"),fmtN(Math.min(12,2+lv)),
    fmtN(Math.min(12,3+lv))),
-   {text:kwHTML("Chọn lại phần thưởng")}];
+   {text:kwHTML(tr("TREE_REROLL_DESC"))}];
  }
  if(n.center){
-  return[{text:kwHTML("Khai mở cây kỹ năng")}];
+  return[{text:kwHTML(tr("TREE_UNLOCK_TREE"))}];
  }
  if(n.code==="002"){
-  return[{text:kwHTML("Vàng về lâu đài")},
-   {text:kwHTML("EXP về lâu đài")},
-   row("Món xa nhất",treeFmtVal(n,cur),treeFmtVal(n,next)),
-   {text:kwHTML("Món gần về nhanh hơn")},
-   row("Thẻ Hiếm","tối đa "+fmtN(5-lv),null,"lần/trận")];
+  return[{text:kwHTML(tr("TREE_MAGNET_GOLD"))},
+   {text:kwHTML(tr("TREE_MAGNET_EXP"))},
+   row(tr("TREE_MAGNET_FARTHEST"),treeFmtVal(n,cur),
+    treeFmtVal(n,next)),
+   {text:kwHTML(tr("TREE_MAGNET_NEAR"))},
+   row(tr("TREE_RARE_CARD"),tr("TREE_RARE_CARD_MAX",{n:fmtN(5-lv)}),
+    null,tr("UNIT_PER_RUN"))];
  }
  /* Máu % · Giáp số cố định tách 2 dòng (0.1.52): toàn bộ tháp
     201, Thường/Hiếm/Sử thi 204/207/210, Tướng 301-310,
@@ -1374,51 +1574,62 @@ function treeNodeLines(n){
   ?n.armorFlat[Math.min(lv,n.armorFlat.length)-1]:0;
  const armorNext=n.armorFlat
   ?n.armorFlat[Math.min(lv,n.armorFlat.length-1)]:0;
- const armorRow=()=>row("Giáp",fmtN(armorCur),fmtN(armorNext));
+ const armorRow=()=>row(tr("STAT_ARMOR"),fmtN(armorCur),
+  fmtN(armorNext));
  if(["201","204","207","210"].includes(n.code))
-  return[pctRow("Máu",cur,next),armorRow()];
- if(n.code==="104")return[pctRow("Máu",cur,next)];
+  return[pctRow(tr("STAT_HP"),cur,next),armorRow()];
+ if(n.code==="104")return[pctRow(tr("STAT_HP"),cur,next)];
  if(n.code==="105")return[armorRow(),
-  {text:kwHTML("Giáp là lớp riêng trước Máu")},
-  {text:kwHTML("ST Phép phá Giáp nhanh")},
-  {text:kwHTML("ST Vật Lý phá Máu nhanh")}];
+  {text:kwHTML(tr("TREE_ARMOR_LAYER"))},
+  {text:kwHTML(tr("TREE_MAGIC_BREAKS_ARMOR"))},
+  {text:kwHTML(tr("TREE_PHYS_BREAKS_HP"))}];
  if(n.branch==="minions"&&n.minionKind){
   const lines=[];
   if(n.minionKind==="dmg")
-   lines.push(pctRow("Sát thương",cur,next));
-  lines.push(pctRow("Máu",cur,next),armorRow());
+   lines.push(pctRow(tr("STAT_DAMAGE"),cur,next));
+  lines.push(pctRow(tr("STAT_HP"),cur,next),armorRow());
   return lines;
  }
  if(n.mouseTier){
   const total=mouseDamageTotal();
   const totalNext=maxed?total:mouseDamageTotal(n.code,lv+1);
-  const lines=[row("Sát thương",fmtN(total),fmtN(totalNext),"/ đòn")];
+  const lines=[row(tr("STAT_DAMAGE"),fmtN(total),fmtN(totalNext),
+   tr("UNIT_PER_HIT"))];
   if(!maxed&&totalNext<=total)
-   lines.push({text:kwHTML("Chưa vượt Bậc đang dùng")});
+   lines.push({text:kwHTML(tr("TREE_MOUSE_NOT_STRONGER"))});
   const g=mouseTierGate(n);
-  if(g)lines.push({text:kwHTML("Mở Bậc "+n.mouseTier+": "+
-   g.count+" nút đạt Lv"+g.lv)},
-   {text:kwHTML("Hiện có "+Math.min(g.have,g.count)+"/"+
-   g.count+" nút")});
+  if(g)lines.push({text:kwHTML(tr("TREE_TIER_UNLOCK",
+    {tier:n.mouseTier,count:g.count,lv:g.lv}))},
+   {text:kwHTML(tr("TREE_TIER_HAVE",
+    {have:Math.min(g.have,g.count),count:g.count}))});
   if(n.mouseTier<5){
    const ng=mouseTierGateForTier(n.mouseTier+1);
-   if(ng)lines.push({text:kwHTML("Bậc "+(n.mouseTier+1)+
-    " mở khi "+ng.count+" nút đạt Lv"+ng.lv)},
-    {text:kwHTML("Hiện có "+Math.min(ng.have,ng.count)+"/"+
-    ng.count+" nút")});
+   if(ng)lines.push({text:kwHTML(tr("TREE_TIER_NEXT",
+     {tier:n.mouseTier+1,count:ng.count,lv:ng.lv}))},
+    {text:kwHTML(tr("TREE_TIER_HAVE",
+     {have:Math.min(ng.have,ng.count),count:ng.count}))});
   }
   return lines;
  }
- const suffix={mouseDmg:"/ đòn",mouseSpeed:"đòn/giây",
-  sec:"giây",regenPct:"/giây"}[n.fmt]||"";
+ if(n.code==="103"){
+  /* tốc bắn cung hiển thị đòn/giây (0.1.87): gốc 1,5, mỗi
+     cấp nút cộng điểm % lên nhịp gốc đó */
+  const hps=p=>fmtDecimal(1.5*(100+p)/100,2);
+  return[row(tr("STAT_FIRE_RATE"),hps(cur),hps(next),
+   tr("UNIT_HITS_PER_SEC"))];
+ }
+ const suffix={mouseDmg:tr("UNIT_PER_HIT"),
+  mouseSpeed:tr("UNIT_HITS_PER_SEC"),sec:tr("UNIT_SECONDS"),
+  regenPct:tr("UNIT_PER_SEC")}[n.fmt]||"";
  const lines=[row(treeStatLabel(n),
   treeFmtVal(n,cur),treeFmtVal(n,next),suffix)];
  if(n.code==="106")
-  lines.push({text:kwHTML("Theo Máu tối đa")});
+  lines.push({text:kwHTML(tr("TREE_BY_MAX_HP"))});
  if(n.code==="101"){
   const arrows=1+bowArrowsExtra(lv);
   const arrowsNext=1+bowArrowsExtra(Math.min(n.max,lv+1));
-  lines.push(row("Mũi/lượt",fmtN(arrows),fmtN(arrowsNext)));
+  lines.push(row(tr("STAT_ARROW_COUNT"),fmtN(arrows),
+   fmtN(arrowsNext)));
   /* mỗi mốc mũi tên một dòng riêng, thẳng cột với bảng chỉ số
      (0.1.59, Ngài chốt: viết nhiều dòng, không dồn một hàng);
      ẩn thông tin mốc tương lai: đạt tới mốc nào mới hiện dòng
@@ -1459,28 +1670,28 @@ function treeLinesHTML(items){
 /* Khối chi phí mọi nút (0.1.51): dòng hành động mờ phía trên,
    line mờ ngăn cách, ngay dưới line là số chi phí to hơn chữ
    tooltip thường 33%. Đủ tiền tệ nào thì số tiền tệ đó hiện
-   màu của tiền tệ (vàng vàng, Linh Thạch xanh ngọc, đá đỏ
-   đỏ tươi pha trắng), chưa đủ để màu cam hơi tối (0.1.58,
-   Ngài chốt: xanh lá quá nổi bật).
+   màu của tiền tệ; từ 0.1.86 tooltip giấy kem sáng nên dùng
+   bản sáng cùng tông trên nền tối (0.1.87, Ngài chốt cấm
+   nền sáng viết chữ), chưa đủ vẫn màu cam hơi tối
+   (0.1.58, Ngài chốt: xanh lá quá nổi bật).
    Mỗi tiền tệ một dòng cùng kiểu. */
 function treeCostHTML(n,action,maxed){
  if(maxed)return '<div class="tdcostwrap">'+
   '<div class="tdcost" style="color:#ffd94d">'+
-  "Đã đạt mức cao nhất</div></div>";
+  kwHTML(tr("TREE_MAXED"))+"</div></div>";
  const p=skillCostParts(n),parts=[];
- if(p.coins)parts.push({text:fmtN(p.coins)+" vàng",
+ if(p.coins)parts.push({text:tr("COST_GOLD",{n:fmtN(p.coins)}),
   color:"#ffd94d",enough:(save.coins||0)>=p.coins});
- if(p.gems)parts.push({text:fmtN(p.gems)+" Linh Thạch",
+ if(p.gems)parts.push({text:tr("COST_GEMS",{n:fmtN(p.gems)}),
   color:"#4dd8ff",enough:(save.gems||0)>=p.gems});
- if(p.shards)parts.push({text:fmtN(p.shards)+
-  " đá đỏ (Mảnh Vỡ Tinh Thể)",
+ if(p.shards)parts.push({text:tr("COST_SHARDS",{n:fmtN(p.shards)}),
   color:"#ff8a7a",enough:(save.shards||0)>=p.shards});
- if(!parts.length)parts.push({text:"0 vàng",
+ if(!parts.length)parts.push({text:tr("COST_GOLD",{n:0}),
   color:"#ffd94d",enough:true});
  return (action?'<div class="tdaction">'+kwHTML(action)+"</div>":"")+
   '<div class="tdcostwrap">'+
   parts.map(x=>'<div class="tdcost" style="color:'+
-   (x.enough?x.color:"#c96f16")+'">'+kwHTML(x.text)+
+   (x.enough?x.color:"#e08a2e")+'">'+kwHTML(x.text)+
    "</div>").join("")+
   "</div>";
 }
@@ -1491,12 +1702,14 @@ function treeTooltipHTML(n){
   nodeCanAfford(n);
  if(n.center){
   return '<div class="tdname">'+kwHTML(n.name)+"</div>"+
-   '<div class="tdline">Khai mở cây kỹ năng</div>'+
+   '<div class="tdline">'+kwHTML(tr("TREE_UNLOCK_TREE"))+"</div>"+
    (maxed?'<div class="tdcostwrap"><div class="tdcost" '+
-     'style="color:#ffd94d">Đã khai mở cây kỹ năng</div></div>'
-    :treeCostHTML(n,buyable?"Bấm vào nút để mở":"Chưa đủ vàng",false));
+     'style="color:#ffd94d">'+kwHTML(tr("TREE_TREE_UNLOCKED"))+
+     "</div></div>"
+    :treeCostHTML(n,buyable?tr("TREE_TAP_TO_OPEN")
+     :tr("TREE_NOT_ENOUGH_GOLD"),false));
  }
- const levelRow={row:["Cấp độ",String(lv),
+ const levelRow={row:[tr("TREE_LEVEL"),String(lv),
   maxed?null:String(lv+1),""]};
  if(n.kind==="chestLuck"){
   const gate=nhanPhamGateLv();
@@ -1504,25 +1717,33 @@ function treeTooltipHTML(n){
    kwHTML(maxed?LUCK_TITLES[10]:LUCK_TITLES[lv+1])+"</div>"+
    treeLinesHTML([levelRow])+
    (!maxed&&!unlocked
-    ?'<div class="tdline">Nhân Phẩm Lv'+numNextHTML(lv+1)+
-     " cần cả 4 nút:</div>"+
-     '<div class="tdline">Vàng đạt Lv'+numNextHTML(lv+1)+"</div>"+
-     '<div class="tdline">EXP đạt Lv'+numNextHTML(lv+1)+"</div>"+
-     '<div class="tdline">Sát Thương Chuột đạt Lv'+
-     numNextHTML(lv+1)+"</div>"+
-     '<div class="tdline">Nam Châm đạt Lv'+numNextHTML(lv+1)+
-     "</div>"+
-     '<div class="tdline">Thấp nhất hiện tại Lv'+
-     numCurHTML(gate)+"</div>":"")+
-   treeCostHTML(n,maxed?"":buyable?"Bấm vào nút để nâng":
-    unlocked?"Chưa đủ":"Chưa đủ điều kiện",maxed);
+    ?'<div class="tdline">'+
+     kwHTML(tr("TREE_FATE_NEED",{n:""})).replace("Lv ",
+      "Lv"+numNextHTML(lv+1))+"</div>"+
+     '<div class="tdline">'+
+     kwHTML(tr("TREE_FATE_GOLD",{n:""})).replace("Lv ",
+      "Lv"+numNextHTML(lv+1))+"</div>"+
+     '<div class="tdline">'+
+     kwHTML(tr("TREE_FATE_EXP",{n:""})).replace("Lv ",
+      "Lv"+numNextHTML(lv+1))+"</div>"+
+     '<div class="tdline">'+
+     kwHTML(tr("TREE_FATE_MOUSE",{n:""})).replace("Lv ",
+      "Lv"+numNextHTML(lv+1))+"</div>"+
+     '<div class="tdline">'+
+     kwHTML(tr("TREE_FATE_MAGNET",{n:""})).replace("Lv ",
+      "Lv"+numNextHTML(lv+1))+"</div>"+
+     '<div class="tdline">'+
+     kwHTML(tr("TREE_FATE_LOWEST",{n:""})).replace("Lv ",
+      "Lv"+numCurHTML(gate))+"</div>":"")+
+   treeCostHTML(n,maxed?"":buyable?tr("TREE_TAP_TO_UPGRADE"):
+    unlocked?tr("TREE_NOT_ENOUGH"):tr("TREE_NOT_ELIGIBLE"),maxed);
  }
  const action=isTempLockedUltNode(n)
-  ?"Tạm khóa — chỉ mở Thiên Kiếp"
-  :buyable?"Bấm vào nút để nâng"
-  :unlocked?"Chưa đủ":n.mouseTier>1
-   ?"Chưa mở: chưa đủ điều kiện Bậc "+n.mouseTier
-   :"Chưa mở: nâng nút trước nó";
+  ?tr("TREE_TEMP_LOCKED")
+  :buyable?tr("TREE_TAP_TO_UPGRADE")
+  :unlocked?tr("TREE_NOT_ENOUGH"):n.mouseTier>1
+   ?tr("TREE_TIER_GATE",{n:n.mouseTier})
+   :tr("TREE_PREV_NODE");
  return '<div class="tdname">'+kwHTML(n.name)+"</div>"+
   treeLinesHTML([levelRow].concat(treeNodeLines(n)))+
   treeCostHTML(n,action,maxed);

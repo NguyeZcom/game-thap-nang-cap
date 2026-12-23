@@ -90,6 +90,9 @@ function loop(now){labTick();
    bị cộng ngược lại. */
 if(!save.fullReset0141)wipePlayerProgress();
 resize();
+/* đa ngôn ngữ (0.1.84): áp ngôn ngữ đã lưu trước khi vẽ
+   menu/HUD lần đầu — TranslationServer.set_locale() */
+initLocaleFromSave();
 bindUI();
 buildSkillBar();
 syncSettings();
@@ -135,6 +138,9 @@ window.__game={
  exportBalanceLog:exportBalanceLog,
  graphics:()=>({key:graphicsKey(),dpr:DPR,fxMax:graphicsLevel().fxMax}),
  menuScene:()=>({towers:MENU_TOWERS.slice(),minions:MENU_MINIONS.slice(),
+  towerLevels:menuTowerLevels().slice(),
+  minionLevels:menuMinionLevels().slice(),
+  lifetimeGold:lifetimeGoldTotal(),goldStage:menuGoldStage(),
   slime:{state:menuSlime.state,hp:menuSlime.hp,shots:menuSlime.shots.length}}),
  spawnMenuSlime:()=>{menuSlime.timer=0;menuSlime.state="wait"},
  castleDrawSize:castleDrawSize,castleUpgradeTotal:castleUpgradeTotal,
@@ -158,6 +164,9 @@ window.__game={
  mouseTierGate:typeof mouseTierGate==="function"?mouseTierGate:null,
  mouseDamageTotal:typeof mouseDamageTotal==="function"?mouseDamageTotal:null,
  treeNodeLines:treeNodeLines,
+ locale:getLocale,setLocale:setLocale,tr:tr,
+ exportTranslationsCSV:exportTranslationsCSV,
+ treeBg:()=>TREE_BG_SOURCES[treeBgIndex],
  skillNode:id=>SKILL_NODES.find(n=>n.id===id),
  treeNodeVisible:typeof treeNodeVisible==="function"?treeNodeVisible:null,
  treeVisibleNodes:()=>SKILL_NODES.filter(n=>treeNodeVisible(n)).map(n=>n.id),

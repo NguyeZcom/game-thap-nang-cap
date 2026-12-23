@@ -212,8 +212,100 @@
    1 ảnh và chỉ tải ảnh được chọn, 9 ảnh còn lại không tải.
    Bỏ lớp cây/ao/hoa vẽ chồng của 0.1.81 vì ảnh đã có sẵn
    cây nhỏ ở góc, hoa, cỏ nhỏ, sông/ngòi/ao; sân đá, đường
-   chữ thập, Lâu Đài và mọi chỉ số giữ nguyên. */
-const GAME_VERSION="0.1.83";
+   chữ thập, Lâu Đài và mọi chỉ số giữ nguyên.
+   0.1.84: CÂY KỸ NĂNG FULL MÀN HÌNH + BANNER VẼ LẠI + ĐA
+   NGÔN NGỮ TẬP TRUNG CHUẨN GODOT (Ngài chốt): nguyên phần
+   cây kỹ năng phủ kín màn hình, nền cây là ảnh giả giấy
+   trung cổ (assets/tree-bg-parchment.webp, tối ưu 1600x900,
+   hoa văn góc đơn giản, rõ sợi giấy) hiển thị full khung
+   viền và phủ đen 45% cho sáng, banner
+   Chơi Thua Vào Đây vẽ lại thành banner vải treo thanh gỗ,
+   tiền tệ/nút bấm nổi trên nền. Toàn bộ text hiển thị tập
+   trung một bảng dịch duy nhất assets/js/core/i18n.js đúng
+   định dạng CSV dịch của Godot (keys,vi,en), tr() + khóa
+   dịch, chọn Tiếng Việt/English trong Cài đặt áp dụng ngay
+   và lưu lại; chữ không ghi vào hình.
+   0.1.85: THAY NỀN GIẢ GIẤY HOA VĂN GÓC HÌNH HỌC (Ngài chốt):
+   bỏ ảnh hoa văn cong/mảnh trước đó, dùng đúng ảnh Ngài duyệt
+   (assets/tree-bg-parchment-geo.webp, 1920x1080) phủ kín full
+   màn hình cây kỹ năng kiểu 9-slice/nine-patch: góc giữ
+   nguyên tỉ lệ không biến dạng khi co giãn màn hình, chỉ
+   cạnh/giữa giãn, phủ đen 45%. Banner/nút cây làm
+   lại CHỈ bằng tài nguyên Tiny Swords có sẵn trong assets/ui
+   (ribbon-blue, btn-square/round blue/red/pressed,
+   ribbon-small-blue, icon-back/icon-play), bỏ banner vải tự
+   vẽ SVG và khung nút tự chế trên canvas.
+   0.1.86: NỀN CÂY GIẤY KEM ẤM SÁNG (Ngài chốt): lớp phủ đen
+   trên ảnh giấy giảm 45% xuống 22%, mặt giấy kem ấm và
+   sợi/vân giấy hiện rõ, hết tông ô-liu xám đục; tooltip cây
+   dùng giấy kem sáng cùng tông nền, chữ/chi phí bản đậm
+   tương phản rõ. Hoa văn góc, nút, icon, banner giữ nguyên.
+   0.1.87 (Ngài chốt, gom một đợt): (1) tỉ lệ rơi vàng màn 1
+   tối thiểu 25% mọi quái thường + bù vàng đầu trận theo mốc
+   giây 8/16/24/29 để sống tới giây 29 là đã nhận tối thiểu
+   100 vàng trước giây 30; (2) quái màn 1 máu/sát thương/tốc
+   độ giảm tiếp 20% (Boss giữ nguyên), tốc đánh chuột gốc
+   2,0 -> 1,6 đòn/giây, bảng nút 005 nhân 0,8 (tối đa 4,0);
+   (3) cung Lâu Đài gốc sát thương 12 -> 60 (1 hit chết quái
+   nhỏ 30 giây đầu chưa nâng cây), tốc bắn cấp 0 đúng
+   1,5 đòn/giây, mọi hiển thị tốc đánh tính đòn/giây;
+   (4) nút mới 013 An Ủi Bậc 1 ra từ 009 Vàng Quái Rơi, 5 cấp
+   giá 99/299/599/999/1999 vàng, sống qua 30 giây mỗi lần
+   chơi nhận 19/49/99/219/399 vàng; (6) bỏ banner/ribbon dưới
+   nút cây, nhãn xám nâu chữ trắng/xanh lá sát icon nút;
+   (7) nút đủ tài nguyên nâng sáng rực viền vàng, chưa đủ để
+   bình thường; CẤM nền sáng viết chữ: mọi bề mặt chứa chữ
+   (tooltip cây, thẻ, bảng chỉ số, hộp thoại, nhãn) nền tối
+   chữ sáng tương phản rõ, nền cây phía sau nút giữ nguyên.
+   0.1.88 (Ngài chốt phạm vi): cấm nền sáng viết chữ CHỈ ở
+   cây kỹ năng — tooltip/nhãn trong cây giữ nền tối chữ
+   sáng; ngoài cây khôi phục nguyên trạng trước 0.1.87, thẻ
+   card sáng như Ngài đã chốt, tuyệt đối không sửa card.
+   Cân bằng 0.1.87 giữ nguyên toàn bộ.
+   0.1.89 (Ngài chốt): (1) nhãn tooltip "Mũi/lượt" đổi thành
+   "Số mũi tên", rà toàn bộ text viết tắt tương tự viết rõ
+   nghĩa (ST -> Sát thương, Slot -> Số ô, Lượt/trận -> Số
+   lượt chọn lại mỗi trận, AOE -> diện rộng, kill -> quái đã
+   hạ...), thẻ card giữ nguyên; (2) vị trí 64 nút cây kỹ năng
+   xếp lại theo sơ đồ Ngài gửi (Untitled_Diagram.json), nút 001 EXP Nhận Được Max
+   Lv10 đầy đủ, đường treo nối 102 -> 104, trục Lâu Đài
+   107 -> 101 -> 102 -> 104, 3 cặp 101 -> 103, 102 -> 105,
+   104 -> 106; tọa độ mọi nút đúng file drawio chính thức
+   cay-ky-nang-chinh-xac.drawio áp tỉ lệ đồng nhất 480/270,
+   không tự xếp lại; khu Vàng/EXP/Sát Thương Chuột/Nam Châm
+   hình vuông cạnh 960, Nhân Phẩm đúng tâm, đường chính lên
+   480 rồi rẽ trái 960 không đâm thẳng Nhân Phẩm; (3) tốc đánh
+   chuột giảm lại: cấp đầu 1,25 đòn/giây (từ 1,6), bảng nút
+   005 nhân tỉ lệ 1,25/1,6, tối đa 3,125 đòn/giây.
+   0.1.90 (Ngài chốt): đưa 10 tháp bậc 1 (cấp 1-4), 10 tháp
+   bậc 2 (cấp 5-9, cao to hơn bậc 1) và 10 tháp bậc 3 (cấp
+   10, cao hơn bậc 2, hào quang) vào game, cắt từ đúng 3 bảng
+   ảnh Ngài duyệt, tách nền trong suốt, WebP tối ưu.
+   0.1.91 (Ngài chốt): cảnh menu/màn hình chờ tiến hoá theo
+   TỔNG vàng tích lũy toàn bộ các lần chơi, kể cả vàng đã
+   tiêu, lưu bền trong save (lifetimeGoldEarned). Chưa đủ
+   9.999 vàng: 3 tháp bậc 1 + 1 tháp bậc 2, Tướng 5 bậc 1 +
+   1 bậc 2. Đủ 9.999: 2 tháp bậc 1 + 1 bậc 2 + 1 bậc 3,
+   Tướng 3 bậc 1 + 2 bậc 2 + 1 bậc 3. Đủ 100.000: 4 tháp
+   bậc 3 và 6 Tướng bậc 3. Vàng thưởng cuối trận và vàng
+   Gift Code cộng vào tổng tích lũy đúng một lần; tiền hoàn
+   nâng cấp không đếm lại; Reset lần chơi đưa tổng về 0.
+   0.1.92 (Ngài chốt): đưa 10 Tướng 3 bậc vào game — bậc 1
+   Lv1-4 đơn giản, bậc 2 Lv5-9, bậc 3 Lv10+ hào quang rõ
+   trong ảnh + hào quang lột xác trong trận; mỗi bậc sprite
+   sheet animation đầy đủ idle/chạy/đánh/trúng đòn/chết ngã,
+   kích thước tăng theo cấp đúng minionScale. RESET TIỀN CŨ:
+   save cũ nạp bản này bị xóa sạch vàng, Linh Thạch, Mảnh Vỡ
+   Tinh Thể và tổng vàng tích lũy về 0 đúng một lần, Gift
+   Code nhận lại được; nâng cấp/cây kỹ năng/kỷ lục giữ nguyên.
+   Animation tấn công riêng rõ ràng từng loại tháp ở cả
+   bậc 1/2/3 (bậc cao biên độ và hạt nguyên tố mạnh hơn):
+   Cung lao tới, Pháo giật lùi, Băng dâng tinh thể, Sét rung
+   điện, Độc phồng sôi, Lửa bùng cao, Địa Chấn nhấc rồi
+   nện, Hố Đen co xoáy, Ánh Sáng nghiêng chiếu tia, Hồi
+   Phục bay lên tỏa dấu cộng; mọi chuyển động êm, tuyệt đối
+   không nhấp nháy trắng. */
+const GAME_VERSION="0.1.92";
 /* Phân giải đường dẫn ảnh (0.1.20): MỌI ảnh trong game đi qua
    assetURL. Bản Muse có thư mục assets/ nên trả nguyên đường dẫn.
    Bản xuất một file (GitHub Pages) không có thư mục assets/, trình
@@ -247,8 +339,10 @@ const dist2=(x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1;return dx*dx+dy*dy};
 const ceilInt=n=>typeof n==="bigint"?n:Math.ceil(Number(n)||0);
 const fmtT=s=>{s=Math.max(0,Math.ceil(Number(s)||0));
  return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
-const fmtN=n=>typeof n==="bigint"?n.toLocaleString("vi-VN")
- :Math.ceil(Number(n)||0).toLocaleString("vi-VN");
+/* định dạng số theo ngôn ngữ đang chọn (0.1.84):
+   vi 1.000 · en 1,000 — numberLocale() ở i18n.js */
+const fmtN=n=>typeof n==="bigint"?n.toLocaleString(numberLocale())
+ :Math.ceil(Number(n)||0).toLocaleString(numberLocale());
 /* Chữ Máu/Giáp đồng nhất mọi vị trí hiển thị (0.1.51): Máu đỏ
    tươi pha trắng, Giáp xanh dương tươi pha trắng trên nền tối
    (.kw-hp/.kw-armor trong index.html, thẻ nền sáng có bản đậm).
@@ -257,8 +351,10 @@ const fmtN=n=>typeof n==="bigint"?n.toLocaleString("vi-VN")
 const escHTML=s=>String(s).replace(/[&<>"']/g,
  c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kwHTML=s=>escHTML(s)
- .replace(/Máu|máu|MÁU/g,m=>'<span class="kw-hp">'+m+"</span>")
- .replace(/Giáp|giáp|GIÁP/g,m=>'<span class="kw-armor">'+m+"</span>");
+ .replace(/Máu|máu|MÁU|\bHealth\b|\bhealth\b/g,
+  m=>'<span class="kw-hp">'+m+"</span>")
+ .replace(/Giáp|giáp|GIÁP|\bArmor\b|\barmor\b/g,
+  m=>'<span class="kw-armor">'+m+"</span>");
 /* cộng p% vào một số nguyên rồi làm tròn lên, bằng số học nguyên */
 function addPercentInt(v,p){
  if(typeof v==="bigint"){
@@ -301,17 +397,21 @@ const CURRENCIES={
  shards:{name:"Mảnh Vỡ Tinh Thể",label:"MẢNH VỠ TINH THỂ"},
 };
 const currencyName=c=>(CURRENCIES[c]||CURRENCIES.coins).name;
-const SAVE_KEY="thap-nang-cap-save", SAVE_VERSION=5;
-let save={version:SAVE_VERSION,coins:0,gems:0,shards:0,recordWave:0,recordStage:0,runs:0,
+const SAVE_KEY="thap-nang-cap-save", SAVE_VERSION=6;
+let save={version:SAVE_VERSION,coins:0,lifetimeGoldEarned:0,gems:0,shards:0,recordWave:0,recordStage:0,runs:0,
  meta:{},tree:{},workshop:{},labs:{done:{},queue:null},
  cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},tier:1,maxTier:1,skilltree:{},
  giftCodes:{},
  settings:{music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,
   mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,
-  uiScale:"default"}};
+  uiScale:"default",language:"vi"}};
 let saveMigrated=false;
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
-  if(s&&typeof s==="object"){save=Object.assign(save,s);save.settings=Object.assign({music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,uiScale:"default"},s.settings||{});
+  if(s&&typeof s==="object"){save=Object.assign(save,s);save.settings=Object.assign({music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,uiScale:"default",language:"vi"},s.settings||{});
+   /* ngôn ngữ (0.1.84): save cũ chưa có thì tiếng Việt,
+      giá trị lạ quay về tiếng Việt */
+   if(!["vi","en"].includes(save.settings.language))
+    save.settings.language="vi";
    /* tầm nhìn mobile: save cũ chưa có trường này thì mặc định
       Cân bằng; giá trị lạ cũng quay về Cân bằng */
    if(!["near","balanced","far"].includes(save.settings.mobileView))
@@ -348,12 +448,41 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
     saveMigrated=true}
    else save.shards=0;
    delete save.stones;
+   /* RESET TIỀN CŨ 0.1.92 (Ngài chốt): save trước bản này
+      xóa sạch tiền tệ + tổng vàng tích lũy đúng một lần */
+   if((s.version||1)<6&&!s.moneyReset092){
+    save.coins=0;save.gems=0;save.shards=0;
+    save.lifetimeGoldEarned=0;save.giftCodes={};
+    save.moneyReset092=true;saveMigrated=true;
+   }
   }
   save.version=SAVE_VERSION;
   /* tiền tệ/kỷ lục hỏng kiểu (chuỗi, object, NaN) phải về 0,
      không để NaN lan ra giao diện và lưu ngược vào save */
   const cleanNum=v=>Math.max(0,Math.ceil(Number(v)||0));
   save.coins=cleanNum(save.coins);
+  /* TỔNG VÀNG TÍCH LŨY TOÀN BỘ CÁC LẦN CHƠI (0.1.91, Ngài
+     chốt): đếm mọi vàng đã nhận kể cả đã tiêu hết, lưu bền
+     để cảnh menu tiến hoá bậc 1 -> 2 -> 3 theo mốc 9.999 /
+     100.000. Save cũ chưa có trường này: gieo mốc khởi đầu
+     bằng số lớn nhất trong (vàng đang giữ, tổng vàng thưởng
+     các trận còn lưu trong nhật ký trận, 10.000 nếu đã nhận
+     Gift Code NguyeZ) — không bịa số chính xác cho quá khứ
+     không còn dữ liệu, nhưng người đã giàu không bị coi là
+     người chơi lần đầu. Từ bản này mọi vàng nhận thêm đều
+     cộng thẳng vào tổng, tiêu vàng không làm tổng giảm. */
+  {let seed=save.moneyReset092?0:save.coins;
+   try{const logs=JSON.parse(
+     localStorage.getItem("thap-nang-cap-run-logs")||"[]");
+    if(!save.moneyReset092&&Array.isArray(logs))seed=Math.max(seed,
+     logs.reduce((a,l)=>a+cleanNum(l&&l.coinsEarned),0));
+   }catch(e2){}
+   if(!save.moneyReset092&&save.giftCodes&&save.giftCodes.nguyez)
+    seed=Math.max(seed,10000);
+   const before=save.lifetimeGoldEarned;
+   save.lifetimeGoldEarned=Math.max(
+    cleanNum(save.lifetimeGoldEarned),seed);
+   if(save.lifetimeGoldEarned!==before)saveMigrated=true;}
   save.gems=cleanNum(save.gems);
   save.shards=cleanNum(save.shards);
   save.recordWave=cleanNum(save.recordWave);
@@ -365,6 +494,19 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
 /* ghi ngay save đã đổi tên đá -> mảnh để lần nạp sau không xử lý lại */
 if(saveMigrated)persist();
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
+/* cộng vàng mới nhận vào tổng tích lũy toàn bộ các lần chơi
+   (0.1.91): chỉ gọi ở nguồn vàng MỚI (thưởng cuối trận, Gift
+   Code), không gọi khi hoàn tiền nâng cấp vì vàng đó đã được
+   đếm lúc nhận lần đầu. Không tự persist: nơi gọi đã lưu. */
+function addLifetimeGold(amount){
+ const n=Math.max(0,Math.ceil(Number(amount)||0));
+ save.lifetimeGoldEarned=Math.max(0,
+  Math.ceil(Number(save.lifetimeGoldEarned)||0))+n;
+ return save.lifetimeGoldEarned;
+}
+function lifetimeGoldTotal(){
+ return Math.max(0,Math.ceil(Number(save.lifetimeGoldEarned)||0));
+}
 /* Đồ họa 3 cấp (0.1.26): Củ Khoai Tây nhẹ nhất (DPR trần 1,
    ít hiệu ứng, không rung màn hình) · Máy tính RAM 8Gb cân bằng
    như cũ (DPR trần 2, tự hạ khi FPS thấp) · Siêu Máy Tính Nasa

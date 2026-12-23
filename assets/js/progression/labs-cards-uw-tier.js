@@ -67,7 +67,7 @@ function statValueAt(def,effLv,opts){
  switch(def.id){
   case "dmg":
    v=percentOfInt(v,100+20*(rc.mouseDmgPicks||0));break;
-  case "speed": /* thẻ +15% nhịp, trần cứng 5 đòn/giây */
+  case "speed": /* thẻ +15% nhịp, trần cứng 5 đòn/giây trong trận */
    v=Math.min(5,v*(100+15*(rc.mouseSpeedPicks||0))/100);break;
   case "crit":
    v=Math.min(85,v+(rc.crit||0));break;
@@ -116,7 +116,7 @@ function applyDerived(healDiff){
  G.mouseDmgExact=val("dmg");
  G.mouseDmg=Number(G.mouseDmgExact);
  G.mouseHitsPerSec=val("speed");
- G.mouseSpeedPercent=G.mouseHitsPerSec/2*100;
+ G.mouseSpeedPercent=G.mouseHitsPerSec/1.25*100;
  G.mouseRate=1/G.mouseHitsPerSec;
  G.critChancePercent=val("crit");
  G.crit=G.critChancePercent/100;
@@ -173,7 +173,7 @@ function magnetSpeed(level){
 }
 const MANUAL_PICKUP_SPEED=1150;
 function fmtSecondsVN(v){
- return (Math.round(v*10)/10).toString().replace(".",",");
+ return fmtDecimal(v);
 }
 /* Sát thương Thần Thông nguyên thật: gốc -> thẻ trong trận
    -> điểm % nút 411-415 của đúng kỹ năng đó, làm tròn lên. */

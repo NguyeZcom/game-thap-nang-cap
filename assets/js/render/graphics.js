@@ -25,13 +25,21 @@ TS_UNITS.forEach(id=>{tsImg(id+"-idle");tsImg(id+"-run");tsImg(id+"-attack")});
 TS_LANCERS.forEach(id=>{tsImg(id+"-idle");tsImg(id+"-run");
  ["Right","DownRight","Down","UpRight","Up"].forEach(d=>tsImg(id+"-attack-"+d))});
 ["cloud1","cloud2","fire-fx","dust-fx"].forEach(tsImg);
-/* Model lâu đài + tháp phụ phong cách phác thảo đã duyệt
-   (assets/towers/*.webp, cắt từ bảng 8 mẫu + 3 mẫu bổ sung
-   Địa Chấn/Hố Đen/Hồi Phục cùng phong cách), bỏ model cũ. */
+/* Model lâu đài + tháp phụ (0.1.90, Ngài chốt): 10 tháp bậc 1
+   cấp 1-4, 10 tháp bậc 2 cấp 5-9 và 10 tháp bậc 3 cấp 10,
+   cắt từ đúng 3 bảng ảnh Ngài duyệt, tách nền trong suốt,
+   cùng tâm đế/chân đế, xuất WebP tối ưu (320-352px). Bậc 3
+   cao hơn bậc 2, hào quang trong ảnh + hào quang lột xác. */
 const TOWER_IMG={};
 ["castle","castle-small","tower-archer","tower-cannon","tower-frost","tower-tesla",
  "tower-venom","tower-flame","tower-quake","tower-void","tower-light",
- "tower-heal"].forEach(n=>{TOWER_IMG[n]=loadImg("assets/towers/"+n+".webp")});
+ "tower-heal","tower-archer-lv5","tower-cannon-lv5","tower-frost-lv5",
+ "tower-tesla-lv5","tower-venom-lv5","tower-flame-lv5","tower-quake-lv5",
+ "tower-void-lv5","tower-light-lv5","tower-heal-lv5",
+ "tower-archer-lv10","tower-cannon-lv10","tower-frost-lv10",
+ "tower-tesla-lv10","tower-venom-lv10","tower-flame-lv10","tower-quake-lv10",
+ "tower-void-lv10","tower-light-lv10","tower-heal-lv10"]
+ .forEach(n=>{TOWER_IMG[n]=loadImg("assets/towers/"+n+".webp")});
 function towerImg(name){return TOWER_IMG[name]}
 ["light_01","flame_01","magic_01","spark_01","circle_01","smoke_01"].forEach(partImg);
 /* LPC bổ sung: khung 128, hàng walk(4 hướng)/attack(4)/hurt(1) */
@@ -100,18 +108,27 @@ function rarityAuraColor(def,tsec){
    assets/chars/*-new.png khung 192, hàng 0 idle/chạy 4 khung
    nhún nhịp, hàng 1 đánh 4 khung lấy đà -> lao/niệm -> giữ ->
    thu về. Chạy chỉ tăng nhịp khung so với idle. */
+/* 0.1.92 (Ngài chốt): 10 Tướng 3 bậc cắt từ đúng 3 bảng ảnh
+   Ngài duyệt — bậc 1 Lv1-4 đơn giản, bậc 2 Lv5-9, bậc 3
+   Lv10+ có hào quang rõ trong ảnh + hào quang lột xác.
+   Mỗi bậc một sprite sheet animation đầy đủ
+   assets/chars/hero/<id>-lv<1|5|10>.webp khung 256, hàng 0
+   idle/chạy 4 khung nhún nhịp, hàng 1 đánh 4 khung lấy đà ->
+   lao/niệm -> trúng -> thu về; trúng đòn nghiêng người,
+   chết ngã theo drawChar. Tâm chân từng khung đã căn đúng
+   giữa khung khi xuất sheet. */
 const NEW_CHARS={};
 ["swordsman","shieldbearer","archer","pyromancer","cryomancer",
  "assassin","knight","priest","golem","dragon"].forEach(id=>{
- NEW_CHARS[id]={frames:4,atkFrames:4,anchorY:186}});
+ NEW_CHARS[id]={frames:4,atkFrames:4,anchorY:238}});
 /* Mục Sư (0.1.56): quyền trượng bên trái kéo tâm khung 192,
    thân/gót áo thật nằm lệch phải ~13px so với tâm khung nên
    vòng chân + bóng (vẽ tại tâm thực thể) trông lệch trái.
    anchorX dịch sprite sang trái đúng 13px trong khung để
    thân Mục Sư về đúng tâm thực thể; vẽ trong hệ tọa độ đã
    lật nên khi quay mặt trái độ dịch tự đảo chiều. */
-NEW_CHARS.priest.anchorX=13;
-Object.keys(NEW_CHARS).forEach(id=>{IMG["new_"+id]=loadImg("assets/chars/"+id+"-new.png")});
+Object.keys(NEW_CHARS).forEach(id=>{[1,5,10].forEach(lv=>{
+ IMG["hero_"+id+"_lv"+lv]=loadImg("assets/chars/hero/"+id+"-lv"+lv+".webp")})});
 const CHAR_FILTER={};
 /* ----- CHU KỲ ÁNH SÁNG MỘT NGÀY TRONG TRẬN -----
    Đầu trận sáng sớm: mặt trời hướng Đông (bên phải), bóng đổ
@@ -267,16 +284,17 @@ function drawChar(id,x,y,o){
    ctx.drawImage(img,sx,sy,cfg.fw,cfg.fh,-cfg.ax*s*pulse,-cfg.ay*s*pulse,dw,dh);
   }
  }else if(NEW_CHARS[id]){
-  const img=IMG["new_"+id],fs=192,cfg=NEW_CHARS[id];
-  if(img.complete&&img.naturalWidth){
+  const stageLv=(o.level||1)>=10?10:(o.level||1)>=5?5:1;
+  const img=IMG["hero_"+id+"_lv"+stageLv],fs=256,cfg=NEW_CHARS[id];
+  if(img&&img.complete&&img.naturalWidth){
    let row,f;
    if(anim==="attack"){row=1;
     f=Math.min(cfg.atkFrames-1,Math.floor((o.prog||0)*cfg.atkFrames))}
-   else{row=0;f=Math.floor(t*(anim==="run"?9:5)+(o.phase||0))%cfg.frames}
+   else{row=0;f=Math.floor(t*(anim==="run"?10:5)+(o.phase||0))%cfg.frames}
    const w=fs*s;
    ctx.translate(x,y);if(o.flip)ctx.scale(-1,1);
-   blitFrame(img,f*fs,row*fs,fs,fs,-w/2-(cfg.anchorX||0)*s,
-    -cfg.anchorY*s,w,w,o,id);
+   if(anim==="hurt")ctx.rotate(-0.13*Math.sin((o.prog||0)*Math.PI));
+   blitFrame(img,f*fs,row*fs,fs,fs,-w/2,-cfg.anchorY*s,w,w,o,id);
   }
  }else if(TS_UNITS.includes(id)||TS_LANCERS.includes(id)){
   const lancer=TS_LANCERS.includes(id),fs=lancer?320:192,feetY=lancer?198:136;
@@ -807,18 +825,23 @@ function drawBuilding(name,x,baseY,w,flash){
  ctx.drawImage(img,x-w/2,baseY-h,w,h);
  return h;
 }
-/* 0.1.22: 10 tháp phụ cắt đúng pixel bảng phác thảo Ngài duyệt —
-   toàn thân và chân đế toát đúng bản chất từng tháp, không chỉ
-   đầu tháp: Cung cây cổ thụ rễ quấn, Pháo sắt bánh răng, Băng
-   tinh thể, Sét cuộn dây đồng cầu điện, Độc bình thuốc sôi,
-   Lửa núi lửa dung nham, Địa Chấn đá rễ tinh thể, Hố Đen xoáy
-   tím, Ánh Sáng cổng vàng, Hồi Phục tim lá. Bề rộng vẽ chuẩn
-   hoá theo chiều cao khoảng 128px trong trận; biến hình cấp
-   10 to hơn + hào quang. Lâu đài giữ nguyên model đã duyệt. */
-const TOWER_BUILDING={archer:["tower-archer",81],cannon:["tower-cannon",86],
- frost:["tower-frost",81],tesla:["tower-tesla",79],venom:["tower-venom",84],
- flame:["tower-flame",83],quake:["tower-quake",87],void:["tower-void",82],
- light:["tower-light",84],heal:["tower-heal",83]};
+/* 0.1.90: mỗi tháp [ảnh bậc 1, bậc 2 cấp 5, bậc 3 cấp 10,
+   đỉnh thật 3 bậc] — đỉnh thật đo từ kênh alpha để ngọc/hào
+   quang lột xác neo đúng ngọn tháp. Cả 10 tháp cùng tỉ lệ cắt
+   nên vẽ cùng bề rộng theo mốc: bậc 1 rộng 104, bậc 2 rộng
+   124, bậc 3 rộng 136 và khung cao hơn hẳn. Lâu đài giữ nguyên. */
+const TOWER_BUILDING={
+ archer:["tower-archer","tower-archer-lv5","tower-archer-lv10",0.173,0.182,0.134],
+ cannon:["tower-cannon","tower-cannon-lv5","tower-cannon-lv10",0.272,0.294,0.171],
+ frost:["tower-frost","tower-frost-lv5","tower-frost-lv10",0.118,0.119,0.095],
+ tesla:["tower-tesla","tower-tesla-lv5","tower-tesla-lv10",0.154,0.121,0.005],
+ venom:["tower-venom","tower-venom-lv5","tower-venom-lv10",0.141,0.138,0.148],
+ flame:["tower-flame","tower-flame-lv5","tower-flame-lv10",0.154,0.100,0.030],
+ quake:["tower-quake","tower-quake-lv5","tower-quake-lv10",0.202,0.218,0.046],
+ void:["tower-void","tower-void-lv5","tower-void-lv10",0.126,0.100,0.093],
+ light:["tower-light","tower-light-lv5","tower-light-lv10",0.065,0.053,0.012],
+ heal:["tower-heal","tower-heal-lv5","tower-heal-lv10",0.212,0.083,0.081]};
+const TOWER_STAGE_WIDTH=[104,124,136];
 /* Đế thật của từng model đã duyệt, đo từ kênh alpha của file
    ảnh (bottom = hàng pixel cuối của đế / chiều cao ảnh, cx =
    tâm ngang của đế / chiều rộng ảnh, width = bề rộng đế /
@@ -827,16 +850,36 @@ const TOWER_BUILDING={archer:["tower-archer",81],cannon:["tower-cannon",86],
    vì khoảng trong suốt ở đáy và tâm đế mỗi model khác nhau. */
 const TOWER_FOOT={
  "castle-small":{bottom:692/701,cx:0.494,width:0.714},
- "tower-archer":{bottom:1,cx:0.509,width:0.936},
- "tower-cannon":{bottom:1,cx:0.516,width:0.932},
- "tower-frost":{bottom:1,cx:0.497,width:0.957},
- "tower-tesla":{bottom:1,cx:0.494,width:0.880},
- "tower-flame":{bottom:1,cx:0.490,width:0.739},
- "tower-venom":{bottom:1,cx:0.493,width:0.945},
- "tower-quake":{bottom:1,cx:0.506,width:0.707},
- "tower-void":{bottom:1,cx:0.526,width:0.693},
- "tower-light":{bottom:1,cx:0.505,width:0.700},
- "tower-heal":{bottom:1,cx:0.499,width:0.757}};
+ "tower-archer":{bottom:0.977,cx:0.5,width:0.81},
+ "tower-cannon":{bottom:0.977,cx:0.5,width:0.81},
+ "tower-frost":{bottom:0.977,cx:0.5,width:0.81},
+ "tower-tesla":{bottom:0.977,cx:0.5,width:0.81},
+ "tower-flame":{bottom:0.977,cx:0.5,width:0.81},
+ "tower-venom":{bottom:0.977,cx:0.5,width:0.81},
+ "tower-quake":{bottom:0.977,cx:0.5,width:0.90},
+ "tower-void":{bottom:0.977,cx:0.5,width:0.81},
+ "tower-light":{bottom:0.977,cx:0.5,width:0.81},
+ "tower-heal":{bottom:0.977,cx:0.5,width:0.81},
+ "tower-archer-lv5":{bottom:0.978,cx:0.5,width:0.755},
+ "tower-cannon-lv5":{bottom:0.978,cx:0.5,width:0.755},
+ "tower-frost-lv5":{bottom:0.978,cx:0.5,width:0.755},
+ "tower-tesla-lv5":{bottom:0.978,cx:0.5,width:0.755},
+ "tower-flame-lv5":{bottom:0.978,cx:0.5,width:0.755},
+ "tower-venom-lv5":{bottom:0.978,cx:0.5,width:0.755},
+ "tower-quake-lv5":{bottom:0.978,cx:0.5,width:0.83},
+ "tower-void-lv5":{bottom:0.978,cx:0.5,width:0.755},
+ "tower-light-lv5":{bottom:0.978,cx:0.5,width:0.755},
+ "tower-heal-lv5":{bottom:0.978,cx:0.5,width:0.79},
+ "tower-archer-lv10":{bottom:0.981,cx:0.5,width:0.76},
+ "tower-cannon-lv10":{bottom:0.981,cx:0.5,width:0.76},
+ "tower-frost-lv10":{bottom:0.981,cx:0.5,width:0.76},
+ "tower-tesla-lv10":{bottom:0.981,cx:0.5,width:0.76},
+ "tower-flame-lv10":{bottom:0.981,cx:0.5,width:0.76},
+ "tower-venom-lv10":{bottom:0.981,cx:0.5,width:0.76},
+ "tower-quake-lv10":{bottom:0.981,cx:0.5,width:0.84},
+ "tower-void-lv10":{bottom:0.981,cx:0.5,width:0.76},
+ "tower-light-lv10":{bottom:0.981,cx:0.5,width:0.76},
+ "tower-heal-lv10":{bottom:0.981,cx:0.5,width:0.76}};
 function drawTowerSprite(name,x,baseY,w,flash,hOverride){
  const img=towerImg(name);
  if(!img||!img.complete||!img.naturalWidth)return 0;
@@ -871,7 +914,7 @@ function drawTowerFx(t,x,baseY,w,h,tsec){
  ctx.save();
  if(id==="flame"){
   /* lửa cháy bập bùng trên chậu lửa đỉnh tháp + tàn lửa bay lên */
-  const fy=topY+h*0.13;
+  const fy=topY+h*0.30;
   for(let i=0;i<3;i++){
    const ph=tsec*7+i*2.1,sw=Math.sin(ph)*3;
    const fh=h*0.13*(0.85+0.3*Math.sin(ph*1.7));
@@ -886,7 +929,7 @@ function drawTowerFx(t,x,baseY,w,h,tsec){
   }
  }else if(id==="venom"){
   /* cầu độc sôi ùng ục: bong bóng nổi lên trong cầu rồi vỡ */
-  const oy=topY+h*0.17,orad=w*0.11;
+  const oy=topY+h*0.37,orad=w*0.14;
   for(let i=0;i<7;i++){
    const life=((tsec*0.42+i*0.17+seedBase)%1);
    const bx=cx+(towerFxRand(i+seedBase)-0.5)*orad*1.3;
@@ -902,7 +945,7 @@ function drawTowerFx(t,x,baseY,w,h,tsec){
  }else if(id==="light"){
   /* cầu mặt trời xoay; có mục tiêu thì vòng xoay chỉnh hướng
      về phía mục tiêu, tia sáng phát từ cầu theo hướng đó */
-  const oy=topY+h*0.09,orad=w*0.12;
+  const oy=topY+h*0.31,orad=w*0.13;
   const aiming=!!t.beamTarget;
   const aimA=aiming?Math.atan2(t.beamY-oy,t.beamX-cx):tsec*0.7+seedBase;
   ctx.save();ctx.translate(cx,oy);ctx.rotate(aimA);
@@ -924,7 +967,7 @@ function drawTowerFx(t,x,baseY,w,h,tsec){
    (aiming?0.5:0.30)/0.5);
  }else if(id==="frost"){
   /* hàn khí tỏa xuống quanh tinh thể băng + hạt tuyết lấp lánh */
-  const oy=topY+h*0.10;
+  const oy=topY+h*0.28;
   for(let i=0;i<4;i++){
    const life=((tsec*0.30+i*0.27+seedBase)%1);
    const mx=cx+Math.sin(life*4+i*1.7)*w*0.24;
@@ -943,9 +986,9 @@ function drawTowerFx(t,x,baseY,w,h,tsec){
   /* tia điện cố định giữa các tinh thể, điểm giữa uốn êm
      theo sin chậm và độ sáng thở nhẹ — không nhảy vị trí
      ngẫu nhiên từng khung gây nhấp nháy (0.1.47) */
-  const oy=topY+h*0.12;
-  const pts=[[cx,oy-h*0.10],[cx-w*0.30,oy+h*0.02],[cx+w*0.30,oy+h*0.02],
-   [cx-w*0.16,oy+h*0.20],[cx+w*0.16,oy+h*0.20],[cx,oy+h*0.30]];
+  const oy=topY+h*0.31;
+  const pts=[[cx,oy-h*0.16],[cx-w*0.22,oy-h*0.02],[cx+w*0.22,oy-h*0.02],
+   [cx-w*0.13,oy+h*0.14],[cx+w*0.13,oy+h*0.14],[cx,oy+h*0.24]];
   const pairs=[[0,1],[0,2],[1,5],[2,5],[3,4]];
   ctx.lineCap="round";
   pairs.forEach((pr,k)=>{
@@ -964,17 +1007,17 @@ function drawTowerFx(t,x,baseY,w,h,tsec){
   });
  }else if(id==="void"){
   /* hạt xoáy quanh tâm hố đen */
-  const oy=topY+h*0.24;
+  const oy=topY+h*0.42;
   for(let i=0;i<7;i++){
    const a=tsec*2.4+i*(Math.PI*2/7)+seedBase;
-   const r=w*0.30*(0.75+0.25*Math.sin(tsec*3+i));
+   const r=w*0.26*(0.75+0.25*Math.sin(tsec*3+i));
    ctx.fillStyle="rgba(205,150,255,.9)";
    ctx.beginPath();ctx.arc(cx+Math.cos(a)*r,oy+Math.sin(a)*r*0.42,
     2.1,0,7);ctx.fill();
   }
  }else if(id==="heal"){
   /* hạt sáng xanh bay lên từ tim lá */
-  const oy=topY+h*0.26;
+  const oy=topY+h*0.34;
   for(let i=0;i<5;i++){
    const life=((tsec*0.36+i*0.23+seedBase)%1);
    ctx.fillStyle="rgba(170,255,180,"+(0.9-life*0.8)+")";
@@ -992,14 +1035,14 @@ function drawTowerFx(t,x,baseY,w,h,tsec){
   /* khói mỏng thỉnh thoảng thoát miệng pháo */
   const life=((tsec*0.28+seedBase)%1);
   if(life<0.7){
-   const mx=cx-w*0.30,my=topY+h*0.15-life*h*0.10;
+   const mx=cx+w*0.29,my=topY+h*0.37-life*h*0.10;
    drawGlow(mx,my,10+life*16,10+life*16,
     ["rgba(240,240,240,0.4)","rgba(240,240,240,0)"],
     Math.max(0,(0.4-life*0.5)/0.4));
   }
  }else if(id==="archer"){
   /* lá cây cổ thụ lấp lánh nắng trên tán */
-  const oy=topY+h*0.09;
+  const oy=topY+h*0.22;
   const tw=0.5+0.5*Math.sin(tsec*1.6+seedBase);
   ctx.fillStyle="rgba(255,240,190,"+(0.55+tw*0.25)+")";
   ctx.beginPath();ctx.arc(cx+w*0.10,oy,3+tw*0.9,0,7);ctx.fill();
@@ -1021,7 +1064,8 @@ const ELEMENT_COLORS={nature:"#57e389",fire:"#ff7a3c",ice:"#6fd3ff",
 function unitStage(level){return (level||1)>=10?2:(level||1)>=5?1:0}
 function unitStageLabel(level){
  const s=unitStage(level);
- return s===2?"Lột xác Lv10":s===1?"Lột xác Lv5":"Chưa lột xác";
+ return s===2?trSource("Lột xác Lv10")
+  :s===1?trSource("Lột xác Lv5"):trSource("Chưa lột xác");
 }
 /* Assets Tướng 3 mốc Lv1/Lv5/Lv10 (0.1.43, Ngài duyệt đúng 3
    ảnh tuong-lv1/5/10): 30 ảnh nền trong suốt trong
@@ -1033,20 +1077,20 @@ function unitStageLabel(level){
    đá + hào quang vàng + vòng kép). Nạp sẵn cả 30 ảnh ngay khi
    mở game để thẻ lột xác không chớp icon cũ. */
 const MINION_EVO_ASSETS=[
- "assets/chars/evo/swordsman-lv1.png","assets/chars/evo/swordsman-lv5.png","assets/chars/evo/swordsman-lv10.png",
- "assets/chars/evo/shieldbearer-lv1.png","assets/chars/evo/shieldbearer-lv5.png","assets/chars/evo/shieldbearer-lv10.png",
- "assets/chars/evo/archer-lv1.png","assets/chars/evo/archer-lv5.png","assets/chars/evo/archer-lv10.png",
- "assets/chars/evo/pyromancer-lv1.png","assets/chars/evo/pyromancer-lv5.png","assets/chars/evo/pyromancer-lv10.png",
- "assets/chars/evo/cryomancer-lv1.png","assets/chars/evo/cryomancer-lv5.png","assets/chars/evo/cryomancer-lv10.png",
- "assets/chars/evo/assassin-lv1.png","assets/chars/evo/assassin-lv5.png","assets/chars/evo/assassin-lv10.png",
- "assets/chars/evo/knight-lv1.png","assets/chars/evo/knight-lv5.png","assets/chars/evo/knight-lv10.png",
- "assets/chars/evo/priest-lv1.png","assets/chars/evo/priest-lv5.png","assets/chars/evo/priest-lv10.png",
- "assets/chars/evo/golem-lv1.png","assets/chars/evo/golem-lv5.png","assets/chars/evo/golem-lv10.png",
- "assets/chars/evo/dragon-lv1.png","assets/chars/evo/dragon-lv5.png","assets/chars/evo/dragon-lv10.png"];
+ "assets/chars/evo/swordsman-lv1.webp","assets/chars/evo/swordsman-lv5.webp","assets/chars/evo/swordsman-lv10.webp",
+ "assets/chars/evo/shieldbearer-lv1.webp","assets/chars/evo/shieldbearer-lv5.webp","assets/chars/evo/shieldbearer-lv10.webp",
+ "assets/chars/evo/archer-lv1.webp","assets/chars/evo/archer-lv5.webp","assets/chars/evo/archer-lv10.webp",
+ "assets/chars/evo/pyromancer-lv1.webp","assets/chars/evo/pyromancer-lv5.webp","assets/chars/evo/pyromancer-lv10.webp",
+ "assets/chars/evo/cryomancer-lv1.webp","assets/chars/evo/cryomancer-lv5.webp","assets/chars/evo/cryomancer-lv10.webp",
+ "assets/chars/evo/assassin-lv1.webp","assets/chars/evo/assassin-lv5.webp","assets/chars/evo/assassin-lv10.webp",
+ "assets/chars/evo/knight-lv1.webp","assets/chars/evo/knight-lv5.webp","assets/chars/evo/knight-lv10.webp",
+ "assets/chars/evo/priest-lv1.webp","assets/chars/evo/priest-lv5.webp","assets/chars/evo/priest-lv10.webp",
+ "assets/chars/evo/golem-lv1.webp","assets/chars/evo/golem-lv5.webp","assets/chars/evo/golem-lv10.webp",
+ "assets/chars/evo/dragon-lv1.webp","assets/chars/evo/dragon-lv5.webp","assets/chars/evo/dragon-lv10.webp"];
 MINION_EVO_ASSETS.forEach(p=>{IMG["evo_"+p]=loadImg(p)});
 function minionEvoAsset(id,level){
  return "assets/chars/evo/"+id+"-lv"+
-  ((level||1)>=10?10:(level||1)>=5?5:1)+".png";
+  ((level||1)>=10?10:(level||1)>=5?5:1)+".webp";
 }
 function unitElementColor(def){
  return (def&&def.evo&&def.evo.color)||
@@ -1084,7 +1128,8 @@ function drawMinionStageFx(mn,x,y,s,tsec,anim){
  if(!stage)return;
  const def=mn.def,color=unitElementColor(def);
  const auraR=(stage===2?104:76)*Math.max(0.72,s/0.62)+Math.sin(tsec*4+x)*7;
- drawGlow(x,y-58*s,auraR,auraR,
+ drawGlow(x,y-58*s,auraR,auraR,stage===2?
+  [color+"cc",color+"66",color+"00"]:
   [color+"88",color+"33",color+"00"]);
  if(stage===2){ /* cột sáng sau lưng */
   const g=ctx.createLinearGradient(0,y-215*s,0,y);
@@ -1102,7 +1147,7 @@ function drawMinionStageFx(mn,x,y,s,tsec,anim){
  }else if(def.id==="assassin"){
   /* phân thân bóng hai bên */
   for(const dir of[-1,1])
-   drawChar(def.id,x+dir*44*s,y,{scale:s,anim:"idle",alpha:0.30,
+   drawChar(def.id,x+dir*44*s,y,{scale:s,anim:"idle",alpha:0.30,level:10,
     flip:dir<0,t:tsec+dir,phase:dir*2});
  }else if(def.id==="golem"){
   /* gai đá vàng trên vai + vương miện đá */
@@ -1154,12 +1199,159 @@ function drawMinionStageFx(mn,x,y,s,tsec,anim){
   ctx.restore();
  }
 }
+/* HẠT NGUYÊN TỐ THEO NHỊP ĐÁNH (0.1.91, Ngài chốt): mỗi loại
+   tháp một dấu hiệu tấn công riêng, vẽ theo tiến trình đòn
+   pr (0 -> 1) và bao hình êm e, màu nguyên tố của tháp, bậc
+   2/3 thêm hạt. Mọi độ sáng/độ mờ biến thiên liên tục theo
+   pr — tuyệt đối không nhấp nháy trắng, không chớp tắt/bật. */
+function drawTowerAttackFx(t,x,baseY,w,h,stage,pr,e,tsec,color){
+ if(e<=0.02)return;
+ const id=t.def.id,topY=baseY-h;
+ const adx=t.atkDx||0,ady=t.atkDy==null?-1:t.atkDy;
+ const extra=stage*2; /* bậc 2 thêm 2 hạt, bậc 3 thêm 4 */
+ ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+ if(id==="archer"){
+  /* vệt gió lao theo hướng bắn */
+  const ox=x,oy=topY+h*0.30;
+  ctx.strokeStyle="rgba(190,255,190,"+(0.75*e)+")";ctx.lineWidth=3;
+  for(let i=0;i<3+extra;i++){
+   const off=(i-(2+extra)/2)*9;
+   const sx=ox-adx*(10+pr*26)-ady*off,sy=oy-ady*(10+pr*26)+adx*off;
+   ctx.beginPath();ctx.moveTo(sx,sy);
+   ctx.lineTo(sx+adx*26*e,sy+ady*26*e);ctx.stroke();
+  }
+ }else if(id==="cannon"){
+  /* khói + vòng lửa miệng pháo giật ngược hướng bắn */
+  const ox=x+adx*w*0.30,oy=topY+h*0.34+ady*w*0.10;
+  for(let i=0;i<4+extra;i++){
+   const f=i/(3+extra);
+   drawGlow(ox+adx*(8+f*34*pr),oy+ady*(8+f*34*pr)-f*10*pr,
+    9+f*15,9+f*15,["rgba(255,170,80,"+(0.55*e*(1-f))+")",
+    "rgba(120,110,100,0)"]);
+  }
+  ctx.strokeStyle="rgba(255,150,60,"+(0.8*e)+")";ctx.lineWidth=3.4;
+  ctx.beginPath();ctx.ellipse(ox+adx*16*pr,oy+ady*16*pr,
+   8+pr*20,(8+pr*20)*0.55,0,0,7);ctx.stroke();
+ }else if(id==="frost"){
+  /* mảnh băng bắn tỏa quanh tinh thể + vòng hàn khí nở ra */
+  const ox=x,oy=topY+h*0.28;
+  ctx.fillStyle="rgba(190,240,255,"+(0.95*e)+")";
+  for(let i=0;i<6+extra;i++){
+   const a=i*(Math.PI*2/(6+extra))+0.4;
+   const r=w*(0.16+0.30*pr);
+   const px=ox+Math.cos(a)*r,py=oy+Math.sin(a)*r*0.72;
+   ctx.save();ctx.translate(px,py);ctx.rotate(a+Math.PI/2);
+   ctx.beginPath();ctx.moveTo(0,-9*e);ctx.lineTo(4.5,5*e);
+   ctx.lineTo(-4.5,5*e);ctx.closePath();ctx.fill();ctx.restore();
+  }
+  ctx.strokeStyle="rgba(140,220,255,"+(0.65*e)+")";ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(x,baseY-6,w*(0.34+0.42*pr),
+   w*(0.34+0.42*pr)*0.28,0,0,7);ctx.stroke();
+ }else if(id==="tesla"){
+  /* tia điện zigzag phóng ra quanh cuộn dây, uốn êm theo pr */
+  const ox=x,oy=topY+h*0.30;
+  ctx.strokeStyle="rgba(205,160,255,"+(0.95*e)+")";ctx.lineWidth=2.6;
+  for(let i=0;i<4+extra;i++){
+   const a=i*(Math.PI*2/(4+extra))+tsec*0.7;
+   const r1=w*0.16,r2=w*(0.34+0.16*pr);
+   ctx.beginPath();ctx.moveTo(ox+Math.cos(a)*r1,oy+Math.sin(a)*r1*0.8);
+   for(let seg=1;seg<4;seg++){
+    const f=seg/4,r=r1+(r2-r1)*f;
+    const sway=Math.sin(f*Math.PI)*(seg%2?7:-7)*e;
+    ctx.lineTo(ox+Math.cos(a)*r-Math.sin(a)*sway,
+     oy+Math.sin(a)*r*0.8+Math.cos(a)*sway*0.7);
+   }
+   ctx.lineTo(ox+Math.cos(a)*r2,oy+Math.sin(a)*r2*0.8);ctx.stroke();
+  }
+ }else if(id==="venom"){
+  /* bong bóng độc trào lên khỏi cầu độc */
+  const ox=x,oy=topY+h*0.36;
+  for(let i=0;i<6+extra;i++){
+   const f=((pr*1.15+i/(6+extra))%1);
+   const px=ox+Math.sin(i*2.4+pr*5)*w*0.17;
+   const py=oy-f*h*0.30;
+   ctx.strokeStyle="rgba(170,255,150,"+(0.9*e*(1-f*0.6))+")";
+   ctx.fillStyle="rgba(120,255,110,"+(0.35*e*(1-f*0.6))+")";
+   ctx.lineWidth=1.8;ctx.beginPath();
+   ctx.arc(px,py,2.5+f*5.5,0,7);ctx.fill();ctx.stroke();
+  }
+ }else if(id==="flame"){
+  /* lưỡi lửa bùng cao khỏi chậu lửa đỉnh tháp */
+  const ox=x,oy=topY+h*0.32;
+  for(let i=0;i<4+extra;i++){
+   const off=(i-(3+extra)/2)*w*0.09;
+   const fh=h*(0.16+0.15*e)*(1-Math.abs(off)/(w*0.5));
+   drawGlow(ox+off+Math.sin(tsec*9+i*2)*3,oy-fh*0.45,
+    w*0.085,fh*0.62,["rgba(255,230,150,"+(0.9*e)+")",
+    "rgba(255,130,40,"+(0.75*e)+")","rgba(255,70,20,0)"]);
+  }
+ }else if(id==="quake"){
+  /* vòng chấn động mặt đất + đá vụn văng lên khi nện xuống */
+  const slam=pr<0.38?0:clamp((pr-0.38)/0.30,0,1);
+  if(slam>0){
+   ctx.strokeStyle="rgba(255,190,110,"+(0.85*e)+")";ctx.lineWidth=4;
+   ctx.beginPath();ctx.ellipse(x,baseY-4,w*(0.36+0.55*slam),
+    w*(0.36+0.55*slam)*0.27,0,0,7);ctx.stroke();
+   ctx.fillStyle="rgba(190,160,120,"+(0.95*e)+")";
+   for(let i=0;i<7+extra;i++){
+    const a=Math.PI*(0.08+0.84*i/(6+extra));
+    const r=w*(0.34+0.34*slam);
+    const px=x+Math.cos(a)*r*(i%2?1:-1)*0.9;
+    const py=baseY-4-Math.sin(slam*Math.PI)*(16+(i%3)*9);
+    ctx.save();ctx.translate(px,py);ctx.rotate(i*1.3+pr*4);
+    ctx.fillRect(-4,-3,8,6);ctx.restore();
+   }
+  }
+ }else if(id==="void"){
+  /* hạt trọng lực xoáy co vào tâm hố đen rồi vòng tím nở ra */
+  const ox=x,oy=topY+h*0.42;
+  ctx.fillStyle="rgba(215,170,255,"+(0.95*e)+")";
+  for(let i=0;i<8+extra;i++){
+   const a=tsec*3.2+i*(Math.PI*2/(8+extra))+pr*3.4;
+   const r=w*0.42*(1-pr*0.72);
+   ctx.beginPath();ctx.arc(ox+Math.cos(a)*r,oy+Math.sin(a)*r*0.5,
+    2.6+stage*0.5,0,7);ctx.fill();
+  }
+  ctx.strokeStyle="rgba(180,110,255,"+(0.75*e)+")";ctx.lineWidth=3.2;
+  ctx.beginPath();ctx.ellipse(ox,oy,w*(0.16+0.30*pr),
+   w*(0.16+0.30*pr)*0.5,0,0,7);ctx.stroke();
+ }else if(id==="light"){
+  /* tia nắng tỏa quanh cầu ánh sáng khi chiếu tia */
+  const ox=x,oy=topY+h*0.31;
+  ctx.strokeStyle="rgba(255,225,130,"+(0.9*e)+")";ctx.lineWidth=3;
+  for(let i=0;i<8+extra;i++){
+   const a=i*(Math.PI*2/(8+extra))+tsec*1.4;
+   const r1=w*0.20,r2=w*(0.30+0.10*e);
+   ctx.beginPath();
+   ctx.moveTo(ox+Math.cos(a)*r1,oy+Math.sin(a)*r1);
+   ctx.lineTo(ox+Math.cos(a)*r2,oy+Math.sin(a)*r2);ctx.stroke();
+  }
+ }else if(id==="heal"){
+  /* dấu cộng xanh bay lên + vòng hồi phục nở quanh đế */
+  const oy=topY+h*0.36;
+  ctx.fillStyle="rgba(150,255,175,"+(0.95*e)+")";
+  for(let i=0;i<5+extra;i++){
+   const f=((pr*1.1+i/(5+extra))%1);
+   const px=x+Math.sin(i*2.1+pr*4)*w*0.26;
+   const py=oy-f*h*0.34,s2=(4.5+stage)*(1-f*0.35);
+   ctx.fillRect(px-s2*0.32,py-s2,s2*0.64,s2*2);
+   ctx.fillRect(px-s2,py-s2*0.32,s2*2,s2*0.64);
+  }
+  ctx.strokeStyle="rgba(120,255,160,"+(0.7*e)+")";ctx.lineWidth=3.2;
+  ctx.beginPath();ctx.ellipse(x,baseY-5,w*(0.36+0.40*pr),
+   w*(0.36+0.40*pr)*0.27,0,0,7);ctx.stroke();
+ }
+ ctx.restore();
+}
 function drawTower(t,x,y,tsec){
- const b=TOWER_BUILDING[t.def.id]||["tower-cannon",100];
- /* lột xác Lv5 (x1,2) / Lv10 (x1,42): to dần rõ rệt từng mốc */
+ const b=TOWER_BUILDING[t.def.id]||TOWER_BUILDING.cannon;
+ /* bậc 1 cấp 1-4 · bậc 2 cấp 5-9 · bậc 3 cấp 10: ảnh riêng
+    từng bậc, cao to dần, bậc 3 thêm hào quang lột xác */
  const stage=unitStage(t.level),evolved=stage===2;
+ const sprite=b[stage];
+ const topFrac=b[3+stage];
  const stageColor=unitElementColor(t.def);
- const bw0=b[1]*[1,1.2,1.42][stage],baseY=y+40;
+ const bw0=TOWER_STAGE_WIDTH[stage],baseY=y+40;
  /* ANIMATION THÁP ĐÁNH (0.1.47, Ngài chốt): idle thở nhẹ theo
     nhịp riêng; khi đánh tháp chuyển động rõ một nhịp êm rồi
     hồi về dáng cũ — Pháo giật lùi ngược hướng bắn, Cung lao
@@ -1170,31 +1362,72 @@ function drawTower(t,x,y,tsec){
     không chớp trắng/nhấp nháy (cấm hại sức khỏe). */
  const idlePh=tsec*1.7+(x+y)*0.013;
  let bw=bw0,squash=1+Math.sin(idlePh)*0.008,dx=0,dy=0,rot=0,atkGlow=0;
+ let atkPr=0,atkE=0;
  const adx=t.atkDx||0,ady=t.atkDy==null?-1:t.atkDy;
  const atk=t.atkT||0;
+ /* biên độ animation theo bậc: bậc 1 rõ, bậc 2 mạnh hơn,
+    bậc 3 mạnh nhất — cùng một nhịp êm, không chớp trắng */
+ const amp=[1,1.3,1.6][stage];
  if(t.def.behavior==="beam"&&t.beamTarget){
-  const e=0.6+0.25*Math.sin(tsec*2.6+(x+y)*0.013);
-  dx=adx*5*e;dy=ady*3*e;rot=adx*0.045*e;
-  squash+=0.03*e;bw=bw0*(1+0.03*e);atkGlow=e*0.5;
+  /* ÁNH SÁNG: nghiêng êm liên tục về mục tiêu, thân phồng
+     theo nhịp tia, cầu sáng tỏa tia nắng (drawTowerAttackFx) */
+  const e=0.62+0.26*Math.sin(tsec*2.6+(x+y)*0.013);
+  dx=adx*6*e*amp;dy=ady*3.5*e*amp;rot=adx*0.055*e*amp;
+  squash+=0.045*e*amp;bw=bw0*(1+0.04*e*amp);atkGlow=e*0.65;
+  atkPr=(tsec*0.9+(x+y)*0.01)%1;atkE=e;
  }else if(atk>0){
   const dur=t.atkDur||0.4;
   const pr=clamp(1-atk/dur,0,1);
   /* bao hình êm: vọt nhanh đầu nhịp, hồi chậm cuối nhịp */
   const e=Math.sin(Math.pow(pr,0.72)*Math.PI);
-  atkGlow=e;
-  if(t.def.id==="cannon"){
-   dx=-adx*11*e;dy=-ady*5*e+2.5*e;rot=-adx*0.07*e;
-   squash-=0.09*e;bw=bw0*(1+0.05*e);
-  }else if(t.def.id==="quake"){
-   dy=5*e;squash-=0.13*e;bw=bw0*(1+0.09*e);
-  }else if(t.def.id==="archer"){
-   dx=adx*8*e;dy=ady*4*e-2*e;rot=adx*0.06*e;
-   squash+=0.07*e;bw=bw0*(1-0.02*e);
-  }else if(t.def.id==="heal"){
-   dy=-8*e;squash+=0.06*e;bw=bw0*(1+0.06*e);
+  atkGlow=e;atkPr=pr;atkE=e;
+  const id=t.def.id;
+  if(id==="cannon"){
+   /* PHÁO: giật lùi mạnh ngược hướng bắn, ép thân xuống */
+   dx=-adx*14*e*amp;dy=-ady*6*e*amp+3*e*amp;rot=-adx*0.09*e*amp;
+   squash-=0.11*e*amp;bw=bw0*(1+0.06*e*amp);
+  }else if(id==="quake"){
+   /* ĐỊA CHẤN: nhấc thân lên lấy đà rồi nện ép xuống đế */
+   if(pr<0.38){const u=Math.sin(pr/0.38*Math.PI/2);
+    dy=-11*u*amp;squash+=0.07*u*amp;bw=bw0*(1-0.03*u*amp);
+   }else{const u=Math.sin(clamp((pr-0.38)/0.62,0,1)*Math.PI);
+    dy=7*u*amp;squash-=0.16*u*amp;bw=bw0*(1+0.11*u*amp);}
+  }else if(id==="archer"){
+   /* CUNG: lao tới hướng bắn, thân vươn dài như kéo cung */
+   dx=adx*11*e*amp;dy=ady*5*e*amp-3*e*amp;rot=adx*0.08*e*amp;
+   squash+=0.10*e*amp;bw=bw0*(1-0.03*e*amp);
+  }else if(id==="frost"){
+   /* BĂNG: dâng cao chậm, phồng rộng tỏa hàn khí */
+   dy=-9*e*amp;squash+=0.09*e*amp;bw=bw0*(1+0.09*e*amp);
+   rot=Math.sin(pr*Math.PI*2)*0.02*e*amp;
+  }else if(id==="tesla"){
+   /* SÉT: rung điện ngang tần số cao biên độ nhỏ, thân
+      phồng theo nhịp phóng điện — rung êm, không nhấp nháy */
+   dx=Math.sin(pr*Math.PI*9)*3.4*e*amp+adx*4*e*amp;
+   dy=-6*e*amp+ady*2*e*amp;rot=adx*0.05*e*amp;
+   squash+=0.08*e*amp;bw=bw0*(1+0.07*e*amp);
+  }else if(id==="venom"){
+   /* ĐỘC: phồng sôi nảy lên, lắc nhẹ hai bên */
+   dx=adx*5*e*amp+Math.sin(pr*Math.PI*3)*2.4*e*amp;
+   dy=-8*e*amp+ady*2*e*amp;rot=Math.sin(pr*Math.PI*3)*0.035*e*amp;
+   squash+=0.11*e*amp;bw=bw0*(1+0.10*e*amp);
+  }else if(id==="flame"){
+   /* LỬA: bùng cao vươn thẳng, nghiêng về mục tiêu */
+   dx=adx*7*e*amp;dy=-10*e*amp+ady*2.5*e*amp;rot=adx*0.07*e*amp;
+   squash+=0.14*e*amp;bw=bw0*(1+0.05*e*amp);
+  }else if(id==="void"){
+   /* HỐ ĐEN: co thân vào tâm xoáy rồi bung ra */
+   const contract=Math.sin(pr*Math.PI);
+   dy=-5*contract*amp;squash-=0.08*contract*amp;
+   bw=bw0*(1-0.07*contract*amp+0.10*Math.pow(pr,2)*e*amp);
+   rot=Math.sin(pr*Math.PI*2)*0.045*e*amp;
+  }else if(id==="heal"){
+   /* HỒI PHỤC: bay lên êm, phồng tỏa vòng hồi phục */
+   dy=-12*e*amp;squash+=0.08*e*amp;bw=bw0*(1+0.08*e*amp);
+   rot=Math.sin(pr*Math.PI*2)*0.025*e*amp;
   }else{
-   dx=adx*6*e;dy=-7*e+ady*2.5*e;rot=adx*0.055*e;
-   squash+=0.08*e;bw=bw0*(1+0.07*e);
+   dx=adx*7*e*amp;dy=-8*e*amp+ady*2.5*e*amp;rot=adx*0.06*e*amp;
+   squash+=0.09*e*amp;bw=bw0*(1+0.08*e*amp);
   }
  }
  /* bị quái đánh: rung ngang êm tắt dần, không chớp sáng */
@@ -1221,27 +1454,28 @@ function drawTower(t,x,y,tsec){
     baseY-(stage===2?34:22)+Math.sin(tsec*2.8+dir+x*0.01)*4,
     stage===2?19:13,stageColor,0.97);
  }
- const img0=towerImg(b[0]);
+ const img0=towerImg(sprite);
  const hNat=img0&&img0.naturalWidth?bw*img0.naturalHeight/img0.naturalWidth:bw*1.15;
  /* hào quang nạp đòn ở đỉnh tháp: sáng lên rồi tắt êm theo
     đúng nhịp animation, không lóe tắt/bật */
  if(atkGlow>0.02)
-  drawGlow(x+dx,baseY-hNat*0.82,bw*0.52,bw*0.52,
+  drawGlow(x+dx,baseY-hNat*0.68,bw*0.52,bw*0.52,
    [stageColor+"aa",stageColor+"00"],atkGlow*0.55);
  ctx.save();
  ctx.translate(x+dx,baseY+dy);ctx.rotate(rot);
  ctx.translate(-(x+dx),-(baseY+dy));
- const h=drawTowerSprite(b[0],x+dx,baseY+dy,bw,0,hNat*squash);
- const topY=baseY+dy-h;
+ const h=drawTowerSprite(sprite,x+dx,baseY+dy,bw,0,hNat*squash);
+ const topY=baseY+dy-h+h*topFrac;
  drawTowerFx(t,x+dx,baseY+dy,bw,h,tsec);
  ctx.restore();
+ drawTowerAttackFx(t,x+dx,baseY+dy,bw,h,stage,atkPr,atkE,tsec,stageColor);
  if(stage>=1){
   /* mảnh ngọc bay quanh thân: Lv5 ba mảnh, Lv10 sáu mảnh */
   const shards=stage===2?6:3;
   for(let i=0;i<shards;i++){
    const a=tsec*(stage===2?2.3:1.7)+i*(Math.PI*2/shards)+x*0.013;
    drawStageDiamond(x+dx+Math.cos(a)*bw*0.60,
-    baseY-h*0.52+Math.sin(a)*h*0.30,stage===2?9:7,
+    baseY-h*0.48+Math.sin(a)*h*0.26,stage===2?9:7,
     i%2?"#ffd94d":stageColor,0.96);
   }
   if(stage===1){
@@ -1262,7 +1496,7 @@ function drawTower(t,x,y,tsec){
    ctx.restore();
   }
  }
- for(let i=0;i<Math.min(10,t.level);i++){
+ for(let i=0;!t.menuScene&&i<Math.min(10,t.level);i++){
   ctx.fillStyle=stage===2?"#ffd94d":stage===1?stageColor:"#ffd94d";
   ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=1;
   ctx.fillRect(x-20+i*4,baseY+3,3,6);
@@ -1277,7 +1511,7 @@ function drawTower(t,x,y,tsec){
   ctx.beginPath();ctx.ellipse(x,baseY-4,bw*0.58,bw*0.58*0.22,0,0,7);ctx.stroke()}
  if(t.def.behavior==="beam"&&t.beamTarget){
   /* tia sáng từ tinh thể đỉnh cổng, lan tối đa 5 mục tiêu giảm dần */
-  const oy=topY+h*0.10;
+  const oy=topY+h*0.20;
   const targets=t.beamTargets&&t.beamTargets.length?t.beamTargets:[t.beamTarget];
   targets.forEach((m,i)=>{
    if(!m||m.dead)return;

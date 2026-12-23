@@ -10,8 +10,14 @@ function syncSettings(){
   ["setChestInstant","chestInstant"],["setChestAuto","chestAuto"]];
  map.forEach(([id,key])=>{
   const b=$(id);if(!b)return;
-  b.textContent=save.settings[key]?"Bật":"Tắt";
+  b.textContent=save.settings[key]?tr("COMMON_ON"):tr("COMMON_OFF");
   b.classList.toggle("on",!!save.settings[key]);
+ });
+ /* ngôn ngữ (0.1.84): nút đang chọn sáng lên */
+ document.querySelectorAll("[data-language]").forEach(b=>{
+  const on=b.dataset.language===getLocale();
+  b.classList.toggle("on",on);
+  b.setAttribute("aria-pressed",on?"true":"false");
  });
  /* chỉnh xa gần 3 mốc Gần/Cân bằng/Xa (0.1.82): hiện trên
     CẢ máy tính lẫn điện thoại, không ẩn nữa; không ghi số */
@@ -79,24 +85,24 @@ function redeemGiftCode(){
  audioInit();
  const inp=$("giftCodeInput");if(!inp)return;
  const code=inp.value.trim().toLowerCase();
- if(!code){giftCodeMsg("Hãy nhập Gift Code.",false);sfx("click");return}
+ if(!code){giftCodeMsg(tr("GIFT_ENTER"),false);sfx("click");return}
  const reward=GIFT_CODES[code];
- if(!reward){giftCodeMsg("Gift Code không đúng.",false);sfx("click");return}
+ if(!reward){giftCodeMsg(tr("GIFT_WRONG"),false);sfx("click");return}
  if(!save.giftCodes||typeof save.giftCodes!=="object")
   save.giftCodes={};
  if(save.giftCodes[code]){
-  giftCodeMsg("Gift Code này đã được nhận rồi.",false);
+  giftCodeMsg(tr("GIFT_CLAIMED"),false);
   sfx("click");return;
  }
  save.coins=(save.coins||0)+reward.coins;
+ addLifetimeGold(reward.coins); /* vàng Gift Code cũng là vàng đã nhận */
  save.gems=(save.gems||0)+reward.gems;
  save.shards=(save.shards||0)+reward.shards;
  save.giftCodes[code]=true;
  persist();menuStats();
  inp.value="";
- giftCodeMsg("Đã nhận +"+fmtN(reward.coins)+" Vàng · +"+
-  fmtN(reward.gems)+" Linh Thạch · +"+fmtN(reward.shards)+
-  " Mảnh Vỡ Tinh Thể",true);
+ giftCodeMsg(tr("GIFT_REWARD",{coins:fmtN(reward.coins),
+  gems:fmtN(reward.gems),shards:fmtN(reward.shards)}),true);
  sfx("coin");
 }
 /* RESET LẦN CHƠI (0.1.38): xóa toàn bộ tiến trình vĩnh viễn
@@ -112,7 +118,7 @@ function redeemGiftCode(){
    reset một lần mới. */
 function wipePlayerProgress(){
  const settings=save.settings;
- Object.assign(save,{version:SAVE_VERSION,coins:0,gems:0,
+ Object.assign(save,{version:SAVE_VERSION,coins:0,lifetimeGoldEarned:0,gems:0,
   shards:0,recordWave:0,recordStage:0,runs:0,meta:{},tree:{},
   workshop:{},labs:{done:{},queue:null},
   cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},
@@ -141,7 +147,7 @@ function cancelResetHold(){
  const fill=btn.querySelector(".holdfill");
  const label=btn.querySelector(".holdlabel");
  if(fill)fill.style.width="0%";
- if(label)label.textContent="Giữ 2 giây để Reset";
+ if(label)label.textContent=tr("RESET_HOLD_BTN");
 }
 function startResetHold(){
  if(resetHoldRaf)return;
@@ -154,8 +160,8 @@ function startResetHold(){
   const p=(now-resetHoldStart)/2000;
   if(p>=1){resetHoldRaf=null;resetPlaythrough();return}
   if(fill)fill.style.width=Math.round(p*100)+"%";
-  if(label)label.textContent="Đang giữ… "+
-   Math.max(1,Math.ceil(2-(now-resetHoldStart)/1000))+" giây";
+  if(label)label.textContent=tr("RESET_HOLDING",
+   {n:Math.max(1,Math.ceil(2-(now-resetHoldStart)/1000))});
   resetHoldRaf=requestAnimationFrame(tick);
  };
  resetHoldRaf=requestAnimationFrame(tick);
@@ -198,7 +204,7 @@ function onPauseButton(){
  if(now-pauseTapAt<=600){
   pauseTapAt=0;clearTimeout(pauseTapTimer);
   btn.classList.remove("tapwarn");
-  btn.setAttribute("aria-label","Tạm dừng");
+  btn.setAttribute("aria-label",tr("PAUSE_ARIA"));
   pauseGame(true);return;
  }
  /* bấm lần một: nút GIỮ NGUYÊN hình tròn + icon (0.1.47,
@@ -206,12 +212,12 @@ function onPauseButton(){
     tĩnh nhắc bấm nữa, kèm banner chữ; không nhấp nháy */
  pauseTapAt=now;
  btn.classList.add("tapwarn");
- btn.setAttribute("aria-label","Bấm nữa để dừng");
- banner("Bấm nữa để dừng!");
+ btn.setAttribute("aria-label",tr("PAUSE_TAP_AGAIN"));
+ banner(tr("PAUSE_TAP_AGAIN_BANNER"));
  clearTimeout(pauseTapTimer);
  pauseTapTimer=setTimeout(()=>{
   pauseTapAt=0;btn.classList.remove("tapwarn");
-  btn.setAttribute("aria-label","Tạm dừng")},650);
+  btn.setAttribute("aria-label",tr("PAUSE_ARIA"))},650);
 }
 function sourceStats(source){
  const rows=typeof dpsRows==="function"?dpsRows():[];
@@ -242,20 +248,25 @@ function pauseTipDataAt(x,y){
      r:mn.def.range}:null,
     title:mn.def.name+" · Lv"+mn.level+
      (isEvolvedMinion(mn)&&mn.def.evo?" · "+mn.def.evo.name:""),
-    rows:[["Phân cấp",unitTier(mn.def).name,"rarity-"+unitTierKey(mn.def)],
-     ["Lột xác",isEvolvedMinion(mn)?"Tiến hoá cuối":unitStageLabel(mn.level)],
-     ["Máu",fmtN(Math.ceil(mn.hp))+" / "+fmtN(mn.maxHp)],
-     ["Giáp",fmtN(Math.ceil(mn.armor||0))+" / "+fmtN(mn.maxArmor||0)],
-     ["Sát thương",mn.def.dmg?fmtN(dmg)+" / đòn":"Hồi máu",
+    rows:[[trSource("Phân cấp"),unitTier(mn.def).name,"rarity-"+unitTierKey(mn.def)],
+     [trSource("Lột xác"),isEvolvedMinion(mn)?trSource("Tiến hoá cuối"):unitStageLabel(mn.level)],
+     [trSource("Máu"),fmtN(Math.ceil(mn.hp))+" / "+fmtN(mn.maxHp)],
+     [trSource("Giáp"),fmtN(Math.ceil(mn.armor||0))+" / "+fmtN(mn.maxArmor||0)],
+     [trSource("Sát thương"),mn.def.dmg
+      ?tr("CARD_PER_HIT",{n:fmtN(dmg)}):trSource("Hồi máu"),
       mn.def.dmg?(mn.def.dmgType==="physical"?"dmg-phys":mn.def.dmgType==="mixed"?"dmg-mixed":"dmg-magic"):""],
-     ["DPS lý thuyết",mn.def.dmg?fmtN(dmg/mn.def.rate)+" / giây":"—"],
-     ["DPS thực 10 giây",fmtN(st.dps)+" / giây"],
-     ["Tổng sát thương",fmtN(st.total)],
-     ["Số kill",fmtN(st.kills)],
-     ["Tầm đánh",fmtN(mn.def.range)],
-     ["Tốc độ đánh","mỗi "+mn.def.rate+" giây"],
+     [trSource("DPS lý thuyết"),mn.def.dmg
+      ?tr("CARD_PER_SEC",{n:fmtN(dmg/mn.def.rate)}):"—"],
+     [trSource("DPS thực 10 giây"),
+      tr("CARD_PER_SEC",{n:fmtN(st.dps)})],
+     [trSource("Tổng sát thương"),fmtN(st.total)],
+     [trSource("Số quái đã hạ"),fmtN(st.kills)],
+     [trSource("Tầm đánh"),fmtN(mn.def.range)],
+     [trSource("Tốc độ đánh"),
+      tr("CARD_HITS_PER_SEC",{n:fmtDecimal(1/mn.def.rate,2)})],
      ["Skill",mn.def.skill?mn.def.skill.name+" · "+
-       ((mn.skillCdT||0)>0?Math.ceil(mn.skillCdT)+"s":"sẵn sàng"):"—"]],
+       ((mn.skillCdT||0)>0?Math.ceil(mn.skillCdT)+"s"
+        :trSource("sẵn sàng")):"—"]],
     desc:""};
   }
  }
@@ -270,19 +281,26 @@ function pauseTipDataAt(x,y){
    return{ring:{kind:"tower",id:t.def.id,x:t.x,y:t.y,r:towerRange(t)},
     title:t.def.name+" · Lv"+t.level+
      (isEvolvedTower(t)&&t.def.evo?" · "+t.def.evo.name:""),
-    rows:[["Phân cấp",unitTier(t.def).name,"rarity-"+unitTierKey(t.def)],
-     ["Lột xác",unitStageLabel(t.level)],
-     ["Máu",fmtN(Math.ceil(t.hp))+" / "+fmtN(t.maxHp)],
-     ["Giáp",fmtN(Math.ceil(t.armor||0))+" / "+fmtN(t.maxArmor||0)],
-     ["Sát thương",t.def.dmg?fmtN(dmg)+" / đòn":"Hỗ trợ",
+    rows:[[trSource("Phân cấp"),unitTier(t.def).name,"rarity-"+unitTierKey(t.def)],
+     [trSource("Lột xác"),unitStageLabel(t.level)],
+     [trSource("Máu"),fmtN(Math.ceil(t.hp))+" / "+fmtN(t.maxHp)],
+     [trSource("Giáp"),fmtN(Math.ceil(t.armor||0))+" / "+fmtN(t.maxArmor||0)],
+     [trSource("Sát thương"),t.def.dmg
+      ?tr("CARD_PER_HIT",{n:fmtN(dmg)}):trSource("Hỗ trợ"),
       t.def.dmg?(t.def.dmgType==="physical"?"dmg-phys":t.def.dmgType==="mixed"?"dmg-mixed":"dmg-magic"):""],
-     ["DPS lý thuyết",t.def.dmg?fmtN(theo)+" / giây":"—"],
-     ["DPS thực 10 giây",fmtN(st.dps)+" / giây"],
-     ["Tổng sát thương",fmtN(st.total)],
-     ["Số kill",fmtN(st.kills)],
-     ["Tầm bắn",fmtN(towerRange(t))],
-     ["Tốc độ bắn","mỗi "+t.def.rate+" giây"],
-     ["Đánh quái bay",t.def.canFly?"Có":"Không"]],
+     [trSource("DPS lý thuyết"),t.def.dmg
+      ?tr("CARD_PER_SEC",{n:fmtN(theo)}):"—"],
+     [trSource("DPS thực 10 giây"),
+      tr("CARD_PER_SEC",{n:fmtN(st.dps)})],
+     [trSource("Tổng sát thương"),fmtN(st.total)],
+     [trSource("Số quái đã hạ"),fmtN(st.kills)],
+     [trSource("Tầm bắn"),fmtN(towerRange(t))],
+     [trSource("Tốc độ bắn"),
+      tr("CARD_HITS_PER_SEC",{n:fmtDecimal(
+       (typeof towerRateMulFor==="function"
+        ?towerRateMulFor(t.def):1)/t.def.rate,2)})],
+     [trSource("Đánh quái bay"),
+      t.def.canFly?trSource("Có"):trSource("Không")]],
     desc:""};
   }
  }
@@ -303,12 +321,16 @@ function pauseTipDataAt(x,y){
     const def=trapTypeDef(placed.type);
     const src="Bẫy "+def.name,st=sourceStats(src);
     const dmg=trapDmg(def,placed.level);
-    return{title:"Bẫy "+def.name+" · Lv"+placed.level,
-     rows:[["Sát thương",fmtN(dmg)+" / "+TRAP_TICK+" giây","dmg-magic"],
-      ["DPS lý thuyết",fmtN(dmg/TRAP_TICK)+" / quái / giây"],
-      ["DPS thực 10 giây",fmtN(st.dps)+" / giây"],
-      ["Tổng sát thương",fmtN(st.total)],
-      ["Số kill",fmtN(st.kills)]],
+    return{title:tr("TRAP_TITLE",{name:def.name,n:placed.level}),
+     rows:[[trSource("Sát thương"),
+       tr("TRAP_DAMAGE_PER_TICK",{n:fmtN(dmg),
+        tick:fmtDecimal(TRAP_TICK)}),"dmg-magic"],
+      [trSource("DPS lý thuyết"),
+       tr("TRAP_DPS",{n:fmtN(dmg/TRAP_TICK)})],
+      [trSource("DPS thực 10 giây"),
+       tr("CARD_PER_SEC",{n:fmtN(st.dps)})],
+      [trSource("Tổng sát thương"),fmtN(st.total)],
+      [trSource("Số quái đã hạ"),fmtN(st.kills)]],
      desc:TRAP_EFFECT_TEXT[placed.type]||""};
    }
   }
@@ -320,24 +342,35 @@ function castlePauseTip(){
   const mouseSt=sourceStats("Chiêu chuột");
   const shieldMax=castleShieldMax();
   return{ring:{kind:"castle",id:"castle",x:CX,y:CY,r:bow.range},
-   title:"Lâu Đài · Cấp "+G.level,
-   rows:[["Máu",fmtN(Math.ceil(G.hp))+" / "+fmtN(G.maxHp)],
-    ["Khiên",shieldMax>0?fmtN(Math.ceil(G.shield))+" / "+fmtN(shieldMax):"—"],
-    ["Giáp",fmtN(Math.ceil(G.armor||0))+" / "+fmtN(G.maxArmor||0)],
-    ["Hồi máu",fmtN(G.regen||0)+" / giây"+
-     (G.regenPct?" ("+G.regenPct.toString().replace(".",",")+
-      "% máu tối đa)":"")],
-    ["Cung Lv"+bow.level,fmtN(bow.dmg)+" / mũi · "+bow.arrows+" mũi","dmg-phys"],
-    ["Tốc độ bắn cung","mỗi "+(Math.round(bow.rate*100)/100)+" giây"],
-    ["Tầm bắn cung",fmtN(bow.range)],
-    ["DPS cung lý thuyết",fmtN(bow.dmg*bow.arrows/bow.rate)+" / giây"],
-    ["DPS cung thực 10 giây",fmtN(bowSt.dps)+" / giây"],
-    ["Kill của cung",fmtN(bowSt.kills)],
-    ["Chiêu chuột",fmtN(G.mouseDmg)+" / đòn · vòng "+
-      fmtN(G.mouseRadius),"dmg-magic"],
-    ["DPS chuột thực 10 giây",fmtN(mouseSt.dps)+" / giây"],
-    ["Kill của chuột",fmtN(mouseSt.kills)],
-    ["Tổng kill",fmtN(G.kills)]],
+   title:tr("CARD_CASTLE_LEVEL",{n:G.level}),
+   rows:[[trSource("Máu"),fmtN(Math.ceil(G.hp))+" / "+fmtN(G.maxHp)],
+    [trSource("Khiên"),shieldMax>0?fmtN(Math.ceil(G.shield))+" / "+fmtN(shieldMax):"—"],
+    [trSource("Giáp"),fmtN(Math.ceil(G.armor||0))+" / "+fmtN(G.maxArmor||0)],
+    [trSource("Hồi máu"),
+     tr("CARD_PER_SEC",{n:fmtN(G.regen||0)})+
+     (G.regenPct?tr("CARD_REGEN_PCT",
+       {n:fmtDecimal(G.regenPct,2)}):"")],
+    [trSource("Cung Lâu Đài")+" Lv"+bow.level,
+     tr("CARD_BOW_ARROWS",{dmg:fmtN(bow.dmg),n:bow.arrows}),
+     "dmg-phys"],
+    [trSource("Tốc độ bắn cung"),
+     tr("CARD_HITS_PER_SEC",{n:fmtDecimal(bow.hitsPerSec,2)})],
+    [trSource("Tầm bắn cung"),fmtN(bow.range)],
+    [trSource("DPS cung lý thuyết"),
+     tr("CARD_PER_SEC",{n:fmtN(bow.dmg*bow.arrows/bow.rate)})],
+    [trSource("DPS cung thực 10 giây"),
+     tr("CARD_PER_SEC",{n:fmtN(bowSt.dps)})],
+    [trSource("Quái cung đã hạ"),fmtN(bowSt.kills)],
+    [trSource("Chiêu chuột"),
+     tr("CARD_MOUSE_RING",{dmg:fmtN(G.mouseDmg),
+      r:fmtN(G.mouseRadius)}),"dmg-magic"],
+    [trSource("Tốc độ đánh chuột"),
+     tr("CARD_HITS_PER_SEC",
+      {n:fmtDecimal(G.mouseHitsPerSec||1.25,2)})],
+    [trSource("DPS chuột thực 10 giây"),
+     tr("CARD_PER_SEC",{n:fmtN(mouseSt.dps)})],
+    [trSource("Quái chuột đã hạ"),fmtN(mouseSt.kills)],
+    [trSource("Tổng số quái đã hạ"),fmtN(G.kills)]],
    desc:""};
 }
 function hidePauseTip(){pauseRangeHover=null;
@@ -411,8 +444,8 @@ function bookHeroCard(m){
   img.src=assetURL(minionEvoAsset(m.id,lv));
   img.alt=m.name+" Lv"+lv;
   const cap=document.createElement("figcaption");
-  cap.textContent="Lv"+lv+(lv===5?" · Lột xác I":
-   lv===10?" · Lột xác II":"");
+  cap.textContent="Lv"+lv+(lv===5?tr("BOOK_EVO_1"):
+   lv===10?tr("BOOK_EVO_2"):"");
   fig.appendChild(img);fig.appendChild(cap);
   forms.appendChild(fig);
  });
@@ -442,19 +475,23 @@ function renderBook(tab){
      banner rieng tren cung trang Thanh Tuu, du lieu that
      tu save.recordWave; menu chinh khong con o Ky luc. */
   const rec=save.recordWave||0;
-  const recTxt=rec?("Màn "+(Math.floor((rec-1)/10)+1)+" · Wave "+(((rec-1)%10)+1)):"Chưa có";
+  const recTxt=rec?tr("BOOK_RECORD_VALUE",
+   {stage:Math.floor((rec-1)/10)+1,wave:((rec-1)%10)+1})
+   :tr("BOOK_NO_RECORD");
   const banner=document.createElement("div");banner.className="recordbanner";
   banner.innerHTML='<span class="ric" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M17.35 11L17.35 57" fill="none" stroke="#6f4525" stroke-width="4.4"/><circle cx="17.35" cy="11" r="3.22" fill="#f5b921"/><path d="M17.35 13.76 L49.55 19.74 L40.35 26.64 L49.55 32.85 L17.35 38.14Z" fill="#f5b921"/></g></svg></span>';
   const rtxt=document.createElement("div");
-  const rlab=document.createElement("small");rlab.textContent="Kỷ lục";
+  const rlab=document.createElement("small");
+  rlab.textContent=tr("BOOK_RECORD");
   const rval=document.createElement("b");rval.textContent=recTxt;
   rtxt.appendChild(rlab);rtxt.appendChild(rval);banner.appendChild(rtxt);
   body.appendChild(banner);
   const stats=document.createElement("div");stats.className="achstats";
-  [["Số trận đã chơi",fmtN(save.runs||0)],
-   ["Vàng",fmtN(save.coins||0)],["Linh Thạch",fmtN(save.gems||0)],
-   ["Mảnh Vỡ Tinh Thể",fmtN(save.shards||0)],
-   ["May Mắn",chestLuckLevel()]].forEach(([lab,val])=>{
+  [[tr("BOOK_RUNS_PLAYED"),fmtN(save.runs||0)],
+   [tr("CURRENCY_GOLD"),fmtN(save.coins||0)],
+   [tr("CURRENCY_GEMS"),fmtN(save.gems||0)],
+   [tr("CURRENCY_SHARDS"),fmtN(save.shards||0)],
+   [tr("BOOK_LUCK"),chestLuckLevel()]].forEach(([lab,val])=>{
    const d=document.createElement("div");d.className="achstat";
    const sm=document.createElement("small");sm.textContent=lab;
    const b=document.createElement("b");b.textContent=val;
@@ -465,7 +502,8 @@ function renderBook(tab){
   for(let i=0;i<8;i++){
    const d=document.createElement("div");d.className="achslot";
    const star=document.createElement("span");star.className="star";star.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="32.0,8.0 38.3,23.3 54.8,24.6 42.3,35.3 46.1,51.4 32.0,42.8 17.9,51.4 21.7,35.3 9.2,24.6 25.7,23.3" fill="#ffd23c" /></g></svg>';
-   const sm=document.createElement("small");sm.textContent="Ô thành tựu";
+   const sm=document.createElement("small");
+   sm.textContent=tr("BOOK_ACH_SLOT");
    d.appendChild(star);d.appendChild(sm);slots.appendChild(d);
   }
   body.appendChild(slots);
@@ -485,12 +523,12 @@ function renderBook(tab){
  else if(bookTab==="boss")
   BOSSES.forEach(b=>grid.appendChild(bookCard(null,b.name,"Boss")));
  else
-  [["assets/icons/p_xp.svg","Chung"],
-   ["assets/icons/p_castlebow.svg","Lâu Đài"],
-   ["assets/icons/p_towerdmg.svg","Tháp Phụ"],
-   ["assets/icons/p_miniondmg.svg","Tướng"],
-   ["assets/icons/p_storm.svg","Thần Thông"],
-   ["assets/icons/p_fate.svg","Nhân Phẩm"]].forEach(([icon,name])=>
+  [["assets/icons/p_xp.svg",trSource("Chung")],
+   ["assets/icons/p_castlebow.svg",trSource("Lâu Đài")],
+   ["assets/icons/p_towerdmg.svg",trSource("Tháp Phụ")],
+   ["assets/icons/p_miniondmg.svg",trSource("Tướng")],
+   ["assets/icons/p_storm.svg",trSource("Thần Thông")],
+   ["assets/icons/p_fate.svg",trSource("Nhân Phẩm")]].forEach(([icon,name])=>
    grid.appendChild(bookCard(icon,name,"")));
  body.appendChild(grid);
 }
@@ -593,6 +631,15 @@ function bindUI(){
    /* vừa bật tự mở rương: rương lên cấp đang chờ mở ngay */
    if(key==="chestAuto"&&save.settings.chestAuto&&G&&
     !G.pausedFlag&&G.state==="playing")maybeAutoOpenChest();
+  };
+ });
+ /* chọn ngôn ngữ (0.1.84): đổi ngay toàn game, lưu vào
+    save.settings.language, kể cả đang tạm dừng giữa trận */
+ document.querySelectorAll("[data-language]").forEach(b=>{
+  b.onclick=()=>{
+   audioInit();
+   setLocale(b.dataset.language);
+   sfx("click");
   };
  });
  /* chọn chỉnh xa gần: lưu ngay và áp dụng ngay trên cả máy

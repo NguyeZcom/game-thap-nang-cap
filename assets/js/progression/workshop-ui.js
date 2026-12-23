@@ -23,6 +23,9 @@ function renderWorkshop(){
  setTimeout(drawSkillTree,350);
 }
 function openUpgrades(){
+ /* nền giả giấy full khung (pickTreeBackground giữ để sau này
+    thêm ảnh nền vào danh sách là random như cũ) */
+ pickTreeBackground();
  show("menu",false);show("summary",false);show("upgrades",true);
  renderWorkshop();
 }

@@ -35,12 +35,18 @@ function towerCardOptions(){
   weight:unitCardWeight(t,cur),minTier:unitTier(t).minTier,
   rarity:unitTierKey(t),
   /* cấp của đơn vị ngay cạnh tên: Tháp Độc Lv3 */
-  title:lotXac?("Lột Xác Lv"+lotXac+" "+(lotXac===10&&t.evo?t.evo.name:t.name)
-    +" Lv"+cur+" → Lv"+(cur+1))
-   :cur?(t.name+" Lv"+cur+" → Lv"+(cur+1)):(t.name+" Lv1"),
-  tag:(lotXac?"Tháp phụ · lột xác Lv"+lotXac:cur?"Tháp phụ · nâng cấp":"Tháp phụ")+" · "+unitTier(t).name,
-  desc:t.desc+(lotXac===5&&t.hidden5?". Lột xác Lv5: hình thái to hơn, hào quang nguyên tố, mở kỹ năng ẩn — "+t.hidden5.replace(/^Lv5 ẩn: /,"")
-   :lotXac===10&&t.evo?". Lột xác Lv10 thành "+t.evo.name+": "+t.evo.desc
+  title:lotXac?tr("CARD_TOWER_EVO_TITLE",{lv:lotXac,
+    name:lotXac===10&&t.evo?t.evo.name:t.name,cur:cur,next:cur+1})
+   :cur?tr("CARD_TOWER_UP_TITLE",{name:t.name,cur:cur,next:cur+1})
+   :tr("CARD_TOWER_NEW_TITLE",{name:t.name}),
+  tag:lotXac?tr("CARD_TAG_TOWER_EVO",{lv:lotXac,tier:unitTier(t).name})
+   :cur?tr("CARD_TAG_TOWER_UP",{tier:unitTier(t).name})
+   :tr("CARD_TAG_TOWER_NEW",{tier:unitTier(t).name}),
+  desc:t.desc+(lotXac===5&&t.hidden5
+   ?tr("CARD_DESC_EVO5",
+     {hidden:t.hidden5.replace(/^Lv5 (ẩn|hidden): /,"")})
+   :lotXac===10&&t.evo?tr("CARD_DESC_EVO10",
+     {name:t.evo.name,desc:t.evo.desc})
    :cur>=5&&t.hidden5?". "+t.hidden5+(cur>=9&&t.hidden10?". "+t.hidden10:""):""),
   lvText:"",
   icon:t.icon,
@@ -71,13 +77,19 @@ function minionCardOptions(){
   exclusive:evolving?4:0,
   rarity:evolving&&unitTierKey(m)!=="mythic"?"legend":unitTierKey(m),
   /* cấp của Tướng ngay cạnh tên: Kiếm Sĩ Lv5 */
-  title:evolving?("Tiến Hóa "+m.name+" Lv"+cur+" → Lv"+(cur+1))
-   :lotXac?("Lột Xác Lv"+lotXac+" "+m.name+" Lv"+cur+" → Lv"+(cur+1))
-   :cur?(m.name+" Lv"+cur+" → Lv"+(cur+1)):("Gọi "+m.name+" Lv1"),
-  tag:(evolving?"Tướng · tiến hoá":lotXac?"Tướng · lột xác Lv"+lotXac
-   :cur?"Tướng · nâng cấp":"Tướng")+" · "+unitTier(m).name,
+  title:evolving?tr("CARD_HERO_EVO_TITLE",
+    {name:m.name,cur:cur,next:cur+1})
+   :lotXac?tr("CARD_TOWER_EVO_TITLE",{lv:lotXac,name:m.name,
+     cur:cur,next:cur+1})
+   :cur?tr("CARD_TOWER_UP_TITLE",{name:m.name,cur:cur,next:cur+1})
+   :tr("CARD_HERO_CALL_TITLE",{name:m.name}),
+  tag:evolving?tr("CARD_TAG_HERO_EVO",{tier:unitTier(m).name})
+   :lotXac?tr("CARD_TAG_HERO_METAMORPH",
+     {lv:lotXac,tier:unitTier(m).name})
+   :cur?tr("CARD_TAG_HERO_UP",{tier:unitTier(m).name})
+   :tr("CARD_TAG_HERO_NEW",{tier:unitTier(m).name}),
   desc:evolving&&m.evo?(m.evo.name+" — "+m.evo.desc)
-   :lotXac?(m.desc+". Lột xác Lv"+lotXac+": hình thái to hơn, hào quang và trang trí nguyên tố riêng.")
+   :lotXac?(m.desc+tr("CARD_DESC_HERO_EVO",{lv:lotXac}))
    :m.desc,
   lvText:"",
   icon:m.icon,weight:unitCardWeight(m,cur),
@@ -144,9 +156,8 @@ function restoreDeclineWarning(b){
  const nextLevel=Math.max(1,((b&&b.level)||1)-nextDeclines);
  const nextChance=Math.round(
   restoreChanceForDeclines(nextDeclines)*100);
- return "Bỏ qua lần này: rương đúng bậc sau chỉ còn "+
-  nextChance+"% cơ hội hiện thẻ xây lại Lv"+nextLevel+
-  ", bỏ qua tiếp tục giảm cấp và tỉ lệ (tối thiểu Lv1, 20%).";
+ return tr("CARD_RESTORE_DECLINE",
+  {chance:nextChance,lv:nextLevel});
 }
 function restoreCardOptions(chestTier,offerKey){
  if(!chestTier)return[];
@@ -164,17 +175,16 @@ function restoreCardOptions(chestTier,offerKey){
  const out=[{kind:"restore",def:first.def,level:firstLv,broken:first,
   offeredIds:[first.def.id],
   rarity:TIER_RARITY[chestTier],tier:chestTier,baseTier:chestTier,
-  title:"Khôi Phục "+first.def.name+" Lv"+firstLv,
-  tag:"Tháp phụ · khôi phục · "+tierName,
+  title:tr("CARD_RESTORE_TITLE_LV",
+   {name:first.def.name,lv:firstLv}),
+  tag:tr("CARD_TAG_RESTORE",{tier:tierName}),
   desc:(firstDeclines
-   ?"Đã bỏ qua khôi phục "+firstDeclines+" lần: dựng lại "+
-    first.def.name+" Lv"+firstLv+" thay vì Lv"+first.level+
-    " lúc vỡ (-"+firstDeclines+" cấp), máu đầy. "
-   :"Dựng lại "+first.def.name+" cấp "+firstLv+
-    " đúng nguyên trạng chỉ số đã nâng, máu đầy. ")+
+   ?tr("CARD_RESTORE_DESC_DECLINED",{n:firstDeclines,
+     name:first.def.name,lv:firstLv,broken:first.level})
+   :tr("CARD_RESTORE_DESC_FRESH",
+     {name:first.def.name,lv:firstLv}))+
    restoreDeclineWarning(first)+
-   " Chỉ rương "+tierName+" mới khôi phục được tháp "+
-   tierName+".",
+   tr("CARD_RESTORE_ONLY_TIER",{tier:tierName}),
   lvText:"",icon:first.def.icon}];
  if(eligible.length>=2&&Math.random()<RESTORE_ALL_CHANCE){
   out.push({kind:"restoreAll",def:first.def,level:firstLv,
@@ -183,16 +193,13 @@ function restoreCardOptions(chestTier,offerKey){
    rarity:TIER_RARITY[chestTier],
    tier:chestTier,baseTier:chestTier,
    title:eligible.length===broken.length
-    ?"Khôi Phục Toàn Bộ Tháp"
-    :"Khôi Phục "+eligible.length+" Tháp "+tierName,
-   tag:"Tháp phụ · khôi phục toàn bộ · "+tierName,
-   desc:"Dựng lại cả "+eligible.length+" tháp "+tierName+
-    " đã vỡ ("+eligible.map(b=>b.def.name+" Lv"+
-     restoreRebuildLevel(b)).join(", ")+
-    "), máu đầy. Bỏ qua lần này: từng tháp giảm thêm 1 cấp "+
-    "xây lại và rương đúng bậc sau chỉ còn tỉ lệ xuất hiện "+
-    "thẻ (tối thiểu Lv1, 20%). Chỉ rương "+tierName+
-    " mới khôi phục được tháp "+tierName+".",
+    ?tr("CARD_RESTORE_ALL_TITLE")
+    :tr("CARD_RESTORE_N_TITLE",
+      {n:eligible.length,tier:tierName}),
+   tag:tr("CARD_TAG_RESTORE_ALL",{tier:tierName}),
+   desc:tr("CARD_RESTORE_ALL_DESC",{n:eligible.length,
+    tier:tierName,list:eligible.map(b=>b.def.name+" Lv"+
+     restoreRebuildLevel(b)).join(", ")}),
    lvText:"",icon:first.def.icon});
  }
  return out;
@@ -340,7 +347,7 @@ function powerCardOptions(){
  .map(c=>{
   /* thẻ nâng đơn vị/bẫy hiện cấp hiện tại ngay cạnh tên;
      chữ mô tả bẫy chỉ hiện trên thẻ, bản đồ chỉ có dải màu */
-  let title=c.name,lvText="",desc=c.desc,tag="Tăng sức mạnh";
+  let title=c.name,lvText="",desc=c.desc,tag=tr("CARD_TAG_POWER");
   if(c.key==="trap"){
    const placed=placedTrapSectors(c.val);
    const totalPlaced=placedTrapSectors().length;
@@ -350,32 +357,32 @@ function powerCardOptions(){
     /* thẻ nâng cấp trực tiếp: tên hiện đúng cấp cũ lên cấp mới
        của đoạn sẽ được nâng (đoạn cấp thấp nhất) */
     title=c.name+" Lv"+lowLv+" → Lv"+Math.min(5,lowLv+1);
-    tag="Bẫy · nâng cấp trực tiếp";
-    lvText="Đã đặt "+placed.length+" đoạn · tổng "+totalPlaced+
-     " bẫy · cấp "+placed.map(p=>p.level).join(", ");
-    desc=c.desc+
-     ". Nâng cấp trực tiếp đoạn đã đặt, không cần chọn hướng.";
+    tag=tr("CARD_TAG_TRAP_UP");
+    lvText=tr("CARD_TRAP_PLACED",{n:placed.length,
+     total:totalPlaced,
+     levels:placed.map(p=>p.level).join(", ")});
+    desc=c.desc+tr("CARD_TRAP_UP_DESC");
    }else if(trapFull){
-    tag="Bẫy · đã đủ bẫy · thay thế";
+    tag=tr("CARD_TAG_TRAP_FULL");
     lvText="";
-    desc=c.desc+". Đã đủ bẫy: bấm đoạn cũ để thay thế.";
+    desc=c.desc+tr("CARD_TRAP_FULL_DESC");
    }else{
-    tag="Bẫy · đặt đoạn cung giữa hai đường";
+    tag=tr("CARD_TAG_TRAP_PLACE");
     lvText="";
    }
   }else if(c.key==="magnet"){
    const left=magnetCardRemaining();
-   tag="Tăng sức mạnh · Hiếm · "+
-    (left<=1?"lần xuất hiện cuối trong trận":
-     "còn "+left+" lần xuất hiện trong trận");
+   tag=tr("CARD_TAG_POWER_RARE",{note:left<=1
+    ?tr("CARD_RARE_LAST"):tr("CARD_RARE_LEFT",{n:left})});
   }else if(c.key==="castleBow"){
    const lv=G.castleBowLevel||1;
-   title=c.name+" Lv"+lv+" → Lv"+(lv+1);lvText="Cấp "+lv+" → "+(lv+1);
+   title=c.name+" Lv"+lv+" → Lv"+(lv+1);
+   lvText=tr("CARD_BOW_LEVEL",{a:lv,b:lv+1});
   }
   const exclusive=c.exclusive||(c.id==="p_nova"?3:0);
   return{
   kind:"power",def:c,rarity:c.key==="trap"?"rare":(c.rarity||"common"),title:title,
-  tag:exclusive?"Thẻ hiếm bậc "+exclusive:tag,
+  tag:exclusive?tr("CARD_RARE_TIER_TAG",{n:exclusive}):tag,
   desc:desc,lvText:"",icon:c.icon,exclusive:exclusive,
   baseTier:{common:1,rare:2,epic:3,legend:4,mythic:5}[c.rarity||"common"]||1,
   /* thẻ hiếm riêng bậc cao cũng thưa dần đầu game, nâng Rương
@@ -531,18 +538,22 @@ function retitleGainCard(card){
   if(lv)card.desc=card.desc.replace(
    "→ +"+towerAddedPercentTotal(lv+1)+"%",
    "→ +"+towerAddedPercentTotal(next)+"%");
-  card.title=(next>=TOWER_MAX_LEVEL&&card.def.evo
-   ?"Lột Xác Lv10 "+card.def.evo.name
-   :lv<5&&next>=5?"Lột Xác Lv5 "+card.def.name:card.def.name)+" +"+g+" cấp";
-  card.lvText=lv?("Cấp "+lv+" → "+next+(next>=10?"\nLỘT XÁC Lv10"
-    :lv<5&&next>=5?"\nLỘT XÁC Lv5":""))
-   :("Đặt mới cấp "+next+(next>=10?"\nLỘT XÁC Lv10":next>=5?"\nLỘT XÁC Lv5":""));
+  card.title=tr("CARD_GAIN_TITLE",{g:g,name:
+   next>=TOWER_MAX_LEVEL&&card.def.evo
+   ?tr("CARD_METAMORPH_NAME",{lv:10,name:card.def.evo.name})
+   :lv<5&&next>=5?tr("CARD_METAMORPH_NAME",
+     {lv:5,name:card.def.name}):card.def.name});
+  card.lvText=(lv?tr("CARD_GAIN_LVTEXT",{a:lv,b:next})
+   :tr("CARD_PLACE_NEW_LV",{n:next}))
+   +(next>=10?"\n"+tr("CARD_METAMORPH_BADGE",{lv:10})
+    :next>=5&&(lv<5||!lv)
+     ?"\n"+tr("CARD_METAMORPH_BADGE",{lv:5}):"");
   if(next>=TOWER_MAX_LEVEL&&card.def.evo)
-   card.desc+=" Đạt cấp 10 lột xác thành "+card.def.evo.name+
-    ": "+card.def.evo.desc+".";
+   card.desc+=tr("CARD_EVO_REACH10",
+    {name:card.def.evo.name,desc:card.def.evo.desc});
   else if(lv<5&&next>=5&&card.def.hidden5)
-   card.desc+=" Đạt cấp 5 lột xác, mở kỹ năng ẩn: "+
-    card.def.hidden5.replace(/^Lv5 ẩn: /,"")+".";
+   card.desc+=tr("CARD_EVO_REACH5",{hidden:
+    card.def.hidden5.replace(/^Lv5 (ẩn|hidden): /,"")});;
  }else if(card.kind==="minion"){
   const next=Math.min(minionMaxLevel(),lv+g);
   /* mô tả gốc tính cho +1 cấp: sửa % cộng và tổng % đúng cấp đích */
@@ -552,15 +563,22 @@ function retitleGainCard(card){
     "% trên gốc")
    .replace("tổng cộng +"+minionAddedPercentTotal(lv+1)+"%",
     "tổng cộng +"+minionAddedPercentTotal(next)+"%");
-  card.title=(next>=minionMaxLevel()&&card.def.evo
-   ?"Tiến Hóa "+card.def.evo.name
-   :lv<10&&next>=10?"Lột Xác Lv10 "+card.def.name
-   :lv<5&&next>=5?"Lột Xác Lv5 "+card.def.name:card.def.name)+" +"+g+" cấp";
-  card.lvText=lv?("Cấp "+lv+" → "+next+(next>=minionMaxLevel()?"\nTIẾN HÓA"
-    :lv<10&&next>=10?"\nLỘT XÁC Lv10":lv<5&&next>=5?"\nLỘT XÁC Lv5":""))
-   :("Gọi mới cấp "+next+(next>=10?"\nLỘT XÁC Lv10":next>=5?"\nLỘT XÁC Lv5":""));
+  card.title=tr("CARD_GAIN_TITLE",{g:g,name:
+   next>=minionMaxLevel()&&card.def.evo
+   ?tr("CARD_EVO_NAME",{name:card.def.evo.name})
+   :lv<10&&next>=10?tr("CARD_METAMORPH_NAME",
+     {lv:10,name:card.def.name})
+   :lv<5&&next>=5?tr("CARD_METAMORPH_NAME",
+     {lv:5,name:card.def.name}):card.def.name});
+  card.lvText=(lv?tr("CARD_GAIN_LVTEXT",{a:lv,b:next})
+   :tr("CARD_CALL_NEW_LV",{n:next}))
+   +(lv&&next>=minionMaxLevel()?"\n"+tr("CARD_EVO_BADGE")
+    :next>=10&&(lv<10||!lv)
+     ?"\n"+tr("CARD_METAMORPH_BADGE",{lv:10})
+    :next>=5&&(lv<5||!lv)
+     ?"\n"+tr("CARD_METAMORPH_BADGE",{lv:5}):"");
  }else if(card.kind==="power"){
-  card.title=card.def.name+" +"+g+" cấp";
+  card.title=tr("CARD_GAIN_TITLE",{name:card.def.name,g:g});
   if(card.def.key==="castleBow"){
    const cur=G.castleBowLevel||1;
    card.lvText="";
@@ -570,12 +588,10 @@ function retitleGainCard(card){
    if(placed.length){
     const low=Math.min(...placed.map(p=>p.level));
     card.title=card.def.name+" Lv"+low+" → Lv"+Math.min(5,low+g);
-    card.desc=card.desc.replace(
-     ". Nâng cấp trực tiếp đoạn đã đặt, không cần chọn hướng.","")+
-     ". Nâng cấp trực tiếp đoạn đã đặt thêm "+g+
-     " cấp, không cần chọn hướng.";
+    card.desc=card.desc.replace(tr("CARD_TRAP_UP_DESC"),"")+
+     tr("CARD_TRAP_UP_MORE_DESC",{g:g});
    }else{
-    card.desc+=" Thẻ bậc cao: đoạn đặt mới bắt đầu cấp "+g+".";
+    card.desc+=tr("CARD_TRAP_HIGH_TIER_DESC",{g:g});
    }
   }else card.lvText="";
  }
@@ -823,8 +839,8 @@ function buildTower(def,slotIdx,gain){
    fxPool("levelup",existing.x,existing.y-30,{scale:st===2?2.1:1.6,layer:3});
    fxPool("build",existing.x,existing.y-20,{scale:st===2?1.7:1.3,layer:3});
    addText(existing.x,existing.y-96,
-    st===2?"LỘT XÁC Lv10 · "+(def.evo?def.evo.name:def.name)
-     :"LỘT XÁC Lv5 · "+def.name,
+    tr("FLOAT_METAMORPH",{lv:st===2?10:5,
+     name:st===2?(def.evo?def.evo.name:def.name):def.name}),
     st===2?"#ffd94d":unitElementColor(def),st===2?20:17);
    logEvent("tower_transform",{detail:def.name+" lột xác Lv"+
     (st===2?10:5)});
@@ -855,9 +871,9 @@ function buildTower(def,slotIdx,gain){
   armor:subTowerMaxArmor(def,startLv)};
  G.towers[def.id]=t;
  if(startLv>=5){t.hiddenT=0.8;
-  addText(pos.x,pos.y-96,startLv>=10
-   ?"LỘT XÁC Lv10 · "+(def.evo?def.evo.name:def.name)
-   :"LỘT XÁC Lv5 · "+def.name,
+  addText(pos.x,pos.y-96,
+   tr("FLOAT_METAMORPH",{lv:startLv>=10?10:5,
+    name:startLv>=10?(def.evo?def.evo.name:def.name):def.name}),
    startLv>=10?"#ffd94d":unitElementColor(def),startLv>=10?20:17)}
  if(G.brokenTowers)G.brokenTowers=G.brokenTowers.filter(b=>b.def.id!==def.id);
  fx("arcane/magic-circle",pos.x,pos.y,{scale:1.2,layer:0});

@@ -48,6 +48,9 @@ function drawCorpse(c,now){
   :(c.scale||3.2)*0.19;
  shadow(c.x,c.y+2,(c.giant?64:24)*(c.boss?2:1),0.22*(1-p));
  drawChar(c.id,c.x,c.y,{scale:s,anim:"idle",flip:c.flip,fall:p,
+  /* xác Tướng giữ đúng bậc hình theo cấp lúc chết (0.1.92):
+     Lv5 bậc 2, Lv10+ bậc 3 hào quang, không tụt về Lv1 */
+  level:c.level,
   alpha:c.minion?undefined:1-p*0.55,t:now/1000,
   /* viền chỉ cho tinh anh thật/khổng lồ (0.1.75) */
   variant:c.giant?"giant":c.elite?"elite":undefined});
@@ -279,7 +282,8 @@ function drawMapChest(chest,tsec){
     Huyền thoại/Thần thoại, màu chữ + hào quang theo bậc, bậc
     Thần thoại chữ đổi màu cầu vồng liên tục */
  {
-  const label="Rương "+(chest.tierName||"Thường");
+  const label=tr("CHEST_TIER_NAME",
+   {tier:chest.tierName||trSource("Thường")});
   const labelCols=["#e8e2d4","#b6ffc4","#e9c6ff","#ffe27a",null];
   const borderCols=["rgba(255,255,255,.65)","#35c759","#c084fc","#ffc93c","#ff4fd8"];
   const bgCols=["rgba(20,26,24,.72)","rgba(8,54,28,.78)","rgba(59,20,112,.82)",
@@ -321,6 +325,38 @@ function shuffledIds(list,n){
 }
 const MENU_TOWERS=shuffledIds(TOWERS,4);
 const MENU_MINIONS=shuffledIds(MINIONS,6);
+/* CẢNH MENU TIẾN HOÁ THEO VÀNG TÍCH LŨY (0.1.91, Ngài chốt):
+   tổng vàng đã nhận toàn bộ các lần chơi kể cả đã tiêu
+   (save.lifetimeGoldEarned, core-save.js) quyết định bậc
+   tháp + Tướng đứng chờ quanh Lâu Đài:
+   - chưa đủ 9.999: tháp 3 bậc 1 + 1 bậc 2;
+     Tướng 5 bậc 1 + 1 bậc 2.
+   - đủ 9.999: tháp 2 bậc 1 + 1 bậc 2 + 1 bậc 3;
+     Tướng 3 bậc 1 + 2 bậc 2 + 1 bậc 3.
+   - đủ 100.000: 4 tháp bậc 3 + 6 Tướng bậc 3.
+   Bậc quy về cấp thật (bậc 1 = cấp 1, bậc 2 = cấp 5, bậc 3 =
+   cấp 10) để dùng đúng ảnh/kích thước/hào quang trong trận.
+   Danh tính tháp/Tướng vẫn ngẫu nhiên mỗi lần tải trang như
+   cũ; chỉ bậc thay đổi, và đọc lại tổng mỗi khung hình nên
+   vừa nhận thưởng xong quay về menu là cảnh đổi ngay. */
+const MENU_GOLD_TIER2=9999,MENU_GOLD_TIER3=100000;
+function menuGoldStage(){
+ const total=typeof lifetimeGoldTotal==="function"
+  ?lifetimeGoldTotal():0;
+ return total>=MENU_GOLD_TIER3?2:total>=MENU_GOLD_TIER2?1:0;
+}
+const MENU_TOWER_LEVELS=[[1,5,1,1],[1,5,10,1],[10,10,10,10]];
+const MENU_MINION_LEVELS=[[1,1,1,1,1,5],[1,1,1,5,5,10],
+ [10,10,10,10,10,10]];
+function menuTowerLevels(){return MENU_TOWER_LEVELS[menuGoldStage()]}
+function menuMinionLevels(){return MENU_MINION_LEVELS[menuGoldStage()]}
+/* trạng thái animation tấn công của 4 tháp menu: giữ nguyên
+   object qua các khung hình để nhịp đánh chạy êm, tháp bắn
+   slime là tháp thật sự chuyển động theo loại (drawTower) */
+const MENU_TOWER_STATE=MENU_TOWERS.map(id=>({
+ def:TOWERS.find(t=>t.id===id)||TOWERS[0],x:0,y:0,level:1,
+ flash:0,menuScene:true,atkT:0,atkDur:0.42,atkDx:0,atkDy:-1,
+ beamTarget:null,beamTargets:null,beamX:0,beamY:0}));
 const menuSlime={state:"wait",timer:rand(4,9),x:0,y:0,tx:0,ty:0,
  hp:0,maxHp:6,hitT:0,shotT:0,deadT:0,flip:false,shots:[]};
 function menuTowerPos(cx,cy,i){
@@ -330,6 +366,17 @@ function menuTowerPos(cx,cy,i){
 function updateMenuSlime(dt,cx,cy){
  const m=menuSlime;dt=Math.min(dt,0.05);
  m.hitT=Math.max(0,m.hitT-dt);
+ for(const tw of MENU_TOWER_STATE){
+  tw.atkT=Math.max(0,(tw.atkT||0)-dt);
+  if(m.state!=="crawl"||m.hp<=0){
+   tw.beamTarget=null;tw.beamTargets=null;
+  }else if(tw.beamTarget){
+   tw.beamTarget.x=m.x;tw.beamTarget.y=m.y;
+   tw.beamX=m.x;tw.beamY=m.y-16;
+   const ddx=m.x-tw.x,ddy=(m.y-16)-(tw.y-64),dd=Math.hypot(ddx,ddy)||1;
+   tw.atkDx=ddx/dd;tw.atkDy=ddy/dd;
+  }
+ }
  if(m.state==="wait"){
   m.timer-=dt;
   if(m.timer<=0){
@@ -354,13 +401,26 @@ function updateMenuSlime(dt,cx,cy){
  m.shotT-=dt;
  if(m.shotT<=0&&m.hp>0){
   m.shotT=graphicsKey()==="potato"?0.85:0.55;
-  const pos=MENU_TOWERS.map((id,i)=>menuTowerPos(cx,cy,i))
+  const pos=MENU_TOWERS.map((id,i)=>Object.assign(
+    menuTowerPos(cx,cy,i),{i:i}))
    .sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y));
   const n=graphicsKey()==="potato"?1:2;
   for(let i=0;i<n;i++){
    const p=pos[i];
    m.shots.push({x:p.x,y:p.y-64,t:0,dur:clamp(Math.hypot(m.x-p.x,m.y-p.y)/520,0.28,0.7),
     sx:p.x,sy:p.y-64});
+   /* tháp menu đánh thật: đúng animation riêng từng loại,
+      hướng về slime; Ánh Sáng chiếu tia liên tục thay đạn */
+   const tw=MENU_TOWER_STATE[p.i];
+   const ddx=m.x-p.x,ddy=(m.y-16)-(p.y-64),dd=Math.hypot(ddx,ddy)||1;
+   tw.atkDx=ddx/dd;tw.atkDy=ddy/dd;
+   tw.atkDur=tw.def.id==="quake"||tw.def.id==="cannon"?0.5:0.42;
+   tw.atkT=tw.atkDur;
+   if(tw.def.behavior==="beam"){
+    tw.beamTarget={x:m.x,y:m.y,dead:false};
+    tw.beamTargets=[tw.beamTarget];
+    tw.beamX=m.x;tw.beamY=m.y-16;
+   }
   }
  }
  for(const sh of m.shots){
@@ -567,7 +627,7 @@ function drawEvoGallery(tsec){
    const mn={def:def,level:soloLv,x:cx,y:baseY};
    drawMinionStageFx(mn,cx,baseY+bob,sc,tsec,null);
    shadow(cx,baseY+2,20*(sc/0.44),0.28);
-   drawChar(def.id,cx,baseY+bob,{scale:sc,anim:"idle",t:tsec,phase:i});
+   drawChar(def.id,cx,baseY+bob,{scale:sc,anim:"idle",t:tsec,phase:i,level:soloLv});
    ctx.fillStyle="#ffffff";
    ctx.font="800 34px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
    ctx.fillText(def.name,cx,baseY+58);
@@ -617,7 +677,7 @@ function drawEvoGallery(tsec){
     const bob=def.behavior==="dragon"?Math.sin(tsec*3.2)*5-16:0;
     drawMinionStageFx(mn,cx,baseY+bob,s,tsec,null);
     shadow(cx,baseY+2,20*(s/0.44),0.28);
-    drawChar(def.id,cx,baseY+bob,{scale:s,anim:"idle",t:tsec,phase:r});
+    drawChar(def.id,cx,baseY+bob,{scale:s,anim:"idle",t:tsec,phase:r,level:lv});
    }
   });
  });
@@ -745,15 +805,17 @@ function render(dt){
   const ents=[];
   decorMenu.forEach(d=>ents.push({y:d.y,kind:"decor",o:d}));
   ents.push({y:cy+castleDrawSize().baseOff,kind:"main"});
+  const towerLevels=menuTowerLevels(),minionLevels=menuMinionLevels();
   MENU_TOWERS.forEach((id,i)=>{
-   const p=menuTowerPos(cx,cy,i);
-   ents.push({y:p.y+34,kind:"tower",
-    o:{def:{id:id,behavior:""},x:p.x,y:p.y,level:1,flash:0}});
+   const p=menuTowerPos(cx,cy,i),tw=MENU_TOWER_STATE[i];
+   tw.x=p.x;tw.y=p.y;tw.level=towerLevels[i];
+   ents.push({y:p.y+34,kind:"tower",o:tw});
   });
   MENU_MINIONS.forEach((id,i)=>{
    const a=0.5+i*(Math.PI*2/6),r=clamp(Math.min(W,H)*0.235,84,190)+62;
    ents.push({y:cy+Math.sin(a)*r*0.85,kind:"demo",
-    o:{id:id,x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r*0.85,ph:i*1.7,flip:Math.cos(a)<0}});
+    o:{id:id,x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r*0.85,ph:i*1.7,
+     flip:Math.cos(a)<0,level:minionLevels[i]}});
   });
   ents.sort((a,b)=>a.y-b.y);
   for(const e of ents){
@@ -764,9 +826,18 @@ function render(dt){
     const dDef=MINIONS.find(m=>m.id===d.id);
     const aura=typeof rarityAuraColor==="function"?
      rarityAuraColor(dDef,tsec):"#f1f5f9";
-    shadow(d.x,d.y+2,d.id==="dragon"?20:17,0.26);
-    drawAuraRing(d.x,d.y+4,38,aura,tsec,false);
-    drawChar(d.id,d.x,d.y+bob,{scale:minionScale(d.id,3),outline:aura,
+    /* Tướng menu đúng bậc theo vàng tích lũy: kích thước +
+       hào quang lột xác cấp 5/10 như trong trận */
+    /* menu thu nhẹ bậc 2/3 (x0,92/x0,74) để 6 Tướng không
+       đè kín 4 tháp quanh Lâu Đài; trong trận giữ nguyên
+       kích thước lột xác thật */
+    const dScale=minionScale(d.id,d.level)*
+     (d.level>=10?0.74:d.level>=5?0.92:1);
+    drawMinionStageFx({def:dDef,level:d.level},d.x,d.y+bob,
+     dScale,tsec,null);
+    shadow(d.x,d.y+2,(d.id==="dragon"?20:17)*(dScale/0.46),0.26);
+    drawAuraRing(d.x,d.y+4,38*(dScale/0.46),aura,tsec,d.level>=5);
+    drawChar(d.id,d.x,d.y+bob,{scale:dScale,outline:aura,level:d.level,
      anim:"idle",flip:d.flip,t:tsec,phase:d.ph,dir:d.flip?1:3,angle:d.flip?Math.PI:0});}
   }
   updateMenuSlime(dt,cx,cy);drawMenuSlime(tsec);
@@ -1264,7 +1335,8 @@ function render(dt){
     ctx.font="800 14px 'Libertinus Sans',sans-serif";
     ctx.textAlign="center";ctx.lineWidth=4;
     ctx.strokeStyle="rgba(0,0,0,.7)";
-    const lockTxt="KHÓA "+Math.ceil(t.lockT)+"s";
+    const lockTxt=tr("FLOAT_TOWER_LOCKED",
+     {n:Math.ceil(t.lockT)});
     ctx.strokeText(lockTxt,t.x,t.y-100);
     ctx.fillStyle="#e9c6ff";ctx.fillText(lockTxt,t.x,t.y-100);
     ctx.restore();
@@ -1273,6 +1345,11 @@ function render(dt){
    const m=e.o,rate=m.def.rate;
    const attacking=G.state==="playing"&&m.timer>rate-0.42;
    const a=entityAnim(m,dt,attacking,attacking?1-(m.timer-(rate-0.42))/0.42:0);
+   /* trúng đòn (0.1.92): nghiêng người theo flash 0,09 giây,
+      không chớp trắng (cấm nhấp nháy); đang đánh thì giữ
+      animation đánh, chạy thì giữ animation chạy */
+   if(m.flash>0&&a.anim==="idle"){
+    a.anim="hurt";a.prog=1-Math.min(1,m.flash/0.09);}
    const fly=m.def.behavior==="dragon";
    const bob=fly?Math.sin(tsec*3.2)*5-16:0;
    const s=minionScale(m.def.id,m.level);
@@ -1286,7 +1363,7 @@ function render(dt){
    drawAuraRing(m.x,m.y+4,Math.min(100,40*(s/0.46)),aura,tsec,
     m.def.tier==="epic"||m.def.tier==="legend"||m.def.tier==="mythic");
    drawChar(m.def.id,m.x,m.y+bob,Object.assign(a,
-    {scale:s,flash:m.flash,t:tsec,outline:aura}));
+    {scale:s,flash:m.flash,t:tsec,outline:aura,level:m.level}));
    const barY=m.y-(m.def.behavior==="dragon"?150:190)*s-14;
    if(m.maxArmor&&m.armor<m.maxArmor)
     hpBar(m.x,barY,evolved?76:44,m.armor/m.maxArmor,"#7fb8d8");
@@ -1416,7 +1493,7 @@ function render(dt){
   const dx=m.deathX!=null?m.deathX:m.x,dy=m.deathY!=null?m.deathY:m.y;
   const s=minionScale(m.def.id,m.level);
   shadow(dx,dy+2,17,0.18);
-  drawChar(m.def.id,dx,dy,{scale:s,anim:"idle",alpha:0.32,t:tsec,dir:3});
+  drawChar(m.def.id,dx,dy,{scale:s,anim:"idle",alpha:0.32,t:tsec,dir:3,level:m.level});
   const frac=1-clamp(m.respawnT/(m.respawnTotal||20),0,1);
   ctx.fillStyle="rgba(10,18,14,.72)";
   ctx.beginPath();ctx.arc(dx,dy-66,17,0,7);ctx.fill();

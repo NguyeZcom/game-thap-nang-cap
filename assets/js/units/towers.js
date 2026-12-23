@@ -192,7 +192,7 @@ function updateTowerHidden(t,dt){
    towers[0].hp=towers[0].maxHp;
    fx("holy/healing-rain",towers[0].x,towers[0].y-30,{scale:2,layer:3});
    fx("holy/healing-circle",towers[0].x,towers[0].y,{scale:1.8,layer:1});
-   addText(towers[0].x,towers[0].y-70,"Hồi đầy máu","#7dffb0",15);
+   addText(towers[0].x,towers[0].y-70,trSource("Hồi đầy máu"),"#7dffb0",15);
   }
   /* Lv10: 30s hồi phục 1 tháp vỡ gần đây */
   if(lv>=10){
@@ -203,7 +203,8 @@ function updateTowerHidden(t,dt){
     if(broken&&typeof restoreTower==="function"){
      const restored=restoreTower(broken);
      if(restored)addText(restored.x,restored.y-80,
-      "Hồi phục "+restored.def.name,"#7dffb0",16);
+      tr("FLOAT_RESTORED",{name:restored.def.name}),
+      "#7dffb0",16);
     }
    }
   }
@@ -540,7 +541,11 @@ function updateTowers(dt){
    Thẻ Cung Lâu Đài trong trận chỉ cộng cấp tạm thời trong
    trận đó (sát thương +35 điểm %, tốc độ +8 điểm %, tầm +12
    mỗi cấp thẻ), không thay thế ba nâng cấp vĩnh viễn trên.
-   Gốc: sát thương 12, mỗi 1,1 giây một lượt, tầm 300, 1 mũi. */
+   Gốc (0.1.87, Ngài chốt): sát thương 60 — 1 hit chết quái
+   nhỏ 30 giây đầu khi chưa nâng cây (quái nhỏ máu tối đa
+   khoảng 75 sau giảm 20%, vật lý vào máu x1,25 nên 60 gây
+   75) — tốc bắn cấp 0 đúng 1,5 đòn/giây, tầm 300, 1 mũi.
+   Tốc đánh mọi nơi tính đòn/giây. */
 function castleBowStats(level){
  level=Math.max(1,level||(G?G.castleBowLevel:1)||1);
  const fx=typeof treeFx==="function"?treeFx()
@@ -549,10 +554,11 @@ function castleBowStats(level){
     (+1/+2/+3/+5 cộng dồn, trần 11 mũi/lượt), nút 103 tốc
     độ bắn cung; thẻ Cung Lâu Đài trong trận cộng cấp
     tạm thời như cũ */
- const dmg=percentOfInt(percentOfInt(12,100+35*(level-1)),
+ const dmg=percentOfInt(percentOfInt(60,100+35*(level-1)),
   100+fx.bowDmgPct);
- const rate=1.1*100/(100+8*(level-1)+fx.bowRatePct);
- return{dmg,rate,range:300+12*(level-1),
+ const hitsPerSec=1.5*(100+8*(level-1)+fx.bowRatePct)/100;
+ const rate=1/hitsPerSec;
+ return{dmg,rate,hitsPerSec,range:300+12*(level-1),
   arrows:1+fx.bowArrowsExtra,level,
   dmgPct:fx.bowDmgPct,ratePct:fx.bowRatePct};
 }

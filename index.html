@@ -1586,6 +1586,174 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
    line-height 1 giữ nguyên chiều cao banner. */
 #menupanel .versionline{align-self:center;justify-self:center}
 #menupanel .version-badge{line-height:1;padding:8px 28px 15px}
+
+/* === 0.1.84 (Ngài chốt): CÂY KỸ NĂNG FULL MÀN HÌNH + BANNER
+   VẼ LẠI + ĐA NGÔN NGỮ ===
+   Nguyên phần cây kỹ năng phủ kín màn hình: bỏ khung gỗ/
+   khoảng đệm/header/footer chiếm chỗ, nền cây hiện tại
+   (gradient sao đêm) hiển thị full khung viền đúng như cũ,
+   Banner "Chơi Thua Vào Đây" (0.1.85) dùng ribbon-blue.png
+   Tiny Swords có sẵn, không tự chế, chữ là text thật trên
+   mặt ribbon (khóa dịch UPGRADES_TITLE),
+   không ghi chữ vào hình để dịch đa ngôn ngữ. Tiền tệ nổi
+   góc trái trên, nút Về Menu/Đốt Thời Gian nổi hai góc
+   dưới, nút phóng cây trên nút Đốt Thời Gian. Bố cục neo
+   góc/cạnh kiểu Control anchors của Godot. */
+#upgrades{padding:0;background:#06110f;align-items:stretch;
+ justify-content:stretch;width:100dvw;height:100dvh;overflow:hidden}
+#treeWrap{position:absolute;inset:0;overflow:hidden;background:#06110f}
+/* 0.1.85 (Ngài chốt): banner + nút cây CHỈ dùng tài nguyên
+   Tiny Swords có sẵn trong assets/ui, không tự chế: banner là
+   ribbon-blue.png, chữ thật gắn khóa dịch UPGRADES_TITLE nằm
+   trên mặt ribbon; nút cây trên canvas là btn-square/round
+   blue/red, nhãn cấp ribbon-small-blue, nút phóng
+   btn-round-blue, nút chân cây btn-blue/btn-red + icon-back/
+   icon-play. */
+#upgrades #upTitle.tree-banner{
+ background:url(assets/ui/ribbon-blue.png) center/100% 100% no-repeat;
+ image-rendering:pixelated;padding:0}
+.tree-banner{position:absolute;top:10px;left:50%;z-index:6;
+ transform:translateX(-50%);width:min(620px,94vw);
+ aspect-ratio:415/103;margin:0;pointer-events:none;
+ display:flex;align-items:center;justify-content:center;
+ filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.tree-banner .banner-text{padding:0 13% 3%;text-align:center;
+ line-height:1.08;font-family:var(--font-title);font-weight:400;
+ font-synthesis:none;font-synthesis-weight:none;
+ font-size:clamp(24px,4.6vw,44px);letter-spacing:0;color:#fff;
+ text-shadow:0 3px 0 rgba(0,40,60,.6)}
+#upgrades .treezoom button{
+ background:url(assets/ui/btn-round-blue.png) center/100% 100% no-repeat;
+ border:none;border-radius:0;image-rendering:pixelated;color:#fff;
+ text-shadow:0 2px 2px rgba(0,40,60,.6);
+ filter:drop-shadow(0 5px 8px rgba(0,0,0,.45))}
+#upgrades .treezoom button:active{
+ background-image:url(assets/ui/btn-round-red.png)}
+#upgrades .mbtn .ic img{width:36px;height:36px;image-rendering:pixelated;
+ filter:drop-shadow(0 3px 3px rgba(24,14,0,.40))}
+.tdbuy{background:none;border:12px solid transparent;border-radius:0;
+ border-image:url(assets/ui/btn-red.png) 47 45 47 45 fill/12px stretch;
+ color:#fff;text-shadow:0 1px 2px rgba(90,0,0,.55);
+ image-rendering:pixelated}
+.tdbuy:disabled{filter:grayscale(.75) brightness(.75)}
+.up-currencies{position:absolute;top:14px;left:14px;z-index:6;
+ display:flex;flex-direction:column;gap:8px;flex-wrap:nowrap}
+.up-currencies .cur{display:flex;align-items:center;gap:9px;
+ min-width:0;padding:3px 16px 3px 10px;text-align:left;
+ box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.up-currencies .cur small{display:inline;font-size:13px}
+.up-currencies .cur b{font-size:20px;line-height:1.15}
+#upgrades .upfoot{position:absolute;left:14px;right:14px;z-index:6;
+ bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ display:flex;justify-content:space-between;gap:12px;
+ pointer-events:none}
+#upgrades .upfoot .mbtn{pointer-events:auto;width:auto;flex:none;
+ justify-content:center;text-align:center;padding:8px 22px;
+ font-size:21px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+#upgrades .treezoom{right:16px;z-index:6;
+ bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#upgrades #treeDetail{left:14px;z-index:6;
+ bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (max-width:760px){
+ .tree-banner{width:98vw;top:4px}
+ .tree-banner .banner-text{font-size:clamp(22px,6.6vw,32px)}
+ .up-currencies{top:calc(98vw*103/415 + 12px);left:8px;
+  flex-direction:row;flex-wrap:wrap;gap:6px;max-width:calc(100vw - 16px)}
+ .up-currencies .cur{gap:6px;padding:2px 10px 2px 7px}
+ .up-currencies .cur small{display:none}
+ .up-currencies .cur b{font-size:16px}
+ .up-currencies .cur .pic{width:20px;height:20px}
+ .up-currencies .cur .pic svg{width:20px;height:20px}
+ #upgrades .upfoot{left:8px;right:8px;gap:8px}
+ #upgrades .upfoot .mbtn{flex:1 1 0;padding:7px 8px;font-size:18px}
+ #upgrades .treezoom{right:8px;
+  bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #upgrades #treeDetail{left:8px;width:calc(100% - 92px);
+  bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media (max-height:500px) and (orientation:landscape){
+ .tree-banner{width:min(480px,72vw)}
+ .tree-banner .banner-text{font-size:28px}
+ .up-currencies{top:8px;left:8px;gap:6px}
+ .up-currencies .cur small{display:none}
+ .up-currencies .cur b{font-size:16px}
+ #upgrades .upfoot .mbtn{padding:5px 16px;font-size:18px}
+ #upgrades .treezoom{bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #upgrades #treeDetail{bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+
+/* === 0.1.86: nền cây giấy kem ấm sáng, tooltip cùng tông ===
+   Lớp phủ đen trên ảnh giấy giảm từ 45% xuống 22% trong
+   skilltree.js (TREE_BG_DARKEN) để mặt giấy kem ấm và sợi/vân
+   giấy hiện rõ, không còn tông ô-liu xám đục. Tooltip cây bỏ
+   giấy tối/cuộn ô-liu, dùng giấy kem sáng paper.png cùng tông
+   nền; chữ nâu đậm, số cấp sau xanh đậm, Máu/Giáp bản đậm như
+   thẻ nền sáng. Hoa văn góc, nút, icon, banner giữ nguyên. */
+#upgrades,#treeWrap{background:#e9dcc0}
+#treeTip,#treeDetail{background-color:#f7ecd2;color:#4c3a26;
+ border-image:url(assets/ui/paper.png) 44 52 45 52 fill/14px stretch;
+ box-shadow:0 14px 36px rgba(74,50,0,.35)}
+#treeTip.important{
+ border-image:url(assets/ui/paper.png) 44 52 45 52 fill/14px stretch;
+ box-shadow:0 14px 36px rgba(74,50,0,.38),0 0 22px rgba(255,201,60,.45)}
+#treeTip .tdname,#treeDetail .tdname{color:#4a3200;
+ border-bottom-color:rgba(107,68,35,.35)}
+#treeTip .tdline,#treeTip .tdtable,#treeTip .tdsuffix,
+#treeDetail .tdline,#treeDetail .tdtable,#treeDetail .tdsuffix{color:#4c3a26}
+#treeTip .tdaction,#treeDetail .tdaction{color:#6f4d24}
+#treeTip .tdcostwrap,#treeDetail .tdcostwrap{
+ border-top-color:rgba(107,68,35,.28)}
+#treeTip .tdcost,#treeDetail .tdcost{color:#8a5a00}
+#treeTip .num-cur,#treeDetail .num-cur{color:#4a3200}
+#treeTip .num-next,#treeDetail .num-next{color:#137333}
+#treeTip .num-arrow,#treeDetail .num-arrow{color:#7a5c2e}
+#treeTip .kw-hp,#treeDetail .kw-hp{color:#d92d20}
+#treeTip .kw-armor,#treeDetail .kw-armor{color:#175cd3}
+ #treeTip .tdlock,#treeDetail .tdlock{color:#b42318}
+
+ /* === 0.1.88 (Ngài chốt phạm vi): CẤM NỀN SÁNG VIẾT CHỮ
+    CHỈ Ở CÂY KỸ NĂNG ===
+    Thu hẹp khối 0.1.87: chỉ tooltip/chi tiết cây kỹ năng
+    (#treeTip, #treeDetail) và nhãn nút/nhánh vẽ trên canvas
+    cây (skilltree.js) giữ nền TỐI, chữ sáng tương phản rõ.
+    Ngoài cây kỹ năng khôi phục nguyên trạng trước 0.1.87:
+    thẻ card sáng như Ngài đã chốt (không sửa card), bảng
+    chỉ số, hộp thoại, credits, nhãn/nút trạng thái, pill/
+    tiền tệ, placeBar/DPS, tooltip tạm dừng/HUD trở lại
+    kiểu giấy/Tiny Swords cũ phía trên. Nền cây phía sau
+    nút giữ nguyên giấy kem sáng như 0.1.86. */
+ #treeTip,#treeDetail{
+  background-color:#17211c;color:#f4f7ee;
+  border-image:url(assets/ui/paper-dark.png) 44 55 43 55 fill/14px stretch;
+  box-shadow:0 14px 36px rgba(0,0,0,.55)}
+ #treeTip.important{
+  border-image:url(assets/ui/paper-dark.png) 44 55 43 55 fill/14px stretch;
+  box-shadow:0 14px 36px rgba(0,0,0,.55),0 0 22px rgba(255,201,60,.5)}
+ #treeTip .tdname,#treeTip.important .tdname,
+ #treeDetail .tdname{
+  color:#ffd94d;border-bottom-color:rgba(255,255,255,.22)}
+ #treeTip .tdline,#treeTip .tdtable,#treeTip .tdsuffix,
+ #treeTip.important .tdline,#treeTip.important .tdtable,
+ #treeDetail .tdline,#treeDetail .tdtable,#treeDetail .tdsuffix{
+  color:#e6efe8}
+ #treeTip .tdaction,#treeTip.important .tdaction,
+ #treeDetail .tdaction{color:#b9cdbf}
+ #treeTip.important .num-cur{color:#ffffff}
+ #treeTip.important .num-arrow{color:#cfe8dc}
+ #treeTip .tdcostwrap,#treeDetail .tdcostwrap{
+  border-top-color:rgba(255,255,255,.22)}
+ #treeTip .tdcost,#treeDetail .tdcost{color:#ffd94d}
+ #treeTip .num-cur,#treeDetail .num-cur{color:#ffffff}
+ #treeTip .num-next,#treeDetail .num-next{color:#57e389}
+ #treeTip .num-arrow,#treeDetail .num-arrow{color:#cfe8dc}
+ #treeTip .kw-hp,#treeDetail .kw-hp{color:#ff8f87}
+ #treeTip .kw-armor,#treeDetail .kw-armor{color:#8fc9ff}
+ #treeTip .tdlock,#treeDetail .tdlock{color:#ff9f9f}
+ /* nền tối thật cho tooltip cây, không mặt giấy xám phủ chữ */
+ #treeTip,#treeDetail{
+  background:linear-gradient(180deg,#24352c,#131d17);
+  border:2px solid #c9a24d;border-image:none;border-radius:14px}
+ #treeTip.important{border-color:#ffd94d;border-image:none}
 </style>
 </head>
 <body>
@@ -1594,36 +1762,36 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
 <!-- HUD -->
 <div id="hud" class="hidden">
   <div id="topbar">
-    <div class="pill" id="hpwrap" aria-label="Máu lâu đài"><svg class="hudic" viewBox="0 0 24 24" fill="rgba(239,93,122,.30)" stroke="#ff8fab" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C6 16.5 3.5 13.2 3.5 9.6 3.5 6.8 5.6 4.8 8.1 4.8c1.6 0 3.1.9 3.9 2.2.8-1.3 2.3-2.2 3.9-2.2 2.5 0 4.6 2 4.6 4.8 0 3.6-2.5 6.9-8.5 10.9z"/></svg><div class="bar"><i id="hpfill"></i></div><span id="hptext">100</span></div>
-    <div class="pill" aria-label="Cấp độ và EXP"><svg class="hudic" viewBox="0 0 24 24" fill="rgba(255,217,77,.30)" stroke="#ffd94d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/></svg><span id="lvtext">1</span><div class="bar" id="xpbar" style="width:90px"><i id="xpfill"></i></div></div>
-    <div class="pill" aria-label="Màn và wave"><svg class="hudic" viewBox="0 0 24 24" fill="none" stroke="#ff9a8a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 12 0v8c-5 2-8-2-12 0" fill="rgba(255,122,89,.30)"/></svg><span id="wavetext">1 · 1</span></div>
+    <div class="pill" id="hpwrap" data-i18n-aria-label="HUD_CASTLE_HP" aria-label="Máu lâu đài"><svg class="hudic" viewBox="0 0 24 24" fill="rgba(239,93,122,.30)" stroke="#ff8fab" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C6 16.5 3.5 13.2 3.5 9.6 3.5 6.8 5.6 4.8 8.1 4.8c1.6 0 3.1.9 3.9 2.2.8-1.3 2.3-2.2 3.9-2.2 2.5 0 4.6 2 4.6 4.8 0 3.6-2.5 6.9-8.5 10.9z"/></svg><div class="bar"><i id="hpfill"></i></div><span id="hptext">100</span></div>
+    <div class="pill" data-i18n-aria-label="HUD_LEVEL_XP" aria-label="Cấp độ và EXP"><svg class="hudic" viewBox="0 0 24 24" fill="rgba(255,217,77,.30)" stroke="#ffd94d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/></svg><span id="lvtext">1</span><div class="bar" id="xpbar" style="width:90px"><i id="xpfill"></i></div></div>
+    <div class="pill" data-i18n-aria-label="HUD_STAGE_WAVE" aria-label="Màn và wave"><svg class="hudic" viewBox="0 0 24 24" fill="none" stroke="#ff9a8a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 12 0v8c-5 2-8-2-12 0" fill="rgba(255,122,89,.30)"/></svg><span id="wavetext">1 · 1</span></div>
     <div class="pill" id="runStats">
-      <button type="button" class="statseg" aria-label="Thời gian trong trận">
+      <button type="button" class="statseg" data-i18n-aria-label="HUD_TIME" aria-label="Thời gian trong trận">
         <svg viewBox="0 0 24 24" fill="none" stroke="#9fd8ff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
         <span id="timetext">0:00</span>
-        <span class="tip" id="tipTime">Thời gian trong trận</span>
+        <span class="tip" id="tipTime" data-i18n="HUD_TIME">Thời gian trong trận</span>
       </button>
-      <button type="button" class="statseg" aria-label="Vàng nhặt trong trận">
+      <button type="button" class="statseg" data-i18n-aria-label="HUD_GOLD" aria-label="Vàng nhặt trong trận">
         <svg viewBox="0 0 24 24" fill="none" stroke="#ffc93c" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="rgba(255,201,60,.25)"/><circle cx="12" cy="12" r="4.5"/></svg>
         <span id="goldtext">0</span>
-        <span class="tip" id="tipGold">Vàng nhặt trong trận</span>
+        <span class="tip" id="tipGold" data-i18n="HUD_GOLD">Vàng nhặt trong trận</span>
       </button>
-      <button type="button" class="statseg" aria-label="Quái đã hạ">
+      <button type="button" class="statseg" data-i18n-aria-label="HUD_KILLS" aria-label="Quái đã hạ">
         <svg viewBox="0 0 24 24" fill="none" stroke="#ff9a8a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.8 1.5 4.6 3.5 5.7V20h8v-3.8c2-1.1 3.5-2.9 3.5-5.7A7.5 7.5 0 0 0 12 3z"/><circle cx="9" cy="11.5" r="1.15" fill="#ff9a8a" stroke="none"/><circle cx="15" cy="11.5" r="1.15" fill="#ff9a8a" stroke="none"/><path d="M10.5 20v-2.5M13.5 20v-2.5"/></svg>
         <span id="killtext">0</span>
-        <span class="tip" id="tipKill">Quái đã hạ</span>
+        <span class="tip" id="tipKill" data-i18n="HUD_KILLS">Quái đã hạ</span>
       </button>
-      <button type="button" class="statseg" id="minionpill" aria-label="Số Tướng hiện có / tối đa">
+      <button type="button" class="statseg" id="minionpill" data-i18n-aria-label="HUD_MINIONS" aria-label="Số Tướng hiện có / tối đa">
         <svg viewBox="0 0 24 24" fill="rgba(87,227,137,.25)" stroke="#8be28b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.8"/><path d="M4.5 20.5c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/></svg>
         <span id="miniontext">0</span>
-        <span class="tip" id="tipMinion">Tướng hiện có / tối đa</span>
+        <span class="tip" id="tipMinion" data-i18n="HUD_MINIONS">Số Tướng hiện có / tối đa</span>
       </button>
-      <button type="button" class="statseg" id="towerpill" aria-label="Số tháp phụ hiện có / tối đa">
+      <button type="button" class="statseg" id="towerpill" data-i18n-aria-label="HUD_TOWERS" aria-label="Số tháp phụ hiện có / tối đa">
         <svg viewBox="0 0 24 24" fill="rgba(157,188,255,.25)" stroke="#9dbcff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V9M18 21V9M6 9h12M4.5 9V4.5h4V7h7V4.5h4V9M10 21v-4.5a2 2 0 0 1 4 0V21"/></svg>
         <span id="towertext">0</span>
-        <span class="tip" id="tipTower">Tháp phụ hiện có / tối đa</span>
+        <span class="tip" id="tipTower" data-i18n="HUD_TOWERS">Số tháp phụ hiện có / tối đa</span>
       </button>
-      <button type="button" class="statseg" aria-label="Chỉ số May Mắn">
+      <button type="button" class="statseg" data-i18n-aria-label="HUD_LUCK" aria-label="Chỉ số May Mắn">
         <svg viewBox="0 0 24 24" fill="none" stroke="#ffd94d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c0-4 0-7 0-10"/><path d="M12 11c-3.5.3-6-1.8-6.2-5.2C9.2 5.5 11.7 7.6 12 11z" fill="rgba(255,217,77,.25)"/><path d="M12 11c3.5.3 6-1.8 6.2-5.2C14.8 5.5 12.3 7.6 12 11z" fill="rgba(255,217,77,.25)"/><path d="M12 8.5c-2.6-2.4-2.6-5.6 0-7.5 2.6 1.9 2.6 5.1 0 7.5z" fill="rgba(255,217,77,.35)"/></svg>
         <span id="lucktext">0</span>
         <span class="tip" id="tipLuck">May Mắn 0</span>
@@ -1634,8 +1802,8 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
     <button class="iconbtn" id="btnPause" title="Tạm dừng (Space; trên điện thoại bấm nhanh 2 lần)" aria-label="Tạm dừng"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M32 9 L51.2 15.719999999999999 L51.2 35.4 C51.2 47.4 41.6 54.120000000000005 32 57 C22.4 54.120000000000005 12.799999999999997 47.4 12.799999999999997 35.4 L12.799999999999997 15.719999999999999Z" fill="#4a5568" /><path d="M32 14.280000000000001 L45.92 19.799999999999997 L45.92 34.92 C45.92 43.8 39.2 48.84 32 51.72 C24.8 48.84 18.080000000000002 43.8 18.080000000000002 34.92 L18.080000000000002 19.799999999999997Z" fill="#ffffff" opacity=".28" stroke="none"/><rect x="24" y="22" width="6" height="22" rx="2" fill="#ffffff" /><rect x="34" y="22" width="6" height="22" rx="2" fill="#ffffff" /></g></svg></button>
   </div>
   <div id="bosswrap" class="hidden"><div id="bossname">Pha 1</div><div class="bar armorbar"><i id="bossarmorfill"></i></div><div class="bar"><i id="bossfill"></i></div><div id="bosslayers"></div></div>
-  <button id="btnSpeed" class="hidden" aria-label="Tăng tốc game">x1</button>
-  <button id="rewardBtn" class="hidden tier1" aria-label="Mở rương phần thưởng lên cấp">
+  <button id="btnSpeed" class="hidden" data-i18n-aria-label="HUD_SPEED" aria-label="Tăng tốc game">x1</button>
+  <button id="rewardBtn" class="hidden tier1" data-i18n-aria-label="HUD_REWARD_CHEST" aria-label="Mở rương phần thưởng lên cấp">
     <span class="chest" aria-hidden="true"><svg class="chest-svg" viewBox="0 0 180 140" aria-hidden="true" focusable="false">
 <ellipse cx="90" cy="128" rx="60" ry="9" fill="rgba(0,0,0,.30)"/>
 <!-- trang trí phía sau theo bậc -->
@@ -1816,12 +1984,12 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
     <span class="rtext" id="rewardTierText">Rương Thường</span><span class="rcount" id="rewardCount">1</span>
   </button>
   <div id="dpsBox" class="hidden">
-    <div id="dpsHead"><b>DPS</b><span id="dpsTotal">0</span><button id="dpsToggle" aria-label="Thu gọn hoặc mở bảng DPS">–</button></div>
-    <div id="dpsRows"><div class="dpsempty">Chưa gây sát thương.</div></div>
+    <div id="dpsHead"><b>DPS</b><span id="dpsTotal">0</span><button id="dpsToggle" data-i18n-aria-label="HUD_DPS_TOGGLE" aria-label="Thu gọn hoặc mở bảng DPS">–</button></div>
+    <div id="dpsRows"><div class="dpsempty" data-i18n="HUD_NO_DAMAGE">Chưa gây sát thương.</div></div>
   </div>
   <div id="placeBar" class="hidden">
-    <span id="placeText">Chọn ô cho tháp</span>
-    <button id="btnPlaceCancel">Hủy</button>
+    <span id="placeText" data-i18n="PLACE_CHOOSE_SLOT">Chọn ô cho tháp</span>
+    <button id="btnPlaceCancel" data-i18n="COMMON_CANCEL">Hủy</button>
   </div>
   <div id="wavebanner"></div>
   <div id="skillbar"></div>
@@ -2012,11 +2180,11 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
 </div>
 
 <!-- GIỚI THIỆU BOSS: dừng game 3 giây, Boss chạy ra bên phải lộ 3/4 thân -->
-<div id="bossIntro" class="hidden" role="status" aria-live="polite" aria-label="Boss xuất hiện">
+<div id="bossIntro" class="hidden" role="status" aria-live="polite" data-i18n-aria-label="BOSS_INTRO_ARIA" aria-label="Boss xuất hiện">
   <div id="bossIntroText">
     <div id="bossIntroStage">BOSS MÀN 1</div>
     <div id="bossIntroName">GIÃ GẠO VƯƠNG</div>
-    <div id="bossIntroLine">Khóa tháp 10 giây · Dậm AOE · Biến hình 4 pha</div>
+    <div id="bossIntroLine" data-i18n="BOSS_INTRO_LINE">Khóa tháp 10 giây · Dậm diện rộng · Biến hình 4 pha</div>
   </div>
   <div id="bossIntroArt" aria-hidden="true"><img id="bossIntroImg" alt=""></div>
 </div>
@@ -2024,7 +2192,7 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
 <!-- MENU CHÍNH -->
 <div id="menu" class="overlay">
   <div class="panel" id="menupanel">
-    <h1 class="gamelogo" aria-label="Tháp Tháp Tháp">
+    <h1 class="gamelogo" data-i18n-aria-label="GAME_TITLE" aria-label="Tháp Tháp Tháp">
       <svg class="logo-crest" viewBox="0 0 240 132" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
         <ellipse cx="120" cy="123" rx="92" ry="8" fill="#2f6b33"/>
         <ellipse cx="120" cy="121" rx="92" ry="8" fill="#478c46"/>
@@ -2066,117 +2234,115 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
       <span class="logo-line logo-line2"><i></i>THÁP<i></i></span>
     </h1>
     <div class="menustats">
-      <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="32" r="22" fill="#f5b921" /><circle cx="32" cy="32" r="14.96" fill="#ffd94d" /><polygon points="32.0,22.8 34.4,28.6 40.8,29.1 36.0,33.3 37.4,39.5 32.0,36.2 26.6,39.5 28.0,33.3 23.2,29.1 29.6,28.6" fill="#d98e04" /></g></svg></span><span class="lab">Vàng</span><span id="menuCoins">0</span></div>
-      <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="14.399999999999999,24.1 24.3,12 39.7,12 49.6,24.1 32,56" fill="#2ec4b6" /><polygon points="14.399999999999999,24.1 49.6,24.1 32,56" fill="#ffffff" opacity=".25" stroke="none"/><path d="M24.3 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M39.7 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><span class="lab">Linh Thạch</span><span id="menuGems">0</span></div>
-      <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="32,12 44.1,28.5 39.7,56 25.4,50.5 18.8,27.4" fill="#ef5d5d" /><polygon points="32,12 44.1,28.5 32,38.4" fill="#ffffff" opacity=".35" stroke="none"/><path d="M32 12L32 38.4" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><span class="lab">Mảnh Vỡ Tinh Thể</span><span id="menuShards">0</span></div>
+      <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="32" r="22" fill="#f5b921" /><circle cx="32" cy="32" r="14.96" fill="#ffd94d" /><polygon points="32.0,22.8 34.4,28.6 40.8,29.1 36.0,33.3 37.4,39.5 32.0,36.2 26.6,39.5 28.0,33.3 23.2,29.1 29.6,28.6" fill="#d98e04" /></g></svg></span><span class="lab" data-i18n="CURRENCY_GOLD">Vàng</span><span id="menuCoins">0</span></div>
+      <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="14.399999999999999,24.1 24.3,12 39.7,12 49.6,24.1 32,56" fill="#2ec4b6" /><polygon points="14.399999999999999,24.1 49.6,24.1 32,56" fill="#ffffff" opacity=".25" stroke="none"/><path d="M24.3 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M39.7 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><span class="lab" data-i18n="CURRENCY_GEMS">Linh Thạch</span><span id="menuGems">0</span></div>
+      <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="32,12 44.1,28.5 39.7,56 25.4,50.5 18.8,27.4" fill="#ef5d5d" /><polygon points="32,12 44.1,28.5 32,38.4" fill="#ffffff" opacity=".35" stroke="none"/><path d="M32 12L32 38.4" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><span class="lab" data-i18n="CURRENCY_SHARDS">Mảnh Vỡ Tinh Thể</span><span id="menuShards">0</span></div>
       </div>
-    <button class="mbtn primary" id="btnPlay"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span>Đốt Thời Gian</span></button>
-    <button class="mbtn" id="btnUpgrades"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="23.0" y="20" width="30" height="38" rx="3" fill="#c9d2dc" /><rect x="23.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="35.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="47.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="23.0" y="20" width="30" height="7" rx="2" fill="#93a3b5" /><path d="M26.0 31.32L50.0 31.32" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M26.0 42.36L50.0 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M31.4 31.32L31.4 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.6 42.36L44.6 52.48" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="33.5" y="21.200000000000003" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M31 58 L31 43 A7 7 0 0 1 45 43 L45 58Z" fill="#6f4525" /><circle cx="41.4" cy="51" r="1.6" fill="#f5b921" stroke="none"/><path d="M38 13L38 2" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M38 2 L51 5.5 L38 9Z" fill="#e05252" /><polygon points="4,32 20,32 20,24 32,38 20,52 20,44 4,44" fill="#f5b921" /></g></svg></span><span>Chơi Thua Vào Đây</span></button>
-    <button class="mbtn" id="btnHelp" aria-label="Chiến Tích"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 10 L46 10 L46 24 C46 34 40 40 32 40 C24 40 18 34 18 24Z" fill="#f5b921" /><path d="M18 14 C8 14 8 28 19 29" fill="none" stroke="#d98e04" stroke-width="4.4"/><path d="M46 14 C56 14 56 28 45 29" fill="none" stroke="#d98e04" stroke-width="4.4"/><polygon points="32.0,15.0 34.1,20.1 39.6,20.5 35.4,24.1 36.7,29.5 32.0,26.6 27.3,29.5 28.6,24.1 24.4,20.5 29.9,20.1" fill="#fff3c4" /><rect x="28" y="40" width="8" height="8" rx="2" fill="#d98e04" /><rect x="19" y="48" width="26" height="7" rx="3" fill="#9c6a3c" /></g></svg></span><span>Chiến Tích</span><span class="btntip" aria-hidden="true">không ai quan tâm</span></button>
-    <button class="mbtn" id="btnSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span>Cài Đặt</span></button>
-    <button class="mbtn" id="btnCredits"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="12" width="32" height="40" rx="4" fill="#f6ecd7" /><circle cx="16" cy="14" r="5" fill="#9c6a3c" /><circle cx="48" cy="14" r="5" fill="#9c6a3c" /><circle cx="16" cy="50" r="5" fill="#9c6a3c" /><circle cx="48" cy="50" r="5" fill="#9c6a3c" /><path d="M23 24L41 24" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 32L41 32" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 40L35 40" fill="none" stroke="#b09a72" stroke-width="3"/></g></svg></span><span>Credits</span></button>
-    <button class="mbtn danger" id="btnExit"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span>Bạn Sợ À?</span></button>
-    <div class="versionline"><span class="version-badge" id="menuVersion">v0.1.83</span></div>
+    <button class="mbtn primary" id="btnPlay"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span data-i18n="MENU_PLAY">Đốt Thời Gian</span></button>
+    <button class="mbtn" id="btnUpgrades"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="23.0" y="20" width="30" height="38" rx="3" fill="#c9d2dc" /><rect x="23.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="35.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="47.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="23.0" y="20" width="30" height="7" rx="2" fill="#93a3b5" /><path d="M26.0 31.32L50.0 31.32" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M26.0 42.36L50.0 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M31.4 31.32L31.4 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.6 42.36L44.6 52.48" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="33.5" y="21.200000000000003" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M31 58 L31 43 A7 7 0 0 1 45 43 L45 58Z" fill="#6f4525" /><circle cx="41.4" cy="51" r="1.6" fill="#f5b921" stroke="none"/><path d="M38 13L38 2" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M38 2 L51 5.5 L38 9Z" fill="#e05252" /><polygon points="4,32 20,32 20,24 32,38 20,52 20,44 4,44" fill="#f5b921" /></g></svg></span><span data-i18n="MENU_UPGRADES">Chơi Thua Vào Đây</span></button>
+    <button class="mbtn" id="btnHelp" data-i18n-aria-label="MENU_BOOK" aria-label="Chiến Tích"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 10 L46 10 L46 24 C46 34 40 40 32 40 C24 40 18 34 18 24Z" fill="#f5b921" /><path d="M18 14 C8 14 8 28 19 29" fill="none" stroke="#d98e04" stroke-width="4.4"/><path d="M46 14 C56 14 56 28 45 29" fill="none" stroke="#d98e04" stroke-width="4.4"/><polygon points="32.0,15.0 34.1,20.1 39.6,20.5 35.4,24.1 36.7,29.5 32.0,26.6 27.3,29.5 28.6,24.1 24.4,20.5 29.9,20.1" fill="#fff3c4" /><rect x="28" y="40" width="8" height="8" rx="2" fill="#d98e04" /><rect x="19" y="48" width="26" height="7" rx="3" fill="#9c6a3c" /></g></svg></span><span data-i18n="MENU_BOOK">Chiến Tích</span><span class="btntip" aria-hidden="true" data-i18n="MENU_BOOK_TIP">không ai quan tâm</span></button>
+    <button class="mbtn" id="btnSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span data-i18n="MENU_SETTINGS">Cài Đặt</span></button>
+    <button class="mbtn" id="btnCredits"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="12" width="32" height="40" rx="4" fill="#f6ecd7" /><circle cx="16" cy="14" r="5" fill="#9c6a3c" /><circle cx="48" cy="14" r="5" fill="#9c6a3c" /><circle cx="16" cy="50" r="5" fill="#9c6a3c" /><circle cx="48" cy="50" r="5" fill="#9c6a3c" /><path d="M23 24L41 24" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 32L41 32" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 40L35 40" fill="none" stroke="#b09a72" stroke-width="3"/></g></svg></span><span data-i18n="MENU_CREDITS">Credits</span></button>
+    <button class="mbtn danger" id="btnExit"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span data-i18n="MENU_EXIT">Bạn Sợ À?</span></button>
+    <div class="versionline"><span class="version-badge" id="menuVersion">v0.1.92</span></div>
   </div>
 </div>
 
-<!-- CHƠI THUA VÀO ĐÂY: một cây kỹ năng 63 nút duy nhất (Xưởng/Nghiên Cứu/Thần Thông đã gộp vào cây) -->
+<!-- CHƠI THUA VÀO ĐÂY (0.1.84): cây kỹ năng FULL MÀN HÌNH —
+     nền cây hiện tại phủ kín khung viền, banner vẽ lại treo
+     trên cùng, tiền tệ/nút bấm nổi trên nền. Chữ banner là
+     text thật gắn khóa dịch, không ghi chữ vào hình. -->
 <div id="upgrades" class="overlay modal hidden">
-  <div id="upShell">
-    <div class="uphead">
-      <div class="currencies">
-        <div class="cur gold"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="32" r="22" fill="#f5b921" /><circle cx="32" cy="32" r="14.96" fill="#ffd94d" /><polygon points="32.0,22.8 34.4,28.6 40.8,29.1 36.0,33.3 37.4,39.5 32.0,36.2 26.6,39.5 28.0,33.3 23.2,29.1 29.6,28.6" fill="#d98e04" /></g></svg></span><small>VÀNG</small><b id="curCoins">0</b></div>
-        <div class="cur gem"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="14.399999999999999,24.1 24.3,12 39.7,12 49.6,24.1 32,56" fill="#2ec4b6" /><polygon points="14.399999999999999,24.1 49.6,24.1 32,56" fill="#ffffff" opacity=".25" stroke="none"/><path d="M24.3 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M39.7 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><small>LINH THẠCH</small><b id="curGems">0</b></div>
-        <div class="cur shard"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="32,12 44.1,28.5 39.7,56 25.4,50.5 18.8,27.4" fill="#ef5d5d" /><polygon points="32,12 44.1,28.5 32,38.4" fill="#ffffff" opacity=".35" stroke="none"/><path d="M32 12L32 38.4" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><small>MẢNH VỠ TINH THỂ</small><b id="curShards">0</b></div>
-      </div>
-      <h2 id="upTitle"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="23.0" y="20" width="30" height="38" rx="3" fill="#c9d2dc" /><rect x="23.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="35.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="47.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="23.0" y="20" width="30" height="7" rx="2" fill="#93a3b5" /><path d="M26.0 31.32L50.0 31.32" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M26.0 42.36L50.0 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M31.4 31.32L31.4 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.6 42.36L44.6 52.48" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="33.5" y="21.200000000000003" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M31 58 L31 43 A7 7 0 0 1 45 43 L45 58Z" fill="#6f4525" /><circle cx="41.4" cy="51" r="1.6" fill="#f5b921" stroke="none"/><path d="M38 13L38 2" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M38 2 L51 5.5 L38 9Z" fill="#e05252" /><polygon points="4,32 20,32 20,24 32,38 20,52 20,44 4,44" fill="#f5b921" /></g></svg></span>Chơi Thua Vào Đây</h2>
+  <div id="treeWrap">
+    <canvas id="treeCanvas"></canvas>
+    <div id="treeDetail" class="hidden"></div><div id="treeTip" class="hidden"></div>
+    <div class="treezoom">
+      <button id="treeZoomIn" data-i18n-aria-label="TREE_ZOOM_IN" aria-label="Phóng to cây kỹ năng">+</button>
+      <button id="treeZoomOut" data-i18n-aria-label="TREE_ZOOM_OUT" aria-label="Thu nhỏ cây kỹ năng">−</button>
     </div>
-    <div id="upContent">
-      <div id="treeWrap">
-        <canvas id="treeCanvas"></canvas>
-        <div id="treeDetail" class="hidden"></div><div id="treeTip" class="hidden"></div>
-        <div class="treezoom">
-          <button id="treeZoomIn" aria-label="Phóng to cây kỹ năng">+</button>
-          <button id="treeZoomOut" aria-label="Thu nhỏ cây kỹ năng">−</button>
-        </div>
-      </div>
-    </div>
-    <div class="upfoot">
-      <button class="mbtn primary" id="btnUpPlay"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span>Đốt Thời Gian</span></button>
-      <button class="mbtn" id="btnUpMenu"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="9.34" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="9.34" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="14.796" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="20.252000000000002" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="9.34" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M12.34 41.126L19.98 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M12.34 47.198L19.98 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M13.1592 41.126L13.1592 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M19.160800000000002 47.198L19.160800000000002 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="11.66" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M9.16 55.8 L9.16 40.8 A7 7 0 0 1 23.16 40.8 L23.16 55.8Z" fill="#6f4525" /><circle cx="19.56" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="41.02" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="41.02" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="46.476000000000006" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="51.932" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="41.02" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M44.02 41.126L51.660000000000004 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.02 47.198L51.660000000000004 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.839200000000005 41.126L44.839200000000005 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M50.8408 47.198L50.8408 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="43.34" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M40.84 55.8 L40.84 40.8 A7 7 0 0 1 54.84 40.8 L54.84 55.8Z" fill="#6f4525" /><circle cx="51.24" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="21.55" y="23.1" width="20.9" height="32.7" rx="3" fill="#c9d2dc" /><rect x="21.55" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="29.91" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="38.269999999999996" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="21.55" y="23.1" width="20.9" height="7" rx="2" fill="#93a3b5" /><path d="M24.55 32.194L39.45 32.194" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M24.55 41.962L39.45 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M27.402 32.194L27.402 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M36.598 41.962L36.598 50.916000000000004" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="23.240000000000002" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 55.800000000000004 L25 40.800000000000004 A7 7 0 0 1 39 40.800000000000004 L39 55.800000000000004Z" fill="#6f4525" /><circle cx="35.4" cy="48.800000000000004" r="1.6" fill="#f5b921" stroke="none"/><path d="M32 13.100000000000001L32 2.1000000000000014" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M32 2.1000000000000014 L45 5.600000000000001 L32 9.100000000000001Z" fill="#e05252" /><path d="M8 57 Q32 50 56 57 L56 62 Q32 58 8 62Z" fill="#58b368" /></g></svg></span><span>Về Menu Chính</span></button>
-    </div>
+  </div>
+  <div class="currencies up-currencies">
+        <div class="cur gold"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="32" r="22" fill="#f5b921" /><circle cx="32" cy="32" r="14.96" fill="#ffd94d" /><polygon points="32.0,22.8 34.4,28.6 40.8,29.1 36.0,33.3 37.4,39.5 32.0,36.2 26.6,39.5 28.0,33.3 23.2,29.1 29.6,28.6" fill="#d98e04" /></g></svg></span><small data-i18n="CURRENCY_GOLD_UPPER">VÀNG</small><b id="curCoins">0</b></div>
+        <div class="cur gem"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="14.399999999999999,24.1 24.3,12 39.7,12 49.6,24.1 32,56" fill="#2ec4b6" /><polygon points="14.399999999999999,24.1 49.6,24.1 32,56" fill="#ffffff" opacity=".25" stroke="none"/><path d="M24.3 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M39.7 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><small data-i18n="CURRENCY_GEMS_UPPER">LINH THẠCH</small><b id="curGems">0</b></div>
+        <div class="cur shard"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="32,12 44.1,28.5 39.7,56 25.4,50.5 18.8,27.4" fill="#ef5d5d" /><polygon points="32,12 44.1,28.5 32,38.4" fill="#ffffff" opacity=".35" stroke="none"/><path d="M32 12L32 38.4" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><small data-i18n="CURRENCY_SHARDS_UPPER">MẢNH VỠ TINH THỂ</small><b id="curShards">0</b></div>
+  </div>
+  <h2 id="upTitle" class="tree-banner"><span class="banner-text" data-i18n="UPGRADES_TITLE">Chơi Thua Vào Đây</span></h2>
+  <div class="upfoot">
+      <button class="mbtn" id="btnUpMenu"><span class="ic" aria-hidden="true"><img src="assets/ui/icon-back.png" alt=""></span><span data-i18n="MENU_BACK_MAIN">Về Menu Chính</span></button>
+      <button class="mbtn primary" id="btnUpPlay"><span class="ic" aria-hidden="true"><img src="assets/ui/icon-play.png" alt=""></span><span data-i18n="MENU_PLAY">Đốt Thời Gian</span></button>
   </div>
 </div>
 
 <!-- CHIẾN TÍCH: thành tựu + quyển sách dấu thẻ (khung sẵn, nội dung bàn sau) -->
 <div id="help" class="overlay modal hidden"><div class="panel">
-  <h2>Chiến Tích</h2>
-  <p class="booksub">Thành Tựu của bạn nhưng không ai quan tâm.</p>
+  <h2 data-i18n="BOOK_TITLE">Chiến Tích</h2>
+  <p class="booksub" data-i18n="BOOK_SUB">Thành Tựu của bạn nhưng không ai quan tâm.</p>
   <div class="book">
     <div class="bookpages">
       <h3 id="bookTitle">Thành Tựu</h3>
       <p class="pagehint" id="bookHint"></p>
       <div id="bookBody"></div>
-      <p class="bookfoot">Xây Tháp. Triệu hồi Tướng. Thủ thành. Nâng cấp tăng sức mạnh và qua màn.</p>
+      <p class="bookfoot" data-i18n="BOOK_FOOT">Xây Tháp. Triệu hồi Tướng. Thủ thành. Nâng cấp tăng sức mạnh và qua màn.</p>
     </div>
-    <div class="booktabs" role="tablist" aria-label="Dấu thẻ Chiến Tích">
-      <button class="booktab on" data-book-tab="thanh-tuu" role="tab" aria-selected="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="32.0,8.0 38.3,23.3 54.8,24.6 42.3,35.3 46.1,51.4 32.0,42.8 17.9,51.4 21.7,35.3 9.2,24.6 25.7,23.3" fill="#ffd23c" /></g></svg>Thành Tựu</button>
-      <button class="booktab" data-book-tab="tuong" role="tab" aria-selected="false">Tướng</button>
-      <button class="booktab" data-book-tab="thap" role="tab" aria-selected="false">Tháp</button>
-      <button class="booktab" data-book-tab="quai" role="tab" aria-selected="false">Quái</button>
-      <button class="booktab" data-book-tab="boss" role="tab" aria-selected="false">Boss</button>
-      <button class="booktab" data-book-tab="nang-cap" role="tab" aria-selected="false">Nâng Cấp</button>
+    <div class="booktabs" role="tablist" data-i18n-aria-label="BOOK_TABS_ARIA" aria-label="Dấu thẻ Chiến Tích">
+      <button class="booktab on" data-book-tab="thanh-tuu" role="tab" aria-selected="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="32.0,8.0 38.3,23.3 54.8,24.6 42.3,35.3 46.1,51.4 32.0,42.8 17.9,51.4 21.7,35.3 9.2,24.6 25.7,23.3" fill="#ffd23c" /></g></svg><span data-i18n="BOOK_TAB_ACHIEVEMENTS">Thành Tựu</span></button>
+      <button class="booktab" data-book-tab="tuong" role="tab" aria-selected="false" data-i18n="BOOK_TAB_HEROES">Tướng</button>
+      <button class="booktab" data-book-tab="thap" role="tab" aria-selected="false" data-i18n="BOOK_TAB_TOWERS">Tháp</button>
+      <button class="booktab" data-book-tab="quai" role="tab" aria-selected="false" data-i18n="BOOK_TAB_MONSTERS">Quái</button>
+      <button class="booktab" data-book-tab="boss" role="tab" aria-selected="false" data-i18n="BOOK_TAB_BOSS">Boss</button>
+      <button class="booktab" data-book-tab="nang-cap" role="tab" aria-selected="false" data-i18n="BOOK_TAB_UPGRADES">Nâng Cấp</button>
     </div>
   </div>
-  <div class="rowbtns"><button class="mbtn primary" data-close="help">Đóng Lại</button></div>
+  <div class="rowbtns"><button class="mbtn primary" data-close="help" data-i18n="COMMON_CLOSE">Đóng Lại</button></div>
 </div></div>
 
 <!-- CÀI ĐẶT -->
 <div id="settings" class="overlay modal hidden"><div class="panel">
-  <h2>Cài Đặt</h2>
-  <div class="toggle"><span>Nhạc nền</span><button id="setMusic">Bật</button></div>
-  <div class="toggle"><span>Âm lượng nhạc</span><div class="volctl"><input type="range" id="setMusicVol" min="0" max="10" step="1" value="5" aria-label="Âm lượng nhạc"><b id="musicVolVal">5</b></div></div>
-  <div class="toggle"><span>Hiệu ứng tiếng (SFX)</span><button id="setSfx">Bật</button></div>
-  <div class="toggle"><span>Âm lượng SFX</span><div class="volctl"><input type="range" id="setSfxVol" min="0" max="10" step="1" value="5" aria-label="Âm lượng SFX"><b id="sfxVolVal">5</b></div></div>
-  <div class="toggle"><span>Rung màn hình khi nổ lớn</span><button id="setShake">Bật</button></div>
-  <div class="toggle"><span>Mở rương ngay lập tức</span><button id="setChestInstant">Tắt</button></div>
-  <div class="toggle"><span>Tự mở rương khi lên cấp</span><button id="setChestAuto">Tắt</button></div>
-  <div class="toggle gfxrow"><span>Đồ họa</span><div class="gfxseg" role="group" aria-label="Đồ họa"><button data-graphics="potato" aria-pressed="false">Củ Khoai Tây</button><button data-graphics="ram8" aria-pressed="true">Máy tính RAM 8Gb</button><button data-graphics="nasa" aria-pressed="false">Siêu Máy Tính Nasa</button></div></div>
-  <div class="toggle" id="mobileViewRow"><span>Chỉnh xa gần</span><div class="viewseg" role="group" aria-label="Chỉnh xa gần"><button data-mobile-view="near" aria-pressed="false">Gần</button><button data-mobile-view="balanced" aria-pressed="true">Cân bằng</button><button data-mobile-view="far" aria-pressed="false">Xa</button></div></div>
-  <div class="toggle hidden" id="pcUiRow"><span>Tỉ lệ UI trong trận</span><div class="viewseg" role="group" aria-label="Tỉ lệ UI trong trận"><button data-ui-scale="small" aria-pressed="false">100%</button><button data-ui-scale="s125" aria-pressed="false">125%</button><button data-ui-scale="default" aria-pressed="true">150%</button><button data-ui-scale="s175" aria-pressed="false">175%</button><button data-ui-scale="large" aria-pressed="false">200%</button></div></div>
-  <div class="toggle giftrow"><span>Gift Code</span><div class="giftctl"><input id="giftCodeInput" type="text" placeholder="Nhập Gift Code" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gift Code"><button id="btnGiftCode">Nhận</button></div><div class="giftmsg hidden" id="giftCodeMsg" role="status" aria-live="polite"></div></div>
-  <div class="toggle"><span>Báo cáo trận đấu</span><button id="btnSettingsLogJson">Xuất (.json)</button></div>
-  <div class="toggle"><span>Reset lần chơi</span><button id="btnResetRun" class="dangerbtn">Reset…</button></div>
-  <div class="toggle"><span></span><span class="version-badge" id="settingsVersion">v0.1.83</span></div>
-  <div class="rowbtns"><button class="mbtn primary" data-close="settings">Xong</button></div>
+  <h2 data-i18n="SETTINGS_TITLE">Cài Đặt</h2>
+  <div class="toggle"><span data-i18n="SETTINGS_LANGUAGE">Ngôn ngữ</span><div class="viewseg" role="group" data-i18n-aria-label="SETTINGS_LANGUAGE" aria-label="Ngôn ngữ"><button data-language="vi" aria-pressed="true">Tiếng Việt</button><button data-language="en" aria-pressed="false">English</button></div></div>
+  <div class="toggle"><span data-i18n="SETTINGS_MUSIC">Nhạc nền</span><button id="setMusic">Bật</button></div>
+  <div class="toggle"><span data-i18n="SETTINGS_MUSIC_VOL">Âm lượng nhạc</span><div class="volctl"><input type="range" id="setMusicVol" min="0" max="10" step="1" value="5" data-i18n-aria-label="SETTINGS_MUSIC_VOL" aria-label="Âm lượng nhạc"><b id="musicVolVal">5</b></div></div>
+  <div class="toggle"><span data-i18n="SETTINGS_SFX">Hiệu ứng tiếng (SFX)</span><button id="setSfx">Bật</button></div>
+  <div class="toggle"><span data-i18n="SETTINGS_SFX_VOL">Âm lượng SFX</span><div class="volctl"><input type="range" id="setSfxVol" min="0" max="10" step="1" value="5" data-i18n-aria-label="SETTINGS_SFX_VOL" aria-label="Âm lượng SFX"><b id="sfxVolVal">5</b></div></div>
+  <div class="toggle"><span data-i18n="SETTINGS_SHAKE">Rung màn hình khi nổ lớn</span><button id="setShake">Bật</button></div>
+  <div class="toggle"><span data-i18n="SETTINGS_CHEST_INSTANT">Mở rương ngay lập tức</span><button id="setChestInstant">Tắt</button></div>
+  <div class="toggle"><span data-i18n="SETTINGS_CHEST_AUTO">Tự mở rương khi lên cấp</span><button id="setChestAuto">Tắt</button></div>
+  <div class="toggle gfxrow"><span data-i18n="SETTINGS_GRAPHICS">Đồ họa</span><div class="gfxseg" role="group" data-i18n-aria-label="SETTINGS_GRAPHICS" aria-label="Đồ họa"><button data-graphics="potato" aria-pressed="false" data-i18n="Củ Khoai Tây">Củ Khoai Tây</button><button data-graphics="ram8" aria-pressed="true" data-i18n="Máy tính RAM 8Gb">Máy tính RAM 8Gb</button><button data-graphics="nasa" aria-pressed="false" data-i18n="Siêu Máy Tính Nasa">Siêu Máy Tính Nasa</button></div></div>
+  <div class="toggle" id="mobileViewRow"><span data-i18n="SETTINGS_VIEW">Chỉnh xa gần</span><div class="viewseg" role="group" data-i18n-aria-label="SETTINGS_VIEW" aria-label="Chỉnh xa gần"><button data-mobile-view="near" aria-pressed="false" data-i18n="VIEW_NEAR">Gần</button><button data-mobile-view="balanced" aria-pressed="true" data-i18n="VIEW_BALANCED">Cân bằng</button><button data-mobile-view="far" aria-pressed="false" data-i18n="VIEW_FAR">Xa</button></div></div>
+  <div class="toggle hidden" id="pcUiRow"><span data-i18n="SETTINGS_UI_SCALE">Tỉ lệ UI trong trận</span><div class="viewseg" role="group" data-i18n-aria-label="SETTINGS_UI_SCALE" aria-label="Tỉ lệ UI trong trận"><button data-ui-scale="small" aria-pressed="false">100%</button><button data-ui-scale="s125" aria-pressed="false">125%</button><button data-ui-scale="default" aria-pressed="true">150%</button><button data-ui-scale="s175" aria-pressed="false">175%</button><button data-ui-scale="large" aria-pressed="false">200%</button></div></div>
+  <div class="toggle giftrow"><span data-i18n="SETTINGS_GIFT_CODE">Gift Code</span><div class="giftctl"><input id="giftCodeInput" type="text" data-i18n-placeholder="SETTINGS_GIFT_PLACEHOLDER" placeholder="Nhập Gift Code" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-aria-label="SETTINGS_GIFT_CODE" aria-label="Gift Code"><button id="btnGiftCode" data-i18n="SETTINGS_GIFT_CLAIM">Nhận</button></div><div class="giftmsg hidden" id="giftCodeMsg" role="status" aria-live="polite"></div></div>
+  <div class="toggle"><span data-i18n="SETTINGS_REPORT">Báo cáo trận đấu</span><button id="btnSettingsLogJson" data-i18n="SETTINGS_REPORT_EXPORT">Xuất (.json)</button></div>
+  <div class="toggle"><span data-i18n="SETTINGS_RESET_RUN">Reset lần chơi</span><button id="btnResetRun" class="dangerbtn" data-i18n="SETTINGS_RESET_BTN">Reset…</button></div>
+  <div class="toggle"><span></span><span class="version-badge" id="settingsVersion">v0.1.92</span></div>
+  <div class="rowbtns"><button class="mbtn primary" data-close="settings" data-i18n="COMMON_DONE">Xong</button></div>
 </div></div>
 
 <!-- XÁC THỰC RESET LẦN CHƠI -->
 <div id="confirmReset" class="overlay modal hidden" style="z-index:60"><div class="panel" style="width:min(460px,94vw)">
-  <h2>Reset lần chơi?</h2>
-  <p>Toàn bộ tiến trình sẽ bị xóa và chơi lại từ đầu:</p>
+  <h2 data-i18n="RESET_TITLE">Reset lần chơi?</h2>
+  <p data-i18n="RESET_INTRO">Toàn bộ tiến trình sẽ bị xóa và chơi lại từ đầu:</p>
   <ul class="resetlist">
-    <li>Vàng, Linh Thạch và Mảnh Vỡ Tinh Thể về 0</li>
-    <li>Cây kỹ năng Chơi Thua Vào Đây về ban đầu, ẩn hết chờ mở Lâu Đài 50 vàng</li>
-    <li>Kỷ lục, số trận và lịch sử trận đấu bị xóa</li>
-    <li>Trận đang chơi (nếu có) bị hủy, không nhận thưởng</li>
+    <li data-i18n="RESET_ITEM_CURRENCY">Vàng, Linh Thạch và Mảnh Vỡ Tinh Thể về 0</li>
+    <li data-i18n="RESET_ITEM_TREE">Cây kỹ năng Chơi Thua Vào Đây về ban đầu, ẩn hết chờ mở Lâu Đài 50 vàng</li>
+    <li data-i18n="RESET_ITEM_RECORDS">Kỷ lục, số trận và lịch sử trận đấu bị xóa</li>
+    <li data-i18n="RESET_ITEM_RUN">Trận đang chơi (nếu có) bị hủy, không nhận thưởng</li>
   </ul>
-  <p>Cài đặt nhạc, tiếng, rung và đồ họa được giữ nguyên. Việc này <b>không thể hoàn lại</b>.</p>
-  <p>Giữ nút đỏ trong <b>2 giây</b> để xác thực, thả tay ra là hủy.</p>
+  <p data-i18n-html="RESET_KEEP_SETTINGS_HTML">Cài đặt nhạc, tiếng, rung và đồ họa được giữ nguyên. Việc này <b>không thể hoàn lại</b>.</p>
+  <p data-i18n-html="RESET_HOLD_HTML">Giữ nút đỏ trong <b>2 giây</b> để xác thực, thả tay ra là hủy.</p>
   <div class="rowbtns">
-    <button class="mbtn primary" id="btnResetCancel" style="justify-content:center">Không, giữ lại</button>
-    <button class="mbtn danger" id="btnResetHold" style="justify-content:center"><span class="holdfill"></span><span class="holdlabel">Giữ 2 giây để Reset</span></button>
+    <button class="mbtn primary" id="btnResetCancel" style="justify-content:center" data-i18n="RESET_KEEP">Không, giữ lại</button>
+    <button class="mbtn danger" id="btnResetHold" style="justify-content:center"><span class="holdfill"></span><span class="holdlabel" data-i18n="RESET_HOLD_BTN">Giữ 2 giây để Reset</span></button>
   </div>
 </div></div>
 
 <!-- TẠM DỪNG -->
 <div id="pause" class="overlay hidden"><div class="panel" id="pausePanel">
-  <div id="pauseHead"><h2>Đã Tạm Dừng</h2><span>Vòng tròn trên bản đồ là tầm bắn của tháp và Tướng · rê chuột / chạm vào từng đơn vị để xem thống kê đầy đủ · bấm Space hoặc Tiếp Tục để chơi tiếp</span></div>
+  <div id="pauseHead"><h2 data-i18n="PAUSE_TITLE">Đã Tạm Dừng</h2><span data-i18n="PAUSE_HINT">Vòng tròn trên bản đồ là tầm bắn của tháp và Tướng · rê chuột / chạm vào từng đơn vị để xem thống kê đầy đủ · bấm Space hoặc Tiếp Tục để chơi tiếp</span></div>
   <div id="pauseBtns">
-  <button class="mbtn primary" id="btnResume"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span>Tiếp Tục</span></button>
-  <button class="mbtn" id="btnPauseSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span>Cài Đặt</span></button>
-  <button class="mbtn" id="btnPauseMenu"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="9.34" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="9.34" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="14.796" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="20.252000000000002" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="9.34" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M12.34 41.126L19.98 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M12.34 47.198L19.98 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M13.1592 41.126L13.1592 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M19.160800000000002 47.198L19.160800000000002 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="11.66" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M9.16 55.8 L9.16 40.8 A7 7 0 0 1 23.16 40.8 L23.16 55.8Z" fill="#6f4525" /><circle cx="19.56" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="41.02" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="41.02" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="46.476000000000006" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="51.932" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="41.02" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M44.02 41.126L51.660000000000004 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.02 47.198L51.660000000000004 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.839200000000005 41.126L44.839200000000005 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M50.8408 47.198L50.8408 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="43.34" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M40.84 55.8 L40.84 40.8 A7 7 0 0 1 54.84 40.8 L54.84 55.8Z" fill="#6f4525" /><circle cx="51.24" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="21.55" y="23.1" width="20.9" height="32.7" rx="3" fill="#c9d2dc" /><rect x="21.55" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="29.91" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="38.269999999999996" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="21.55" y="23.1" width="20.9" height="7" rx="2" fill="#93a3b5" /><path d="M24.55 32.194L39.45 32.194" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M24.55 41.962L39.45 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M27.402 32.194L27.402 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M36.598 41.962L36.598 50.916000000000004" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="23.240000000000002" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 55.800000000000004 L25 40.800000000000004 A7 7 0 0 1 39 40.800000000000004 L39 55.800000000000004Z" fill="#6f4525" /><circle cx="35.4" cy="48.800000000000004" r="1.6" fill="#f5b921" stroke="none"/><path d="M32 13.100000000000001L32 2.1000000000000014" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M32 2.1000000000000014 L45 5.600000000000001 L32 9.100000000000001Z" fill="#e05252" /><path d="M8 57 Q32 50 56 57 L56 62 Q32 58 8 62Z" fill="#58b368" /></g></svg></span><span>Về Menu Chính</span></button>
-  <button class="mbtn danger" id="btnPauseExit"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span>Bạn Sợ À?</span></button>
+  <button class="mbtn primary" id="btnResume"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span data-i18n="PAUSE_RESUME">Tiếp Tục</span></button>
+  <button class="mbtn" id="btnPauseSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span data-i18n="MENU_SETTINGS">Cài Đặt</span></button>
+  <button class="mbtn" id="btnPauseMenu"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="9.34" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="9.34" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="14.796" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="20.252000000000002" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="9.34" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M12.34 41.126L19.98 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M12.34 47.198L19.98 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M13.1592 41.126L13.1592 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M19.160800000000002 47.198L19.160800000000002 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="11.66" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M9.16 55.8 L9.16 40.8 A7 7 0 0 1 23.16 40.8 L23.16 55.8Z" fill="#6f4525" /><circle cx="19.56" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="41.02" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="41.02" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="46.476000000000006" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="51.932" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="41.02" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M44.02 41.126L51.660000000000004 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.02 47.198L51.660000000000004 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.839200000000005 41.126L44.839200000000005 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M50.8408 47.198L50.8408 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="43.34" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M40.84 55.8 L40.84 40.8 A7 7 0 0 1 54.84 40.8 L54.84 55.8Z" fill="#6f4525" /><circle cx="51.24" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="21.55" y="23.1" width="20.9" height="32.7" rx="3" fill="#c9d2dc" /><rect x="21.55" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="29.91" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="38.269999999999996" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="21.55" y="23.1" width="20.9" height="7" rx="2" fill="#93a3b5" /><path d="M24.55 32.194L39.45 32.194" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M24.55 41.962L39.45 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M27.402 32.194L27.402 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M36.598 41.962L36.598 50.916000000000004" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="23.240000000000002" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 55.800000000000004 L25 40.800000000000004 A7 7 0 0 1 39 40.800000000000004 L39 55.800000000000004Z" fill="#6f4525" /><circle cx="35.4" cy="48.800000000000004" r="1.6" fill="#f5b921" stroke="none"/><path d="M32 13.100000000000001L32 2.1000000000000014" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M32 2.1000000000000014 L45 5.600000000000001 L32 9.100000000000001Z" fill="#e05252" /><path d="M8 57 Q32 50 56 57 L56 62 Q32 58 8 62Z" fill="#58b368" /></g></svg></span><span data-i18n="MENU_BACK_MAIN">Về Menu Chính</span></button>
+  <button class="mbtn danger" id="btnPauseExit"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span data-i18n="MENU_EXIT">Bạn Sợ À?</span></button>
   </div>
 </div></div>
 <div id="pauseTip" class="hidden" role="tooltip"></div>
@@ -2188,7 +2354,7 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
   <div id="cards"></div>
   <div class="cardActions">
    <button id="btnReroll">Thay Lòng Đổi Dạ · còn 2 lượt</button>
-   <button id="btnDeferChest" class="hidden">Ẩn xuống, chọn phần thưởng sau</button>
+   <button id="btnDeferChest" class="hidden" data-i18n="LEVELUP_DEFER">Ẩn xuống, chọn phần thưởng sau</button>
   </div>
 </div></div>
 
@@ -2197,87 +2363,91 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
   <h2 id="sumTitle">Lâu Đài Đã Sụp Đổ</h2>
   <div class="herogrid" id="sumStats"></div>
   <div class="loghead">
-    <h3>Báo cáo trận đấu</h3>
+    <h3 data-i18n="SUMMARY_REPORT">Báo cáo trận đấu</h3>
     <span class="logbtns">
-      <button class="logexport" id="btnLogToggle" aria-expanded="false">Xem thống kê chi tiết</button>
-      <button class="logexport" id="btnLogJson">Xuất báo cáo (.json)</button>
+      <button class="logexport" id="btnLogToggle" aria-expanded="false" data-i18n="SUMMARY_DETAIL_SHOW">Xem thống kê chi tiết</button>
+      <button class="logexport" id="btnLogJson" data-i18n="SUMMARY_EXPORT">Xuất báo cáo (.json)</button>
     </span>
   </div>
   <div id="sumLog"></div>
   <div class="rowbtns">
-    <button class="mbtn primary hidden" id="btnSumContinue"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span>Đánh Tiếp Màn Sau</span></button>
-    <button class="mbtn primary" id="btnSumUp"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="23.0" y="20" width="30" height="38" rx="3" fill="#c9d2dc" /><rect x="23.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="35.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="47.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="23.0" y="20" width="30" height="7" rx="2" fill="#93a3b5" /><path d="M26.0 31.32L50.0 31.32" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M26.0 42.36L50.0 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M31.4 31.32L31.4 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.6 42.36L44.6 52.48" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="33.5" y="21.200000000000003" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M31 58 L31 43 A7 7 0 0 1 45 43 L45 58Z" fill="#6f4525" /><circle cx="41.4" cy="51" r="1.6" fill="#f5b921" stroke="none"/><path d="M38 13L38 2" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M38 2 L51 5.5 L38 9Z" fill="#e05252" /><polygon points="4,32 20,32 20,24 32,38 20,52 20,44 4,44" fill="#f5b921" /></g></svg></span><span>Chơi Thua Vào Đây</span></button>
-    <button class="mbtn" id="btnSumPlay"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span>Chơi Lại</span></button>
-    <button class="mbtn" id="btnSumMenu"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="9.34" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="9.34" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="14.796" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="20.252000000000002" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="9.34" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M12.34 41.126L19.98 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M12.34 47.198L19.98 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M13.1592 41.126L13.1592 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M19.160800000000002 47.198L19.160800000000002 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="11.66" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M9.16 55.8 L9.16 40.8 A7 7 0 0 1 23.16 40.8 L23.16 55.8Z" fill="#6f4525" /><circle cx="19.56" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="41.02" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="41.02" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="46.476000000000006" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="51.932" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="41.02" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M44.02 41.126L51.660000000000004 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.02 47.198L51.660000000000004 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.839200000000005 41.126L44.839200000000005 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M50.8408 47.198L50.8408 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="43.34" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M40.84 55.8 L40.84 40.8 A7 7 0 0 1 54.84 40.8 L54.84 55.8Z" fill="#6f4525" /><circle cx="51.24" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="21.55" y="23.1" width="20.9" height="32.7" rx="3" fill="#c9d2dc" /><rect x="21.55" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="29.91" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="38.269999999999996" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="21.55" y="23.1" width="20.9" height="7" rx="2" fill="#93a3b5" /><path d="M24.55 32.194L39.45 32.194" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M24.55 41.962L39.45 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M27.402 32.194L27.402 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M36.598 41.962L36.598 50.916000000000004" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="23.240000000000002" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 55.800000000000004 L25 40.800000000000004 A7 7 0 0 1 39 40.800000000000004 L39 55.800000000000004Z" fill="#6f4525" /><circle cx="35.4" cy="48.800000000000004" r="1.6" fill="#f5b921" stroke="none"/><path d="M32 13.100000000000001L32 2.1000000000000014" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M32 2.1000000000000014 L45 5.600000000000001 L32 9.100000000000001Z" fill="#e05252" /><path d="M8 57 Q32 50 56 57 L56 62 Q32 58 8 62Z" fill="#58b368" /></g></svg></span><span>Về Menu</span></button>
+    <button class="mbtn primary hidden" id="btnSumContinue"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span data-i18n="SUMMARY_CONTINUE">Đánh Tiếp Màn Sau</span></button>
+    <button class="mbtn primary" id="btnSumUp"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="23.0" y="20" width="30" height="38" rx="3" fill="#c9d2dc" /><rect x="23.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="35.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="47.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="23.0" y="20" width="30" height="7" rx="2" fill="#93a3b5" /><path d="M26.0 31.32L50.0 31.32" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M26.0 42.36L50.0 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M31.4 31.32L31.4 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.6 42.36L44.6 52.48" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="33.5" y="21.200000000000003" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M31 58 L31 43 A7 7 0 0 1 45 43 L45 58Z" fill="#6f4525" /><circle cx="41.4" cy="51" r="1.6" fill="#f5b921" stroke="none"/><path d="M38 13L38 2" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M38 2 L51 5.5 L38 9Z" fill="#e05252" /><polygon points="4,32 20,32 20,24 32,38 20,52 20,44 4,44" fill="#f5b921" /></g></svg></span><span data-i18n="MENU_UPGRADES">Chơi Thua Vào Đây</span></button>
+    <button class="mbtn" id="btnSumPlay"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span data-i18n="SUMMARY_PLAY_AGAIN">Chơi Lại</span></button>
+    <button class="mbtn" id="btnSumMenu"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="9.34" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="9.34" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="14.796" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="20.252000000000002" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="9.34" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M12.34 41.126L19.98 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M12.34 47.198L19.98 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M13.1592 41.126L13.1592 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M19.160800000000002 47.198L19.160800000000002 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="11.66" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M9.16 55.8 L9.16 40.8 A7 7 0 0 1 23.16 40.8 L23.16 55.8Z" fill="#6f4525" /><circle cx="19.56" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="41.02" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="41.02" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="46.476000000000006" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="51.932" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="41.02" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M44.02 41.126L51.660000000000004 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.02 47.198L51.660000000000004 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.839200000000005 41.126L44.839200000000005 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M50.8408 47.198L50.8408 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="43.34" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M40.84 55.8 L40.84 40.8 A7 7 0 0 1 54.84 40.8 L54.84 55.8Z" fill="#6f4525" /><circle cx="51.24" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="21.55" y="23.1" width="20.9" height="32.7" rx="3" fill="#c9d2dc" /><rect x="21.55" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="29.91" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="38.269999999999996" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="21.55" y="23.1" width="20.9" height="7" rx="2" fill="#93a3b5" /><path d="M24.55 32.194L39.45 32.194" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M24.55 41.962L39.45 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M27.402 32.194L27.402 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M36.598 41.962L36.598 50.916000000000004" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="23.240000000000002" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 55.800000000000004 L25 40.800000000000004 A7 7 0 0 1 39 40.800000000000004 L39 55.800000000000004Z" fill="#6f4525" /><circle cx="35.4" cy="48.800000000000004" r="1.6" fill="#f5b921" stroke="none"/><path d="M32 13.100000000000001L32 2.1000000000000014" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M32 2.1000000000000014 L45 5.600000000000001 L32 9.100000000000001Z" fill="#e05252" /><path d="M8 57 Q32 50 56 57 L56 62 Q32 58 8 62Z" fill="#58b368" /></g></svg></span><span data-i18n="MENU_BACK">Về Menu</span></button>
   </div>
 </div></div>
 
 <!-- CREDITS / GIẤY PHÉP -->
 <div id="creditsScreen" class="overlay modal hidden"><div class="panel" style="width:min(680px,96vw)">
-  <h2>Credits</h2>
-  <p>Giấy phép của các asset và thư viện thật sự đang dùng trong game:</p>
+  <h2 data-i18n="CREDITS_TITLE">Credits</h2>
+  <p data-i18n="CREDITS_INTRO">Giấy phép của các asset và thư viện thật sự đang dùng trong game:</p>
   <div class="creditlist">
     <div class="credititem">
-      <a href="https://pixelfrog-assets.itch.io/tiny-swords" target="_blank" rel="noopener">Tiny Swords</a> — Pixel Frog<span class="lic">Giấy phép Pixel Frog</span>
-      <p>Đồ họa nhân vật, lâu đài, tháp, terrain và UI Elements (nút, ribbon, giấy, bảng gỗ, thanh bar, icon, con trỏ). Dùng cá nhân/thương mại, được sửa đổi, không phát tán lại asset gốc.</p>
+      <a href="https://pixelfrog-assets.itch.io/tiny-swords" target="_blank" rel="noopener">Tiny Swords</a> — Pixel Frog<span class="lic" data-i18n="CREDITS_TINY_SWORDS_LIC">Giấy phép Pixel Frog</span>
+      <p data-i18n="CREDITS_TINY_SWORDS">Đồ họa nhân vật, lâu đài, tháp, terrain và UI Elements (nút, ribbon, giấy, bảng gỗ, thanh bar, icon, con trỏ). Dùng cá nhân/thương mại, được sửa đổi, không phát tán lại asset gốc.</p>
     </div>
     <div class="credititem">
       <a href="https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator" target="_blank" rel="noopener">Universal LPC</a><span class="lic">CC-BY-SA 3.0 / OGA-BY 3.0 / GPL 3.0</span>
-      <p>Nhân vật bổ sung ghép từ các lớp LPC, giấy phép theo từng lớp. Tác giả gồm bluecarrot16, Johannes Sjölund (wulax), Stephen Challener (Redshrike), ElizaWy, Benjamin K. Smith và cộng đồng LPC.</p>
+      <p data-i18n="CREDITS_LPC">Nhân vật bổ sung ghép từ các lớp LPC, giấy phép theo từng lớp. Tác giả gồm bluecarrot16, Johannes Sjölund (wulax), Stephen Challener (Redshrike), ElizaWy, Benjamin K. Smith và cộng đồng LPC.</p>
     </div>
     <div class="credititem">
       <a href="https://github.com/goemon-labs/pixel-grove" target="_blank" rel="noopener">Pixel Grove</a> — Goemon Tokyo<span class="lic">CC0 1.0</span>
-      <p>18 chủng quái 16-bit đồng dạng của phe quái, xuất sẵn thành atlas animation cho game; chỉ tinh anh thật và quái khổng lồ có viền hào quang.</p>
+      <p data-i18n="CREDITS_PIXEL_GROVE">18 chủng quái 16-bit đồng dạng của phe quái, xuất sẵn thành atlas animation cho game; chỉ tinh anh thật và quái khổng lồ có viền hào quang.</p>
     </div>
     <div class="credititem">
       <a href="https://nerijs.itch.io/pvfx-foundry" target="_blank" rel="noopener">PVFX Foundry</a> — Studio Deimos<span class="lic">CC0</span>
-      <p>Hiệu ứng hình ảnh: chọn lọc theo ngữ cảnh từ thư viện 453 hiệu ứng / 23 nhóm.</p>
+      <p data-i18n="CREDITS_PVFX">Hiệu ứng hình ảnh: chọn lọc theo ngữ cảnh từ thư viện 453 hiệu ứng / 23 nhóm.</p>
     </div>
     <div class="credititem">
-      <b>Icon Tháp Tháp Tháp tự vẽ</b>
-      <p>Toàn bộ icon tháp, Tướng, kỹ năng, nâng cấp và nút bấm vẽ riêng cho game: tháp đá, cờ, rương, đồng hồ cát cháy, cửa thoát.</p>
+      <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a><span class="lic">CC BY 3.0</span>
+      <p data-i18n="CREDITS_GAME_ICONS">63 icon nút cây kỹ năng, mỗi nút một icon riêng đúng nghĩa. Tác giả: Lorc, Delapouite, Skoll, Darkzaitzev, Willdabeast, Sbed và Zeromancer.</p>
+    </div>
+    <div class="credititem">
+      <b data-i18n="CREDITS_OWN_ICONS_TITLE">Icon Tháp Tháp Tháp tự vẽ</b>
+      <p data-i18n="CREDITS_OWN_ICONS">Toàn bộ icon tháp, Tướng, kỹ năng, nâng cấp và nút bấm vẽ riêng cho game: tháp đá, cờ, rương, đồng hồ cát cháy, cửa thoát.</p>
     </div>
     <div class="credititem">
       <a href="https://github.com/Calinou/kenney-particle-pack" target="_blank" rel="noopener">Kenney particle pack</a><span class="lic">CC0</span>
-      <p>Hạt hiệu ứng bổ sung.</p>
+      <p data-i18n="CREDITS_KENNEY">Hạt hiệu ứng bổ sung.</p>
     </div>
     <div class="credititem">
-      <b>Nhạc nền &amp; âm thanh</b>
-      <p>“Cobblestone Sun” cho menu chính, “Before the Siege” cho đầu trận, “Call to the Ramparts” cho trận đấu chính. SFX, nhạc Boss và jingle thắng trận sinh bằng code theo chủ đề game: gỗ, đá, kim loại, dây cung, chuông, đàn hạc, kính băng và trống trầm.</p>
+      <b data-i18n="CREDITS_MUSIC_TITLE">Nhạc nền &amp; âm thanh</b>
+      <p data-i18n="CREDITS_MUSIC">“Cobblestone Sun” cho menu chính, “Before the Siege” cho đầu trận, “Call to the Ramparts” cho trận đấu chính. SFX, nhạc Boss và jingle thắng trận sinh bằng code theo chủ đề game: gỗ, đá, kim loại, dây cung, chuông, đàn hạc, kính băng và trống trầm.</p>
     </div>
     <div class="credititem">
       <b>056 - UVN Chim Bien - NguyeZ</b>
-      <p>Phông tiêu đề và giao diện của game.</p>
+      <p data-i18n="CREDITS_FONT_TITLE_DESC">Phông tiêu đề và giao diện của game.</p>
     </div>
     <div class="credititem">
       <a href="https://fonts.google.com/specimen/Libertinus+Sans" target="_blank" rel="noopener">Libertinus Sans</a><span class="lic">SIL OFL 1.1</span>
-      <p>Phông mô tả dễ đọc của game.</p>
+      <p data-i18n="CREDITS_FONT_BODY_DESC">Phông mô tả dễ đọc của game.</p>
     </div>
     <div class="credititem">
-      <b>Sprite &amp; tranh nền vẽ riêng cho game</b>
-      <p>Toàn bộ 10 Tướng, tranh nền sân cỏ, sân đá và model tháp được vẽ riêng cho game này.</p>
+      <b data-i18n="CREDITS_OWN_ART_TITLE">Sprite &amp; tranh nền vẽ riêng cho game</b>
+      <p data-i18n="CREDITS_OWN_ART">Toàn bộ 10 Tướng, tranh nền sân cỏ, sân đá và model tháp được vẽ riêng cho game này.</p>
     </div>
   </div>
   <div class="rowbtns">
-    <button class="mbtn primary" id="btnCreditsClose" data-close="creditsScreen" style="justify-content:center">Quay Lại Menu</button>
+    <button class="mbtn primary" id="btnCreditsClose" data-close="creditsScreen" style="justify-content:center" data-i18n="CREDITS_BACK">Quay Lại Menu</button>
   </div>
 </div></div>
 
 <!-- XÁC NHẬN THOÁT -->
 <div id="confirmExit" class="overlay modal hidden" style="z-index:50"><div class="panel" style="width:min(420px,94vw)">
-  <h2><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span>Bạn Sợ À?</h2>
-  <p>Thoát thật không? Tiến trình nâng cấp vĩnh viễn và kỷ lục đã được lưu.</p>
+  <h2><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span data-i18n="MENU_EXIT">Bạn Sợ À?</span></h2>
+  <p data-i18n="EXIT_CONFIRM_TEXT">Thoát thật không? Tiến trình nâng cấp vĩnh viễn và kỷ lục đã được lưu.</p>
   <div class="rowbtns">
-    <button class="mbtn danger" id="btnExitYes" style="justify-content:center"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span>Thoát Thật</span></button>
-    <button class="mbtn primary" id="btnExitNo" style="justify-content:center"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="9.34" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="9.34" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="14.796" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="20.252000000000002" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="9.34" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M12.34 41.126L19.98 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M12.34 47.198L19.98 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M13.1592 41.126L13.1592 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M19.160800000000002 47.198L19.160800000000002 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="11.66" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M9.16 55.8 L9.16 40.8 A7 7 0 0 1 23.16 40.8 L23.16 55.8Z" fill="#6f4525" /><circle cx="19.56" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="41.02" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="41.02" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="46.476000000000006" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="51.932" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="41.02" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M44.02 41.126L51.660000000000004 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.02 47.198L51.660000000000004 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.839200000000005 41.126L44.839200000000005 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M50.8408 47.198L50.8408 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="43.34" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M40.84 55.8 L40.84 40.8 A7 7 0 0 1 54.84 40.8 L54.84 55.8Z" fill="#6f4525" /><circle cx="51.24" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="21.55" y="23.1" width="20.9" height="32.7" rx="3" fill="#c9d2dc" /><rect x="21.55" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="29.91" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="38.269999999999996" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="21.55" y="23.1" width="20.9" height="7" rx="2" fill="#93a3b5" /><path d="M24.55 32.194L39.45 32.194" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M24.55 41.962L39.45 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M27.402 32.194L27.402 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M36.598 41.962L36.598 50.916000000000004" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="23.240000000000002" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 55.800000000000004 L25 40.800000000000004 A7 7 0 0 1 39 40.800000000000004 L39 55.800000000000004Z" fill="#6f4525" /><circle cx="35.4" cy="48.800000000000004" r="1.6" fill="#f5b921" stroke="none"/><path d="M32 13.100000000000001L32 2.1000000000000014" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M32 2.1000000000000014 L45 5.600000000000001 L32 9.100000000000001Z" fill="#e05252" /><path d="M8 57 Q32 50 56 57 L56 62 Q32 58 8 62Z" fill="#58b368" /></g></svg></span><span>Ở Lại Chơi</span></button>
+    <button class="mbtn danger" id="btnExitYes" style="justify-content:center"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span data-i18n="EXIT_YES">Thoát Thật</span></button>
+    <button class="mbtn primary" id="btnExitNo" style="justify-content:center"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="9.34" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="9.34" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="14.796" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="20.252000000000002" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="9.34" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M12.34 41.126L19.98 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M12.34 47.198L19.98 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M13.1592 41.126L13.1592 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M19.160800000000002 47.198L19.160800000000002 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="11.66" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M9.16 55.8 L9.16 40.8 A7 7 0 0 1 23.16 40.8 L23.16 55.8Z" fill="#6f4525" /><circle cx="19.56" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="41.02" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="41.02" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="46.476000000000006" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="51.932" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="41.02" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M44.02 41.126L51.660000000000004 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.02 47.198L51.660000000000004 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.839200000000005 41.126L44.839200000000005 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M50.8408 47.198L50.8408 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="43.34" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M40.84 55.8 L40.84 40.8 A7 7 0 0 1 54.84 40.8 L54.84 55.8Z" fill="#6f4525" /><circle cx="51.24" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="21.55" y="23.1" width="20.9" height="32.7" rx="3" fill="#c9d2dc" /><rect x="21.55" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="29.91" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="38.269999999999996" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="21.55" y="23.1" width="20.9" height="7" rx="2" fill="#93a3b5" /><path d="M24.55 32.194L39.45 32.194" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M24.55 41.962L39.45 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M27.402 32.194L27.402 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M36.598 41.962L36.598 50.916000000000004" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="23.240000000000002" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 55.800000000000004 L25 40.800000000000004 A7 7 0 0 1 39 40.800000000000004 L39 55.800000000000004Z" fill="#6f4525" /><circle cx="35.4" cy="48.800000000000004" r="1.6" fill="#f5b921" stroke="none"/><path d="M32 13.100000000000001L32 2.1000000000000014" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M32 2.1000000000000014 L45 5.600000000000001 L32 9.100000000000001Z" fill="#e05252" /><path d="M8 57 Q32 50 56 57 L56 62 Q32 58 8 62Z" fill="#58b368" /></g></svg></span><span data-i18n="EXIT_NO">Ở Lại Chơi</span></button>
   </div>
 </div></div>
 
 <!-- MÀN HÌNH THOÁT -->
 <div id="exitScreen" class="overlay modal hidden" style="z-index:51;background:rgba(10,18,14,.92)"><div class="panel" style="width:min(460px,94vw);text-align:center">
-  <h2>Cảm Ơn Ngài Đã Chơi!</h2>
-  <p>Trình duyệt không cho đóng tab bằng code nên game dừng tại đây. Tiến trình nâng cấp vĩnh viễn đã lưu an toàn.</p>
-  <div class="rowbtns"><button class="mbtn primary" id="btnExitBack" style="justify-content:center"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span>Chơi Lại</button></div>
+  <h2 data-i18n="EXIT_THANKS">Cảm Ơn Ngài Đã Chơi!</h2>
+  <p data-i18n="EXIT_BROWSER_TEXT">Trình duyệt không cho đóng tab bằng code nên game dừng tại đây. Tiến trình nâng cấp vĩnh viễn đã lưu an toàn.</p>
+  <div class="rowbtns"><button class="mbtn primary" id="btnExitBack" style="justify-content:center"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span data-i18n="EXIT_PLAY_AGAIN">Chơi Lại</span></button></div>
 </div></div>
 
 <!-- Code chia module theo hệ thống trong assets/js/ (nạp theo thứ tự số) -->
@@ -2285,6 +2455,7 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
 /* 0.1.71: font Chim Bien da nhung base64 trong CSS (UVNChimBienNguyeZ0171), khong tai file ngoai. Chi kich hoat nap som de menu hien dung net ngay tu dau. */
 if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');}
 </script>
+<script src="assets/js/core/i18n.js"></script>
 <script src="assets/js/core/core-save.js"></script>
 <script src="assets/js/data/balance-workshop.js"></script>
 <script src="assets/js/progression/labs-cards-uw-tier.js"></script>

@@ -101,7 +101,10 @@ function newRun(stage){
    skillDmgPicks:0,cdrPicks:0,towerDmgPicks:0,minionDmgPicks:0,
    minionHpPicks:0,minionHpBonusPicks:0,castleHpFlat:0,castleHpTowerPercent:0,regen:0,
    xpPicks:0,goldPicks:0,magnetXpPicks:0},
-  mouseDmg:25,mouseDmgExact:25,mouseRadius:66,mouseRate:0.5,mouseHitsPerSec:2,mouseCd:0,
+  mouseDmg:25,mouseDmgExact:25,mouseRadius:66,mouseRate:1/1.25,mouseHitsPerSec:1.25,mouseCd:0,
+  /* bù vàng đầu trận + An Ủi (0.1.87): mốc bù đã qua, đã trả
+     An Ủi trong lần chơi này chưa */
+  earlyGoldStage:0,comfortPaid:false,
   crit:0.05,critChancePercent:5,critPercent:220,
   chainCount:0,chain:0,burn:0,freeze:0,chainChancePercent:0,freezeChancePercent:0,mouseDouble:false,mouseStorm:false,stormTimer:0,
   skillUnlocks:{},towerUnlocks:TOWERS.map(t=>t.id),minionUnlocks:MINIONS.map(m=>m.id),
@@ -429,10 +432,14 @@ function killMonster(m){
     quái khổng lồ và Boss luôn rơi. Quái càng TO vàng càng
     nhiều theo hệ số kích thước thân. */
  const sizeGoldMul=clamp(1+(m.def.scale-3.2)*0.9,0.82,1.9);
+ /* 0.1.87 (Ngài chốt): tỉ lệ rơi vàng MÀN 1 tối thiểu 25%
+    mọi quái thường (quái trâu/Rương Quái giữ tỉ lệ cao hơn
+    sẵn có), tinh anh/khổng lồ/Boss vẫn chắc chắn rơi */
  const goldChance=(m.boss||m.elite||m.giant)?1:
-  clamp((m.def.goldChance==null?0.27:m.def.goldChance)*
-   (typeof HORDE_GOLD_CHANCE_MUL!=="undefined"?
-    HORDE_GOLD_CHANCE_MUL:1),0,1);
+  Math.max(G.stage===1?0.25:0,
+   clamp((m.def.goldChance==null?0.27:m.def.goldChance)*
+    (typeof HORDE_GOLD_CHANCE_MUL!=="undefined"?
+     HORDE_GOLD_CHANCE_MUL:1),0,1));
  const goldDrops=Math.random()<goldChance;
  const goldVal=goldDrops?Math.max(1,Math.ceil(
   m.gold*sizeGoldMul*Number(G.goldPercent)/100))*evoMul:0;
@@ -458,7 +465,7 @@ function killMonster(m){
    fxPool("coin",m.x,m.y-44,{scale:1.5,layer:3});
    sfx("card");
    if(typeof banner==="function")
-    banner("Rương "+chest.tierName+" từ quái khổng lồ!");
+    banner(tr("BANNER_GIANT_CHEST",{tier:chest.tierName}));
    logEvent("giant_chest",{detail:m.def.name+
     " khổng lồ rơi rương "+chest.tierName+" + "+goldVal+
     " vàng + "+fmtN(xpVal)+" EXP"});

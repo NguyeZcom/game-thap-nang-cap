@@ -67,9 +67,54 @@ function manualPickupTouch(o){
  return Math.hypot(o.x-mouse.x,o.y-mouse.y)
   <=Math.max(60,G.mouseRadius||0)+12;
 }
+/* BÙ VÀNG ĐẦU TRẬN + AN ỦI (0.1.87, Ngài chốt):
+   - Màn 1, các mốc giây 8/16/24/29: vàng ĐÃ NHẬN trong trận
+     (G.goldRun) dưới mốc 25/50/75/100 thì bù thẳng phần
+     thiếu vào vàng đã nhận, nên sống tới giây 29 là chắc
+     chắn đã nhận tối thiểu 100 vàng trước giây 30, kể cả xui
+     không rơi/nhặt được đồng nào. Vàng rơi trên đất chưa
+     nhặt vẫn nhặt thêm được như thường.
+   - An Ủi Bậc 1 (nút 013): sống qua 30 giây mỗi lần chơi
+     nhận 19/49/99/219/399 vàng theo cấp nút, đúng một lần
+     mỗi lần chơi, cộng vào vàng đã nhận trong trận. */
+const EARLY_GOLD_MARKS=[[8,25],[16,50],[24,75],[29,100]];
+function updateEarlyGoldAndComfort(){
+ if(!G||G.over)return;
+ if(G.stage===1){
+  while((G.earlyGoldStage||0)<EARLY_GOLD_MARKS.length&&
+   G.time>=EARLY_GOLD_MARKS[G.earlyGoldStage][0]){
+   const target=EARLY_GOLD_MARKS[G.earlyGoldStage][1];
+   G.earlyGoldStage++;
+   const missing=target-Math.floor(G.goldRun||0);
+   if(missing>0){
+    G.goldRun=(G.goldRun||0)+missing;
+    if(G.economy){G.economy.goldDropped+=missing;
+     G.economy.goldCollected+=missing}
+    addText(CX,CY-118,"+"+fmtN(missing)+" vàng","#ffd94d",17);
+    fxPool("coin",CX,CY-70,{scale:1.2,layer:3});sfx("coin");
+    logEvent("early_gold",{detail:"bù vàng đầu trận +"+missing+
+     " để đạt tối thiểu "+target+" vàng đã nhận"});
+   }
+  }
+ }
+ if(!G.comfortPaid&&G.time>=30){
+  G.comfortPaid=true;
+  const comfort=typeof treeFx==="function"?treeFx().comfortGold:0;
+  if(comfort>0){
+   G.goldRun=(G.goldRun||0)+comfort;
+   if(G.economy){G.economy.goldDropped+=comfort;
+    G.economy.goldCollected+=comfort}
+   addText(CX,CY-118,"An Ủi +"+fmtN(comfort)+" vàng","#ffd94d",17);
+   fxPool("coin",CX,CY-70,{scale:1.3,layer:3});sfx("coin");
+   logEvent("comfort_gold",{detail:"An Ủi sống qua 30 giây: +"+
+    comfort+" vàng"});
+  }
+ }
+}
 function updateGame(dt){
  if(G.state!=="playing")return;
  G.time+=dt;if(G.dpsUiT>0)G.dpsUiT-=dt;
+ updateEarlyGoldAndComfort();
  for(const id in G.skillCd)if(G.skillCd[id]>0)G.skillCd[id]-=dt;
  if(typeof updateUltimates==="function")updateUltimates(dt);
  if(G.regen>0){G.regenAcc=(G.regenAcc||0)+G.regen*dt;
@@ -622,9 +667,9 @@ function bossLockTowers(m){
   t.lockT=10;t.beamTarget=null;t.beamTargets=null;
   fx("shadow/void-rift",t.x,t.y-40,{scale:1.1,layer:3});
   fxPool("el_shadow",t.x,t.y-34,{scale:1.1,layer:3});
-  addText(t.x,t.y-92,"KHÓA THÁP 10s","#ff7ac4",15);
+  addText(t.x,t.y-92,tr("FLOAT_TOWERS_LOCKED",{n:10}),"#ff7ac4",15);
  });
- banner("Giã Gạo Vương khóa tháp 10 giây!");
+ banner(tr("BANNER_BOSS_LOCK_TOWERS"));
  sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?6:0);
  logEvent("boss_lock",{detail:"Giã Gạo Vương khóa "+towers.length+
   " tháp phụ trong 10 giây"});
@@ -791,7 +836,7 @@ function updateBoss(m,dt){
   if(m.stompT<=0&&!(m.dashT>0)){
    m.stompR=235+25*((m.phase||1)-1);
    m.stompWindup=0.85;m.dashT=0;
-   addText(m.x,m.y-150*(m.phaseScale||1),"DẬM!","#ff5a3c",22);
+   addText(m.x,m.y-150*(m.phaseScale||1),tr("FLOAT_STOMP"),"#ff5a3c",22);
    fxPool("warn",m.x,m.y-60*(m.phaseScale||1),
     {scale:1.4*(m.phaseScale||1),layer:3});
    sfx("roar");

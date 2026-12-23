@@ -7,7 +7,9 @@
 function show(id,on){$(id).classList.toggle("hidden",!on)}
 function menuStats(){
  const rec=save.recordWave||0;
- const recTxt=rec?("Màn "+(Math.floor((rec-1)/10)+1)+" · Wave "+(((rec-1)%10)+1)):"Chưa có";
+ const recTxt=rec?tr("BOOK_RECORD_VALUE",
+  {stage:Math.floor((rec-1)/10)+1,wave:((rec-1)%10)+1})
+  :tr("BOOK_NO_RECORD");
  if($("menuRecord"))$("menuRecord").textContent=recTxt;
  $("menuCoins").textContent=fmtBig(save.coins);
  if($("menuGems"))$("menuGems").textContent=fmtBig(save.gems||0);
@@ -95,6 +97,7 @@ function awardRunGold(countRun){
  G.gemsEarned=Math.ceil(Math.min(10,G.wave)*3+G.bossKills*35);
  G.shardsEarned=G.victory?G.stage:0;
  save.coins+=G.coinsEarned;
+ addLifetimeGold(G.coinsEarned); /* tổng tích lũy, tiêu không giảm */
  save.gems=(save.gems||0)+G.gemsEarned;
  save.shards=(save.shards||0)+G.shardsEarned;
  persist();
@@ -140,7 +143,8 @@ function gameOver(victory){
   G.shake=Math.max(G.shake,save.settings.shake?14:0);
   sfx("boom");
  }
- $("sumTitle").textContent=victory?("Thắng Boss Màn "+G.stage+"!"):"Lâu Đài Đã Sụp Đổ";
+ $("sumTitle").textContent=victory
+  ?tr("SUMMARY_VICTORY",{n:G.stage}):tr("SUMMARY_DEFEAT");
  /* thẻ chỉ số + báo cáo gọn do renderBalanceReport dựng */
  renderBalanceReport();
  setTimeout(()=>{if(G&&G.over){show("summary",true);menuStats()}},victory?500:1100);
