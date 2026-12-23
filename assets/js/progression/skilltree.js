@@ -347,7 +347,7 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
     đúng nguyên văn 149/499/2999/9999/36963 vàng, giảm đều
     2 giây mỗi cấp (12 -> 10 -> 8 -> 6 -> 4 -> 2), nâng tối
     đa regen về tối thiểu 2 giây. */
- treeNode("311","minions","Tướng Hồi Sinh Nhanh","icons/p_respawn.svg",0,5760,
+ treeNode("311","minions","Hồi Quang Phản Chiếu","icons/p_respawn.svg",0,5760,
   {vals:[10,8,6,4,2],kind:"respawn",max:5,baseVal:12,
    costs:goldCosts([149,499,2999,9999,36963]),
    lines:["Tướng ngã hồi sinh nhanh hơn"]});

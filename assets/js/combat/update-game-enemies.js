@@ -18,7 +18,7 @@ function nearestMonster(x,y,range){
  return best;
 }
 function fireProjectile(fromX,fromY,target,opts){
- const p={x:fromX,y:fromY,target,speed:opts.speed||430,dmg:opts.dmg,el:opts.el,
+ const p={x:fromX,y:fromY,sx:fromX,sy:fromY,target,speed:opts.speed||430,dmg:opts.dmg,el:opts.el,
   hitFx:opts.hitFx,splash:opts.splash||0,slow:opts.slow,poison:opts.poison,
   poisonDur:opts.poisonDur,poisonPct:opts.poisonPct,
   poisonSpread:opts.poisonSpread,poisonPierce:opts.poisonPierce,

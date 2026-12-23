@@ -31,23 +31,6 @@ function updateProjectiles(dt){
     damageMonster(p.target,p.dmg,p.el,{slow:p.slow,slowDur:1.8,burn:p.burn,
      poison:p.poison,poisonDur:p.poisonDur,poisonPct:p.poisonPct,
      poisonPierce:p.poisonPierce,source:p.source,dmgType:p.dmgType});
-    /* Cung Thủ Lv10: mũi tên xuyên qua quái đầu tiên, trúng
-       thêm quái phía sau theo hướng bay */
-    if(p.pierceLeft>0){
-     const dirx=hitTarget.x-p.x,diry=hitTarget.y-p.y;
-     const dl=Math.hypot(dirx,diry)||1;
-     const behind=G.monsters.filter(m=>!m.dead&&m!==hitTarget&&
-       Math.hypot(m.x-hitTarget.x,m.y-hitTarget.y)<=150&&
-       ((m.x-hitTarget.x)*dirx+(m.y-hitTarget.y)*diry)/dl>18)
-      .sort((a,b)=>dist2(a.x,a.y,hitTarget.x,hitTarget.y)-
-       dist2(b.x,b.y,hitTarget.x,hitTarget.y))[0];
-     if(behind){
-      fx("projectiles/arrow-impact",behind.x,behind.y-20,
-       {scale:0.8,layer:2});
-      damageMonster(behind,percentOfInt(p.dmg,p.piercePercent||80),
-       p.el,{source:p.source,dmgType:p.dmgType});
-     }
-    }
     /* Độc Lv5+: lan sang quái kề bên */
     if(p.poisonSpread&&p.target&&!p.target.dead)
      for(const m of G.monsters){
@@ -60,6 +43,39 @@ function updateProjectiles(dt){
        if(Math.random()<0.5)fxPool("nature",m.x,m.y-16,{scale:0.6,layer:2});
       }
      }
+   }
+   /* ĐẠN XUYÊN THẤU (0.1.106, Ngài chốt): đạn Tướng tay dài
+      Lv3+ xuyên tiếp các quái xếp sau mục tiêu đầu theo hướng
+      bay, đủ pierceLeft mục tiêu nữa (Lv3 xuyên thêm 1, mỗi
+      cấp thêm +1, Lv11 xuyên thêm 9, trúng tổng 10 mục tiêu).
+      Không giới hạn khoảng cách xuyên: quái xếp hàng thưa
+      vẫn xuyên đủ số mục tiêu theo cấp (bản đầu giới hạn
+      520px nên Lv11 chỉ trúng 9 mục tiêu khi quái cách nhau
+      từ 60px). Hành lang xuyên nới dần theo khoảng cách để
+      hàng quái sau mục tiêu không bị lệch hướng đạn cắt mất.
+      Sát thương mục tiêu xuyên thứ i còn
+      max(30, 100-10*i)% sát thương gốc: 90/80/70/... sàn 30%.
+      Quái đã ăn nổ lan của chính viên đạn này không ăn thêm
+      phần xuyên. */
+   if(p.pierceLeft>0&&p.target){
+    const dirx=p.target.x-(p.sx!=null?p.sx:p.x),
+     diry=p.target.y-(p.sy!=null?p.sy:p.y);
+    const dl=Math.hypot(dirx,diry)||1,ux=dirx/dl,uy=diry/dl;
+    const chain=G.monsters.filter(m=>{
+      if(m.dead||m===p.target)return false;
+      const rx=m.x-p.target.x,ry=m.y-p.target.y;
+      const along=rx*ux+ry*uy,perp=Math.abs(rx*uy-ry*ux);
+      if(p.splash&&Math.hypot(m.x-tx,m.y-(ty+20))<=p.splash)return false;
+      return along>0&&perp<=64+along*0.25;
+     }).map(m=>({m,along:(m.x-p.target.x)*ux+(m.y-p.target.y)*uy}))
+     .sort((a,b)=>a.along-b.along).slice(0,p.pierceLeft);
+    chain.forEach((c,i)=>{
+     const pct=Math.max(30,100-10*(i+1));
+     if(p.hitFx)fx(p.hitFx,c.m.x,c.m.y-20,{scale:0.75,layer:2});
+     damageMonster(c.m,percentOfInt(p.dmg,pct),p.el,
+      {slow:p.slow,slowDur:1.8,burn:p.burn,
+       source:p.source,dmgType:p.dmgType});
+    });
    }
   }else{
    p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt;

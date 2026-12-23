@@ -208,6 +208,17 @@ function minionApproachPoint(mn,target,idx){
 function heroSkillTier(mn){
  return (mn.level||1)>=10?2:(mn.level||1)>=5?1:0;
 }
+/* ĐẠN XUYÊN THẤU (0.1.106, Ngài chốt): Tướng tay dài có đạn
+   (Cung Thủ, Pháp Sư Lửa, Pháp Sư Băng) từ Lv3 trở lên đạn
+   xuyên thêm mục tiêu phía sau: Lv3 xuyên +1, mỗi cấp từ
+   Lv3 xuyên thêm +1 nữa (Lv4 +2, Lv5 +3, ... Lv11 +9).
+   Sát thương giảm dần 10% mỗi mục tiêu xuyên thấu
+   (100/90/80/...), tối thiểu còn 30% sát thương gốc —
+   phần chuỗi xuyên nằm ở updateProjectiles. */
+function heroPierceCount(mn){
+ const lv=mn.level||1;
+ return lv>=3?lv-2:0;
+}
 /* Sát Thủ: mục tiêu là 1 trong 10 quái máu (máu + giáp) cao nhất */
 function pickAssassinTarget(mn){
  const pool=G.monsters.filter(m=>!m.dead)
@@ -886,12 +897,14 @@ function updateMinions(dt){
    }
   }else if(def.behavior==="aoe"){
    fireProjectile(mn.x,mn.y-36,target,{dmg,el:"fire",splash:def.splash+(heroSkillTier(mn)>=2?42:0),
-    burn:heroSkillTier(mn)>=2,projFx:def.proj,hitFx:def.hit,source:"Tướng · "+def.name,dmgType:def.dmgType});
+    burn:heroSkillTier(mn)>=2,pierceLeft:heroPierceCount(mn),
+    projFx:def.proj,hitFx:def.hit,source:"Tướng · "+def.name,dmgType:def.dmgType});
   }else if(def.behavior==="slowShot"){
    fireProjectile(mn.x,mn.y-36,target,{dmg,el:"ice",splash:def.splash+(heroSkillTier(mn)>=2?36:0),
-    slow:heroSkillTier(mn)>=2?0.38:0.55,projFx:def.proj,hitFx:def.hit,source:"Tướng · "+def.name,dmgType:def.dmgType});
+    slow:heroSkillTier(mn)>=2?0.38:0.55,pierceLeft:heroPierceCount(mn),
+    projFx:def.proj,hitFx:def.hit,source:"Tướng · "+def.name,dmgType:def.dmgType});
   }else{ /* Cung Thủ: Lv5 bắn 3 mũi (mũi phụ 60%), Lv10 bắn 5
-     mũi (mũi phụ 70%) và xuyên qua quái đầu tiên */
+     mũi (mũi phụ 70%); đạn xuyên thấu theo heroPierceCount */
    const tier=heroSkillTier(mn);
    const arrows=tier>=2?5:tier>=1?3:1;
    const sidePct=tier>=2?70:60;
@@ -908,7 +921,7 @@ function updateMinions(dt){
      mn.y-36-Math.abs(i-(arrows-1)/2)*4,t,
      {dmg:main?dmg:percentOfInt(dmg,sidePct),el:def.el,
       projFx:def.proj,hitFx:def.hit,
-      pierceLeft:tier>=2?1:0,piercePercent:80,
+      pierceLeft:heroPierceCount(mn),
       source:"Tướng · "+def.name,dmgType:def.dmgType});
    }
   }

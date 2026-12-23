@@ -353,7 +353,7 @@ TRANSLATION_ROWS.push(
  ["Kỵ Sĩ Xung Phong +","Kỵ Sĩ Xung Phong +","Charging Knight +"],
  ["Golem Bất Hoại","Golem Bất Hoại","Undying Golem"],
  ["Rồng Chúa","Rồng Chúa","Dragon Lord"],
- ["Tướng Hồi Sinh Nhanh","Tướng Hồi Sinh Nhanh","Faster Hero Respawn"],
+ ["Hồi Quang Phản Chiếu","Hồi Quang Phản Chiếu","Faster Hero Respawn"],
  ["Tiến Hoá Sớm","Tiến Hoá Sớm","Early Evolution"],
  ["Mở Ô Mưa Tên","Mở Ô Mưa Tên","Unlock Arrow Rain Slot"],
  ["Mở Ô Bão Tuyết","Mở Ô Bão Tuyết","Unlock Blizzard Slot"],

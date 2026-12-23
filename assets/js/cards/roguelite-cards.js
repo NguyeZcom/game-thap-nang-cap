@@ -488,7 +488,7 @@ function powerCardOptions(){
      bẫy cố định Hiếm; chuột cơ bản/khiên thường/nâng cấp
      thường là Thường; chỉ thẻ ghi rarity trong bảng dữ liệu
      (Sét Lan, Chuột Lửa/Băng, Khiên Năng Lượng, Cung Lâu Đài,
-     Nam Châm, Hồi Sinh Nhanh...) mới Hiếm, Sử Thi/Huyền
+     Nam Châm, Hồi Quang Phản Chiếu...) mới Hiếm, Sử Thi/Huyền
      Thoại/Thần Thoại theo đúng thẻ đặc biệt. baseTier/minTier
      = đúng bậc phẩm chất đó, dùng làm cổng bậc rương: thẻ
      Hiếm không bao giờ nằm trong rương Thường. */
