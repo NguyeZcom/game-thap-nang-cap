@@ -14,8 +14,12 @@ let W=0,H=0,CX=0,CY=0,DPR=1,DPR_SCALE=1; /* DPR_SCALE: tự hạ độ phân gi�
    Gần = góc nhìn cũ trước bản này; Cân bằng = thấy rộng hơn
    Gần 25% mỗi chiều và là mặc định; Xa = rộng hơn Cân bằng
    thêm 25% nữa. Rộng hơn 25% nghĩa là bề rộng/bề cao thế giới
-   thấy được nhân 1,25, tức VIEW chia 1,25. PC không có tùy
-   chọn này và VIEW luôn 1 như cũ. */
+   thấy được nhân 1,25, tức VIEW chia 1,25.
+   0.1.82 (Ngài hỏi tại sao không có option chỉnh xa gần):
+   tùy chọn này có trên CẢ máy tính lẫn điện thoại. PC lấy
+   Cân bằng làm mốc góc nhìn cũ (VIEW 1), Gần phóng to 1,25
+   lần, Xa thu nhỏ còn 0,8 để thấy rộng hơn; điện thoại giữ
+   nguyên hệ số cũ, mặc định không đổi ở cả hai bản. */
 const MOBILE_VIEW_FACTOR={near:1,balanced:1.25,far:1.25*1.25};
 function isMobileLayout(vw,vh){
  vw=vw==null?window.innerWidth:vw;
@@ -34,7 +38,8 @@ function resize(){
  const vw=window.innerWidth,vh=window.innerHeight;
  const baseView=vw<=760?0.76:(vh<=500?0.82:1);
  VIEW=isMobileLayout(vw,vh)
-  ?baseView/MOBILE_VIEW_FACTOR[mobileViewKey()]:1;
+  ?baseView/MOBILE_VIEW_FACTOR[mobileViewKey()]
+  :MOBILE_VIEW_FACTOR.balanced/MOBILE_VIEW_FACTOR[mobileViewKey()];
  W=vw/VIEW;H=vh/VIEW;CX=W/2;CY=H/2;
  canvas.width=vw*DPR;canvas.height=vh*DPR;
  ctx.setTransform(DPR*VIEW,0,0,DPR*VIEW,0,0);

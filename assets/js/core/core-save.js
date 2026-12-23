@@ -152,8 +152,68 @@
    1-5 không tung) chờ làm lại đúng chốt 23/12/2026: 3
    slot trang bị trước trận, màn 2 mở slot đầu, màn 4 tối
    đa 3, tầm 6 skill chọn 3. Nhánh cây 401-415 và cấp đã
-   nâng giữ nguyên. */
-const GAME_VERSION="0.1.77";
+   nâng giữ nguyên.
+   0.1.78: SỬA THIẾT KẾ BẪY (Ngài chốt): bẫy gây sát thương
+   lâu dài khi quái đi qua, không giữ quái kẹt vĩnh viễn tại
+   bẫy. Bẫy Sét bỏ hẳn choáng (lỗi cũ choáng 0,5 giây mỗi
+   nhịp bẫy 0,5 giây = quái đứng yên vĩnh viễn trong dải
+   bẫy), đốt điện kéo dài 5-9 -> 8-12 giây. Bẫy Băng bỏ
+   chậm nặng 40-60% trong 6-10 giây + chậm tốc độ đánh,
+   chỉ còn chậm nhẹ 20-28% đúng 1 giây và thêm rút máu băng
+   5/giây (theo hệ số) trong 8-12 giây còn chạy sau khi
+   quái qua bẫy. Lửa/Độc/Ánh Sáng giữ nguyên số. Map trận:
+   giảm mạnh mật độ cây/bụi/cỏ trang trí (vệt cỏ 240->60,
+   đốm cỏ 1500->300, tuft cỏ 340->60, hoa 110->20, bụi rìa
+   6->2, đá rìa 4->2); tranh nền menu cũng tỉa thưa mạnh
+   cây/bụi/đá/rào ở rìa (bg-field-sparse.webp, tranh gốc giữ
+   nguyên), giữ nguyên phong cách/màu cỏ/sân đá/ao góc hiện
+   tại, tầm nhìn thoáng; không vẽ lại cảnh nền.
+   0.1.79: giảm 20% số lượng quái, sát thương quái và tốc
+   độ di chuyển quái (Ngài chốt). Sát thương: hệ số
+   3,52 -> 2,816 tại spawnMonster, gồm quái thường/tinh
+   anh nhẹ/tinh anh thật/khổng lồ/portal/bao vây/quái
+   Boss gọi ra. Tốc độ di chuyển: hệ số mới 0,8 tại
+   spawnMonster, mọi loại quái trên chậm đúng 20%.
+   Số lượng: khoảng thả quái thường kéo dài 1/0,8 ở mọi
+   mốc (giây 0-30 còn 51,2% lượng gốc, 30-60 còn 64%,
+   từ 60 còn 80%); đợt bầy 30 giây 26/64/128 ->
+   21/51/102 con (đội trưởng 1/1/3); nhịp quái thường
+   pha Boss kéo dài 1/0,8; đàn Boss gọi ra và vòng quái
+   biến hình giảm 20% làm tròn. Máu quái, Boss, EXP/vàng
+   giữ nguyên như các lần vá trước.
+   0.1.80: THU NHỎ cây/bụi trên map (Ngài chốt giảm mật độ
+   cây hoặc thu nhỏ cây): bụi rìa map trận bán kính 32 -> 20
+   và ép sát góc, cây trang trí hệ số 0,62 -> 0,42, bụi
+   trang trí 0,85 -> 0,58. Mật độ cỏ/hoa, đá, ao góc, màu
+   cỏ/sân đá và phong cách map giữ nguyên; không hoàn lại
+   mật độ cây cỏ cũ, không vẽ lại cảnh nền.
+   0.1.81: MAP TRẬN THEO MAP 4 (Ngài chọn Map 4, chốt như
+   ảnh đó giảm size cây là ổn; dẹp toàn bộ cây to, đá to
+   khỏi vùng chơi; cây chỉ ở các góc, gần trung tâm cây
+   nhỏ): mặt cỏ là vùng giữa trống của Map 4
+   (bg-map4-grass.webp, cắt bỏ mọi cây/đá/ao nướng sẵn),
+   ao nhỏ góc trên-trái/dưới-phải như Map 4, mỗi góc một
+   cây to nhất nhưng đã giảm size (bán kính tán tối đa 64,
+   điện thoại 38), dọc chéo về tâm cây còn 52% rồi 30%
+   ngoài sân/ngoài đường, giữa trống; bỏ hẳn đá trang trí
+   khỏi map trận. Sân/đường/Lâu Đài, mật độ cỏ/hoa vụn và
+   mọi chỉ số giữ nguyên.
+   0.1.82: OPTION CHỈNH XA GẦN CHO CẢ MÁY TÍNH (Ngài hỏi tại
+   sao không có): trước đây hàng Gần/Cân bằng/Xa chỉ hiện
+   trên điện thoại, máy tính bị ẩn hẳn và góc nhìn khóa 1:1.
+   Nay Cài đặt luôn có hàng "Chỉnh xa gần" ở cả hai bản,
+   áp dụng ngay kể cả giữa trận, và lăn chuột trong trận
+   cũng chỉnh được (lên gần, xuống xa). Mặc định Cân bằng
+   giữ nguyên góc nhìn cũ ở cả máy tính lẫn điện thoại.
+   0.1.83: 10 ẢNH NỀN MAP TRẬN RANDOM MỖI TRẬN (Ngài chốt):
+   10 ảnh Ngài duyệt tối ưu 1600x900 WebP q72, tổng
+   1.793.396 byte (gốc 10.056.138 byte, giảm 82%), nằm ở
+   assets/maps/map-01..10.webp. Bắt đầu trận random đúng
+   1 ảnh và chỉ tải ảnh được chọn, 9 ảnh còn lại không tải.
+   Bỏ lớp cây/ao/hoa vẽ chồng của 0.1.81 vì ảnh đã có sẵn
+   cây nhỏ ở góc, hoa, cỏ nhỏ, sông/ngòi/ao; sân đá, đường
+   chữ thập, Lâu Đài và mọi chỉ số giữ nguyên. */
+const GAME_VERSION="0.1.83";
 /* Phân giải đường dẫn ảnh (0.1.20): MỌI ảnh trong game đi qua
    assetURL. Bản Muse có thư mục assets/ nên trả nguyên đường dẫn.
    Bản xuất một file (GitHub Pages) không có thư mục assets/, trình

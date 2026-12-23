@@ -342,11 +342,19 @@ function updateTraps(dt){
   const mul=trapMul(trap.level),dmg=trapDmg(trap.def,trap.level);
   const src="Bẫy "+trap.def.name;
   if(trap.type==="ice"){
-   /* Bẫy Băng Hiếm: chậm 40% trong 6 giây (+1s/cấp), rút máu băng */
-   const slowPct=Math.min(60,40+4*(trap.level-1));
+   /* Bẫy Băng (0.1.78, Ngài chốt lại thiết kế bẫy): bẫy gây
+      sát thương lâu dài khi quái ĐI QUA, tuyệt đối không giữ
+      quái kẹt tại bẫy. Chỉ chậm nhẹ 20% (+2%/cấp, tối đa
+      28%, boss một nửa) trong đúng 1 giây — quái vẫn đi
+      xuyên qua dải bẫy, ra khỏi bẫy tối đa 1 giây là hết
+      chậm; không chậm tốc độ đánh. Phần chính là rút máu
+      băng 8-12 giây còn chạy tiếp sau khi quái đã qua bẫy. */
+   const slowPct=Math.min(28,20+2*(trap.level-1));
    const f=1-(m.boss?slowPct/2:slowPct)/100;
-   damageMonster(m,dmg,"ice",{slow:f,slowDur:5+trap.level,source:src,dmgType:trap.def.dmgType});
-   m.atkSlowT=5+trap.level;m.atkSlowF=f;
+   damageMonster(m,dmg,"ice",{slow:f,slowDur:1,source:src,dmgType:trap.def.dmgType});
+   if(!m.dead){m.frostT=Math.max(m.frostT||0,7+trap.level);
+    m.frostDps=Math.max(m.frostDps||0,Math.round(skillDamage(5,null)*mul));
+    m.frostSource=src}
   }else if(trap.type==="fire"){
    damageMonster(m,dmg,"fire",{source:src,dmgType:trap.def.dmgType});
    if(!m.dead){m.burnT=Math.max(m.burnT,7+trap.level);
@@ -363,9 +371,12 @@ function updateTraps(dt){
     m.armorCut=Math.min(cap,(m.armorCut||0)+4*mul);
    }
   }else if(trap.type==="lightning"){
-   /* giật chuỗi + choáng ngắn + đốt điện 5 giây */
-   damageMonster(m,dmg,"lightning",{stun:0.5,source:src,dmgType:trap.def.dmgType});
-   if(!m.dead){m.burnT=Math.max(m.burnT,4+trap.level);
+   /* Bẫy Sét (0.1.78): BỎ HẲN choáng — lỗi cũ choáng 0,5 giây
+      mỗi nhịp bẫy 0,5 giây khiến quái đứng kẹt vĩnh viễn
+      trong dải bẫy. Nay chỉ giật chuỗi + đốt điện lâu dài
+      8-12 giây sau khi quái đi qua, quái không bị giữ lại. */
+   damageMonster(m,dmg,"lightning",{source:src,dmgType:trap.def.dmgType});
+   if(!m.dead){m.burnT=Math.max(m.burnT,7+trap.level);
     m.burnDps=Math.max(m.burnDps,Math.round(skillDamage(4,null)*mul));
     m.burnSource=src}
    const chained=G.monsters.filter(o=>o!==m&&!o.dead&&!o.fly&&

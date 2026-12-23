@@ -336,9 +336,12 @@ function entityAnim(e,dt,attacking,attackProg){
 let fieldGame=null,fieldMenu=null,decorGame=[],decorMenu=[];
 function seeded(seed){let s=seed;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648}}
 /* Nền màn chơi — chất liệu từ chính pixel ảnh Ngài duyệt:
-   - assets/bg-field.webp: cỏ, cây tán tròn, bụi, đá tảng, hoa và
-     ao xanh ngọc ở hai góc như ảnh dựng khổ ngang (khối gò đá
-     phủ cỏ ở mép trái trên đã san phẳng thành cỏ, 0.1.18).
+   - assets/bg-field-sparse.webp (0.1.78): cùng tranh cỏ/ao
+     xanh ngọc hai góc của bg-field.webp nhưng đã tỉa thưa
+     mạnh cây/bụi/đá/rào/bóng tối ở rìa theo chốt của Ngài —
+     giữ nguyên phong cách/màu cỏ/bố cục, tầm nhìn thoáng,
+     không vẽ lại cảnh nền thành game khác. File tranh gốc
+     bg-field.webp giữ nguyên trong assets để quay lại được.
    - assets/road-stone.webp: texture đá phiến be ấm cắt từ ảnh
      sân chuẩn, lát cả mặt sân, đường chữ thập và đường ngoài.
    - assets/arena-plaza.webp: chỉ còn cắt bệ tròn giữa (họa tiết
@@ -347,7 +350,26 @@ function seeded(seed){let s=seed;return()=>{s=(s*1103515245+12345)%2147483648;re
      ở drawArena vì ảnh sân cũ lệch tâm (0.1.18).
    Tháp phụ và lâu đài giữ nguyên model ảnh đã duyệt, cấm
    thay đổi. */
-const BG_FIELD=loadImg("assets/bg-field.webp");
+const BG_FIELD=loadImg("assets/bg-field-sparse.webp");
+/* 0.1.83: 10 ảnh nền map trận Ngài duyệt (1600x900 WebP q72,
+   tổng 1.793.396 byte, gốc 10.056.138 byte). Mỗi trận bắt đầu
+   random đúng 1 ảnh và CHỈ tải ảnh được chọn — 9 ảnh còn lại
+   không tải, không preload. Ảnh đã có sẵn cây nhỏ ở góc, hoa,
+   cỏ nhỏ, sông/ngòi/ao nên không vẽ chồng cây/ao trang trí nữa;
+   sân đá + đường chữ thập vẫn vẽ trên ảnh như cũ. */
+const MAP_BG_PATHS=Array.from({length:10},(_,i)=>
+ "assets/maps/map-"+String(i+1).padStart(2,"0")+".webp");
+let mapBgIndex=-1,mapBgImg=null;
+function pickRandomMapBg(){
+ mapBgIndex=Math.floor(Math.random()*MAP_BG_PATHS.length);
+ const img=loadImg(MAP_BG_PATHS[mapBgIndex]);
+ img.decoding="async";
+ mapBgImg=img;
+ /* tải xong vẽ lại nền ngay; nếu người chơi đã vào trận khác
+    (ảnh khác được chọn) thì ảnh cũ tải xong không được đè lên */
+ img.addEventListener("load",()=>{if(mapBgImg===img)rebuildFields()});
+ return mapBgIndex;
+}
 const ARENA_PLAZA=loadImg("assets/arena-plaza.webp");
 const ROAD_STONE=loadImg("assets/road-stone.webp");
 /* Vòng tháp cốt lõi đặt đúng tỉ lệ ảnh chuẩn: tâm tháp phụ ở
@@ -625,133 +647,27 @@ function drawArena(x,cx,cy){
  }
  return g;
 }
-/* ----- MAP TRẬN VẼ LẠI (0.1.74, Ngài chốt từ ảnh trận) -----
-   Tranh nền cũ có cây tán lớn, đá tảng và ao lấn sâu vào vùng
-   chơi, che quái/tháp/đường một cách bất logic. Map trận nay
-   vẽ sẵn một lần bằng hình học: cỏ sáng sạch, vệt cỏ mềm và
-   hoa/cỏ vụn thấp ngoài sân + ngoài đường; trang trí (ao nhỏ,
-   bụi thấp, đá nhỏ) chỉ nằm ở góc/rìa màn hình, bị mép màn
-   cắt bớt, không cây to/đá lớn trong vùng chơi. Sân đá, đường
-   chữ thập đối xứng và bệ tròn giữa giữ nguyên hệ tọa độ
-   drawArena (Lâu Đài đúng tâm vòng gạch). Menu giữ tranh cũ. */
-function drawEdgeBush(x,px,py,r,rnd){
- x.save();
- x.fillStyle="rgba(30,60,24,.18)";
- x.beginPath();x.ellipse(px,py+r*0.42,r*1.05,r*0.34,0,0,7);x.fill();
- const blobs=7;
- for(let i=0;i<blobs;i++){
-  const a=i/blobs*Math.PI*2+rnd()*0.5;
-  const bx=px+Math.cos(a)*r*0.48,by=py+Math.sin(a)*r*0.30;
-  const br=r*(0.52+rnd()*0.22);
-  x.fillStyle=i%2?"#4e9a3c":"#5cab45";
-  x.beginPath();x.arc(bx,by,br,0,7);x.fill();
- }
- x.fillStyle="#79c657";
- x.beginPath();x.arc(px-r*0.18,py-r*0.30,r*0.55,0,7);x.fill();
- x.fillStyle="rgba(255,255,240,.75)";
- for(let i=0;i<5;i++){
-  x.beginPath();
-  x.arc(px+(rnd()-0.5)*r*1.3,py+(rnd()-0.5)*r*0.8,1.8,0,7);x.fill();
- }
- x.restore();
-}
-function drawEdgeRock(x,px,py,w,rnd){
- const h=w*0.55;
- x.save();
- x.fillStyle="rgba(30,60,24,.18)";
- x.beginPath();x.ellipse(px,py+h*0.34,w*0.55,h*0.30,0,0,7);x.fill();
- x.fillStyle="#9aa3a0";x.strokeStyle="rgba(84,94,92,.65)";x.lineWidth=2;
- x.beginPath();
- x.moveTo(px-w/2,py+h/2);
- x.lineTo(px-w*0.34,py-h*0.28-rnd()*4);
- x.lineTo(px-w*0.05,py-h/2);
- x.lineTo(px+w*0.30,py-h*0.30);
- x.lineTo(px+w/2,py+h/2);
- x.closePath();x.fill();x.stroke();
- x.fillStyle="rgba(255,255,255,.35)";
- x.beginPath();
- x.moveTo(px-w*0.34,py-h*0.28);x.lineTo(px-w*0.05,py-h/2);
- x.lineTo(px+w*0.12,py-h*0.08);x.lineTo(px-w*0.16,py+h*0.05);
- x.closePath();x.fill();
- x.restore();
-}
-function drawEdgePond(x,px,py,rx,ry){
- x.save();
- x.fillStyle="#d9c491";
- x.beginPath();x.ellipse(px,py,rx+10,ry+8,0,0,7);x.fill();
- const g=x.createRadialGradient(px-rx*0.3,py-ry*0.3,8,px,py,rx);
- g.addColorStop(0,"#7fd8d2");g.addColorStop(0.65,"#43b8bd");
- g.addColorStop(1,"#2f9aa8");
- x.fillStyle=g;
- x.beginPath();x.ellipse(px,py,rx,ry,0,0,7);x.fill();
- x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=2.5;
- x.beginPath();x.ellipse(px-rx*0.18,py-ry*0.18,rx*0.55,ry*0.45,0,Math.PI*1.05,Math.PI*1.65);x.stroke();
- x.beginPath();x.ellipse(px+rx*0.28,py+ry*0.22,rx*0.34,ry*0.30,0,Math.PI*0.1,Math.PI*0.55);x.stroke();
- x.restore();
-}
 function drawCleanField(x,cx,cy,seed){
- const rnd=seeded(seed);
- const g=plazaGeom(),R=g.rx,roadHalf=g.roadW/2+14;
- const base=x.createRadialGradient(cx,cy,40,cx,cy,Math.max(W,H)*0.72);
- base.addColorStop(0,"#97d95e");base.addColorStop(0.55,"#7cc74c");
- base.addColorStop(1,"#5da83c");
- x.fillStyle=base;x.fillRect(0,0,W,H);
- /* vệt cỏ sáng/tối rất mềm, không tạo mảng che tầm nhìn */
- for(let i=0;i<240;i++){
-  const px=rnd()*W,py=rnd()*H,r=34+rnd()*96;
-  x.fillStyle=rnd()<0.5?"rgba(255,250,190,.055)":"rgba(38,96,34,.06)";
-  x.beginPath();x.ellipse(px,py,r,r*0.55,rnd()*Math.PI,0,7);x.fill();
+ /* 0.1.83: nền trận là 1 trong 10 ảnh Ngài duyệt, random lúc
+    bắt đầu trận (pickRandomMapBg), phủ kín màn (cover) căn tâm
+    tranh vào tâm sân để vùng giữa trống luôn nằm dưới Lâu Đài,
+    kể cả điện thoại dọc bị cắt hai bên. Ảnh chưa tải xong thì
+    cỏ gradient tạm, tải xong rebuildFields vẽ lại ngay. Không
+    vẽ chồng cây/ao/hoa trang trí: ảnh đã có sẵn đúng chốt
+    (cây nhỏ ở góc, gần trung tâm nhỏ, hoa + cỏ nhỏ, không đá
+    cộm, không cây lớn trong vùng chơi). */
+ if(mapBgImg&&mapBgImg.complete&&mapBgImg.naturalWidth){
+  const sc=Math.max(W/mapBgImg.naturalWidth,H/mapBgImg.naturalHeight);
+  const dw=mapBgImg.naturalWidth*sc,dh=mapBgImg.naturalHeight*sc;
+  const dx=clamp(cx-dw/2,Math.min(0,W-dw),0);
+  const dy=clamp(cy-dh/2,Math.min(0,H-dh),0);
+  x.drawImage(mapBgImg,dx,dy,dw,dh);
+ }else{
+  const base=x.createRadialGradient(cx,cy,40,cx,cy,Math.max(W,H)*0.72);
+  base.addColorStop(0,"#97d95e");base.addColorStop(0.55,"#7cc74c");
+  base.addColorStop(1,"#5da83c");
+  x.fillStyle=base;x.fillRect(0,0,W,H);
  }
- const onGrass=(px,py)=>
-  Math.hypot(px-cx,py-cy)>R+16&&
-  Math.abs(px-cx)>roadHalf&&Math.abs(py-cy)>roadHalf;
- /* đốm cỏ vụn + tuft thấp: chỉ trên cỏ, ngoài sân và đường */
- for(let i=0;i<1500;i++){
-  const px=rnd()*W,py=rnd()*H;
-  if(!onGrass(px,py))continue;
-  x.fillStyle=rnd()<0.5?"rgba(255,255,220,.10)":"rgba(34,92,32,.12)";
-  x.fillRect(px,py,2.2,2.2);
- }
- x.lineCap="round";
- for(let i=0;i<340;i++){
-  const px=rnd()*W,py=rnd()*H;
-  if(!onGrass(px,py))continue;
-  const s=0.7+rnd()*0.7;
-  x.strokeStyle=rnd()<0.5?"rgba(52,128,42,.55)":"rgba(126,196,80,.65)";
-  x.lineWidth=1.8;
-  for(let k=-1;k<=1;k++){
-   x.beginPath();x.moveTo(px+k*3*s,py);
-   x.quadraticCurveTo(px+k*5*s,py-6*s,px+k*7*s,py-10*s);x.stroke();
-  }
- }
- /* hoa vụn thưa, thấp sát mặt cỏ */
- const petal=["#ffffff","#ffe27a","#ffb7d5"];
- for(let i=0;i<110;i++){
-  const px=rnd()*W,py=rnd()*H;
-  if(!onGrass(px,py))continue;
-  x.fillStyle=petal[Math.floor(rnd()*petal.length)];
-  for(let k=0;k<4;k++){
-   const a=k*Math.PI/2+rnd();
-   x.beginPath();x.arc(px+Math.cos(a)*2.6,py+Math.sin(a)*2.6,2.1,0,7);x.fill();
-  }
-  x.fillStyle="#f5a623";
-  x.beginPath();x.arc(px,py,1.7,0,7);x.fill();
- }
- /* trang trí chỉ ở góc/rìa, bị mép màn cắt bớt: ao nhỏ hai góc
-    chéo, bụi thấp + đá nhỏ hai góc còn lại, bụi thấp dọc mép
-    trên/dưới xa đường giữa. Không cây to, không đá lớn. */
- drawEdgePond(x,-26,-18,118,58);
- drawEdgePond(x,W+26,H+18,118,58);
- drawEdgeBush(x,W-8,16,40,rnd);
- drawEdgeRock(x,W-58,34,44,rnd);
- drawEdgeBush(x,8,H-16,40,rnd);
- drawEdgeRock(x,58,H-34,44,rnd);
- drawEdgeBush(x,W*0.13,2,30,rnd);
- drawEdgeBush(x,W*0.87,2,30,rnd);
- drawEdgeBush(x,W*0.13,H-2,30,rnd);
- drawEdgeBush(x,W*0.87,H-2,30,rnd);
- drawEdgeRock(x,10,H*0.24,36,rnd);
- drawEdgeRock(x,W-10,H*0.76,36,rnd);
 }
 function buildField(cx,cy,seed,clean){
  const c=document.createElement("canvas");
@@ -765,7 +681,7 @@ function buildField(cx,cy,seed,clean){
  x.imageSmoothingEnabled=true;
  x.imageSmoothingQuality="high";
  if(clean){
-  /* map trận 0.1.74: nền cỏ sáng sạch, trang trí chỉ ở rìa */
+  /* map trận 0.1.83: 1 trong 10 ảnh nền random mỗi trận */
   drawCleanField(x,cx,cy,seed);
  }else if(BG_FIELD.complete&&BG_FIELD.naturalWidth){
   /* phủ kín màn hình (cover), căn tâm tranh vào tâm sân (cx,cy)
@@ -814,12 +730,14 @@ function drawDecor(d){
   d.kind==="goldstone"?"goldstone":d.kind+d.v);
  if(!img.complete||!img.naturalWidth)return;
  if(d.kind==="tree"){
-  const fw=192,fh=img.naturalHeight,f=Math.floor(d.ph)%8,s=0.62*d.s*(256/fh);
-  shadow(d.x,d.y+2,44*d.s,0.26);
-  ctx.drawImage(img,f*fw,0,fw,fh,d.x-fw*s/2,d.y+18*0.62*d.s-fh*s,fw*s,fh*s);
+  /* 0.1.80 (Ngài chốt): thu nhỏ cây trang trí 0,62 -> 0,42 */
+  const fw=192,fh=img.naturalHeight,f=Math.floor(d.ph)%8,s=0.42*d.s*(256/fh);
+  shadow(d.x,d.y+2,30*d.s,0.26);
+  ctx.drawImage(img,f*fw,0,fw,fh,d.x-fw*s/2,d.y+18*0.42*d.s-fh*s,fw*s,fh*s);
  }else if(d.kind==="bush"){
-  const fs=128,f=Math.floor(d.ph)%8,s=0.85*d.s;
-  shadow(d.x,d.y+2,30*d.s,0.22);
+  /* 0.1.80 (Ngài chốt): thu nhỏ bụi trang trí 0,85 -> 0,58 */
+  const fs=128,f=Math.floor(d.ph)%8,s=0.58*d.s;
+  shadow(d.x,d.y+2,20*d.s,0.22);
   ctx.drawImage(img,f*fs,0,fs,fs,d.x-fs*s/2,d.y-76*s,fs*s,fs*s);
  }else if(d.kind==="sheep"){
   const fs=128,f=Math.floor(d.ph)%6,s=d.s;

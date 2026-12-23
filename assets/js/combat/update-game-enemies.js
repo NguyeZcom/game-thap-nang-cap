@@ -123,12 +123,15 @@ function updateGame(dt){
   /* 0.1.73 (Ngài chốt): trước giây 30 giảm đúng 20% lượng
      quái thường bằng cách kéo dài khoảng thả 1/0,8 lần.
      0.1.77 (Ngài chốt): số lượng quái trước phút 1 giảm
-     thêm 20% so với bản 0.1.76 — giây 0-30 còn 64% lượng
-     gốc (0,8 x 0,8), giây 30-60 còn 80%, từ giây 60 trở
-     đi dùng nguyên khoảng thả cũ. Đợt bầy giây 30 cũng
-     giảm 20% (32 -> 26 con, xem enemies.js), đợt giây 60
-     giữ nguyên 64 con. */
-  const earlySpawnMul=G.time<30?1/0.64:G.time<60?1/0.8:1;
+     thêm 20% — giây 0-30 còn 64% lượng gốc, giây 30-60
+     còn 80%, từ giây 60 giữ nguyên.
+     0.1.79 (Ngài chốt): giảm tiếp 20% số lượng quái ở MỌI
+     mốc thời gian — khoảng thả nhân thêm 1/0,8: giây
+     0-30 còn 51,2% lượng gốc (0,64 x 0,8), giây 30-60
+     còn 64% (0,8 x 0,8), từ giây 60 còn 80%. Đợt bầy
+     30 giây cũng giảm 20% (26/64/128 -> 21/51/102 con,
+     xem enemies.js). */
+  const earlySpawnMul=G.time<30?1/0.512:G.time<60?1/0.64:1/0.8;
   const interval=Math.max(0.32,0.50-G.wave*0.022)*earlySpawnMul;
   /* SỐ LƯỢNG QUÁI x3 (0.1.55): mỗi nhịp thả 3 con thay vì
      1, các đợt phụ wave 4/7 cũng gấp 3; máu từng con đã
@@ -171,7 +174,9 @@ function updateGame(dt){
   G.bossSpawnTimer=(G.bossSpawnTimer==null?1.2:G.bossSpawnTimer)-dt;
   if(G.bossSpawnTimer<=0){
    const phase=G.boss.phase||1;
-   G.bossSpawnTimer=Math.max(0.72,1.12-phase*0.10)*rand(0.85,1.15);
+   /* 0.1.79: số lượng quái giảm 20% cả trong pha Boss —
+      khoảng thả quái thường kéo dài 1/0,8 lần */
+   G.bossSpawnTimer=Math.max(0.72,1.12-phase*0.10)/0.8*rand(0.85,1.15);
    const alive=G.monsters.reduce((n,m)=>n+(!m.dead&&!m.boss?1:0),0);
    /* pha Boss cũng bầy x3 (máu từng con 24% như thường) */
    if(alive<170){
@@ -374,6 +379,16 @@ function updateMonsters(dt){
     m.lastHitSource=m.burnSource||"Thiêu đốt";m.lastHitType="magic";
     recordDamage(m.lastHitSource,dealt,"magic")}
    if(Math.random()<dt*2.2)fx("status/burning-aura",m.x,m.y-16,{scale:0.7,life:0.7,layer:2});
+   if(m.hp<=0){killMonster(m);continue}}
+  /* rút máu băng của Bẫy Băng (0.1.78): sát thương lâu dài
+     còn chạy sau khi quái đã đi qua bẫy, không giữ quái lại */
+  if(m.frostT>0){m.frostT-=dt;m.frostAcc=(m.frostAcc||0)+(m.frostDps||0)*dt;
+   const fd=Math.floor(m.frostAcc);
+   if(fd>0){m.frostAcc-=fd;
+    const dealt=applyLayerDamage(m,fd,"magic",false);
+    m.lastHitSource=m.frostSource||"Bẫy Băng";m.lastHitType="magic";
+    recordDamage(m.lastHitSource,dealt,"magic")}
+   if(Math.random()<dt*2)fx("status/frozen-chill",m.x,m.y-14,{scale:0.6,life:0.7,layer:2});
    if(m.hp<=0){killMonster(m);continue}}
   if(m.poisonT>0){m.poisonT-=dt;m.poisonAcc=(m.poisonAcc||0)+m.poisonDps*dt;
    const pd=Math.floor(m.poisonAcc);
@@ -725,8 +740,9 @@ function updateBoss(m,dt){
   fxPool("bossRoar",nx,ny-40*grow,{scale:1.6*grow,layer:3});
   logEvent("boss_teleport",{detail:"Giã Gạo Vương giai đoạn "+newPhase+
    " biến thân sang vị trí khác"});
-  /* gọi một đàn quái vòng tròn xung quanh boss tràn vào */
-  const ringN=10+m.phase*2;
+  /* gọi một đàn quái vòng tròn xung quanh boss tràn vào
+     (0.1.79: số lượng giảm 20%, làm tròn) */
+  const ringN=Math.round((10+m.phase*2)*0.8);
   for(let i=0;i<ringN;i++){
    const a=i/ringN*Math.PI*2,rr=rand(150,195);
    const mon=spawnMonster(null,
@@ -738,7 +754,8 @@ function updateBoss(m,dt){
  m.summonT-=dt;
  if(m.summonT<=0){
   m.summonT=Math.max(7,13-m.phase*1.5);
-  const n=4+m.phase*2;
+  /* 0.1.79: đàn Boss gọi ra giảm 20% số lượng, làm tròn */
+  const n=Math.round((4+m.phase*2)*0.8);
   for(let i=0;i<n;i++){
    const a=rand(0,Math.PI*2);
    const mon=spawnMonster(null,m.x+Math.cos(a)*rand(70,150),m.y+Math.sin(a)*rand(50,115));

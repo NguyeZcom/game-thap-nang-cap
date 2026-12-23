@@ -108,10 +108,10 @@ const POWER_CARDS=[
  {id:"p_castlebow",name:"Cung Lâu Đài",desc:"Cung lâu đài mạnh hơn",icon:"projectiles/arrow-flight",key:"castleBow",val:1,rarity:"rare"},
  {id:"p_miniondmg",name:"Tướng Mạnh Hơn",desc:"Tướng mạnh và cứng hơn",icon:"status/power-up-aura",key:"minionDmg",val:20},
  {id:"p_heal",name:"Hồi Máu Lớn",desc:"Hồi máu lâu đài và Tướng",icon:"holy/healing-rain",key:"healNow",val:80},
- {id:"p_moat_ice",name:"Bẫy Băng",desc:"Bẫy làm chậm quái qua",icon:"hazards/frost-jet-vent",key:"trap",val:"ice",rarity:"rare"},
+ {id:"p_moat_ice",name:"Bẫy Băng",desc:"Bẫy băng rút máu lâu dài, chậm nhẹ quái qua",icon:"hazards/frost-jet-vent",key:"trap",val:"ice",rarity:"rare"},
  {id:"p_moat_fire",name:"Bẫy Lửa",desc:"Bẫy thiêu đốt quái qua",icon:"hazards/flame-jet-vent",key:"trap",val:"fire",rarity:"rare"},
  {id:"p_moat_poison",name:"Bẫy Độc",desc:"Bẫy độc rút máu và Giáp",icon:"hazards/acid-pool-bubble",key:"trap",val:"poison",rarity:"rare"},
- {id:"p_moat_lightning",name:"Bẫy Sét",desc:"Bẫy sét giật chuỗi, choáng",icon:"lightning/chain-lightning",key:"trap",val:"lightning",rarity:"rare"},
+ {id:"p_moat_lightning",name:"Bẫy Sét",desc:"Bẫy sét giật chuỗi, đốt điện lâu dài",icon:"lightning/chain-lightning",key:"trap",val:"lightning",rarity:"rare"},
  {id:"p_moat_light",name:"Bẫy Ánh Sáng",desc:"Bẫy xóa buff quái",icon:"holy/divine-beam",key:"trap",val:"light",rarity:"rare"},
  {id:"p_nova",name:"Sóng Xung Kích",desc:"Sóng đẩy lùi quanh tháp",icon:"impacts/shockwave-ring",key:"nova",val:1,rarity:"epic"},
  {id:"p_magnet",name:"Nam Châm Hút Đồ",desc:"Hút vàng và EXP về lâu đài",icon:"arcane/gravity-well",key:"magnet",val:130,rarity:"rare"},
@@ -170,11 +170,16 @@ const RARITY_VN={common:"Thường",rare:"Hiếm",epic:"Sử thi",legend:"Huyề
    vào đoạn cùng loại đã đặt để nâng cấp đoạn đó +25% sát
    thương/hiệu ứng mỗi cấp; bấm vào đoạn bẫy khác loại thì thay
    bằng bẫy mới cấp 1.
-   Số gốc cấp 1 (trước hệ số skill): Băng 3 sát thương + chậm 35%
-   trong 1,2 giây; Lửa 3 + đốt 4 máu/giây trong 3 giây; Độc 3 +
-   độc 3 máu/giây trong 4 giây + đốt 4 điểm giáp/lần (tối đa 24);
-   Sét 6 + giật lan 2 quái gần ở 60%; Ánh Sáng 4 + xóa buff
-   (bùng 14 sát thương khi xóa được buff), nhịp 0,5 giây/lần.
+   Nguyên tắc (0.1.78, Ngài chốt): bẫy gây sát thương lâu dài
+   khi quái đi qua, KHÔNG giữ quái kẹt tại bẫy — không choáng,
+   không chậm nặng kéo dài. Số gốc cấp 1 (trước hệ số skill):
+   Băng 3 + rút máu băng 5/giây trong 8 giây + chậm nhẹ 20%
+   đúng 1 giây; Lửa 3 + đốt 6/giây trong 8 giây; Độc 3 + độc
+   5/giây trong 10 giây + đốt 4 điểm giáp/lần (tối đa 24);
+   Sét 6 + giật lan 2 quái gần ở 60% + đốt điện 4/giây trong
+   8 giây (không choáng); Ánh Sáng 4 + xóa buff (bùng 14 sát
+   thương khi xóa được buff), nhịp 0,5 giây/lần khi đứng trong
+   dải bẫy, hiệu ứng rút máu còn chạy tiếp sau khi quái qua.
    Bẫy hỗ trợ phòng thủ, không thay thế tháp/Tướng/chuột làm
    nguồn sát thương chính. Boss chịu chậm một nửa, đốt giáp tối
    đa 12 điểm. Quái bay bay qua bẫy. */

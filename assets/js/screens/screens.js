@@ -27,6 +27,8 @@ function startRun(stage){
  if(typeof cancelBossIntro==="function")cancelBossIntro();
  audioInit();
  G=newRun(stage||1);
+ /* 0.1.83: mỗi trận random 1 trong 10 ảnh nền, chỉ tải ảnh đó */
+ G.mapBg=pickRandomMapBg()+1;
  /* vẽ lại nền để vòng đá ôm đúng số slot tháp đã mở */
  rebuildFields();
  screen="game";fxInstances=[];ringFx=null;
@@ -52,7 +54,7 @@ function startRun(stage){
  else{dpsBox.classList.remove("collapsed");
   $("dpsToggle").textContent="–"}
  updateHud();renderDpsPanel(true);
- logEvent("run_start",{detail:"bắt đầu màn "+G.stage});
+ logEvent("run_start",{detail:"bắt đầu màn "+G.stage+" · nền "+G.mapBg+"/10"});
  $("btnSpeed").classList.toggle("hidden",!labDone("lab_speed"));
  $("btnSpeed").textContent="x1";
  openLevelUp();

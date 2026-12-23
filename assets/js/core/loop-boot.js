@@ -100,6 +100,8 @@ requestAnimationFrame(loop);
 window.__game={
  get G(){return G},get save(){return save},PV,FX_POOLS,FX_POOL_USE,
  start:startRun,cast:castSkill,menu:toMenu,
+ mapBg:()=>({index:mapBgIndex,path:mapBgIndex>=0?MAP_BG_PATHS[mapBgIndex]:null,
+  loaded:!!(mapBgImg&&mapBgImg.complete&&mapBgImg.naturalWidth)}),
  resetPlaythrough:resetPlaythrough,
  spawnMonster:spawnMonster,spawnBoss:spawnBoss,
  spawnEncircleWave:spawnEncircleWave,spawnGiantMonster:spawnGiantMonster,

@@ -308,9 +308,12 @@ function cardStatLines(card){
    }
    
    if(d.val==="ice"){
-    lines.push(["Làm chậm","40%"]);
-    lines.push(["Thời gian chậm","6 giây"]);
-    lines.push(["Làm chậm tối đa","60%"]);
+    lines.push(["Rút máu băng",
+     fmtN(Math.round(skillDamage(5,null)))+" /giây"]);
+    lines.push(["Thời gian rút máu","8 giây"]);
+    lines.push(["Làm chậm nhẹ","20%"]);
+    lines.push(["Thời gian chậm","1 giây"]);
+    lines.push(["Làm chậm tối đa","28%"]);
    }else if(d.val==="fire"){
     lines.push(["Đốt máu",
      fmtN(Math.round(skillDamage(6,null)))+" /giây"]);
@@ -324,6 +327,9 @@ function cardStatLines(card){
    }else if(d.val==="lightning"){
     lines.push(["Giật lan","2 quái gần"]);
     lines.push(["Sát thương giật lan","60%"]);
+    lines.push(["Đốt điện",
+     fmtN(Math.round(skillDamage(4,null)))+" /giây"]);
+    lines.push(["Thời gian đốt điện","8 giây"]);
    }
    else if(d.val==="light")lines.push(["Xóa buff",
     "bùng "+fmtN(Math.round(skillDamage(14,null)))+" sát thương"]);
@@ -840,10 +846,10 @@ function shortCardDesc(card){
   p_castlebow:"Cung lâu đài mạnh hơn",
   p_towerhp:"Lâu đài + tháp cứng hơn",
   p_repair:"Sửa tháp, hồi máu Tướng",
-  p_moat_ice:"Bẫy làm chậm quái qua",
+  p_moat_ice:"Bẫy băng rút máu, chậm nhẹ",
   p_moat_fire:"Bẫy thiêu đốt quái qua",
   p_moat_poison:"Bẫy độc rút máu và Giáp",
-  p_moat_lightning:"Bẫy sét: giật chuỗi, choáng",
+  p_moat_lightning:"Bẫy sét: giật chuỗi, đốt điện",
   p_moat_light:"Bẫy ánh sáng: xóa buff",
   assassin:"Ám sát quái máu cao nhất",
   shieldbearer:"Máu dày, đứng trước chịu đòn cho đồng đội",

@@ -43,9 +43,20 @@ const STAGE1_DIFF_MUL=1.3;
    4,4 x 0,8 = 3,52 (Ngài bổ sung cùng đợt vá).
    Tinh anh/khổng lồ suy từ máu quái thường nên giảm theo,
    kẹp sức bền khổng lồ cũng giảm 20% (1.700-4.800 ->
-   1.360-3.840). Boss giữ nguyên như các lần trước. */
+   1.360-3.840). Boss giữ nguyên như các lần trước.
+   0.1.79 (Ngài chốt): giảm tiếp 20% SỐ LƯỢNG quái, SÁT
+   THƯƠNG quái và TỐC ĐỘ DI CHUYỂN quái. Sát thương: hệ
+   số 3,52 x 0,8 = 2,816. Tốc độ: thêm hệ số 0,8 tại
+   spawnMonster (tinh anh nhẹ/tinh anh thật/khổng lồ đều
+   suy từ tốc độ gốc nên chậm theo đúng 20%). Số lượng:
+   khoảng thả quái thường kéo dài 1/0,8 ở mọi mốc thời
+   gian (xem update-game-enemies.js), đợt bầy 30 giây
+   26/64/128 -> 21/51/102 con, nhịp quái pha Boss và đàn
+   Boss gọi ra cũng giảm 20%. Máu quái giữ nguyên, Boss
+   giữ nguyên như các lần trước, EXP/vàng giữ nguyên. */
 const MONSTER_HP_MUL=3.68;
-const MONSTER_DMG_MUL=3.52;
+const MONSTER_DMG_MUL=2.816;
+const MONSTER_SPEED_MUL=0.8;
 function stageDiffMul(stage){
  const st=stage==null?(G?G.stage:1):stage;
  return st===1?STAGE1_DIFF_MUL:1;
@@ -105,13 +116,13 @@ function spawnMonster(defId,atX,atY,opts){
  const hp=Math.max(1,Math.ceil(def.hp*2.3*(1+(effWave-1)*0.24)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*MONSTER_HP_MUL*HORDE_HP_MUL*rand(0.9,1.1)));
  const mon={def,x,y,hp,maxHp:hp,armor:0,maxArmor:0,elite:false,
   eliteLight:false,captain:false,giant:false,atkRate:0.85,
-  speed:def.speed*1.12*diff*rand(0.9,1.1)*Math.min(1.22,1+(effWave-1)*0.015),
+  speed:def.speed*1.12*diff*MONSTER_SPEED_MUL*rand(0.9,1.1)*Math.min(1.22,1+(effWave-1)*0.015),
   dmg:Math.max(1,Math.ceil(def.dmg*3.9*(1+(effWave-1)*0.11)*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1)*diff*MONSTER_DMG_MUL*HORDE_DMG_MUL)),
   xp:def.xp*1.4*(1+(effWave-1)*0.15)*Math.pow(1.3,G.stage-1)*HORDE_XP_MUL,
   gold:def.gold*1.6*(1+(effWave-1)*0.12)*Math.pow(1.28,G.stage-1)*tierRewardMul(G.tier)*HORDE_GOLD_MUL,
   fly:!!def.fly,armorPercent:def.armorPercent?Math.min(85,Math.ceil(def.armorPercent*diff)):0,
   flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,
-  burnT:0,burnDps:0,poisonT:0,poisonDps:0,atkT:0,shootT:rand(1,2),dead:false,
+  burnT:0,burnDps:0,frostT:0,frostDps:0,poisonT:0,poisonDps:0,atkT:0,shootT:rand(1,2),dead:false,
   /* buff của quái (portal/bao vây): bẫy Ánh Sáng xóa được */
   buffSpeed:1,buffArmor:0,buffT:0,armorCut:0,trapT:0,portal:false,
   wob:rand(0,6.28),emoteT:rand(4,10),boss:false};
@@ -199,14 +210,14 @@ function spawnGiantMonster(){
 }
 /* ----- ĐỢT BẦY TINH ANH MỖI 30 GIÂY (0.1.55, Ngài chốt) -----
    Đúng các giây chia hết cho 30, chọn ngẫu nhiên 1 trong 2:
-   A. VÒNG VÂY: 26 / 64 / 128 quái tinh anh nhẹ xuất hiện
+   A. VÒNG VÂY: 21 / 51 / 102 quái tinh anh nhẹ xuất hiện
       cùng lúc thành vòng tròn ngoài sân, đồng loạt bò vào.
    B. CỔNG DỊCH CHUYỂN: mở 4-8 cổng chia đều các phương
       quanh Lâu Đài, cùng tổng số quái tràn ra trong khoảng
       7 giây rồi tiến vào.
-   Đợt 1 = 26 (0.1.77: 32 giảm 20% trước phút 1),
-   đợt 2 = 64, đợt 3 trở đi = 128. Trong bầy
-   có đội trưởng tinh anh thật xen đều (1 / 2 / 4 con).
+   Đợt 1 = 21, đợt 2 = 51, đợt 3 trở đi = 102
+   (0.1.79: giảm 20% từ 26 / 64 / 128). Trong bầy
+   có đội trưởng tinh anh thật xen đều (1 / 1 / 3 con).
    Trần quái sống 320: phần vượt trần xếp hàng ở cổng,
    không cắt mất số lượng đợt. Cả hai chỉ chạy wave 1-9. */
 function portalDirectionName(a){
@@ -216,11 +227,13 @@ function portalDirectionName(a){
  return names[idx];
 }
 /* 0.1.77 (Ngài chốt): số lượng quái trước phút 1 giảm
-   20% — đợt bầy đầu ở giây 30 từ 32 còn 26 con
-   (32 x 0,8 = 25,6 làm tròn 26); đợt giây 60 trở đi
-   giữ nguyên 64 / 128 con. */
+   20% — đợt bầy đầu ở giây 30 từ 32 còn 26 con.
+   0.1.79 (Ngài chốt): giảm tiếp 20% số lượng quái ở MỌI
+   đợt bầy — 26 x 0,8 = 20,8 làm tròn 21; 64 x 0,8 =
+   51,2 làm tròn 51; 128 x 0,8 = 102,4 làm tròn 102.
+   Đội trưởng theo công thức cũ floor(n/32): 1 / 1 / 3. */
 function swarmCountFor(waveNo){
- return waveNo<=1?26:waveNo===2?64:128;
+ return waveNo<=1?21:waveNo===2?51:102;
 }
 function spawnSwarmMonster(x,y,isCaptain,fromPortal){
  const captainPool=MONSTERS.filter(m=>G.wave>=m.fromWave&&
@@ -451,7 +464,7 @@ function spawnBoss(){
   trapBaseDmg:Math.ceil(16*Math.pow(1.25,G.stage-1)*diff*
    (G.stage===1?1.3:1)),
   xp:def.xp*1.4*Math.pow(1.3,G.stage-1),gold:def.gold*1.6*Math.pow(1.28,G.stage-1),
-  fly:false,armorPercent:0,flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,burnT:0,burnDps:0,
+  fly:false,armorPercent:0,flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,burnT:0,burnDps:0,frostT:0,frostDps:0,
   poisonT:0,poisonDps:0,atkT:0,shootT:1.2,dead:false,wob:0,emoteT:6,boss:true,
   phase:1,phaseScale:1,phaseScaleFrom:1,phaseScaleTarget:1,
   phaseGrowT:0,phaseGrowDur:0.75,summonT:3.5,hazardT:7,barrageT:8,

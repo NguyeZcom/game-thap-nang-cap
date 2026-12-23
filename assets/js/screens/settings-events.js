@@ -13,8 +13,8 @@ function syncSettings(){
   b.textContent=save.settings[key]?"Bật":"Tắt";
   b.classList.toggle("on",!!save.settings[key]);
  });
- /* tầm nhìn 3 mốc Gần/Cân bằng/Xa: chỉ bản mobile mới hiện,
-    PC ẩn hẳn hàng này; không ghi số phần trăm */
+ /* chỉnh xa gần 3 mốc Gần/Cân bằng/Xa (0.1.82): hiện trên
+    CẢ máy tính lẫn điện thoại, không ẩn nữa; không ghi số */
  /* đồ họa 3 cấp: Củ Khoai Tây / Máy tính RAM 8Gb /
     Siêu Máy Tính Nasa, nút đang chọn sáng lên */
  document.querySelectorAll("[data-graphics]").forEach(b=>{
@@ -24,7 +24,7 @@ function syncSettings(){
  });
  const row=$("mobileViewRow");
  if(row){
-  row.classList.toggle("hidden",!isMobileLayout());
+  row.classList.remove("hidden");
   const key=mobileViewKey();
   row.querySelectorAll("[data-mobile-view]").forEach(b=>{
    const on=b.dataset.mobileView===key;
@@ -220,10 +220,10 @@ function sourceStats(source){
   kills:(G.unitKills&&G.unitKills[source])||0};
 }
 const TRAP_EFFECT_TEXT={
- ice:"Làm chậm 40% trong 6 giây (cấp cao chậm hơn, tối đa 60%; boss một nửa)",
+ ice:"Rút máu băng theo giây trong 8 giây sau khi quái qua bẫy + chậm nhẹ 20% đúng 1 giây (tối đa 28%; boss một nửa), không giữ quái tại bẫy",
  fire:"Đốt máu theo giây trong 8 giây (cấp cao lâu hơn)",
  poison:"Độc rút máu 10 giây + đốt giáp của quái (tối đa 24 điểm, boss 12)",
- lightning:"Sét giật lan 2 quái gần ở 60% sát thương",
+ lightning:"Sét giật lan 2 quái gần ở 60% sát thương + đốt điện theo giây trong 8 giây, không choáng giữ quái",
  light:"Xóa buff tốc độ/giáp của quái, bùng sát thương xuyên giáp khi xóa được buff"};
 const TRAP_SECTOR_NAMES=["12h–3h","3h–6h","6h–9h","9h–12h"];
 function pauseTipDataAt(x,y){
@@ -595,8 +595,9 @@ function bindUI(){
     !G.pausedFlag&&G.state==="playing")maybeAutoOpenChest();
   };
  });
- /* chọn tầm nhìn mobile: lưu ngay và áp dụng ngay, kể cả đang
-    tạm dừng giữa trận (resize dời thực thể theo tâm mới) */
+ /* chọn chỉnh xa gần: lưu ngay và áp dụng ngay trên cả máy
+    tính lẫn điện thoại, kể cả đang tạm dừng giữa trận
+    (resize dời thực thể theo tâm mới) */
  document.querySelectorAll("[data-mobile-view]").forEach(b=>{
   b.onclick=()=>{
    audioInit();
@@ -640,7 +641,7 @@ function bindUI(){
   });
  });
  /* xoay màn hình / đổi khổ cửa sổ khi Cài đặt đang mở:
-    hàng tầm nhìn hiện/ẩn theo layout mới */
+    đồng bộ lại hàng chỉnh xa gần và tỉ lệ UI theo layout mới */
  window.addEventListener("resize",syncSettings);
  window.addEventListener("keydown",e=>{
   /* đang gõ trong ô nhập (Gift Code): phím chữ/số/Space là
@@ -699,5 +700,23 @@ function bindUI(){
   audioInit();
  },{passive:true});
  canvas.addEventListener("touchmove",e=>{setMouse(e);e.preventDefault()},{passive:false});
+ /* lăn chuột trong trận chỉnh xa/gần trực tiếp (0.1.82): lăn
+    lên = gần hơn, lăn xuống = xa hơn, qua đúng 3 mốc của
+    Cài đặt và lưu lại; chặn cuộn trang, mỗi nấc cách nhau
+    180ms để một cú lăn dài không nhảy qua mốc. */
+ let viewWheelAt=0;
+ canvas.addEventListener("wheel",e=>{
+  if(screen!=="game"||!G)return;
+  e.preventDefault();
+  const now=performance.now();
+  if(now-viewWheelAt<180||!e.deltaY)return;
+  const order=["far","balanced","near"];
+  const i=order.indexOf(mobileViewKey());
+  const next=order[clamp(i+(e.deltaY<0?1:-1),0,order.length-1)];
+  if(next===mobileViewKey())return;
+  viewWheelAt=now;
+  save.settings.mobileView=next;
+  persist();resize();syncSettings();
+ },{passive:false});
  window.addEventListener("contextmenu",e=>{if(screen==="game")e.preventDefault()});
 }
