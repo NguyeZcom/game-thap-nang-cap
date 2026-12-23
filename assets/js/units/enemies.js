@@ -37,9 +37,15 @@ const STAGE1_DIFF_MUL=1.3;
    ra đều nhân đôi; kẹp sức bền khổng lồ cũng nhân đôi
    (850-2.400 -> 1.700-4.800) để máu khổng lồ đúng x2.
    Boss không đổi (sức bền/sát thương Boss tính riêng ở
-   spawnBoss), tốc độ/EXP/vàng giữ nguyên. */
-const MONSTER_HP_MUL=4.6;
-const MONSTER_DMG_MUL=4.4;
+   spawnBoss), tốc độ/EXP/vàng giữ nguyên.
+   0.1.77 (Ngài chốt): giảm máu quái 20% — hệ số máu
+   4,6 x 0,8 = 3,68; sát thương quái cũng giảm 20%:
+   4,4 x 0,8 = 3,52 (Ngài bổ sung cùng đợt vá).
+   Tinh anh/khổng lồ suy từ máu quái thường nên giảm theo,
+   kẹp sức bền khổng lồ cũng giảm 20% (1.700-4.800 ->
+   1.360-3.840). Boss giữ nguyên như các lần trước. */
+const MONSTER_HP_MUL=3.68;
+const MONSTER_DMG_MUL=3.52;
 function stageDiffMul(stage){
  const st=stage==null?(G?G.stage:1):stage;
  return st===1?STAGE1_DIFF_MUL:1;
@@ -150,15 +156,15 @@ function spawnMonster(defId,atX,atY,opts){
  }
  /* QUÁI KHỔNG LỒ HÀO QUANG VÀNG (0.1.55): thi thoảng 1 con
     cực to x3,5, hào quang vàng riêng + cột sáng, sức bền
-    gấp 18 quái thường cùng loại nhưng kẹp trong 1.700-4.800
-    (0.1.76 nhân đôi kẹp cũ 850-2.400 theo lệnh quái x2 máu)
+    gấp 18 quái thường cùng loại nhưng kẹp trong 1.360-3.840
+    (0.1.77 giảm 20% theo máu quái; trước 1.700-4.800)
     (Slime khổng lồ vẫn đáng đánh, Quỷ Trâu/Golem khổng lồ
     không thành Boss), chia GIÁP 35% + MÁU 65%,
     sát thương gấp 2,6 nhưng đánh chậm (1,6 giây/đòn),
     tốc độ còn 55%. Chết chắc chắn rơi nhiều vàng, nhiều
     EXP và 1 rương Hiếm trở lên (xem killMonster). */
  if(opts.giant){
-  const total=Math.round(clamp(hp*18,1700,4800));
+  const total=Math.round(clamp(hp*18,1360,3840));
   mon.giant=true;mon.elite=false;mon.eliteLight=false;
   mon.maxArmor=Math.ceil(total*0.35);mon.armor=mon.maxArmor;
   mon.maxHp=total-mon.maxArmor;mon.hp=mon.maxHp;
@@ -193,12 +199,13 @@ function spawnGiantMonster(){
 }
 /* ----- ĐỢT BẦY TINH ANH MỖI 30 GIÂY (0.1.55, Ngài chốt) -----
    Đúng các giây chia hết cho 30, chọn ngẫu nhiên 1 trong 2:
-   A. VÒNG VÂY: 32 / 64 / 128 quái tinh anh nhẹ xuất hiện
+   A. VÒNG VÂY: 26 / 64 / 128 quái tinh anh nhẹ xuất hiện
       cùng lúc thành vòng tròn ngoài sân, đồng loạt bò vào.
    B. CỔNG DỊCH CHUYỂN: mở 4-8 cổng chia đều các phương
       quanh Lâu Đài, cùng tổng số quái tràn ra trong khoảng
       7 giây rồi tiến vào.
-   Đợt 1 = 32, đợt 2 = 64, đợt 3 trở đi = 128. Trong bầy
+   Đợt 1 = 26 (0.1.77: 32 giảm 20% trước phút 1),
+   đợt 2 = 64, đợt 3 trở đi = 128. Trong bầy
    có đội trưởng tinh anh thật xen đều (1 / 2 / 4 con).
    Trần quái sống 320: phần vượt trần xếp hàng ở cổng,
    không cắt mất số lượng đợt. Cả hai chỉ chạy wave 1-9. */
@@ -208,8 +215,12 @@ function portalDirectionName(a){
  const idx=((Math.round(a/(Math.PI/4))%8)+8)%8;
  return names[idx];
 }
+/* 0.1.77 (Ngài chốt): số lượng quái trước phút 1 giảm
+   20% — đợt bầy đầu ở giây 30 từ 32 còn 26 con
+   (32 x 0,8 = 25,6 làm tròn 26); đợt giây 60 trở đi
+   giữ nguyên 64 / 128 con. */
 function swarmCountFor(waveNo){
- return waveNo<=1?32:waveNo===2?64:128;
+ return waveNo<=1?26:waveNo===2?64:128;
 }
 function spawnSwarmMonster(x,y,isCaptain,fromPortal){
  const captainPool=MONSTERS.filter(m=>G.wave>=m.fromWave&&
@@ -316,7 +327,11 @@ function estimatePlayerDps(){
  for(const id in G.towers){const t=G.towers[id];dps+=towerDmg(t)/Math.max(0.2,t.def.rate)*1.2}
  for(const id in G.minions){const m=G.minions[id];dps+=minionDmg(m)/Math.max(0.3,m.def.rate)}
  const bow=castleBowStats();dps+=bow.dmg/bow.rate;
- dps+=percentOfInt(26,G.skillDmgPercent); /* Thiên Kiếp sau khi giảm 25% */
+ /* Thiên Kiếp sau khi giảm 25% — 0.1.77 Thần Thông đã
+    tắt nên không cộng vào DPS ước tính (Boss không bị
+    thổi sức bền vì kỹ năng không dùng được) */
+ if(typeof SKILLS_1_5_ENABLED!=="undefined"&&SKILLS_1_5_ENABLED)
+  dps+=percentOfInt(26,G.skillDmgPercent);
  return Math.max(30,dps);
 }
 /* Giã Gạo Vương biến hình TO VƯỢT TRỘI sau mỗi 25% máu mất

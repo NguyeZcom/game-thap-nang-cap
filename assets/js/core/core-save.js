@@ -140,8 +140,20 @@
    tại spawnMonster, gồm quái thường/tinh anh nhẹ/tinh anh
    thật/khổng lồ/portal/bao vây/quái Boss gọi ra; kẹp sức
    bền khổng lồ 850-2.400 -> 1.700-4.800. Boss, tốc độ,
-   EXP/vàng giữ nguyên. */
-const GAME_VERSION="0.1.76";
+   EXP/vàng giữ nguyên.
+   0.1.77: giảm máu quái 20% (hệ số 4,6 -> 3,68, kẹp
+   khổng lồ 1.700-4.800 -> 1.360-3.840) và giảm sát
+   thương quái 20% (hệ số 4,4 -> 3,52); Boss giữ nguyên.
+   Số lượng quái trước phút 1
+   giảm thêm 20% so với 0.1.76 (giây 0-30 còn 64% lượng
+   gốc, giây 30-60 còn 80%, từ giây 60 giữ nguyên; đợt
+   bầy giây 30: 32 -> 26 con, đợt giây 60 giữ 64);
+   TẮT HẲN Thần Thông trong trận (ẩn thanh, phím
+   1-5 không tung) chờ làm lại đúng chốt 23/12/2026: 3
+   slot trang bị trước trận, màn 2 mở slot đầu, màn 4 tối
+   đa 3, tầm 6 skill chọn 3. Nhánh cây 401-415 và cấp đã
+   nâng giữ nguyên. */
+const GAME_VERSION="0.1.77";
 /* Phân giải đường dẫn ảnh (0.1.20): MỌI ảnh trong game đi qua
    assetURL. Bản Muse có thư mục assets/ nên trả nguyên đường dẫn.
    Bản xuất một file (GitHub Pages) không có thư mục assets/, trình

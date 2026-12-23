@@ -121,9 +121,14 @@ function updateGame(dt){
   G.waveTime+=dt;
   G.spawnTimer-=dt;
   /* 0.1.73 (Ngài chốt): trước giây 30 giảm đúng 20% lượng
-     quái thường bằng cách kéo dài khoảng thả 1/0,8 lần;
-     từ giây 30 trở đi dùng nguyên khoảng thả cũ. */
-  const earlySpawnMul=G.time<30?1/0.8:1;
+     quái thường bằng cách kéo dài khoảng thả 1/0,8 lần.
+     0.1.77 (Ngài chốt): số lượng quái trước phút 1 giảm
+     thêm 20% so với bản 0.1.76 — giây 0-30 còn 64% lượng
+     gốc (0,8 x 0,8), giây 30-60 còn 80%, từ giây 60 trở
+     đi dùng nguyên khoảng thả cũ. Đợt bầy giây 30 cũng
+     giảm 20% (32 -> 26 con, xem enemies.js), đợt giây 60
+     giữ nguyên 64 con. */
+  const earlySpawnMul=G.time<30?1/0.64:G.time<60?1/0.8:1;
   const interval=Math.max(0.32,0.50-G.wave*0.022)*earlySpawnMul;
   /* SỐ LƯỢNG QUÁI x3 (0.1.55): mỗi nhịp thả 3 con thay vì
      1, các đợt phụ wave 4/7 cũng gấp 3; máu từng con đã
