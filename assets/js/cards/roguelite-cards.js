@@ -1143,7 +1143,7 @@ function summonMinion(def,gain){
   maxHp:minionMaxHp(def,startLv),hp:minionMaxHp(def,startLv),
   maxArmor:minionMaxArmor(def,startLv),
   armor:minionMaxArmor(def,startLv),
-  timer:rand(0.2,0.6),flash:0,respawnT:0,respawnTotal:20,deathX:0,deathY:0,
+  timer:rand(0.2,0.6),flash:0,respawnT:0,respawnTotal:12,deathX:0,deathY:0,
   guardAngle:pos.angle,state:"guard",retreat:false,skillCdT:rand(2.5,4.5),
   shieldT:0,stealthT:0,patrolT:rand(2,4),patrolA:0,patrolR:0,
   dashT:0,dashDx:0,dashDy:0,dashMul:1,orbitA:rand(0,6.28),stepT:0,buffT:rand(3,7)};

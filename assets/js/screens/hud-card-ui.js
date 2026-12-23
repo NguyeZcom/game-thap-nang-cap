@@ -394,7 +394,7 @@ function cardStatLines(card){
    lines.push([trSource("Hồi sinh của tướng"),
     fmtN(minionRespawnTime())+" → "+
     tr("CARD_SECONDS",
-     {n:fmtN(Math.max(5,minionRespawnTime()-3*gain))})]);break;
+     {n:fmtN(Math.max(2,minionRespawnTime()-3*gain))})]);break;
   case "aegis":
    lines.push([trSource("Trạng thái khiên"),castleShieldUnlocked()
     ?trSource("Đã mở"):trSource("Mở mới")]);

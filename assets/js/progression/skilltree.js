@@ -301,7 +301,7 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
       thứ tự nút (63,5% -> 86,2% tổng giá một nút tháp
       882.067, trung bình đúng 75%), cấp sau đắt hơn cấp
       trước; nút 5 cấp mỗi cấp nhảy lớn nên giá từng cấp cao
-      hơn nút 10 cấp kề bên. Tổng nhánh 301-311 = 7.260.000
+      hơn nút 10 cấp kề bên. Tổng nhánh 301-310 = 6.500.000
       vàng. Trước đây tổng nhánh chỉ 1.347.281 và nút đầu
       max chỉ 17.227 vàng nên quá rẻ.
     - Tầm đánh scale 75% tay dài / 50% cận chiến theo cấp
@@ -342,9 +342,14 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
      :"Máu + Giáp mọi Tướng")});
   treeLink(i===0?"107":minionNodes[i-1][0],code);
  });
+ /* Regen Tướng (0.1.105, Ngài chốt "12s" + "2s tối thiểu"):
+    mặc định 12 giây, nút 311 trong nhánh Tướng 5 cấp giá
+    đúng nguyên văn 149/499/2999/9999/36963 vàng, giảm đều
+    2 giây mỗi cấp (12 -> 10 -> 8 -> 6 -> 4 -> 2), nâng tối
+    đa regen về tối thiểu 2 giây. */
  treeNode("311","minions","Tướng Hồi Sinh Nhanh","icons/p_respawn.svg",0,5760,
-  {vals:[17.5,15,12.5,10,7.5,5],kind:"respawn",max:6,
-   costs:goldCosts([372,3732,37331,96388,248871,373306]),
+  {vals:[10,8,6,4,2],kind:"respawn",max:5,baseVal:12,
+   costs:goldCosts([149,499,2999,9999,36963]),
    lines:["Tướng ngã hồi sinh nhanh hơn"]});
  treeNode("312","minions","Tiến Hoá Sớm","icons/p_nova.svg",0,6240,
   {vals:[9,8,7],kind:"evoEarly",important:true,max:3,
@@ -493,7 +498,11 @@ SKILL_NODES.forEach(n=>{if(TREE_NODE_ICONS[n.code])
  n.icon=TREE_NODE_ICONS[n.code]});
 const treeNodeById=id=>SKILL_NODES.find(n=>n.id===id);
 const treeNodeByCode=code=>treeNodeById("n"+code);
-const skillLv=id=>((save.skilltree&&save.skilltree[id])||0);
+/* kẹp cấp theo trần nút: save cũ nút 311 từng 6 cấp nay trần
+   5 cấp (0.1.105) thì hiển thị/hiệu lực đúng 5, không 6/5 */
+const skillLv=id=>{const n=treeNodeById(id);
+ const raw=(save.skilltree&&save.skilltree[id])||0;
+ return n?Math.min(raw,n.max):raw};
 const nodeLv=code=>skillLv("n"+code);
 function skillParents(id){
  return SKILL_LINKS.filter(l=>l.b===id).map(l=>l.a);
@@ -651,7 +660,7 @@ function treeFx(){
   minionHpPct:minionDmgPct/4+v("302")+v("307")+v("308")+v("309"),
   minionArmorFlat:["301","302","303","304","305","306","307",
    "308","309","310"].reduce((s,c)=>s+af(c),0),
-  respawnSec:lv("311")?v("311"):20,evoEarly:lv("312"),
+  respawnSec:lv("311")?v("311"):12,evoEarly:lv("312"),
   ultUnlock:{arrows:lv("401")>=1,blizzard:lv("402")>=1,
    meteor:lv("405")>=1,thunder:lv("407")>=1},
   cdrLv:lv("403")+lv("404")+lv("408")+lv("409"),
@@ -1543,7 +1552,7 @@ function treeNodeLines(n){
  }
  if(n.kind==="chestLuck")return[];
  if(n.kind==="respawn"){
-  return[row(tr("TREE_RESPAWN"),fmtDecimal(lv>0?cur:20),
+  return[row(tr("TREE_RESPAWN"),fmtDecimal(lv>0?cur:12),
    fmtDecimal(next),tr("UNIT_SECONDS"))];
  }
  if(n.kind==="startArcher"){

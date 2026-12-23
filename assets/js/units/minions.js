@@ -97,9 +97,12 @@ function minionHealAmount(base,level){
   *MINION_POWER_MUL;
 }
 function minionRespawnTime(){
- /* nút 311: 20 -> 17,5/15/12,5/10/7,5/5 giây đúng Sheet */
- const base=(typeof treeFx==="function")?treeFx().respawnSec:20;
- return Math.max(5,base-((G&&G.respawnCut)||0));
+ /* nút 311 (0.1.105, Ngài chốt "12s" + "2s tối thiểu"):
+    chưa nâng 12 giây, 5 cấp giảm đều 2 giây/cấp xuống tối
+    thiểu 2 giây; thẻ trong trận trừ thêm cũng không dưới
+    2 giây */
+ const base=(typeof treeFx==="function")?treeFx().respawnSec:12;
+ return Math.max(2,base-((G&&G.respawnCut)||0));
 }
 function minionLeash(){return clamp(Math.min(W,H)*0.44,250,400)}
 /* điểm canh: hướng được giao + tuần tra chậm, đổi vị trí vài giây một lần */

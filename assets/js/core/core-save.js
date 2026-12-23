@@ -356,8 +356,13 @@
    1 trong 10 quái máu cao nhất) + thay toàn bộ 30 asset tháp
    bằng bộ Ngài tự cắt (towers_processed.zip), cân đối kích
    thước/neo đế theo bậc, WebP tối ưu. Không push GitHub. */
-const GAME_VERSION="0.1.104";
-/* 0.1.104 (Ngài chốt): thẻ đơn vị MỚI Lv1 của toàn bộ 10
+const GAME_VERSION="0.1.105";
+/* 0.1.105 (Ngài chốt "12s" + "2s tối thiểu"): Tướng chết
+   về Lâu Đài regen mặc định 12 giây (bỏ mức 20 giây); nút
+   311 nhánh Tướng 5 cấp giá 149/499/2999/9999/36963 vàng,
+   giảm đều 2 giây/cấp (10/8/6/4/2), nâng tối đa regen về
+   tối thiểu 2 giây, sàn tuyệt đối 2 giây kể cả thẻ trận.
+   0.1.104 (Ngài chốt): thẻ đơn vị MỚI Lv1 của toàn bộ 10
    Tướng và 10 tháp đều Thường, không nhãn góc, không lấy
    phẩm chất theo phân cấp đơn vị (Gọi Sát Thủ Lv1 Thường,
    Tháp Cung Lv1 Thường); chỉ nội dung thật sự hiếm như

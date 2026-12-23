@@ -2158,7 +2158,7 @@ function render(dt){
   const s=minionScale(m.def.id,m.level);
   shadow(dx,dy+2,17,0.18);
   drawChar(m.def.id,dx,dy,{scale:s,anim:"idle",alpha:0.32,t:tsec,dir:3,level:m.level});
-  const frac=1-clamp(m.respawnT/(m.respawnTotal||20),0,1);
+  const frac=1-clamp(m.respawnT/(m.respawnTotal||12),0,1);
   ctx.fillStyle="rgba(10,18,14,.72)";
   ctx.beginPath();ctx.arc(dx,dy-66,17,0,7);ctx.fill();
   ctx.strokeStyle="rgba(255,255,255,.4)";ctx.lineWidth=4;
