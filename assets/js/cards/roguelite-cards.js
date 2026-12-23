@@ -704,14 +704,14 @@ function subTowerMaxHp(def,level){
  return percentOfInt(v,typeof towerHpPctFor==="function"
   ?towerHpPctFor(def):100);
 }
-/* Giáp tháp là lớp riêng trước Máu (0.1.52): Giáp gốc chung
-   300 cho MỌI tháp, tăng theo chuỗi cấp của tháp, cộng thẳng
-   số Giáp cố định từ nút 201 + nút phân cấp 204/207/210 đúng
-   số ghi trong tooltip. Không còn Giáp = 2/3 Máu riêng từng
-   tháp. ST Phép phá Giáp nhanh, ST Vật Lý phá Máu nhanh. */
+/* Giáp tháp là lớp riêng trước Máu (0.1.52), KHÔNG có Giáp
+   gốc (0.1.75, Ngài chốt): mặc định tháp không có lớp Giáp,
+   chỉ cộng thẳng số Giáp cố định từ nút 201 + nút phân cấp
+   204/207/210 đúng số ghi trong tooltip khi đã nâng cây.
+   ST Phép phá Giáp nhanh, ST Vật Lý phá Máu nhanh. */
 function subTowerMaxArmor(def,level){
  const base=typeof TOWER_BASE_ARMOR!=="undefined"
-  ?TOWER_BASE_ARMOR:300;
+  ?TOWER_BASE_ARMOR:0;
  return percentOfInt(base,towerChainPercent(level))
   +(typeof towerArmorFlatFor==="function"
    ?towerArmorFlatFor(def):0);

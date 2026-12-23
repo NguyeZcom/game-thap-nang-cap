@@ -1,5 +1,5 @@
 /* ============================================================
-   skilltree.js — Chơi Thua Vào Đây: cây kỹ năng 62 nút duy nhất
+   skilltree.js — Chơi Thua Vào Đây: cây kỹ năng 63 nút duy nhất
    Game Tháp Tháp Tháp · module classic script
    ============================================================ */
 "use strict";
@@ -44,8 +44,11 @@ const TREE_PH=[13,21,34,56,92,151,248,407,669,1100];
    như nhau cho mọi tháp cùng phân cấp nên nút Giáp ghi SỐ
    CỘNG THẲNG (0 -> 100), trong trận cộng đúng số đó, không
    còn Giáp = 2/3 Máu riêng từng tháp/Tướng nữa.
-   - Giáp gốc chung: tháp 300, Tướng 200 (tăng theo chuỗi cấp
-     của chính tháp/Tướng đó, mọi loại như nhau), Lâu Đài 200.
+   - Giáp gốc chung: Tướng 200 (tăng theo chuỗi cấp của
+     chính Tướng đó, mọi loại như nhau). Lâu Đài và tháp
+     KHÔNG có Giáp gốc (0.1.75, Ngài chốt): mặc định không
+     lớp Giáp, chỉ có Giáp khi nâng nút Giáp trong cây
+     (105 Lâu Đài, 201 + 204/207/210 tháp) cộng thẳng.
    - Nút 201 Giáp toàn bộ tháp Lv1-10 theo Fibonacci chốt
      100-8.900 (0.1.54, Ngài chốt; scale này để thiết kế các
      màn chơi sau: 4 màn cơ bản, màn 5 boss rush):
@@ -54,13 +57,13 @@ const TREE_PH=[13,21,34,56,92,151,248,407,669,1100];
      50/100/150/250/400/650/1.050/1.700/2.750/4.450.
      Cộng cả hai nút trần Giáp cộng thêm = 13.350 mọi tháp.
    - Nút 105 Giáp Lâu Đài: số cố định = % Sheet x2
-     (50/82/136/222/366/602/990/1.626/2.676/4.400), cộng trên
-     Giáp gốc 200 nên tổng Giáp Lâu Đài đúng như trước
-     (250 -> 4.600).
+     (50/82/136/222/366/602/990/1.626/2.676/4.400) là TOÀN
+     BỘ Giáp Lâu Đài (0.1.75 bỏ Giáp gốc 200): chưa nâng
+     nút 105 thì Lâu Đài không có lớp Giáp.
    - Nút Tướng 301-310: Giáp cố định theo cấp nút =
      làm tròn chục (vals^2/100)x10, cộng thẳng cho mọi Tướng. */
-const TOWER_BASE_ARMOR=300,MINION_BASE_ARMOR=200,
- CASTLE_BASE_ARMOR=200;
+const TOWER_BASE_ARMOR=0,MINION_BASE_ARMOR=200,
+ CASTLE_BASE_ARMOR=0;
 const TOWER_ARMOR_FLAT_ALL=
  [100,200,300,500,800,1300,2100,3400,5500,8900];
 const TOWER_ARMOR_FLAT_TIER=
@@ -173,6 +176,16 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,via:via||null})}
  treeLink("004","005");treeLink("005","006");
  treeLink("006","007");treeLink("007","008");
  treeLink("009","010");
+ /* Thay Lòng Đổi Dạ (0.1.75, Ngài chốt): reroll chọn lại
+    phần thưởng, mặc định sẵn 2 lượt/trận, nút 10 cấp mỗi
+    cấp +1 lượt, tổng tối đa 12 lượt/trận; giá thang cao
+    đúng như EXP (001)/vàng (009) TREE_COST_P. Đặt trên nút
+    EXP đối xứng nút Tăng Tốc trên nút Vàng. */
+ treeNode("012","chung","Thay Lòng Đổi Dạ","icons/p_reroll.svg",-1300,-1545,
+  {vals:[3,4,5,6,7,8,9,10,11,12],kind:"reroll",important:true,
+   baseVal:2,effLabel:"Thay Lòng Đổi Dạ",
+   lines:["Chọn lại phần thưởng"]});
+ treeLink("001","012");
  /* Bậc 5 ở cuối nhánh Chung, sau Phạm Vi Vòng Chuột 008 */
  treeNode("011","chung","Sát Thương Chuột Bậc 5","icons/p_dmg.svg",-4485,-220,
   {vals:MOUSE_TIER_VALS[4],costs:MOUSE_TIER_COSTS[4],mouseTier:5,
@@ -480,6 +493,9 @@ function treeFx(){
   critRate:lv("006")?v("006"):5,critDmgPct:v("007"),
   mouseRange:lv("008")?v("008"):72,goldPct:v("009"),
   speedUnlock:lv("010")>=1,
+  /* Thay Lòng Đổi Dạ: mặc định 2 lượt/trận + cấp nút 012,
+     tối đa 12 (0.1.75) */
+  rerollMax:Math.min(12,2+lv("012")),
   bowDmgPct:v("101"),bowArrowsExtra:bowArrowsExtra(lv("101")),
   shieldMax:v("102"),bowRatePct:v("103"),
   castleHpPct:v("104"),castleArmorFlat:af("105"),
@@ -1334,6 +1350,11 @@ function treeNodeLines(n){
  }
  if(n.kind==="speedUnlock"){
   return[{text:kwHTML("Hiện nút x2 trong trận")}];
+ }
+ if(n.kind==="reroll"){
+  return[row("Lượt/trận",fmtN(Math.min(12,2+lv)),
+   fmtN(Math.min(12,3+lv))),
+   {text:kwHTML("Chọn lại phần thưởng")}];
  }
  if(n.center){
   return[{text:kwHTML("Khai mở cây kỹ năng")}];

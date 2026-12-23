@@ -44,9 +44,10 @@ Object.keys(CRITTERS).forEach(id=>{IMG["crit_"+id]=loadImg("assets/chars/"+id+".
    hệ hình riêng cho phe quái, atlas animation xuất sẵn từ
    bộ Pixel Grove CC0 (24 khung/con, phát 12 fps trong trận),
    KHÔNG chạy mã vẽ Pixel Grove từng con mỗi khung hình nên
-   bầy 128 quái vẫn nhẹ. Mỗi chủng 3 bản viền hào quang
-   nướng sẵn vào sprite: thường đỏ, tinh anh xanh lá,
-   khổng lồ vàng. ax/ay = điểm neo chân trong khung. */
+   bầy 128 quái vẫn nhẹ. Mỗi chủng 3 bản sprite: thường
+   KHÔNG viền (0.1.75, Ngài chốt bỏ viền quái), tinh anh
+   thật viền xanh lá, khổng lồ viền vàng — chỉ quái đặc
+   biệt mới có viền. ax/ay = điểm neo chân trong khung. */
 const PG_MONSTERS={
  slime:{fw:64,fh:62,frames:24,cols:6,ax:31.5,ay:58,bodyH:54},
  goblin:{fw:70,fh:62,frames:24,cols:6,ax:34.5,ay:58,bodyH:54},
@@ -926,7 +927,17 @@ function drawTowerSprite(name,x,baseY,w,flash,hOverride){
  const foot=TOWER_FOOT[name]||{bottom:0.985,cx:0.5,width:0.62};
  shadow(x+(foot.cx-0.5)*w,baseY-(1-foot.bottom)*h+1,
   w*foot.width/2*1.04,0.30);
+ /* tháp/Lâu Đài là tranh vẽ mịn thu nhỏ từ ảnh 440px: BẮT
+    BUỘC làm mịn chất lượng cao khi vẽ (0.1.75, Ngài chốt:
+    tháp răng cưa quá nhiều trên máy tính bảng — canvas tắt
+    làm mịn toàn cục cho quái pixel và tầm nhìn mobile thu
+    nhỏ thế giới làm tháp bị lấy mẫu điểm gần nhất, mép vỡ
+    răng cưa). Vẽ xong trả lại trạng thái cũ cho quái pixel. */
+ const prevSmooth=ctx.imageSmoothingEnabled;
+ ctx.imageSmoothingEnabled=true;
+ ctx.imageSmoothingQuality="high";
  ctx.drawImage(img,x-w/2,baseY-h,w,h);
+ ctx.imageSmoothingEnabled=prevSmooth;
  return h;
 }
 /* Hiệu ứng riêng từng tháp, nhẹ nhàng ít hạt cho nhẹ FPS: Lửa

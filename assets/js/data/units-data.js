@@ -53,8 +53,9 @@ const MINIONS=[
 ];
 /* 18 CHỦNG QUÁI MÀN 1 (0.1.55, Ngài chốt): toàn bộ phe quái
    dùng Pixel Grove 16-bit đồng dạng (assets/chars/pg/, atlas
-   animation 12 fps xuất sẵn, viền hào quang đỏ nướng sẵn vào
-   sprite; tinh anh viền xanh lá, khổng lồ viền vàng), phe
+   animation 12 fps xuất sẵn; quái thường không viền, chỉ
+   tinh anh thật viền xanh lá và khổng lồ viền vàng —
+   0.1.75), phe
    tháp/Tướng giữ hệ hình riêng. 8 quái gốc 3001-3008 giữ ID
    cũ (bomber = Quái Nổ lavaimp, ogre = Quỷ Trâu minotaur),
    thêm 10 quái mới 3009-3018. Mở dần wave 1-5, từ wave 5

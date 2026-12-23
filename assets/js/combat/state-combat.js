@@ -106,6 +106,10 @@ function newRun(stage){
   respawnCut:0,placing:null,subTowerHpPicks:0,regenAcc:0,castleDmgAcc:0,
   xpPercent:100,goldPercent:100,armorFlat:0,maxArmor:0,
   magnet:0,magnetLevel:0,magnetFlySec:0,magnetSpeed:0,magnetRadius:0,cardMagnetRadius:0,magnetCardOffers:0,nova:0,novaTimer:8,rewardChest:null,rewardQueue:[],openChest:null,chestTimer:30,chestOpening:false,
+  /* Thay Lòng Đổi Dạ (0.1.75): lượt reroll phần thưởng mỗi
+     trận = mặc định 2 + cấp nút 012, tối đa 12 */
+  rerollsLeft:(typeof treeFx==="function"?treeFx().rerollMax:2),
+  rerollsUsed:0,
   mapChest:null,mapChestTimer:rand(18,24),mapChestsOpened:0,mapChestsMissed:0,
   /* bẫy 4 đoạn cung giữa hai đường: mỗi ô null hoặc {type,level};
      đầu trận không có bẫy nào, chỉ đặt khi chọn thẻ bẫy */
@@ -130,7 +134,8 @@ function newRun(stage){
     Chơi Thua Vào Đây (đầy ngay từ đầu trận) hoặc chọn thẻ khiên trong
     trận; chưa mở thì shield=0 và không hiện thanh khiên */
  g.shield=castleShieldUnlocked()?castleShieldStats().max:0;
- /* Giáp lâu đài là lớp riêng (gốc 200 + nút 105), đầy đầu trận */
+ /* Giáp lâu đài là lớp riêng, không Giáp gốc (0.1.75):
+    chỉ nút 105, chưa nâng thì không có lớp Giáp */
  g.armor=g.maxArmor||0;
  g.hp=g.maxHp;
  G=keepG;

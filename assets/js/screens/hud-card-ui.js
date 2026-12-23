@@ -119,9 +119,12 @@ function cardStatLines(card){
     fmtN(towerRangeFor(d,nextLv))],
    ["Tốc độ bắn",rateLabel(d.rate)],
    ["Máu",(lv?fmtN(subTowerMaxHp(d,curLv))+" → ":"")+
-    fmtN(subTowerMaxHp(d,nextLv))],
-   ["Giáp",(lv?fmtN(subTowerMaxArmor(d,curLv))+" → ":"")+
-    fmtN(subTowerMaxArmor(d,nextLv))]];
+    fmtN(subTowerMaxHp(d,nextLv))]];
+  /* tháp mặc định không Giáp (0.1.75): chỉ hiện dòng Giáp
+     khi đã nâng nút Giáp trong cây */
+  if(subTowerMaxArmor(d,nextLv)>0)
+   lines.push(["Giáp",(lv?fmtN(subTowerMaxArmor(d,curLv))+" → ":"")+
+    fmtN(subTowerMaxArmor(d,nextLv))]);
   lines.push(["Phân cấp",unitTier(d).name,"rarity-"+unitTierKey(d)]);
   if(d.canFly)lines.push(["Đánh quái bay","Có"]);
   if(lv>=5&&d.hidden5)lines.push(["Tính năng ẩn",
@@ -143,7 +146,8 @@ function cardStatLines(card){
    lines.push(["Sát thương",b.def.dmg
     ?fmtN(towerDamageFor(b.def,rebuildLv(b)))+" / đòn":"Hỗ trợ"]);
    lines.push(["Máu",fmtN(subTowerMaxHp(b.def,rebuildLv(b)))]);
-   lines.push(["Giáp",fmtN(subTowerMaxArmor(b.def,rebuildLv(b)))]);
+   if(subTowerMaxArmor(b.def,rebuildLv(b))>0)
+    lines.push(["Giáp",fmtN(subTowerMaxArmor(b.def,rebuildLv(b)))]);
   });
   lines.push(["Phân cấp",unitTier(card.def).name,
    "rarity-"+unitTierKey(card.def)]);
@@ -561,6 +565,36 @@ function prepareRewardChest(){
  syncRewardQueue();
  return G.rewardChest;
 }
+/* KHÓA TƯƠNG TÁC RƯƠNG 2 GIÂY (0.1.75, Ngài chốt): người
+   chơi mobile bật "Tự mở rương khi lên cấp" thì rương bật
+   lên giữa lúc đang chạm đánh quái, rất dễ bấm nhầm thẻ.
+   Rương tự mở trên mobile bị khóa tương tác đúng 2 giây từ
+   lúc thẻ hiện: không chọn thẻ, không ẩn rương, không
+   reroll, bấm ra ngoài cũng không ẩn. Mở rương thủ công và
+   PC không khóa. */
+const CHEST_AUTO_LOCK_MS=2000;
+function chestInteractionLocked(){
+ return !!(G&&G.openChest&&G.openChest.lockUntil&&
+  performance.now()<G.openChest.lockUntil);
+}
+let chestLockTimer=null;
+function syncChestLockUI(){
+ const locked=chestInteractionLocked();
+ $("levelup").classList.toggle("chest-lock",locked);
+ document.querySelectorAll("#cards .card").forEach(b=>{
+  b.disabled=locked});
+ const defer=$("btnDeferChest");if(defer)defer.disabled=locked;
+ if(chestLockTimer){clearTimeout(chestLockTimer);chestLockTimer=null}
+ if(locked){
+  const chest=G.openChest,run=G;
+  chestLockTimer=setTimeout(()=>{
+   chestLockTimer=null;
+   if(G!==run||!G||G.openChest!==chest)return;
+   chest.lockUntil=0;syncChestLockUI();updateRerollBtn();
+  },Math.max(0,chest.lockUntil-performance.now())+30);
+ }
+ updateRerollBtn();
+}
 function maybeAutoOpenChest(){
  if(!G||G.over||G.pausedFlag||G.state!=="playing"||G.pendingPicks>0||
   G.chestOpening||G.openChest)return false;
@@ -571,10 +605,15 @@ function maybeAutoOpenChest(){
  const chest=(G.rewardQueue||[]).find(c=>
   c.source==="level"&&!c.deferred);
  if(!chest)return false;
+ /* mobile tự mở: khóa tương tác 2 giây tránh bấm nhầm */
+ if(typeof isMobileLayout==="function"&&isMobileLayout()&&!G.bot)
+  chest.lockUntil=performance.now()+CHEST_AUTO_LOCK_MS;
+ else chest.lockUntil=0;
  return openRewardChest(true,chest);
 }
 /* ẩn rương đang mở xuống hàng chờ, chọn phần thưởng sau */
 function deferRewardChest(){
+ if(chestInteractionLocked())return false;
  if(!G||G.pausedFlag||pickMode!=="reward"||!G.openChest)return false;
  if($("levelup").classList.contains("hidden"))return false;
  const chest=G.openChest;
@@ -583,6 +622,7 @@ function deferRewardChest(){
  G.rewardQueue.unshift(chest);
  syncRewardQueue();
  $("levelup").classList.add("hidden");
+ $("levelup").classList.remove("chest-lock");
  G.state="playing";
  syncPlacingCursor();
  updateRewardBtn();updateHud();
@@ -592,6 +632,44 @@ function deferRewardChest(){
  /* ẩn rương này xuống thì rương lên cấp khác đang chờ tự mở
     phải mở ngay, không sót lại chưa mở */
  maybeAutoOpenChest();
+ return true;
+}
+/* THAY LÒNG ĐỔI DẠ (0.1.75, Ngài chốt): reroll chọn lại
+   phần thưởng ngay màn chọn thẻ. Mặc định 2 lượt/trận,
+   nút cây 012 mỗi cấp +1, tối đa 12 lượt/trận. Rương giữ
+   nguyên bậc khi reroll (chỉ đổi thẻ), thẻ khôi phục tháp
+   vỡ vẫn gắn lại đúng luật, không reroll để né khôi phục. */
+function updateRerollBtn(){
+ const b=$("btnReroll");if(!b)return;
+ const left=G?Math.max(0,G.rerollsLeft||0):0;
+ b.textContent="Thay Lòng Đổi Dạ · còn "+left+" lượt";
+ b.disabled=left<=0||chestInteractionLocked();
+}
+function rerollCardOptions(){
+ if(!G||G.over||G.pausedFlag||G.bot)return false;
+ if(chestInteractionLocked())return false;
+ if($("levelup").classList.contains("hidden"))return false;
+ if((G.rerollsLeft||0)<=0)return false;
+ const context=lastCardContext||"normal";
+ let options;
+ if(pickMode==="reward"){
+  if(!G.openChest)return false;
+  options=makeCardOptions(context,G.openChest.tier);
+  options=sanitizeStaleRestoreOptions(options,context,
+   G.openChest.tier);
+  options=offerRestoreIfPending(options,G.openChest.tier,
+   G.openChest);
+  G.openChest.options=options;
+ }else{
+  options=makeCardOptions(context);
+  options=sanitizeStaleRestoreOptions(options,context,null);
+  options=offerRestoreIfPending(options,null,"immediate");
+ }
+ G.rerollsLeft--;G.rerollsUsed=(G.rerollsUsed||0)+1;
+ logEvent("reroll",{detail:"Thay Lòng Đổi Dạ: chọn lại phần "+
+  "thưởng, còn "+G.rerollsLeft+" lượt trong trận"});
+ sfx("card");
+ renderCardOptions(options,context);
  return true;
 }
 function updateRewardBtn(){
@@ -820,6 +898,7 @@ function renderCardOptions(options,context){
   wrap.appendChild(b);
  });
  $("levelup").classList.remove("hidden");
+ syncChestLockUI();
  fxPool("card",CX,CY-90,{scale:1.3,layer:3});
  sfx("level");
  if(G.bot)setTimeout(()=>{
@@ -838,6 +917,7 @@ function renderCardOptions(options,context){
  },60);
 }
 function chooseCard(card,context){
+ if(chestInteractionLocked())return;
  if($("levelup").classList.contains("hidden"))return;
  /* thẻ Tướng mới trong rương chờ cũ mà nay đã đủ trần Tướng
     (khởi đầu 4): không cho chọn, giữ nguyên lượt để chọn thẻ
@@ -926,6 +1006,7 @@ function finishPick(){
   syncRewardQueue();
  }else G.pendingPicks--;
  $("levelup").classList.add("hidden");
+ $("levelup").classList.remove("chest-lock");
  if(G.pausedFlag){
   /* vẫn đang pause: giữ nguyên trạng thái pause, không tự
      chạy lại; lượt chọn thẻ còn lại chờ tới khi resume */

@@ -22,9 +22,24 @@ const STAGE1_DIFF_MUL=1.3;
    sát thương quái thường +25% ở MỌI màn/wave, áp tại
    spawnMonster nên quái tinh anh (sức bền/sát thương suy từ
    quái thường), quái portal/bao vây và quái Boss gọi ra đều
-   hưởng theo. Không đổi Boss, tốc độ, EXP/vàng. */
-const MONSTER_HP_MUL=1.3;
-const MONSTER_DMG_MUL=1.25;
+   hưởng theo. Không đổi Boss, tốc độ, EXP/vàng.
+   0.1.75 (Ngài chốt): quái vẫn quá yếu — lần chơi đầu trụ
+   90 giây, nhặt 800 vàng là sai. Mục tiêu: lần chơi đầu
+   thua 30-45 giây, cố lắm 75 giây khi đợt càn quét thứ 2
+   ra ở giây 60 phá nhà. Nâng mạnh cả máu lẫn công quái
+   thường mọi màn/wave (kèm bỏ Giáp gốc Lâu Đài/tháp, xem
+   skilltree.js), hệ số chốt bằng mô phỏng bot tươi nhiều
+   lượt, phân bố thời gian thua ghi ở core-save.js.
+   0.1.76 (Ngài chốt): quái x2 máu và x2 sát thương so với
+   0.1.75 — hệ số máu 2,3 -> 4,6, sát thương 2,2 -> 4,4,
+   áp tại spawnMonster nên quái thường, tinh anh nhẹ, tinh
+   anh thật, khổng lồ, quái portal/bao vây và quái Boss gọi
+   ra đều nhân đôi; kẹp sức bền khổng lồ cũng nhân đôi
+   (850-2.400 -> 1.700-4.800) để máu khổng lồ đúng x2.
+   Boss không đổi (sức bền/sát thương Boss tính riêng ở
+   spawnBoss), tốc độ/EXP/vàng giữ nguyên. */
+const MONSTER_HP_MUL=4.6;
+const MONSTER_DMG_MUL=4.4;
 function stageDiffMul(stage){
  const st=stage==null?(G?G.stage:1):stage;
  return st===1?STAGE1_DIFF_MUL:1;
@@ -96,7 +111,9 @@ function spawnMonster(defId,atX,atY,opts){
   wob:rand(0,6.28),emoteT:rand(4,10),boss:false};
  /* TINH ANH NHẸ của bầy 30 giây (0.1.55): cả bầy đều là
     tinh anh mức nhẹ — to hơn 15%, máu x1,35, sát thương
-    x1,05, nhanh hơn 5%, viền hào quang xanh lá. Vàng/EXP
+    x1,05, nhanh hơn 5%. KHÔNG viền (0.1.75, Ngài chốt: bỏ
+    viền quái, chỉ tinh anh thật đặc biệt mới có viền).
+    Vàng/EXP
     không nhân thêm và không chắc chắn rơi vàng, để kinh
     tế tổng thể không phình theo số lượng bầy. */
  if(opts.eliteLight){
@@ -133,14 +150,15 @@ function spawnMonster(defId,atX,atY,opts){
  }
  /* QUÁI KHỔNG LỒ HÀO QUANG VÀNG (0.1.55): thi thoảng 1 con
     cực to x3,5, hào quang vàng riêng + cột sáng, sức bền
-    gấp 18 quái thường cùng loại nhưng kẹp trong 850-2.400
+    gấp 18 quái thường cùng loại nhưng kẹp trong 1.700-4.800
+    (0.1.76 nhân đôi kẹp cũ 850-2.400 theo lệnh quái x2 máu)
     (Slime khổng lồ vẫn đáng đánh, Quỷ Trâu/Golem khổng lồ
     không thành Boss), chia GIÁP 35% + MÁU 65%,
     sát thương gấp 2,6 nhưng đánh chậm (1,6 giây/đòn),
     tốc độ còn 55%. Chết chắc chắn rơi nhiều vàng, nhiều
     EXP và 1 rương Hiếm trở lên (xem killMonster). */
  if(opts.giant){
-  const total=Math.round(clamp(hp*18,850,2400));
+  const total=Math.round(clamp(hp*18,1700,4800));
   mon.giant=true;mon.elite=false;mon.eliteLight=false;
   mon.maxArmor=Math.ceil(total*0.35);mon.armor=mon.maxArmor;
   mon.maxHp=total-mon.maxArmor;mon.hp=mon.maxHp;

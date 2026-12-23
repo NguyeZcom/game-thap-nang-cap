@@ -113,8 +113,35 @@
    0.1.74: vẽ lại map trận — bỏ tranh nền cây to/đá lớn che
    tầm nhìn, nền cỏ sáng sạch vẽ sẵn, trang trí thấp (ao nhỏ,
    bụi, đá nhỏ) chỉ ở góc/rìa, sân/đường đối xứng và Lâu Đài
-   giữa vòng gạch giữ nguyên; menu giữ tranh nền cũ. */
-const GAME_VERSION="0.1.74";
+   giữa vòng gạch giữ nguyên; menu giữ tranh nền cũ.
+   0.1.75: BẢN VÁ ĐỘ KHÓ (Ngài chốt, trận thật v0.1.74 thua
+   103 giây wave 7, giết 769, vàng 839, Lâu Đài đầy máu tới
+   giây 101 rồi sụp): máu quái thường x2,3, sát thương x2,2
+   (trước x1,3/x1,25); Lâu Đài + tháp bỏ Giáp gốc (200/300),
+   mặc định không lớp Giáp, chỉ có Giáp khi nâng nút Giáp
+   trong cây (105, 201+204/207/210), thanh/dòng Giáp ẩn khi
+   Giáp = 0 mọi số liệu. Mục tiêu lần chơi đầu thua 30-45
+   giây, cố lắm 75 giây đợt càn quét 2 ở giây 60: mô phỏng
+   bot tươi 18 lượt chết 19,8-59 giây, trung vị 39 giây,
+   12/18 lượt trong 30-45 giây, vàng 5-143/trận.
+   Bỏ viền quái thường + tinh anh nhẹ (gỡ viền đỏ khỏi
+   sprite + portrait), chỉ tinh anh thật viền xanh lá và
+   khổng lồ viền vàng. Mobile bật tự mở rương khi lên cấp:
+   rương tự mở khóa tương tác 2 giây tránh bấm nhầm.
+   Tháp hết răng cưa máy tính bảng: vẽ tháp/Lâu Đài làm mịn
+   chất lượng cao, canvas trận bỏ image-rendering pixelated.
+   Nút mới 012 Thay Lòng Đổi Dạ (Chung, trên nút EXP):
+   reroll chọn lại phần thưởng, mặc định 2 lượt/trận, 10
+   cấp mỗi cấp +1, tối đa 12 lượt/trận, giá thang EXP/vàng
+   333 -> 333.333 vàng; nút reroll + đếm lượt còn lại ngay
+   màn chọn thẻ, rương giữ nguyên bậc khi reroll.
+   0.1.76: quái x2 máu và x2 sát thương so với 0.1.75 (Ngài
+   chốt): hệ số máu quái 2,3 -> 4,6, sát thương 2,2 -> 4,4
+   tại spawnMonster, gồm quái thường/tinh anh nhẹ/tinh anh
+   thật/khổng lồ/portal/bao vây/quái Boss gọi ra; kẹp sức
+   bền khổng lồ 850-2.400 -> 1.700-4.800. Boss, tốc độ,
+   EXP/vàng giữ nguyên. */
+const GAME_VERSION="0.1.76";
 /* Phân giải đường dẫn ảnh (0.1.20): MỌI ảnh trong game đi qua
    assetURL. Bản Muse có thư mục assets/ nên trả nguyên đường dẫn.
    Bản xuất một file (GitHub Pages) không có thư mục assets/, trình

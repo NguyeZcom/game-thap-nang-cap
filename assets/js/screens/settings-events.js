@@ -565,11 +565,14 @@ function bindUI(){
  /* bấm ra ngoài thẻ phần thưởng: ẩn rương xuống chọn sau,
     chơi tiếp; rương vẫn nằm trong hàng chờ, bấm nút rương mở lại */
  $("levelup").addEventListener("pointerdown",e=>{
-  if(e.target.closest(".card")||e.target.closest("#btnDeferChest"))return;
+  if(e.target.closest(".card")||e.target.closest("#btnDeferChest")||
+   e.target.closest("#btnReroll"))return;
   if(typeof deferRewardChest==="function")deferRewardChest();
  });
  $("btnDeferChest").onclick=()=>{
   if(typeof deferRewardChest==="function")deferRewardChest()};
+ $("btnReroll").onclick=()=>{
+  if(typeof rerollCardOptions==="function")rerollCardOptions()};
  $("btnSpeed").onclick=()=>{
   if(!G)return;G.gameSpeed=G.gameSpeed>=2?1:2;
   $("btnSpeed").textContent="x"+G.gameSpeed;sfx("click")};

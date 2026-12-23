@@ -49,7 +49,8 @@ function drawCorpse(c,now){
  shadow(c.x,c.y+2,(c.giant?64:24)*(c.boss?2:1),0.22*(1-p));
  drawChar(c.id,c.x,c.y,{scale:s,anim:"idle",flip:c.flip,fall:p,
   alpha:c.minion?undefined:1-p*0.55,t:now/1000,
-  variant:c.giant?"giant":(c.elite||c.eliteLight)?"elite":undefined});
+  /* viền chỉ cho tinh anh thật/khổng lồ (0.1.75) */
+  variant:c.giant?"giant":c.elite?"elite":undefined});
  return true;
 }
 /* Rương bản đồ 5 cấp bậc (0.1.30, tên cấp bậc 0.1.36): cùng
@@ -1192,15 +1193,18 @@ function render(dt){
       số máu/khiên ghi rõ ngay trên thanh */
    const barW=112,barX=CX-barW/2;
    /* chưa mở khiên (chưa nâng cây/chưa chọn thẻ) thì KHÔNG hiện
-      thanh khiên; thanh máu đứng một mình trên mái lâu đài */
+      thanh khiên; chưa nâng Giáp nút 105 thì KHÔNG hiện thanh
+      Giáp (0.1.75: Lâu Đài mặc định không lớp Giáp); thanh
+      máu đứng một mình trên mái lâu đài */
    const shieldMax=castleShieldMax(),hasShield=shieldMax>0;
-   const armorMax=G.maxArmor||0;
-   const shieldY=CY+cs.topOff-(hasShield?30:18);
-   const armorY=CY+cs.topOff-18;
+   const armorMax=G.maxArmor||0,hasArmor=armorMax>0;
+   const rows=(hasShield?1:0)+(hasArmor?1:0);
    const hpY=CY+cs.topOff-6;
+   const armorY=hpY-(hasArmor?12:0);
+   const shieldY=armorY-(hasShield?12:0);
    ctx.fillStyle="rgba(0,0,0,.62)";
    ctx.beginPath();ctx.roundRect(barX-2,shieldY-2,
-    barW+4,hasShield?38:26,7);ctx.fill();
+    barW+4,14+rows*12,7);ctx.fill();
    if(hasShield){
     ctx.fillStyle="rgba(77,216,255,.28)";
     ctx.fillRect(barX,shieldY,barW,7);
@@ -1208,11 +1212,13 @@ function render(dt){
     ctx.fillRect(barX,shieldY,barW*clamp(G.shield/shieldMax,0,1),7);
    }
    /* Giáp lớp riêng: thanh thép xanh trên thanh máu */
-   ctx.fillStyle="rgba(127,184,216,.30)";
-   ctx.fillRect(barX,armorY,barW,7);
-   ctx.fillStyle="#7fb8d8";
-   ctx.fillRect(barX,armorY,
-    barW*clamp(armorMax?(G.armor||0)/armorMax:0,0,1),7);
+   if(hasArmor){
+    ctx.fillStyle="rgba(127,184,216,.30)";
+    ctx.fillRect(barX,armorY,barW,7);
+    ctx.fillStyle="#7fb8d8";
+    ctx.fillRect(barX,armorY,
+     barW*clamp((G.armor||0)/armorMax,0,1),7);
+   }
    ctx.fillStyle="rgba(227,63,46,.30)";
    ctx.fillRect(barX,hpY,barW,9);
    ctx.fillStyle="#e33f2e";
@@ -1223,9 +1229,11 @@ function render(dt){
    ctx.strokeText(hpTxt,CX,hpY+8.5);
    ctx.fillStyle="#ffffff";ctx.fillText(hpTxt,CX,hpY+8.5);
    ctx.font="800 11px 'Libertinus Sans',sans-serif";
-   const arTxt=Math.ceil(G.armor||0)+"/"+fmtN(armorMax);
-   ctx.strokeText(arTxt,CX,armorY-5);
-   ctx.fillStyle="#cfe8f7";ctx.fillText(arTxt,CX,armorY-5);
+   if(hasArmor){
+    const arTxt=Math.ceil(G.armor||0)+"/"+fmtN(armorMax);
+    ctx.strokeText(arTxt,CX,armorY-5);
+    ctx.fillStyle="#cfe8f7";ctx.fillText(arTxt,CX,armorY-5);
+   }
    if(hasShield){
     const shTxt=Math.ceil(G.shield)+"/"+fmtN(shieldMax);
     ctx.strokeText(shTxt,CX,shieldY-5);
@@ -1350,16 +1358,19 @@ function render(dt){
     drawAuraRing(m.x,m.y+5,bodyH*0.52,"#f5b921",tsec,true);
    }else if(m.elite&&!m.boss){
     /* hào quang xanh lá + vòng chân quanh tinh anh thật;
-       tinh anh nhẹ của bầy chỉ viền xanh lá nướng sẵn,
-       không thêm quầng sáng từng con kẻo rối màn hình */
+       tinh anh nhẹ của bầy không viền, không quầng sáng
+       từng con kẻo rối màn hình (0.1.75) */
     const auraR=54+Math.sin(tsec*2.2+m.x*0.05)*4;
     drawGlow(m.x,m.y-bodyH*0.5+bob,auraR,auraR,
      ["rgba(110,255,140,.50)","rgba(60,220,110,.22)","rgba(60,220,110,0)"]);
     drawAuraRing(m.x,m.y+4,38,"#22c55e",tsec,true);
    }
+   /* viền chỉ cho tinh anh thật (xanh lá) và khổng lồ
+      (vàng); quái thường + tinh anh nhẹ của bầy không viền
+      (0.1.75, Ngài chốt) */
    drawChar(m.def.id,m.x,m.y+bob,Object.assign(a,{scale:s,
     flash:m.flash,t:tsec,
-    variant:m.giant?"giant":(m.elite||m.eliteLight)?"elite":undefined}));
+    variant:m.giant?"giant":m.elite?"elite":undefined}));
    /* đóng băng hiện bằng sprite PVFX ice/freeze-encase phát
       trong updateMonsters (0.1.59), bỏ khung chữ nhật vẽ tay */
    if(m.boss){

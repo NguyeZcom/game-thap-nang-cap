@@ -55,7 +55,7 @@ const maxTierUnlocked=()=>save.maxTier||1;
 
 /* ============================================================
    NGUỒN CÔNG THỨC DUY NHẤT cho mọi chỉ số nâng cấp.
-   Chỉ số vĩnh viễn lấy từ cây 62 nút (treeFx/treeBonus);
+   Chỉ số vĩnh viễn lấy từ cây 63 nút (treeFx/treeBonus);
    statValueAt() cộng thêm thẻ roguelite trong trận trên giá
    trị nguyên đã cộng, làm tròn lên ở mỗi bước.
    opts: {rc, inRun, subTowerHpPicks}. */
@@ -105,7 +105,7 @@ function statValueAt(def,effLv,opts){
 function statLv(id){
  return (typeof treeBonus==="function")?treeBonus(id):0;
 }
-/* tính lại chỉ số trận từ cây 62 nút + thẻ roguelite */
+/* tính lại chỉ số trận từ cây 63 nút + thẻ roguelite */
 function applyDerived(healDiff){
  if(!G)return;
  const fx=typeof treeFx==="function"?treeFx():null;
@@ -130,8 +130,8 @@ function applyDerived(healDiff){
  G.hp=Math.min(Math.ceil(G.hp),G.maxHp);
  G.regen=val("regen");
  G.regenPct=fx?fx.castleRegenPct:0;
- /* Giáp lâu đài: lớp riêng, gốc cố định 200 + số Giáp cố
-    định nút 105 cộng thẳng */
+ /* Giáp lâu đài: lớp riêng, không Giáp gốc (0.1.75) — chỉ
+    số Giáp cố định nút 105 cộng thẳng, chưa nâng thì 0 */
  G.maxArmor=val("armor");
  G.armorFlat=fx?fx.castleArmorFlat:0;
  G.armor=clamp(G.armor||0,0,G.maxArmor);

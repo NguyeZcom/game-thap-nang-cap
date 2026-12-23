@@ -5,7 +5,7 @@
 "use strict";
 /* ---------------- CHỈ SỐ VĨNH VIỄN (0.1.49) ----------------
    Mọi chỉ số vĩnh viễn chỉ còn MỘT nguồn duy nhất: cây kỹ
-   năng 62 nút trong Chơi Thua Vào Đây (skilltree.js, treeFx).
+   năng 63 nút trong Chơi Thua Vào Đây (skilltree.js, treeFx).
    Xưởng, Nghiên Cứu và tab Thần Thông đã gộp hết vào cây.
    Bảng STATS dưới đây chỉ còn vai trò định nghĩa giá trị
    hiển thị/tính trận theo tổng hiệu lực cây (statLv trả tổng
@@ -67,12 +67,13 @@ const STATS=[
  {id:"regen",source:"tree",icon:"p_regen",color:"#57e389",name:"Hồi Máu Lâu Đài",
   val:eff=>eff,
   fmt:v=>v>0?v.toString().replace(".",",")+"% máu tối đa/giây":"Chưa hồi"},
- /* Giáp lâu đài là LỚP RIÊNG trước Máu: Giáp gốc cố định 200,
-    eff là số Giáp cố định nút 105 cộng thẳng (0 -> 50 -> ...
-    -> 4.400); ST Phép phá Giáp x1,5, ST Vật Lý vào Giáp x0,5 /
-    vào Máu x1,25 / ST Phép vào Máu x0,8 */
+ /* Giáp lâu đài là LỚP RIÊNG trước Máu, KHÔNG có Giáp gốc
+    (0.1.75, Ngài chốt): eff là số Giáp cố định nút 105 cộng
+    thẳng (0 -> 50 -> ... -> 4.400), chưa nâng nút 105 thì
+    không có lớp Giáp; ST Phép phá Giáp x1,5, ST Vật Lý vào
+    Giáp x0,5 / vào Máu x1,25 / ST Phép vào Máu x0,8 */
  {id:"armor",source:"tree",icon:"p_shield",color:"#9adcff",name:"Giáp Lâu Đài",
-  val:eff=>200+eff,fmt:v=>fmtBig(v)},
+  val:eff=>eff,fmt:v=>v>0?fmtBig(v):"Chưa có Giáp"},
  {id:"goldReward",source:"tree",icon:"p_gold",color:"#ffc93c",name:"Vàng Quái Rơi",
   val:eff=>100+eff,fmt:fmtBaseTotal},
  {id:"xp",source:"tree",icon:"p_xp",color:"#57e389",name:"EXP Nhận Được",
