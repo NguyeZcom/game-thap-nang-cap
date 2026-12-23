@@ -9,9 +9,13 @@
    Mỗi lần bấm một nút chỉ mua đúng 1 cấp. */
 let wsTab="tree";
 function currencyPills(){
- $("curCoins").textContent=fmtBig(save.coins);
- if($("curGems"))$("curGems").textContent=fmtBig(save.gems||0);
- if($("curShards"))$("curShards").textContent=fmtBig(save.shards||0);
+ /* số tài nguyên hiện ĐỦ chữ số (dấu chấm ngăn nghìn) tới
+    dưới 1 triệu, lớn hơn mới viết tắt để không tràn bảng */
+ const full=v=>Math.abs(v||0)<1000000
+  ?Math.round(v||0).toLocaleString("vi-VN"):fmtBig(v);
+ $("curCoins").textContent=full(save.coins);
+ if($("curGems"))$("curGems").textContent=full(save.gems||0);
+ if($("curShards"))$("curShards").textContent=full(save.shards||0);
 }
 function renderWorkshop(){
  menuStats();currencyPills();

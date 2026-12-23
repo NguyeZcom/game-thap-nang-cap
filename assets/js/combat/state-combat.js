@@ -416,6 +416,13 @@ function damageMonster(m,amount,el,opts){
   dmgType==="physical"?"#5ea8ff":dmgType==="mixed"?"#c77dff":"#ff9a3d",crit?20:15);
  if(m.hp<=0)killMonster(m);
 }
+/* Hệ số rơi theo thời gian trận (0.2.1): mỗi mốc 30 giây
+   cộng dồn thêm một nấc, áp vào tỉ lệ rơi vàng và lượng EXP
+   rơi. Chỉ tính ngầm trong killMonster, không hiện ở thẻ,
+   sổ tay, tooltip hay HUD. */
+function hiddenDropMul(){
+ return 1+0.10*Math.floor(Math.max(0,G?G.time:0)/30);
+}
 function killMonster(m){
  if(m.dead)return;m.dead=true;G.kills++;
  /* số kill theo từng nguồn (tháp/Tướng/bẫy/lâu đài) cho tooltip
@@ -448,7 +455,7 @@ function killMonster(m){
     lên 1 từng con kẻo tổng EXP phình gấp rưỡi. Hạt gần
     nhau tự gộp thành hạt lớn ở spawnPickup. */
  const xpVal=Math.max(0.1,Math.round(
-  m.xp*Number(G.xpPercent)/100*lv10Mul*100)/100);
+  m.xp*Number(G.xpPercent)/100*lv10Mul*hiddenDropMul()*100)/100);
  /* TỈ LỆ RƠI VÀNG BẦY ĐÀN (0.1.55): không phải con nào
     cũng rơi vàng. Tỉ lệ gốc từng chủng (goldChance, quái
     yếu thấp, quái trâu/Rương Quái cao) nhân 0,65, giá trị
@@ -461,10 +468,10 @@ function killMonster(m){
     mọi quái thường (quái trâu/Rương Quái giữ tỉ lệ cao hơn
     sẵn có), tinh anh/khổng lồ/Boss vẫn chắc chắn rơi */
  const goldChance=(m.boss||m.elite||m.giant)?1:
-  Math.max(G.stage===1?0.25:0,
+  Math.min(1,Math.max(G.stage===1?0.25:0,
    clamp((m.def.goldChance==null?0.27:m.def.goldChance)*
     (typeof HORDE_GOLD_CHANCE_MUL!=="undefined"?
-     HORDE_GOLD_CHANCE_MUL:1),0,1));
+     HORDE_GOLD_CHANCE_MUL:1),0,1))*hiddenDropMul());
  const goldDrops=Math.random()<goldChance;
  const goldVal=goldDrops?Math.max(1,Math.ceil(
   m.gold*sizeGoldMul*Number(G.goldPercent)/100))*lv10Mul:0;
@@ -608,8 +615,11 @@ function explodeBomber(m){
  fxPool("explosions",m.x,m.y-14,{scale:1,layer:2});
  sfx("boom");G.shake=Math.max(G.shake,save.settings.shake?5:0);
  const d=Math.hypot(m.x-CX,m.y-CY);
- /* còn tháp phụ thì quái nổ không gây sát thương lan vào lâu đài */
- if(d<120&&!Object.keys(G.towers).length)damageTower(percentOfInt(m.dmg,160),m.x,m.y,{dmgType:"physical"});
+ /* quái nổ sát tường Lâu Đài thì Lâu Đài chịu nổ thật kể cả
+    khi còn tháp (0.2.1); 70% sát thương quái nổ — đau rõ
+    nhưng một con không lấy nửa máu Lâu Đài đầu trận như mức
+    160% cũ, tháp/Tướng vẫn chịu 220%/120% như cũ */
+ if(d<145)damageTower(percentOfInt(m.dmg,70),m.x,m.y,{dmgType:"physical"});
  for(const id in G.minions){const mn=G.minions[id];
   if(mn.alive&&Math.hypot(mn.x-m.x,mn.y-m.y)<78)
    damageMinion(mn,percentOfInt(m.dmg,120),{dmgType:"physical",attacker:m})}

@@ -132,7 +132,7 @@ const MOUSE_SPEED_COSTS=[1500,3300,7260,15972,35138,77304,
 /* 0.1.102 (Ngài chốt): khoảng cách mọi nút rút còn 1/3 */
 const TREE_LAYOUT_SCALE=1/3;
 const TREE_BRANCHES={
- chung:{name:"CHUNG",color:"#4dd8ff",first:"n002",label:[-1920,-1200]},
+ chung:{name:"CHUNG",color:"#4dd8ff",first:"n001",label:[-1920,-1200]},
  castle:{name:"LÂU ĐÀI",color:"#ffd94d",first:"n101",label:[-720,1440]},
  towers:{name:"THÁP PHỤ",color:"#ff9f2e",first:"n201",label:[1680,-300]},
  minions:{name:"TƯỚNG",color:"#57e389",first:"n301",label:[340,1250]},
@@ -189,14 +189,17 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
  treeNode("010","chung","Tăng Tốc Game x2","icons/p_speed.svg",-2400,-1440,
   {vals:[1],kind:"speedUnlock",important:true,max:1,
    costs:[{gems:60}],lines:["Mở nút tăng tốc x2 trong trận"]});
- /* GỐC VUÔNG (0.1.102, Ngài chốt): đường chính từ 107 đi
-    thẳng vào góc Nam Châm 002 của hình vuông, rồi đi quanh
-    đủ 4 cạnh vuông (002->001->009, 002->004->009); 4 nút
-    góc chéo vào Nhân Phẩm 003 đúng tâm vuông. Tuyệt đối
-    không chia 2 đường chéo chữ Y, không đâm vào Nhân Phẩm. */
- treeLink("107","002");
- treeLink("002","001");treeLink("001","009");
- treeLink("002","004");treeLink("004","009");
+ /* GỐC VUÔNG (0.2.1, Ngài chốt lại): mở Lâu Đài 107 ra
+    nhánh Chung phía TRÊN trước — đường chính từ trung tâm
+    thẳng LÊN rồi rẽ TRÁI vào góc EXP 001, đi tiếp sang
+    Vàng 009 (hàng trên), xuống Sát Thương Chuột 004 rồi
+    mới tới Nam Châm 002 (hàng dưới), cạnh phải 002->001
+    khép đủ hình vuông. 4 nút góc chĩa chéo vào Nhân Phẩm
+    003 đúng tâm vuông; đường chính không đâm vào Nhân
+    Phẩm, mở Lâu Đài không ra Nam Châm trước Vàng/EXP. */
+ treeLink("107","001",[[0,-960]]);
+ treeLink("001","009");treeLink("009","004");
+ treeLink("004","002");treeLink("002","001");
  treeLink("009","003");treeLink("001","003");
  treeLink("004","003");treeLink("002","003");
  treeLink("004","005");treeLink("005","006");
@@ -883,12 +886,13 @@ const TREE_LINE_SPEED=620;
 const TREE_LINE_SETTLE_MS=500;
 const TREE_NODE_SIZE=96,TREE_CENTER_SIZE=128;
 let treeRevealAnims=new Map(); /* "a>b" -> {from,to,start,dur} */
-let treeCamAnim=null,treeFramed=false;
+let treeCamAnim=null,treeFramed=false,treeUserMoved=false,treeLastSize=null;
 const treeReducedMotion=()=>
  !!(window.matchMedia&&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 function resetTreeRevealState(){
  treeRevealAnims=new Map();treeCamAnim=null;treeFramed=false;
+ treeUserMoved=false;treeLastSize=null;
  treeView={x:0,y:0,zoom:0.55};treeSel=null;treeHover=null;
  treeTouchSel=null;
 }
@@ -938,20 +942,52 @@ function treeLinkRevealState(link,now){
 function treeRevealActive(){
  return treeRevealAnims.size>0||!!treeCamAnim;
 }
+/* vùng cây được phép chiếm trên màn hình (0.2.1): trừ
+   băng rôn + hàng tài nguyên ở trên, nút Về Menu/Đốt Thời
+   Gian ở dưới và cột nút phóng ở phải dưới, để nút cây
+   không bao giờ bị giao diện che hay cắt ở mép */
+function treeSafeRect(r){
+ const wrap=$("treeWrap");
+ const rel=el=>{
+  if(!el)return null;
+  const b=el.getBoundingClientRect(),w=wrap.getBoundingClientRect();
+  return{left:b.left-w.left,right:b.right-w.left,
+   top:b.top-w.top,bottom:b.bottom-w.top};
+ };
+ const banner=rel($("upTitle"));
+ const cur=rel(document.querySelector(".up-currencies"));
+ const foot=rel(document.querySelector("#upgrades .upfoot"));
+ const zoomBox=rel(document.querySelector("#upgrades .treezoom"));
+ let top=12;
+ if(banner)top=Math.max(top,banner.bottom+8);
+ if(cur&&cur.top<r.height*0.45)top=Math.max(top,cur.bottom+8);
+ let bottom=r.height-12;
+ if(foot)bottom=Math.min(bottom,foot.top-10);
+ let right=r.width-12;
+ if(zoomBox&&r.width>600&&r.width<=1100)right=Math.min(right,zoomBox.left-8);
+ if(bottom-top<180){top=Math.min(top,r.height*0.3);bottom=r.height-76}
+ return{left:12,right:Math.max(120,right),top,bottom};
+}
 function treeFrameFor(nodes){
  const wrap=$("treeWrap");if(!wrap)return null;
  const r=wrap.getBoundingClientRect();
- if(r.width<10||r.height<10)return null;
+ if(r.width<10||r.height<10||!nodes.length)return null;
  let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
  nodes.forEach(n=>{
   minX=Math.min(minX,n.x);maxX=Math.max(maxX,n.x);
   minY=Math.min(minY,n.y);maxY=Math.max(maxY,n.y);
  });
- const pad=100;
+ const safe=treeSafeRect(r);
+ const pad=76; /* chừa nửa nút + nhãn cấp + hào quang */
  const zoom=clamp(Math.min(
-  r.width/Math.max(1,maxX-minX+pad),
-  r.height/Math.max(1,maxY-minY+pad)),0.2,0.85);
- return{x:-(minX+maxX)/2*zoom,y:-(minY+maxY)/2*zoom,zoom};
+  (safe.right-safe.left)/Math.max(1,maxX-minX+pad*2),
+  (safe.bottom-safe.top)/Math.max(1,maxY-minY+pad*2)),0.07,0.85);
+ const midX=(minX+maxX)/2,midY=(minY+maxY)/2;
+ return{x:(safe.left+safe.right)/2-r.width/2-midX*zoom,
+  y:(safe.top+safe.bottom)/2-r.height/2-midY*zoom,zoom};
+}
+function treeVisibleNodes(){
+ return SKILL_NODES.filter(n=>treeNodeVisible(n));
 }
 function treeCamTo(target,durMs){
  if(!target)return;
@@ -1181,12 +1217,25 @@ function drawSkillTree(){
  const wrap=$("treeWrap"),r=wrap.getBoundingClientRect();
  /* lần đầu mở cây trong phiên: khung quanh Lâu Đài (chưa mở
     thì chỉ mình nó trong tối; đã mở thì thấy vòng nút đầu) */
- if(!treeFramed&&r.width>10&&r.height>10){
+ const sizeKey=Math.round(r.width)+"x"+Math.round(r.height);
+ if(r.width>10&&r.height>10&&
+  (!treeFramed||(treeLastSize&&treeLastSize!==sizeKey&&
+   !treeUserMoved))){
+  /* mở cây / xoay màn hình khi người chơi chưa tự kéo:
+     khung trọn mọi nút đã lộ trong vùng an toàn, không nút
+     nào cắt ở mép trái/phải hay chui dưới băng rôn */
   treeFramed=true;
-  const radius=skillLv("n107")>=1?820:380;
-  const zoom=clamp(Math.min(r.width,r.height)/(2*radius),0.2,0.8);
-  treeView={x:0,y:0,zoom};
+  const visAll=treeVisibleNodes();
+  const bw2=Math.max(...visAll.map(n=>n.x))-
+   Math.min(...visAll.map(n=>n.x));
+  const bh2=Math.max(...visAll.map(n=>n.y))-
+   Math.min(...visAll.map(n=>n.y));
+  const core=(bw2<=1700&&bh2<=1200)?visAll:visAll.filter(n=>
+   skillLv(n.id)>0||Math.hypot(n.x,n.y)<=620);
+  const frame=treeFrameFor(core.length?core:visAll);
+  if(frame)treeView=frame;
  }
+ if(r.width>10&&r.height>10)treeLastSize=sizeKey;
  treeCamStep(performance.now());
  const dpr=Math.min(2,window.devicePixelRatio||1);
  const cw=Math.round(r.width*dpr),ch=Math.round(r.height*dpr);
@@ -1214,29 +1263,73 @@ function drawSkillTree(){
  const nowMs=performance.now();
  /* nhãn nhánh: chỉ hiện khi nút đầu nhánh đã lộ (chưa mở
     Lâu Đài thì ẩn hết, kể cả nhãn) */
- c.font='800 17px "UVNChimBienNguyeZ0171","Libertinus Sans",serif';c.textAlign="center";
- if(r.width>=600)Object.values(TREE_BRANCHES).forEach(br=>{
-  const first=treeNodeById(br.first);
-  if(!first||!treeNodeVisible(first))return;
-  const st=treeRevealState(first.id,nowMs);
-  if(st&&st.phase==="wait")return;
-  const tw=c.measureText(br.name).width;
-  const lx=clamp(ox+br.label[0]*z,tw/2+34,
-   Math.max(tw/2+34,r.width-tw/2-34));
-  const ly=clamp(oy+br.label[1]*z,30,Math.max(30,r.height-16));
-  /* nhãn nhánh: nền tối chữ sáng (0.1.87, cấm nền sáng viết
-     chữ) — pill xám nâu đậm sau tên nhánh trên giấy sáng */
-  c.globalAlpha=.96*(st&&st.phase==="draw"?st.p:1);
-  c.fillStyle="rgba(43,33,25,.94)";
-  const bw=tw+34,bh=30;
-  c.beginPath();
-  if(c.roundRect)c.roundRect(lx-bw/2,ly-bh/2-6,bw,bh,9);
-  else c.rect(lx-bw/2,ly-bh/2-6,bw,bh);
-  c.fill();
-  c.strokeStyle="rgba(255,217,77,.55)";c.lineWidth=1.5;c.stroke();
-  c.fillStyle=br.color;
-  c.fillText(br.name,lx,ly);c.globalAlpha=1;
- });
+ {
+  const safe=treeSafeRect(r);
+  const labelFont=Math.max(10,Math.min(17,17*z*1.7));
+  c.font='800 '+labelFont+
+   'px "UVNChimBienNguyeZ0171","Libertinus Sans",serif';
+  c.textAlign="center";
+  const nodeScreen=treeVisibleNodes().map(n=>
+   ({x:ox+n.x*z,y:oy+n.y*z,
+     half:(n.center?TREE_CENTER_SIZE:TREE_NODE_SIZE)*z/2}));
+  Object.entries(TREE_BRANCHES).forEach(([key,br])=>{
+   const vis=SKILL_NODES.filter(n=>
+    n.branch===key&&treeNodeVisible(n));
+   if(!vis.length)return;
+   const first=treeNodeById(br.first);
+   if(first&&treeNodeVisible(first)){
+    const st=treeRevealState(first.id,nowMs);
+    if(st&&st.phase==="wait")return;
+   }
+   /* nhãn neo theo trọng tâm cụm nút ĐÃ LỘ của nhánh, đẩy
+      ra xa tâm Lâu Đài rồi né mọi nút đang hiện: nhãn luôn
+      nằm cạnh đúng nhánh, không đè nút, không trôi ra mép */
+   const cxw=vis.reduce((a,n)=>a+n.x,0)/vis.length;
+   const cyw=vis.reduce((a,n)=>a+n.y,0)/vis.length;
+   let dx=cxw,dy=cyw;
+   if(Math.hypot(dx,dy)<40){dx=first?first.x:0;dy=first?first.y:-1}
+   const dl=Math.max(1,Math.hypot(dx,dy));
+   const tw=c.measureText(br.name).width;
+   const bw=tw+24,bh=labelFont+13;
+   /* thử 8 vị trí quanh cụm nhánh, chọn chỗ ít đè nút
+      nhất và nằm trọn trong vùng an toàn */
+   const baseX=ox+cxw*z,baseY=oy+cyw*z;
+   const dirs=[[dx/dl,dy/dl],[-dy/dl,dx/dl],[dy/dl,-dx/dl],
+    [1,0],[-1,0],[0,1],[0,-1],[-dx/dl,-dy/dl]];
+   let lx=baseX,ly=baseY,bestScore=1e18;
+   dirs.forEach(([ux,uy])=>{
+    const candX=baseX+ux*(bw/2+52*z+18);
+    const candY=baseY+uy*(bh/2+52*z+18);
+    let score=0;
+    if(candX-bw/2<safe.left)score+=(safe.left-(candX-bw/2))*8;
+    if(candX+bw/2>safe.right)score+=((candX+bw/2)-safe.right)*8;
+    if(candY-bh/2<safe.top)score+=(safe.top-(candY-bh/2))*8;
+    if(candY+bh/2>safe.bottom)score+=((candY+bh/2)-safe.bottom)*8;
+    for(const q of nodeScreen){
+     const overlapX=bw/2+q.half+6-Math.abs(candX-q.x);
+     const overlapY=bh/2+q.half+10-Math.abs(candY-q.y);
+     if(overlapX>0&&overlapY>0)score+=overlapX*overlapY;
+    }
+    if(score<bestScore){bestScore=score;lx=candX;ly=candY}
+   });
+   lx=clamp(lx,safe.left+bw/2,
+    Math.max(safe.left+bw/2,safe.right-bw/2));
+   ly=clamp(ly,safe.top+bh/2,
+    Math.max(safe.top+bh/2,safe.bottom-bh/2));
+   c.globalAlpha=.96;
+   c.fillStyle="rgba(43,33,25,.94)";
+   c.beginPath();
+   if(c.roundRect)c.roundRect(lx-bw/2,ly-bh/2,bw,bh,9);
+   else c.rect(lx-bw/2,ly-bh/2,bw,bh);
+   c.fill();
+   c.strokeStyle="rgba(255,217,77,.55)";c.lineWidth=1.5;c.stroke();
+   c.fillStyle=br.color;
+   c.textBaseline="middle";
+   c.fillText(br.name,lx,ly+1);
+   c.textBaseline="alphabetic";
+   c.globalAlpha=1;
+  });
+ }
  /* dây nối: chỉ vẽ line tới nút đã lộ, theo đường gấp khúc
     nếu có điểm rẽ (nhánh Chung lên rồi trái). Line cũ nét
     liền MÀU TRẮNG mỏng; line mới màu XANH đứt nét --- vẽ
@@ -1410,13 +1503,13 @@ function drawSkillTree(){
    [{t:String(lv),c:"#ffffff"},{t:" → ",c:"#cfe8dc"},
     {t:String(lv+1),c:"#57e389"}];
   c.save();c.globalAlpha=revealAlpha;
-  c.font='800 '+Math.max(12,16*z)+'px "Libertinus Sans",sans-serif';
+  c.font='800 '+Math.max(9,16*z)+'px "Libertinus Sans",sans-serif';
   const labelW=labelParts.reduce(
    (a,q)=>a+c.measureText(q.t).width,0);
   /* nhãn nút thường (0.1.87, Ngài chốt): bỏ hẳn banner/ribbon
      dưới nút, nhãn xám nâu bo góc chữ trắng/xanh lá dễ đọc,
      đặt SÁT icon nút, đè nhẹ lên mép dưới nút */
-  const ribH=Math.max(20,Math.min(34,36*z)),ribW=labelW+22;
+  const ribH=Math.max(14,Math.min(34,36*z)),ribW=labelW+Math.max(12,22*z);
   const ribY=p.y+size/2-ribH*0.42;
   const ribGrad=c.createLinearGradient(0,ribY,0,ribY+ribH);
   ribGrad.addColorStop(0,"#5d4c3c");ribGrad.addColorStop(1,"#3e3229");
@@ -1838,6 +1931,23 @@ function treeNodeAt(clientX,clientY){
  const half=(best.center?TREE_CENTER_SIZE:TREE_NODE_SIZE)*z/2;
  return bd<half+16?best:null;
 }
+/* kéo cây không để toàn bộ nút trôi khỏi màn hình: luôn
+   giữ ít nhất một phần cụm nút đã lộ trong khung */
+function clampTreeView(){
+ const cv=$("treeCanvas");if(!cv)return;
+ const r=cv.getBoundingClientRect(),z=treeView.zoom;
+ const vis=treeVisibleNodes();if(!vis.length)return;
+ let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+ vis.forEach(n=>{
+  minX=Math.min(minX,n.x);maxX=Math.max(maxX,n.x);
+  minY=Math.min(minY,n.y);maxY=Math.max(maxY,n.y);
+ });
+ const m=70;
+ treeView.x=clamp(treeView.x,
+  m-r.width/2-maxX*z,r.width-m-r.width/2-minX*z);
+ treeView.y=clamp(treeView.y,
+  m-r.height/2-maxY*z,r.height-m-r.height/2-minY*z);
+}
 function bindSkillTree(){
  const cv=$("treeCanvas");if(!cv||cv.dataset.bound)return;cv.dataset.bound="1";
  const pointers=new Map();
@@ -1847,7 +1957,7 @@ function bindSkillTree(){
   const mx=clientX-r.left-r.width/2,my=clientY-r.top-r.height/2;
   const oldZ=treeView.zoom;
   treeCamAnim=null; /* người chơi tự phóng: camera nhường */
-  newZ=clamp(newZ,0.2,2.3);
+  newZ=clamp(newZ,0.07,2.3);treeUserMoved=true;
   treeView.x=mx-(mx-treeView.x)*(newZ/oldZ);
   treeView.y=my-(my-treeView.y)*(newZ/oldZ);
   treeView.zoom=newZ;
@@ -1880,7 +1990,8 @@ function bindSkillTree(){
   if(treeDrag){
    const dx=e.clientX-treeDrag.x,dy=e.clientY-treeDrag.y;
    if(Math.abs(dx)+Math.abs(dy)>4){treeDrag.moved=true;hideTreeTooltip()}
-   if(treeDrag.moved){treeView.x+=dx;treeView.y+=dy;
+   if(treeDrag.moved){treeUserMoved=true;
+    treeView.x+=dx;treeView.y+=dy;clampTreeView();
     treeDrag.x=e.clientX;treeDrag.y=e.clientY;drawSkillTree()}
    return;
   }

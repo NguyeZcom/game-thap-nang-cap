@@ -144,6 +144,41 @@ function chooseMinionTarget(mn,guard,seekRange,list){
  const def=mn.def;
  const boss=G.boss&&!G.boss.dead?G.boss:null;
  if(boss)return{target:boss,priority:true,boss:true};
+ const heroes=(list||Object.values(G.minions))
+  .filter(o=>o.alive&&o.def.behavior!=="healer");
+ /* số Tướng khác đã nhận một quái làm mục tiêu trong khung
+    này: dùng để PHÂN BỔ, tránh cả đội dồn đánh cùng 1 quái
+    (0.2.1, Ngài chốt) */
+ const claimedBy=m=>heroes.reduce((n,o)=>
+  n+(o!==mn&&o.aiTarget===m?1:0),0);
+ const pickDistributed=(cands,nearX,nearY)=>{
+  const scored=cands.map(m=>{
+   const claimed=claimedBy(m);
+   const cap=(m.giant||m.def.id==="ogre"||
+    m.def.id==="stonegolem")?2:1;
+   return{m,claimed,cap,
+    score:Math.hypot(m.x-nearX,m.y-nearY)+claimed*190-
+     (m.giant?70:0)-Math.min(60,m.dmg||0)};
+  }).sort((a,b)=>a.score-b.score);
+  const free=scored.find(q=>q.claimed<q.cap);
+  return (free||scored[0]||{}).m||null;
+ };
+ /* ƯU TIÊN QUÁI ĐANG TẤN CÔNG LÂU ĐÀI (0.2.1, Ngài chốt):
+    quái đã chọn Lâu Đài làm mục tiêu và đã áp sát tường
+    (cận chiến <=150px, tầm xa <=245px) mà nằm trong phạm vi
+    gần của Tướng (seekRange quanh Tướng/điểm canh) thì Tướng
+    xử lý trước mọi mối khác, nhưng chia nhau từng con. */
+ const castleAttackers=G.monsters.filter(m=>{
+  if(m.dead||m.boss||m.aggroKind!=="castle")return false;
+  const dCastle=Math.hypot(m.x-CX,m.y-CY);
+  if(dCastle>(m.def.behavior==="ranged"?245:150))return false;
+  return Math.hypot(m.x-mn.x,m.y-mn.y)<=seekRange+90||
+   Math.hypot(m.x-guard.x,m.y-guard.y)<=seekRange+90;
+ });
+ if(castleAttackers.length){
+  const target=pickDistributed(castleAttackers,mn.x,mn.y);
+  if(target)return{target,priority:true,castleGuard:true};
+ }
  /* portal quái: ưu tiên tấn công quái từ portal / hướng portal,
     kể cả tướng đang canh hướng đối diện (trừ quái đã áp sát lâu
     đài ở hướng khác thì mối nguy sát nhà vẫn được xét trước) */
@@ -153,9 +188,8 @@ function chooseMinionTarget(mn,guard,seekRange,list){
    Math.hypot(m.x-CX,m.y-CY)<=190);
   if(!dangerNear){
    if(portalMons.length){
-    portalMons.sort((a,b)=>
-     Math.hypot(a.x-CX,a.y-CY)-Math.hypot(b.x-CX,b.y-CY));
-    return{target:portalMons[0],priority:true,portal:true};
+    const target=pickDistributed(portalMons,mn.x,mn.y);
+    return{target,priority:true,portal:true};
    }
    return{target:null,priority:true,portal:true,moveTo:guard};
   }
@@ -171,21 +205,40 @@ function chooseMinionTarget(mn,guard,seekRange,list){
  }
  const danger=threats[0];
  const dangerDistCastle=Math.hypot(danger.x-CX,danger.y-CY);
- const local=nearestMonster(guard.x,guard.y,seekRange)
-  ||nearestMonster(mn.x,mn.y,seekRange);
+ /* quái ở hướng canh: chọn phân bổ trong tầm seek, không
+    phải mọi Tướng cùng khóa quái gần điểm canh nhất */
+ const localCands=G.monsters.filter(m=>!m.dead&&
+  (Math.hypot(m.x-guard.x,m.y-guard.y)<=seekRange||
+   Math.hypot(m.x-mn.x,m.y-mn.y)<=seekRange));
+ const local=localCands.length
+  ?pickDistributed(localCands,guard.x,guard.y):null;
  if(dangerDistCastle<=300){
-  const responders=(list||Object.values(G.minions))
-   .filter(o=>o.alive&&o.def.behavior!=="healer")
-   .sort((a,b)=>dist2(a.x,a.y,danger.x,danger.y)-
-    dist2(b.x,b.y,danger.x,danger.y));
-  const need=danger.giant||danger.hp>danger.maxHp*0.65||danger.def.id==="ogre"?3:2;
-  if(!local||responders.slice(0,Math.max(1,need)).includes(mn))
-   return{target:danger,priority:true};
+  /* mối nguy sát Lâu Đài: các Tướng gần nhất chia nhau các
+     quái sát Lâu Đài nhất, mỗi con 1 Tướng (quái to 2), thay
+     vì 2-3 Tướng cùng dồn vào đúng 1 con như trước */
+  const nearThreats=threats.filter(m=>
+   Math.hypot(m.x-CX,m.y-CY)<=320);
+  const responders=heroes.slice().sort((a,b)=>
+   dist2(a.x,a.y,danger.x,danger.y)-
+   dist2(b.x,b.y,danger.x,danger.y));
+  const myRank=responders.indexOf(mn);
+  if(myRank>=0&&myRank<Math.max(1,nearThreats.length)){
+   const target=pickDistributed(nearThreats,mn.x,mn.y);
+   if(target)return{target,priority:true};
+  }
+  if(local)return{target:local,priority:false};
+  const target=pickDistributed(nearThreats,mn.x,mn.y);
+  if(target)return{target,priority:true};
  }
  if(local)return{target:local,priority:false};
- /* không có quái ở hướng canh: sang hướng quái gần lâu đài nhất */
- if(dangerDistCastle<=minionLeash()+240)
-  return{target:danger,priority:true};
+ /* không có quái ở hướng canh: sang hướng quái gần lâu đài
+    nhất, vẫn phân bổ theo số Tướng đã nhận */
+ if(dangerDistCastle<=minionLeash()+240){
+  const cands=threats.filter(m=>
+   Math.hypot(m.x-CX,m.y-CY)<=dangerDistCastle+180);
+  const target=pickDistributed(cands,mn.x,mn.y);
+  if(target)return{target,priority:true};
+ }
  return{target:null,priority:false};
 }
 function minionApproachPoint(mn,target,idx){
@@ -575,6 +628,9 @@ function castMinionSkill(mn,list,guard){
 }
 function updateMinions(dt){
  const list=Object.values(G.minions);
+ /* xóa mục tiêu khung trước để phân bổ mục tiêu trong khung
+    này tính đúng số Tướng đã nhận từng quái (0.2.1) */
+ list.forEach(mn=>{mn.aiTarget=null});
  /* tách tướng chồng nhau */
  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
   const a=list[i],b=list[j];
