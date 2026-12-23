@@ -862,8 +862,7 @@ function drawMenuSwarm(tsec){
   const alpha=clamp(m.age/0.35,0,1)*
    (dead?clamp(m.deadT/0.55,0,1):
     m.retiring?clamp(m.fadeT/0.45,0,1)*0.97:0.97);
-  const bob=m.def.fly?Math.sin(tsec*5+m.phase)*7-10:
-   Math.sin(tsec*7+m.phase)*1.5;
+  const bob=Math.sin(tsec*7+m.phase)*1.5;
   const x=m.x+Math.sin(tsec*2.2+m.phase)*3,y=m.y+bob;
   /* bóng một lớp cho bầy đông: nhẹ hơn bóng hai lớp trong
      trận, vẫn neo đúng chân từng con */
@@ -1008,7 +1007,7 @@ function drawPauseRanges(tsec){
  }
  for(const id in G.minions){
   const mn=G.minions[id];
-  if(mn.alive)rings.push({kind:"minion",id:id,x:mn.x,y:mn.y,r:mn.def.range});
+  if(mn.alive)rings.push({kind:"minion",id:id,x:mn.x,y:mn.y,r:minionRange(mn)});
  }
  if(hover&&hover.kind==="castle")
   rings.push({kind:"castle",id:"castle",x:CX,y:CY,r:hover.r});
@@ -1852,7 +1851,7 @@ function render(dt){
  decorGame.forEach(d=>ents.push({y:d.y,kind:"decor",o:d}));
  ents.push({y:CY+castleDrawSize().baseOff,kind:"main"});
  for(const id in G.towers)ents.push({y:G.towers[id].y+34,kind:"tower",o:G.towers[id]});
- for(const id in G.minions){const m=G.minions[id];if(m.alive)ents.push({y:m.y,kind:"minion",o:m})}
+ for(const id in G.minions){const m=G.minions[id];if(m.alive||m.respawnT>0)ents.push({y:m.y,kind:"minion",o:m})}
  if(G.assassinClones)for(const c of G.assassinClones)
   if(c.alive)ents.push({y:c.y,kind:"clone",o:c});
  for(const m of G.monsters)ents.push({y:m.y,kind:"monster",o:m});
@@ -1922,6 +1921,10 @@ function render(dt){
    }
   }else if(e.kind==="tower"){
    drawTower(e.o,e.o.x,e.o.y,tsec);
+   /* khiên tháp từ thẻ Khiên Năng Lượng (0.1.103): thanh
+      xanh dương trên đỉnh tháp, trừ trước máu/giáp */
+   if(e.o.shield>0&&e.o.maxShield>0)
+    hpBar(e.o.x,e.o.y-122,54,e.o.shield/e.o.maxShield,"#4dd8ff");
    /* tháp bị Boss khóa (0.1.38): xích tím quanh thân + ổ khóa
       + đếm ngược giây còn bị khóa ngay trên tháp */
    if(e.o.lockT>0){
@@ -1965,6 +1968,23 @@ function render(dt){
     ctx.arc(c.x+(i-(c.hitsLeft-1)/2)*13,c.y-118*s,4.6,0,7);
     ctx.fill();ctx.stroke();
    }
+  }else if(e.kind==="minion"&&!e.o.alive){
+   /* Tướng chết đang regen ở quảng trường Lâu Đài (0.1.103):
+      hiện rõ thân mờ, vòng hồi phục, thanh máu hồi dần và
+      đếm ngược giây tới lúc ra lại đầy máu */
+   const m=e.o,s=minionScale(m.def.id,m.level);
+   shadow(m.x,m.y+2,17*(s/0.44),0.22);
+   drawAuraRing(m.x,m.y+4,Math.min(90,40*(s/0.46)),"#57b52e",tsec,true);
+   drawChar(m.def.id,m.x,m.y,{scale:s,anim:"idle",prog:0,
+    alpha:0.55,t:tsec,outline:"#ffffff",level:m.level});
+   const barY=m.y-190*s-14;
+   hpBar(m.x,barY,52,m.maxHp?m.hp/m.maxHp:0,"#57b52e");
+   ctx.font="800 15px 'Libertinus Sans',sans-serif";
+   ctx.textAlign="center";ctx.lineWidth=3.5;
+   ctx.strokeStyle="rgba(0,0,0,.75)";
+   const regenTxt=Math.ceil(Math.max(0,m.respawnT))+"s";
+   ctx.strokeText(regenTxt,m.x,barY-7);
+   ctx.fillStyle="#b7f7c2";ctx.fillText(regenTxt,m.x,barY-7);
   }else if(e.kind==="minion"){
    const m=e.o,rate=m.def.rate;
    const attacking=G.state==="playing"&&m.timer>rate-0.42;
@@ -2035,7 +2055,7 @@ function render(dt){
    const m=e.o;
    const attacking=G.state==="playing"&&(m.atkAnimT||0)>0;
    const a=entityAnim(m,dt,attacking,attacking?1-(m.atkAnimT||0)/0.43:0);
-   const bob=m.fly?Math.sin(m.wob)*5-18:0;
+   const bob=0;
    /* boss biến hình to vượt trội mỗi pha: hệ số vẽ nhân đúng
       phaseScale (pha 1/2/3/4 = 1 / 1,45 / 2 / 2,65) */
    const bs=m.boss?(m.phaseScale||1):1;
@@ -2046,8 +2066,7 @@ function render(dt){
     (typeof pgScale==="function"?pgScale(m.def,sizeMul):
      m.def.scale*0.19*sizeMul);
    const bodyH=m.boss?170*bs:(m.def.size||56)*sizeMul;
-   shadow(m.x,m.y+2,(m.boss?78*bs:m.giant?72:m.elite?28:21)*
-    (m.fly?0.8:1),m.fly?0.18:0.28);
+   shadow(m.x,m.y+2,m.boss?78*bs:m.giant?72:m.elite?28:21,0.28);
    if(m.boss&&(m.phase||1)>=2){
     /* hào quang biến hình quanh thân, đổi màu và phình êm theo pha:
        pha 2 tím, pha 3 hồng tím, pha 4 cam đỏ */

@@ -356,7 +356,23 @@
    1 trong 10 quái máu cao nhất) + thay toàn bộ 30 asset tháp
    bằng bộ Ngài tự cắt (towers_processed.zip), cân đối kích
    thước/neo đế theo bậc, WebP tối ưu. Không push GitHub. */
-const GAME_VERSION="0.1.101";
+const GAME_VERSION="0.1.104";
+/* 0.1.104 (Ngài chốt): thẻ đơn vị MỚI Lv1 của toàn bộ 10
+   Tướng và 10 tháp đều Thường, không nhãn góc, không lấy
+   phẩm chất theo phân cấp đơn vị (Gọi Sát Thủ Lv1 Thường,
+   Tháp Cung Lv1 Thường); chỉ nội dung thật sự hiếm như
+   Khiên Năng Lượng và bẫy mới Hiếm. Không push GitHub
+   trong builder; Ngài ra lệnh Push thì push SSH một lượt.
+   0.1.103 (Ngài chốt): phẩm chất thẻ thuộc về từng thẻ, rương
+   chỉ quyết định phân phối + mức tăng cấp, không nhuộm mọi thẻ
+   theo bậc rương; tiêu đề rương chữ trắng dời lên, chữ phẩm
+   chất đúng màu to hơn 25%; nhãn góc thẻ chỉ chữ đơn giản,
+   Huyền Thoại/Thần Thoại 2 dòng; Khiên Năng Lượng Hiếm tạo
+   khiên Lâu Đài + toàn bộ tháp; scale cấp + scale cây + giá
+   Tướng khoảng 75% tháp, tầm đánh scale 75% tay dài / 50%
+   cận chiến; quái
+   đánh Tướng chắn đường, Tướng chết về Lâu Đài regen đầy máu
+   rồi ra lại; bỏ hẳn khái niệm quái bay/quái bộ. */
 /* Phân giải đường dẫn ảnh (0.1.20): MỌI ảnh trong game đi qua
    assetURL. Bản Muse có thư mục assets/ nên trả nguyên đường dẫn.
    Bản xuất một file (GitHub Pages) không có thư mục assets/, trình
@@ -585,6 +601,14 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
   save.tier=Math.max(1,cleanNum(save.tier));
   save.maxTier=Math.max(save.tier,cleanNum(save.maxTier));
 }}catch(e){}
+/* 0.1.102 (Ngài chốt): người chơi lần đầu được cho sẵn 50
+   vàng đúng một lần (đủ mở nút Lâu Đài 107 giá 50 vàng).
+   Save đã mở 107 rồi thì không cấp, chỉ đóng cờ; nạp lại
+   không cộng lặp. */
+if(!save.starterGold50){
+ if(!((save.skilltree||{}).n107>=1))save.coins=(save.coins||0)+50;
+ save.starterGold50=true;saveMigrated=true;
+}
 /* ghi ngay save đã đổi tên đá -> mảnh để lần nạp sau không xử lý lại */
 if(saveMigrated)persist();
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}

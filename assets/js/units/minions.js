@@ -3,22 +3,26 @@
    không đi quá bán kính hoạt động; không đứng yên lâu (tuần tra quanh hướng canh);
    mỗi loại tướng có skill riêng tự kích hoạt theo cooldown (khai trong units-data). */
 "use strict";
-/* ----- NÂNG CẤP TƯỚNG: cộng trên CHỈ SỐ GỐC, tối đa 10 lần -----
-   Lần nâng k cộng thêm (40+10k)% CỦA CHỈ SỐ GỐC (không nhân lũy
-   tiến): lần 1-9 cộng 50/60/70/80/90/100/110/120/130% trên gốc,
-   lần 10 cộng 190% trên gốc để TỔNG CỘNG đúng +1000%.
-   Tổng phần trăm đã cộng sau từng lần nâng 1-10:
-   +50 · +110 · +180 · +260 · +350 · +450 · +560 · +680 · +810 ·
-   +1000%  =>  chỉ số gấp 11 lần gốc trước buff tiến hoá.
-   Tiến hoá (lần nâng cuối) cộng thêm x2 chỉ số và buff riêng
-   từng loại Tướng (def.evo): tổng x22 lần gốc, hào quang vàng,
-   hình thái siêu to.
-   Nhánh Tiến Hoá Sớm (Chơi Thua Vào Đây, tốn Mảnh Vỡ Tinh Thể) giảm
-   mốc tiến hoá từ 10 xuống 9, 8 hoặc 7 lần nâng; lần nâng tiến
-   hoá luôn bù đủ để tổng cộng đúng +1000% trên gốc.
-   Áp dụng nhất quán cho sát thương, máu, hồi máu của Tướng;
-   thẻ dự báo dùng đúng các hàm này nên khớp số thật. */
-const MINION_EVO_TOTAL_PERCENT=1000;
+/* ----- NÂNG CẤP TƯỚNG: SCALE = 75% SCALE THÁP (0.1.103) -----
+   Ngài chốt (hủy mốc 25% trước đó): giá cây, scale chỉ số
+   và giá tiền Tướng khoảng 75% tháp (thấp hơn 25%). Tháp
+   cộng trên gốc theo lần nâng:
+   +50 · +110 · +180 · +260 · +350 · +450 · +560 · +680 ·
+   +810 · +1000% (tiến hoá x2 => chuỗi 2.200%).
+   Tướng cộng đúng 75% các mốc đó:
+   +37,5 · +82,5 · +135 · +195 · +262,5 · +337,5 · +420 ·
+   +510 · +607,5 · +750% (tiến hoá x2 => chuỗi 1.700%).
+   Lần nâng k (1-9) cộng (40+10k)x75% của chỉ số gốc; lần
+   nâng tiến hoá bù đủ để tổng cộng đúng +750% trên gốc.
+   Nhánh Tiến Hoá Sớm giảm mốc tiến hoá từ 10 xuống 9, 8
+   hoặc 7 lần nâng, vẫn bù đủ tổng +750%.
+   Tầm đánh scale theo độ phát triển: tháp +10 tầm/cấp
+   (+50 khi biến hình) thì Tướng tay dài +7,5 tầm/cấp
+   (+37,5 tiến hoá) = 75%, Tướng cận chiến/tay ngắn chỉ
+   +5 tầm/cấp (+25 tiến hoá) = 50% (minionRangeFor).
+   Áp dụng nhất quán cho sát thương, máu, hồi máu, giáp của
+   Tướng; thẻ dự báo dùng đúng các hàm này nên khớp số thật. */
+const MINION_EVO_TOTAL_PERCENT=750;
 /* BUFF SỨC MẠNH TƯỚNG x2 (0.1.43 Ngài chốt): sát thương đòn
    thường, máu tối đa (minionMaxHp) và hồi máu thường của Mục
    Sư đều gấp đôi hiện tại, ở mọi cấp kể cả tiến hoá. SKILL
@@ -34,7 +38,7 @@ function minionEvoThreshold(){
 }
 const minionMaxLevel=()=>1+minionEvoThreshold();
 const MINION_MAX_LEVEL=11; /* mốc gốc khi chưa nâng Tiến Hoá Sớm */
-const minionUpgradePercent=upgradeNo=>40+10*upgradeNo; /* lần 1-9 */
+const minionUpgradePercent=upgradeNo=>(40+10*upgradeNo)*0.75; /* lần 1-9, 75% tháp */
 function minionAddedPercentTotal(level){
  const ups=Math.max(0,Math.floor(level||1)-1);
  if(ups>=minionEvoThreshold())return MINION_EVO_TOTAL_PERCENT;
@@ -52,6 +56,20 @@ function minionChainPercent(level){
  return v;
 }
 const isEvolvedMinion=mn=>!!mn&&(mn.level||1)>=minionMaxLevel();
+/* Tầm đánh Tướng scale theo cấp (0.1.103, Ngài chốt): tháp
+   +10 tầm/cấp, +50 biến hình; Tướng tay dài (tầm gốc >100)
+   tăng 75% mức đó: +7,5/cấp, +37,5 tiến hoá; Tướng cận
+   chiến/tay ngắn (tầm gốc <=100) chỉ 50%: +5/cấp, +25 tiến
+   hoá. Tháp tăng 100 tầm thì Tướng tay dài tăng 75 tầm,
+   tay ngắn tăng 50 tầm. */
+function minionRangeFor(def,level){
+ const melee=def.range<=100;
+ const per=melee?5:7.5;
+ const ups=Math.max(0,Math.min(9,(level||1)-1));
+ return Math.round(def.range+per*ups+
+  ((level||1)>=minionMaxLevel()?(melee?25:37.5):0));
+}
+function minionRange(mn){return minionRangeFor(mn.def,mn.level)}
 /* 0.1.100 (Ngài chốt): Tướng đạt Lv10 chắc chắn lột xác bậc 3
    (unitStage/minionEvoAsset cố định theo cấp, không may rủi)
    và có nội tại ẩn x2 vàng + x2 EXP rơi ra khi chính Tướng đó
@@ -98,8 +116,8 @@ function minionGuardPoint(mn,idx,n){
  const r=clamp(Math.min(W,H)*0.235,84,190)+58+(mn.patrolR||0);
  return{x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,angle:a};
 }
-function monstersNear(x,y,r,canFly){
- const out=G.monsters.filter(m=>!m.dead&&(canFly||!m.fly)&&Math.hypot(m.x-x,m.y-y)<=r);
+function monstersNear(x,y,r){
+ const out=G.monsters.filter(m=>!m.dead&&Math.hypot(m.x-x,m.y-y)<=r);
  /* skill diện rộng của tướng cũng đánh trúng rương bản đồ trong vùng */
  if(G.mapChest&&!G.mapChest.dead&&Math.hypot(G.mapChest.x-x,G.mapChest.y-y)<=r)
   out.push(G.mapChest);
@@ -111,8 +129,8 @@ function monstersNear(x,y,r,canFly){
      nguy nhất tập trung xử lý, tướng còn lại giữ hướng canh của mình.
    - Tướng không có quái ở hướng canh thì chạy sang hướng đang có quái,
      không đứng yên bên trái khi quái dồn bên phải. */
-function minionThreats(canFly){
- return G.monsters.filter(m=>!m.dead&&(canFly||!m.fly))
+function minionThreats(){
+ return G.monsters.filter(m=>!m.dead)
   .sort((a,b)=>{
    if(!!a.boss!==!!b.boss)return a.boss?-1:1;
    const da=Math.hypot(a.x-CX,a.y-CY),db=Math.hypot(b.x-CX,b.y-CY);
@@ -121,13 +139,12 @@ function minionThreats(canFly){
 }
 function chooseMinionTarget(mn,guard,seekRange,list){
  const def=mn.def;
- const boss=G.boss&&!G.boss.dead&&(def.canFly||!G.boss.fly)?G.boss:null;
+ const boss=G.boss&&!G.boss.dead?G.boss:null;
  if(boss)return{target:boss,priority:true,boss:true};
  /* portal quái: ưu tiên tấn công quái từ portal / hướng portal,
     kể cả tướng đang canh hướng đối diện (trừ quái đã áp sát lâu
     đài ở hướng khác thì mối nguy sát nhà vẫn được xét trước) */
- const portalMons=G.monsters.filter(m=>!m.dead&&m.portal&&
-  (def.canFly||!m.fly));
+ const portalMons=G.monsters.filter(m=>!m.dead&&m.portal);
  if(portalMons.length||G.portal){
   const dangerNear=G.monsters.some(m=>!m.dead&&!m.portal&&
    Math.hypot(m.x-CX,m.y-CY)<=190);
@@ -140,7 +157,7 @@ function chooseMinionTarget(mn,guard,seekRange,list){
    return{target:null,priority:true,portal:true,moveTo:guard};
   }
  }
- const threats=minionThreats(def.canFly);
+ const threats=minionThreats();
  if(!threats.length){
   /* không còn quái: tướng gần rương bản đồ quay sang đánh vỡ rương */
   const chest=G.mapChest&&!G.mapChest.dead?G.mapChest:null;
@@ -151,8 +168,8 @@ function chooseMinionTarget(mn,guard,seekRange,list){
  }
  const danger=threats[0];
  const dangerDistCastle=Math.hypot(danger.x-CX,danger.y-CY);
- const local=nearestMonster(guard.x,guard.y,seekRange,def.canFly)
-  ||nearestMonster(mn.x,mn.y,seekRange,def.canFly);
+ const local=nearestMonster(guard.x,guard.y,seekRange)
+  ||nearestMonster(mn.x,mn.y,seekRange);
  if(dangerDistCastle<=300){
   const responders=(list||Object.values(G.minions))
    .filter(o=>o.alive&&o.def.behavior!=="healer")
@@ -172,11 +189,11 @@ function minionApproachPoint(mn,target,idx){
  const def=mn.def;
  const dx=CX-target.x,dy=CY-target.y,d=Math.hypot(dx,dy)||1;
  if(def.range>100){
-  const keep=def.range*0.82;
+  const keep=minionRange(mn)*0.82;
   return{x:target.x+dx/d*keep,y:target.y+dy/d*keep};
  }
  const a=Math.atan2(mn.y-target.y,mn.x-target.x)+(idx||0)*0.55;
- const keep=Math.min(30,def.range*0.65);
+ const keep=Math.min(30,minionRange(mn)*0.65);
  return{x:target.x+Math.cos(a)*keep,y:target.y+Math.sin(a)*keep};
 }
 /* ----- SKILL TƯỚNG Lv5 / Lv10 (0.1.101, Ngài chốt) -----
@@ -190,7 +207,7 @@ function heroSkillTier(mn){
 }
 /* Sát Thủ: mục tiêu là 1 trong 10 quái máu (máu + giáp) cao nhất */
 function pickAssassinTarget(mn){
- const pool=G.monsters.filter(m=>!m.dead&&!m.fly)
+ const pool=G.monsters.filter(m=>!m.dead)
   .sort((a,b)=>((b.hp+(b.armor||0))-(a.hp+(a.armor||0))));
  if(!pool.length)return null;
  const top=pool.slice(0,10);
@@ -336,7 +353,7 @@ function castMinionSkill(mn,list,guard){
  /* skill tính sau (0.1.43): dùng sát thương TRƯỚC buff x2 để
     sát thương tuyệt đối của skill giữ nguyên như cũ */
  const def=mn.def,dmg=minionDmg(mn)/MINION_POWER_MUL,id=def.id;
- const near120=monstersNear(mn.x,mn.y,120,def.canFly);
+ const near120=monstersNear(mn.x,mn.y,120);
  const done=()=>{mn.skillCdT=def.skill.cd;
   return true};
  if(id==="swordsman"){
@@ -371,7 +388,7 @@ function castMinionSkill(mn,list,guard){
  }
  if(id==="archer"||id==="assassin")return false; /* mẫu đánh thường */
  if(id==="pyromancer"||id==="cryomancer"){
-  const cands=monstersNear(mn.x,mn.y,def.range+60,false);
+  const cands=monstersNear(mn.x,mn.y,minionRange(mn)+60);
   if(cands.length<3)return false;
   let best=cands[0],bestN=-1;
   cands.forEach(c=>{const n=monstersNear(c.x,c.y,105,false).length;
@@ -431,10 +448,10 @@ function castMinionSkill(mn,list,guard){
   return done();
  }
  if(id==="knight"){
-  const chosen=chooseMinionTarget(mn,guard,def.range+170,Object.values(G.minions));
+  const chosen=chooseMinionTarget(mn,guard,minionRange(mn)+170,Object.values(G.minions));
   const target=chosen.target&&
-   Math.hypot(chosen.target.x-mn.x,chosen.target.y-mn.y)<=def.range+170
-   ?chosen.target:nearestMonster(mn.x,mn.y,def.range+170,false);
+   Math.hypot(chosen.target.x-mn.x,chosen.target.y-mn.y)<=minionRange(mn)+170
+   ?chosen.target:nearestMonster(mn.x,mn.y,minionRange(mn)+170);
   if(!target||mn.dashT>0)return false;
   mn.dashT=0.8;mn.dashPercent=120;mn.dashHit=new Set();
   mn.dashSkillTier=tier;
@@ -509,10 +526,10 @@ function castMinionSkill(mn,list,guard){
   return done();
  }
  if(id==="dragon"){
-  const chosen=chooseMinionTarget(mn,guard,def.range+110,Object.values(G.minions));
+  const chosen=chooseMinionTarget(mn,guard,minionRange(mn)+110,Object.values(G.minions));
   const target=chosen.target&&
-   Math.hypot(chosen.target.x-mn.x,chosen.target.y-mn.y)<=def.range+110
-   ?chosen.target:nearestMonster(mn.x,mn.y,def.range+110,true);
+   Math.hypot(chosen.target.x-mn.x,chosen.target.y-mn.y)<=minionRange(mn)+110
+   ?chosen.target:nearestMonster(mn.x,mn.y,minionRange(mn)+110);
   if(!target)return false;
   if(tier>=2){
    /* vòng lửa quanh Rồng Con, đốt mạnh dần khi quái đứng trong vòng */
@@ -555,15 +572,28 @@ function updateMinions(dt){
  updateHeroSkillState(dt,list);
  list.forEach((mn,idx)=>{
   if(!mn.alive){
+   /* đang regen ở quảng trường Lâu Đài: máu/giáp hồi dần
+      từ 0 tới đầy trong đúng respawnTotal, hết giờ mới ra
+      lại trận đầy máu (0.1.103) */
    mn.respawnT-=dt;
+   const total=mn.respawnTotal||minionRespawnTime();
+   const frac=clamp(1-Math.max(0,mn.respawnT)/total,0,1);
+   mn.hp=Math.floor(mn.maxHp*frac);
+   mn.armor=Math.floor((mn.maxArmor||0)*frac);
+   if(mn.regenX!=null){mn.x=mn.regenX;mn.y=mn.regenY}
+   mn.regenFxT=(mn.regenFxT||0)-dt;
+   if(mn.regenFxT<=0){mn.regenFxT=0.45;
+    fxPool("heal",mn.x+rand(-14,14),mn.y-18,
+     {scale:0.7,layer:2,alpha:0.9})}
    if(mn.respawnT<=0){
     mn.alive=true;mn.hp=mn.maxHp;mn.armor=mn.maxArmor||0;mn.retreat=false;
-    mn.x=CX+rand(-36,36);mn.y=CY+rand(-6,36);
     fx("holy/revive-pillar",mn.x,mn.y,{scale:1.2,layer:2});
     fxPool("summon",mn.x,mn.y-16,{scale:1,layer:2});
     if(G.balanceLog)G.balanceLog.minions.push({t:Math.ceil(G.time),
      name:mn.def.name,action:"hồi sinh"});
-    logEvent("minion_respawn",{detail:mn.def.name+" hồi sinh"});
+    logEvent("minion_respawn",{detail:mn.def.name+
+     " regen xong, ra lại đầy Máu "+mn.hp+"/"+mn.maxHp+
+     " sau "+Math.ceil(total)+" giây"});
     sfx("summon");
    }
    return;
@@ -587,7 +617,7 @@ function updateMinions(dt){
   mn.stealthT=Math.max(0,(mn.stealthT||0)-dt);
   mn.buffT-=dt;
   if(mn.buffT<=0){mn.buffT=rand(5,9);
-   if(monstersNear(mn.x,mn.y,260,mn.def.canFly).length)
+   if(monstersNear(mn.x,mn.y,260).length)
     fxPool("status",mn.x,mn.y-26,{scale:0.7,layer:2,alpha:0.9,life:1.1})}
   /* Đại Giáo Chủ: hào quang hồi máu cho mọi Tướng mỗi 2 giây */
   if(mn.def.id==="priest"&&heroSkillTier(mn)>=2){
@@ -606,7 +636,7 @@ function updateMinions(dt){
   /* rồng con: có boss/quái nguy hiểm thì bay thẳng sang tấn công,
      không boss mới bay vòng quanh tháp */
   if(def.behavior==="dragon"){
-   const chosen=chooseMinionTarget(mn,guard,def.range+70,list);
+   const chosen=chooseMinionTarget(mn,guard,minionRange(mn)+70,list);
    mn.aiTarget=chosen.target;
    if(chosen.priority&&chosen.target){
     const dest=minionApproachPoint(mn,chosen.target,idx);
@@ -632,8 +662,8 @@ function updateMinions(dt){
    if(mn.skillCdT<=0&&castMinionSkill(mn,list,guard))return;
    if(mn.timer<=0){
     const target=chosen.target&&
-     Math.hypot(chosen.target.x-mn.x,chosen.target.y-mn.y)<=def.range+70
-     ?chosen.target:nearestMonster(mn.x,mn.y,def.range+70,true);
+     Math.hypot(chosen.target.x-mn.x,chosen.target.y-mn.y)<=minionRange(mn)+70
+     ?chosen.target:nearestMonster(mn.x,mn.y,minionRange(mn)+70);
     if(target){
      mn.timer=def.rate;
      fx("fire/fire-breath",target.x,target.y-14,{scale:1.05,layer:2,flip:target.x<mn.x});
@@ -741,7 +771,7 @@ function updateMinions(dt){
    }
    if(mn.timer<=0){
     const target=(G.boss&&!G.boss.dead)?G.boss:
-     G.monsters.filter(m=>!m.dead&&!m.fly)
+     G.monsters.filter(m=>!m.dead)
      .sort((a,b)=>b.hp-a.hp)[0];
     mn.aiTarget=target;
     if(target){
@@ -776,7 +806,7 @@ function updateMinions(dt){
       o.hasteT=Math.max(o.hasteT||0,3);
      }});
     G.monsters.slice().forEach(m=>{
-     if(!m.dead&&!m.fly&&Math.hypot(m.x-mn.x,m.y-mn.y)<52&&!mn.dashHit.has(m)){
+     if(!m.dead&&Math.hypot(m.x-mn.x,m.y-mn.y)<52&&!mn.dashHit.has(m)){
       mn.dashHit.add(m);
       fx(def.fx,m.x,m.y-18,{scale:1,layer:2});
       /* hất quái sang hai bên đường lao (Lv5+) */
@@ -792,11 +822,11 @@ function updateMinions(dt){
     if(mn.dashT<=0)mn.dashPercent=100;
     return;
    }
-   const chosen=chooseMinionTarget(mn,guard,def.range+130,list);
+   const chosen=chooseMinionTarget(mn,guard,minionRange(mn)+130,list);
    const target=chosen.target;
    mn.aiTarget=target;
    if(target&&mn.timer<=0&&
-    Math.hypot(target.x-mn.x,target.y-mn.y)<=def.range+130){
+    Math.hypot(target.x-mn.x,target.y-mn.y)<=minionRange(mn)+130){
     mn.timer=def.rate;mn.dashT=0.55;mn.dashPercent=100;mn.dashHit=new Set();
     const a=Math.atan2(target.y-mn.y,target.x-mn.x);
     mn.dashDx=Math.cos(a)*560;mn.dashDy=Math.sin(a)*560;mn.face=mn.dashDx>=0?1:-1;
@@ -812,7 +842,7 @@ function updateMinions(dt){
   }
   /* các tướng còn lại: boss/quái nguy hiểm ưu tiên toàn bản đồ,
      quái thường giữ hướng canh để tự chia hướng */
-  const seekRange=def.range>100?def.range:300;
+  const seekRange=def.range>100?minionRange(mn):300;
   const chosen=chooseMinionTarget(mn,guard,seekRange,list);
   const target=chosen.target;
   mn.aiTarget=target;
@@ -824,7 +854,7 @@ function updateMinions(dt){
    const a=Math.atan2(mn.y-CY,mn.x-CX);
    moveMinion(mn,CX+Math.cos(a)*120,CY+Math.sin(a)*120,dt);
    if(mn.timer>0)return;
-  }else if(d>def.range){
+  }else if(d>minionRange(mn)){
    const dest=minionApproachPoint(mn,target,idx);
    moveMinion(mn,dest.x,dest.y,dt,chosen.priority?1.08:1);
    return;
@@ -837,14 +867,14 @@ function updateMinions(dt){
    if(def.behavior==="golem"){
     fx("impacts/ground-slam",mn.x,mn.y,{scale:1.35,layer:1});
     G.monsters.slice().forEach(m=>{
-     if(!m.dead&&!m.fly&&Math.hypot(m.x-mn.x,m.y-mn.y)<=def.range+(heroSkillTier(mn)>=2?72:26))
+     if(!m.dead&&Math.hypot(m.x-mn.x,m.y-mn.y)<=minionRange(mn)+(heroSkillTier(mn)>=2?72:26))
       damageMonster(m,dmg,"nature",{knock:30,stun:0.7,source:"Tướng · "+def.name,dmgType:def.dmgType});
     });
     if(target.isChest)damageMonster(target,dmg,"nature",{source:"Tướng · "+def.name,dmgType:def.dmgType});
     G.shake=Math.max(G.shake,save.settings.shake?3:0);sfx("boom");
    }else{
     G.monsters.slice().forEach(m=>{
-     if(!m.dead&&!m.fly&&Math.hypot(m.x-target.x,m.y-target.y)<=(heroSkillTier(mn)>=2?96:58))
+     if(!m.dead&&Math.hypot(m.x-target.x,m.y-target.y)<=(heroSkillTier(mn)>=2?96:58))
       damageMonster(m,m===target?dmg:percentOfInt(dmg,60),def.el,
        {critBonusPercent:heroSkillTier(mn)>=2?25:0,source:"Tướng · "+def.name,dmgType:def.dmgType});
     });
@@ -863,7 +893,7 @@ function updateMinions(dt){
    const arrows=tier>=2?5:tier>=1?3:1;
    const sidePct=tier>=2?70:60;
    const others=G.monsters.filter(m=>!m.dead&&m!==target&&
-     Math.hypot(m.x-mn.x,m.y-mn.y)<=def.range+50)
+     Math.hypot(m.x-mn.x,m.y-mn.y)<=minionRange(mn)+50)
     .sort((a,b)=>dist2(a.x,a.y,target.x,target.y)-
      dist2(b.x,b.y,target.x,target.y));
    if(G.mapChest&&!G.mapChest.dead&&target!==G.mapChest)

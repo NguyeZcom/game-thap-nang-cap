@@ -150,6 +150,7 @@ window.__game={
  chestLuckLevel:chestLuckLevel,chestTierRates:chestTierRates,
  unitStage:unitStage,unitStageLabel:unitStageLabel,minionScale:minionScale,
  cardGainForTier:cardGainForTier,cardItemTier:cardItemTier,rollCardTier:rollCardTier,
+ cardRarityKey:cardRarityKey,
  chestTierDistribution:chestTierDistribution,
  chestOpenDuration:chestOpenDuration,rollCardTier:rollCardTier,
  ultCooldown:ultCooldown,ultDuration:ultDuration,

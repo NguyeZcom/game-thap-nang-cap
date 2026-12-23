@@ -99,7 +99,7 @@ function newRun(stage){
      giây; màn khác giữ 15 giây/wave */
   stage:stage||1,tier:1,wave:1,waveTime:0,
   waveDur:(stage||1)===1?150/9:15,time:0,state:"pick",
-  hp:300,maxHp:300,shield:0,shieldBonusMax:0,shieldRegenDelay:0,armor:0,regen:0,regenPct:0,
+  hp:300,maxHp:300,shield:0,shieldBonusMax:0,towerShieldBonusMax:0,shieldRegenDelay:0,armor:0,regen:0,regenPct:0,
   level:1,xp:0,xpNext:xpNextFor(1),pendingPicks:1,rewardPicks:0,pickContext:"start",picksDone:0,pausedFlag:false,
   goldRun:0,goldBonus:0,kills:0,coinsEarned:0,gemsEarned:0,shardsEarned:0,bossKills:0,
   castleBowLevel:1,castleBowTimer:0.6,brokenTowers:[],restorePending:false,restoreOfferChest:null,restoreOfferedIds:[],logged:false,
@@ -380,7 +380,7 @@ function damageMonster(m,amount,el,opts){
  }
  m.flash=0.09;m.lastHitSource=opts.source||"Khác";
  m.lastHitType=dmgType;
- if(opts.knock&&!m.fly&&!m.boss){
+ if(opts.knock&&!m.boss){
   if(typeof opts.knockX==="number"){
    m.x+=opts.knockX;m.y+=opts.knockY||0;
   }else{
@@ -652,21 +652,37 @@ function damageMinion(mn,amount,opts){
   else if(mn.def.id==="golem")amount=percentOfInt(amount,60);
  }
  mn.lastHitT=G.time;
- const hpBefore=mn.hp;
+ const hpBefore=mn.hp,armorBefore=mn.armor||0;
  applyLayerDamage(mn,amount,opts.dmgType||"physical",false);
  if(G.damageTaken)
   G.damageTaken.minion+=Math.max(0,hpBefore-mn.hp);
  mn.flash=0.09;
+ /* log trận thật: máu/giáp Tướng giảm khi bị quái đánh */
+ if(G.time-(mn.lastHitLogT||-9)>=1){
+  mn.lastHitLogT=G.time;
+  logEvent("minion_hit",{detail:mn.def.name+" bị đánh: Giáp "+
+   Math.ceil(armorBefore)+" -> "+Math.ceil(mn.armor||0)+
+   ", Máu "+Math.ceil(hpBefore)+" -> "+
+   Math.ceil(Math.max(0,mn.hp))+"/"+mn.maxHp});
+ }
  if(mn.hp<=0){
   mn.alive=false;mn.retreat=false;mn.deathX=mn.x;mn.deathY=mn.y;
+  mn.hp=0;
   mn.respawnT=mn.respawnTotal=minionRespawnTime();
+  /* Tướng chết về quảng trường Lâu Đài regen nhìn thấy rõ
+     (0.1.103): đứng hàng trước Lâu Đài, thanh máu hồi dần
+     từ 0 tới đầy trong đúng thời gian hồi sinh. */
+  const regenIdx=Math.max(0,MINIONS.findIndex(d=>d.id===mn.def.id));
+  mn.regenX=CX+(regenIdx-(MINIONS.length-1)/2)*36;
+  mn.regenY=CY+96;
+  mn.x=mn.regenX;mn.y=mn.regenY;
   if(G.corpses.length<26)G.corpses.push({id:mn.def.id,x:mn.x,y:mn.y,minion:true,level:mn.level,t0:performance.now(),flip:(mn.face||1)<0});
   fxPool("death",mn.x,mn.y-14,{scale:0.9,layer:2});
   fx("emotes/heart-break",mn.x,mn.y-52,{scale:0.7,layer:3});
   if(G.balanceLog)G.balanceLog.minions.push({t:Math.ceil(G.time),
    name:mn.def.name,action:"ngã",respawnSeconds:Math.ceil(mn.respawnT)});
-  logEvent("minion_down",{detail:mn.def.name+" ngã, hồi sinh sau "+
-   Math.ceil(mn.respawnT)+" giây"});
+  logEvent("minion_down",{detail:mn.def.name+" chết, về Lâu Đài regen "+
+   Math.ceil(mn.respawnT)+" giây (Máu 0/"+mn.maxHp+")"});
   sfx("die");
  }
 }

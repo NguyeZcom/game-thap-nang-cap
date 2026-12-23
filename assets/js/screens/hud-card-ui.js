@@ -105,39 +105,27 @@ document.querySelectorAll(".statseg").forEach(seg=>{
 /* tốc đánh hiển thị đòn/giây (0.1.87, Ngài chốt), không còn
    chữ Rất nhanh/Nhanh/Vừa/Chậm hay giây/đòn */
 function rateLabel(rate,mul){
- return tr("CARD_HITS_PER_SEC",
-  {n:fmtDecimal((mul||1)/rate,2)});
+ return ((mul||1)/rate).toFixed(2)+"/s";
 }
+function speedLabel(v){return Number(v).toFixed(2)+"/s"}
 function cardStatLines(card){
  const d=card.def,lv=card.level||0,gain=Math.max(1,card.gain||1);
- const rarity=RARITY_VN[card.rarity]||card.rarity;
  if(card.kind==="tower"){
   const curLv=Math.max(1,lv);
   const nextLv=Math.min(TOWER_MAX_LEVEL,lv+gain);
   const lines=[[trSource("Cấp"),lv?lv+" → "+nextLv:tr("CARD_NEW_LEVEL",{n:nextLv})],
+   [trSource("Máu"),(lv?fmtN(subTowerMaxHp(d,curLv))+" → ":"")+
+    fmtN(subTowerMaxHp(d,nextLv))],
+   [trSource("Giáp"),(lv?fmtN(subTowerMaxArmor(d,curLv))+" → ":"")+
+    fmtN(subTowerMaxArmor(d,nextLv))],
    [trSource("Sát thương"),d.dmg
     ?(lv?fmtN(towerDamageFor(d,curLv))+" → ":"")+
       tr("CARD_PER_HIT",{n:fmtN(towerDamageFor(d,nextLv))}):trSource("Hỗ trợ"),
     d.dmg?(d.dmgType==="physical"?"dmg-phys":d.dmgType==="mixed"?"dmg-mixed":"dmg-magic"):""],
-   [trSource("Tầm bắn"),(lv?fmtN(towerRangeFor(d,curLv))+" → ":"")+
-    fmtN(towerRangeFor(d,nextLv))],
-   [trSource("Tốc độ bắn"),rateLabel(d.rate,
+   [trSource("Tốc độ"),rateLabel(d.rate,
      typeof towerRateMulFor==="function"?towerRateMulFor(d):1)],
-   [trSource("Máu"),(lv?fmtN(subTowerMaxHp(d,curLv))+" → ":"")+
-    fmtN(subTowerMaxHp(d,nextLv))]];
-  /* tháp mặc định không Giáp (0.1.75): chỉ hiện dòng Giáp
-     khi đã nâng nút Giáp trong cây */
-  if(subTowerMaxArmor(d,nextLv)>0)
-   lines.push([trSource("Giáp"),(lv?fmtN(subTowerMaxArmor(d,curLv))+" → ":"")+
-    fmtN(subTowerMaxArmor(d,nextLv))]);
-  lines.push([trSource("Phân cấp"),unitTier(d).name,"rarity-"+unitTierKey(d)]);
-  if(d.canFly)lines.push([trSource("Đánh quái bay"),
-   trSource("Có")]);
-  if(lv>=5&&d.hidden5)lines.push([trSource("Tính năng ẩn"),
-   shortCardText(d.hidden5.replace(/^Lv5 (ẩn|hidden): /,""),34)]);
-  if(lv>=9&&d.hidden10)lines.push([trSource("Cấp 10"),
-   shortCardText(d.hidden10.replace(/^Lv10: /,""),34)]);
-  else if(d.evo)lines.push([trSource("Cấp 10"),d.evo.name]);
+   [trSource("Tầm đánh"),(lv?fmtN(towerRangeFor(d,curLv))+" → ":"")+
+    fmtN(towerRangeFor(d,nextLv))]];
   return lines;
  }
  if(card.kind==="restore"||card.kind==="restoreAll"){
@@ -148,16 +136,17 @@ function cardStatLines(card){
      danh sách tháp vào một hàng */
   const lines=[];
   list.forEach(b=>{
-   lines.push([b.def.name,"Lv"+rebuildLv(b)]);
+   const rl=rebuildLv(b);
+   lines.push([b.def.name,"Lv"+rl]);
+   lines.push([trSource("Máu"),fmtN(subTowerMaxHp(b.def,rl))]);
+   lines.push([trSource("Giáp"),fmtN(subTowerMaxArmor(b.def,rl))]);
    lines.push([trSource("Sát thương"),b.def.dmg
-    ?tr("CARD_PER_HIT",{n:fmtN(towerDamageFor(b.def,rebuildLv(b)))})
+    ?tr("CARD_PER_HIT",{n:fmtN(towerDamageFor(b.def,rl))})
     :trSource("Hỗ trợ")]);
-   lines.push([trSource("Máu"),fmtN(subTowerMaxHp(b.def,rebuildLv(b)))]);
-   if(subTowerMaxArmor(b.def,rebuildLv(b))>0)
-    lines.push([trSource("Giáp"),fmtN(subTowerMaxArmor(b.def,rebuildLv(b)))]);
+   lines.push([trSource("Tốc độ"),rateLabel(b.def.rate,
+    typeof towerRateMulFor==="function"?towerRateMulFor(b.def):1)]);
+   lines.push([trSource("Tầm đánh"),fmtN(towerRangeFor(b.def,rl))]);
   });
-  lines.push([trSource("Phân cấp"),unitTier(card.def).name,
-   "rarity-"+unitTierKey(card.def)]);
   return lines;
  }
  if(card.kind==="minion"){
@@ -173,15 +162,9 @@ function cardStatLines(card){
       tr("CARD_PER_HIT",{n:fmtN(minionDamageFor(d,nextLv))})
       :trSource("Hồi máu"),
     d.dmg?(d.dmgType==="physical"?"dmg-phys":d.dmgType==="mixed"?"dmg-mixed":"dmg-magic"):""],
-   [trSource("Tốc độ đánh"),rateLabel(d.rate)],
-   [trSource("Tầm đánh"),fmtN(d.range)]];
-  lines.push([trSource("Phân cấp"),unitTier(d).name,"rarity-"+unitTierKey(d)]);
-  if(d.skill){
-   lines.push(["Skill",d.skill.name]);
-   if(d.skill.cd>0)
-    lines.push([trSource("Hồi chiêu skill"),d.skill.cd+"s"]);
-  }
-  if(nextLv>=minionMaxLevel()&&d.evo)lines.push([trSource("Tiến hoá"),d.evo.name]);
+   [trSource("Tốc độ"),rateLabel(d.rate)],
+   [trSource("Tầm đánh"),(lv?fmtN(minionRangeFor(d,curLv))+" → ":"")+
+    fmtN(minionRangeFor(d,nextLv))]];
   return lines;
  }
  const lines=[];
@@ -205,10 +188,10 @@ function cardStatLines(card){
    lines.push([trSource("Phạm vi vòng chuột"),fmtN(G.mouseRadius)+" → "+
     fmtN(G.mouseRadius+16*gain)]);break;
   case "mouseSpeed":{
-   lines.push([trSource("Tốc độ đánh chuột"),
-    fmtDecimal(G.mouseHitsPerSec||1.25,2)+" → "+
-    tr("STAT_FMT_HITS_PER_SEC",{n:fmtDecimal(Math.min(5,
-     (G.mouseHitsPerSec||1.25)*(100+15*gain)/100),2)})]);break}
+   lines.push([trSource("Tốc độ"),
+    (G.mouseHitsPerSec||1.25).toFixed(2)+" → "+
+    speedLabel(Math.min(5,
+     (G.mouseHitsPerSec||1.25)*(100+15*gain)/100))]);break}
   case "crit":
    lines.push([trSource("Tỉ lệ chí mạng"),fmtN(G.critChancePercent)+"% → "+
     fmtN(Math.min(85,G.critChancePercent+12*gain))+"%"]);
@@ -227,7 +210,7 @@ function cardStatLines(card){
    lines.push([trSource("Máu lâu đài"),fmtN(G.maxHp)+" → "+fmtN(G.maxHp+60*gain)]);
    lines.push([trSource("Máu tháp phụ"),fmtBaseTotal(G.towerHpPercent)+" → "+
     fmtBaseTotal(G.towerHpPercent+10*gain)]);
-   lines.push([trSource("Máu Tướng"),trSource("≥ 1/2 tháp cùng cấp")]);
+   lines.push([trSource("Máu Tướng"),trSource("≥ 75% tháp cùng cấp")]);
    lines.push([trSource("Hồi máu ngay"),fmtN(120*gain)]);break;
   case "regen":
    lines.push([trSource("Hồi máu lâu đài"),fmtN(G.regen)+" → "+
@@ -238,7 +221,10 @@ function cardStatLines(card){
    lines.push([trSource("Khiên tối đa"),fmtN(castleShieldMax())+" → "+
     fmtN(castleShieldMax()+50*gain)]);
    lines.push([trSource("Khiên hiện tại"),fmtN(G.shield)+" → "+
-    fmtN(G.shield+50*gain)]);break;
+    fmtN(G.shield+50*gain)]);
+   lines.push([trSource("Khiên mỗi tháp"),
+    fmtN(G.towerShieldBonusMax||0)+" → "+
+    fmtN((G.towerShieldBonusMax||0)+50*gain)]);break;
   case "xpGain": {
    /* bước +20% EXP nằm trước bước nam châm trong công thức thật,
       dự báo tính lại toàn bộ bằng statValueAt */
@@ -274,7 +260,7 @@ function cardStatLines(card){
     {rc:nextRc,inRun:true,subTowerHpPicks:G.subTowerHpPicks||0});
    lines.push([trSource("Máu tháp phụ"),fmtBaseTotal(G.towerHpPercent)+
     " → "+fmtBaseTotal(nextHp)]);
-   lines.push([trSource("Máu Tướng"),trSource("≥ 1/2 tháp cùng cấp")]);
+   lines.push([trSource("Máu Tướng"),trSource("≥ 75% tháp cùng cấp")]);
    break}
   case "castleBow": {
    const cur=castleBowStats(G.castleBowLevel||1);
@@ -285,10 +271,9 @@ function cardStatLines(card){
     tr("CARD_PER_ARROW",{n:fmtN(nxt.dmg)}),"dmg-phys"]);
    lines.push([trSource("Số mũi tên"),
     tr("CARD_ARROWS_PER_VOLLEY",{n:cur.arrows})]);
-   lines.push([trSource("Tầm bắn cung"),fmtN(cur.range)+" → "+fmtN(nxt.range)]);
-   lines.push([trSource("Tốc độ bắn"),
-    tr("CARD_BOW_RATE",{a:fmtDecimal(cur.hitsPerSec,2),
-     b:fmtDecimal(nxt.hitsPerSec,2)})]);
+   lines.push([trSource("Tốc độ"),
+    cur.hitsPerSec.toFixed(2)+" → "+speedLabel(nxt.hitsPerSec)]);
+   lines.push([trSource("Tầm đánh"),fmtN(cur.range)+" → "+fmtN(nxt.range)]);
    break}
   case "minionDmg": {
    pctLine(trSource("Sát thương tướng"),G.minionDmgPercent,20*gain);
@@ -332,7 +317,8 @@ function cardStatLines(card){
    
    if(d.val==="ice"){
     lines.push([trSource("Rút máu băng"),
-     tr("CARD_PER_SEC_SHORT",{n:fmtN(Math.round(skillDamage(5,null)))})]);
+     tr("CARD_PER_SEC_SHORT",{n:fmtN(trapDotFlat(seg,1))})]);
+    lines.push([trSource("Đốt % máu"),(seg.pct*100).toFixed(1)+"%/s"]);
     lines.push([trSource("Thời gian rút máu"),tr("CARD_SECONDS",{n:8})]);
     lines.push([trSource("Làm chậm nhẹ"),"20%"]);
     lines.push([trSource("Thời gian chậm"),tr("CARD_SECONDS",{n:1})]);
@@ -340,11 +326,13 @@ function cardStatLines(card){
    }else if(d.val==="fire"){
     lines.push([trSource("Đốt máu"),
      tr("CARD_PER_SEC_SHORT",
-      {n:fmtN(Math.round(skillDamage(6,null)))})]);
+      {n:fmtN(trapDotFlat(seg,1))})]);
+    lines.push([trSource("Đốt % máu"),(seg.pct*100).toFixed(1)+"%/s"]);
     lines.push([trSource("Thời gian đốt"),tr("CARD_SECONDS",{n:8})]);
    }else if(d.val==="poison"){
     lines.push([trSource("Độc rút máu"),
-     tr("CARD_PER_SEC_SHORT",{n:fmtN(Math.round(skillDamage(5,null)))})]);
+     tr("CARD_PER_SEC_SHORT",{n:fmtN(trapDotFlat(seg,1))})]);
+    lines.push([trSource("Đốt % máu"),(seg.pct*100).toFixed(1)+"%/s"]);
     lines.push([trSource("Thời gian độc"),tr("CARD_SECONDS",{n:10})]);
     lines.push([trSource("Đốt giáp"),trSource("-4 / lần")]);
     lines.push([trSource("Đốt giáp tối đa"),"24"]);
@@ -353,12 +341,15 @@ function cardStatLines(card){
     lines.push([trSource("Sát thương giật lan"),"60%"]);
     lines.push([trSource("Đốt điện"),
      tr("CARD_PER_SEC_SHORT",
-      {n:fmtN(Math.round(skillDamage(4,null)))})]);
+      {n:fmtN(trapDotFlat(seg,1))})]);
+    lines.push([trSource("Đốt % máu"),(seg.pct*100).toFixed(1)+"%/s"]);
     lines.push([trSource("Thời gian đốt điện"),tr("CARD_SECONDS",{n:8})]);
    }
-   else if(d.val==="light")lines.push([trSource("Xóa buff"),
+   else if(d.val==="light"){lines.push([trSource("Xóa buff"),
     tr("CARD_BURST_DAMAGE",
-     {n:fmtN(Math.round(skillDamage(14,null)))})]);
+     {n:fmtN(Math.round(skillDamage(42,null)))})]);
+    lines.push([trSource("Đốt máu"),tr("CARD_PER_SEC_SHORT",{n:fmtN(trapDotFlat(seg,1))})]);
+    lines.push([trSource("Đốt % máu"),(seg.pct*100).toFixed(1)+"%/s"]);}
    break}
   case "nova":
    lines.push([trSource("Sóng xung kích"),tr("CARD_EVERY_8_SEC")]);
@@ -385,7 +376,7 @@ function cardStatLines(card){
      subTowerHpPicks:(G.subTowerHpPicks||0)+gain});
    lines.push([trSource("Máu tháp phụ"),fmtBaseTotal(G.towerHpPercent)+" → "+
     fmtBaseTotal(nextHp)]);
-   lines.push([trSource("Máu Tướng"),trSource("≥ 1/2 tháp cùng cấp")]);
+   lines.push([trSource("Máu Tướng"),trSource("≥ 75% tháp cùng cấp")]);
    break}
   case "repair":
    lines.push([trSource("Sửa tháp phụ"),
@@ -533,7 +524,7 @@ function spawnMapChest(){
  const chest={isChest:true,def:{id:"mapchest",name:"Rương Bản Đồ",scale:3.4},
   x,y,hp,maxHp:hp,tier,tierName:CHEST_TIERS[tier],options,
   context:"normal",life:MAP_CHEST_LIFE,totalLife:MAP_CHEST_LIFE,
-  flash:0,dead:false,fly:false,boss:false,armorPercent:0,wob:rand(0,6.28)};
+  flash:0,dead:false,boss:false,armorPercent:0,wob:rand(0,6.28)};
  G.mapChest=chest;
  fxPool("card",x,y-40,{scale:1.3,layer:3});
  fx("ui/loot-beam",x,y-30,{scale:1.2,layer:2});
@@ -749,7 +740,7 @@ function openRewardChest(forceInstant,chestRef){
  if(G.balanceLog)G.balanceLog.chests.push({
   t:Math.ceil(G.time),tier:chest.tier,tierName:chest.tierName,
   source:chest.source,duration:instant?0:chest.duration,
-  options:chest.options.map(c=>c.title+" ["+(RARITY_VN[c.rarity]||c.rarity)+"]")});
+  options:chest.options.map(c=>c.title+" ["+(RARITY_VN[cardRarityKey(c)]||cardRarityKey(c))+"]")});
  logEvent("chest_open",{detail:"mở "+sourceName+" "+chest.tierName+
   (instant?" ngay lập tức":" trong "+chest.duration+" giây")});
  if(instant){
@@ -842,9 +833,16 @@ function openLevelUp(mode){
   second:tr("CARD_LEVELUP_TITLE",{n:G.level}),
   normal:tr("CARD_CHOOSE_TITLE")};
  const rewardChest=pickMode==="reward"?G.openChest:null;
- $("lvTitle").textContent=rewardChest
-  ?tr("CARD_CHEST_TITLE",{tier:rewardChest.tierName})
-  :(titles[context]||titles.normal);
+ if(rewardChest){
+  /* Tiêu đề rương (0.1.103, Ngài chốt): chữ trắng, riêng
+     chữ phẩm chất đúng màu cấp độ và to hơn 25%. */
+  const tierKey=TIER_RARITY[rewardChest.tier]||"common";
+  const parts=tr("CARD_CHEST_TITLE",{tier:"\u0001"}).split("\u0001");
+  $("lvTitle").innerHTML=escHTML(parts[0]||"")+
+   '<span class="chest-tier-word tier-'+tierKey+'">'+
+   escHTML(rewardChest.tierName)+"</span>"+
+   escHTML(parts[1]||"");
+ }else $("lvTitle").textContent=titles[context]||titles.normal;
  /* 0.1.94 Ngài cấm chữ thừa: bỏ dòng May Mắn/số rương chờ
     trên màn chọn thẻ (nút rương đã hiện số rương chờ) */
  $("lvHint").textContent="";
@@ -879,7 +877,7 @@ function shortCardDesc(card){
  if(card.kind==="restoreAll")
   return trSource("Dựng lại mọi tháp vỡ, máu đầy");
  const byId={p_magnet:"Hút vàng + EXP về lâu đài",
-  p_shield:"Mở khiên lâu đài",p_aegis:"Khiên lâu đài lớn, hồi đầy",
+  p_shield:"Khiên Lâu Đài + toàn bộ tháp",p_aegis:"Khiên lâu đài lớn, hồi đầy",
   p_fate:"Hồi đầy máu toàn đội",p_storm:"Sóng xung kích + sét lan",
   p_warlord:"Toàn đội lên cấp",
   p_castlebow:"Cung lâu đài mạnh hơn",
@@ -896,6 +894,8 @@ function shortCardDesc(card){
   dragon:"Phun lửa hình quạt",
   golem:"Dậm đất choáng diện rộng"};
  if(card.def&&byId[card.def.id])return trSource(byId[card.def.id]);
+ if((card.kind==="tower"||card.kind==="minion")&&card.def.desc)
+  return shortCardText(trSource(card.def.desc),46);
  return shortCardText(card.desc,46);
 }
 let lastCardOptions=null,lastCardContext=null;
@@ -919,17 +919,33 @@ function renderCardOptions(options,context){
  const wrap=$("cards");wrap.innerHTML="";
  options.forEach(card=>{
   const b=document.createElement("button");
-  b.className="card r-"+(((card.kind==="tower"||card.kind==="minion")&&
-   unitTierKey(card.def)==="mythic")?"mythic":card.rarity);
-  /* 0.1.94 Ngài cấm chữ thừa: thẻ chỉ còn tên + mô tả ngắn +
-     bảng chỉ số; bỏ hẳn ribbon nhãn ("Tăng sức mạnh · Hiếm ·
-     còn 5 lần xuất hiện trong trận" và mọi nhãn tương tự),
-     phân cấp đã đọc từ màu viền thẻ */
-  b.innerHTML='<img alt=""><h3></h3><p></p><ul class="statlines"></ul><span class="lv"></span>';
+  /* viền + nhãn góc theo phẩm chất THẬT của thẻ (0.1.103),
+     không theo bậc rương và không theo phân cấp đơn vị mới:
+     Gọi Sát Thủ Lv1/Tháp Cung Lv1 trong rương Hiếm đều
+     Thường không nhãn, chỉ Khiên Năng Lượng/bẫy mới Hiếm
+     (0.1.104, Ngài chốt) */
+  const rarityKey=cardRarityKey(card);
+  b.className="card r-"+rarityKey;
+  /* 0.1.102 (Ngài chốt): viền màu phẩm chất + nhãn phẩm chất
+     rõ ngay trên thẻ; không chữ thừa ngoài tên phẩm chất */
+  b.innerHTML='<span class="card-icon"><img alt=""></span><h3></h3><p></p>'+
+   '<ul class="statlines"></ul><span class="lv"></span>';
+  /* góc trên bên trái: chữ phẩm chất đúng màu, hơi nghiêng;
+     thẻ Thường không ghi gì (Ngài chốt); không dòng Phân cấp */
+  if(rarityKey!=="common"){
+   const corner=document.createElement("span");
+   corner.className="rarity-corner rarity-"+rarityKey+
+    ((rarityKey==="legend"||rarityKey==="mythic")
+     ?" rarity-long":"");
+   corner.textContent=trSource({rare:"Hiếm",epic:"Sử Thi",
+    legend:"Huyền Thoại",mythic:"Thần Thoại"}[rarityKey]||rarityKey);
+   b.appendChild(corner);
+  }
   b.querySelector("h3").innerHTML=kwHTML(card.title);
   b.querySelector("p").innerHTML=kwHTML(shortCardDesc(card));
-  b.querySelector(".lv").textContent=card.lvText||"";
-  b.querySelector(".lv").classList.toggle("hidden",!card.lvText);
+  /* không ghi skill/kỹ năng/lột xác cấp 10 lên thẻ (Ngài chốt) */
+  b.querySelector(".lv").textContent="";
+  b.querySelector(".lv").classList.add("hidden");
   const ul=b.querySelector(".statlines");
   cardStatLines(card).forEach(line=>{
    const li=document.createElement("li");
@@ -944,7 +960,7 @@ function renderCardOptions(options,context){
      tới Lv10+ lột xác II — đúng 3 ảnh Lv1/5/10 đã duyệt */
   const cardImg=b.querySelector("img");
   if(card.kind==="minion"){
-   cardImg.className="evo-img"+(card.def.id==="knight"?" evo-knight":"");
+   cardImg.className="evo-img";
    cardImg.src=assetURL(minionEvoAsset(card.def.id,(card.level||0)+1));
   }else if(card.kind==="tower"||card.kind==="restore"||
    card.kind==="restoreAll"){
@@ -955,13 +971,14 @@ function renderCardOptions(options,context){
     :(card.broken?card.broken.level:
      (card.brokenList&&card.brokenList[0]
       ?card.brokenList[0].level:1));
-   cardImg.className="evo-img tower-img";
+   cardImg.className="evo-img tower-img tower-t"+(targetLv>=10?3:targetLv>=5?2:1);
    cardImg.src=assetURL(towerAssetPath(card.def.id,targetLv));
   }else{
+   cardImg.className="power-img";
    cardImg.src=assetURL("assets/icons/"+(card.kind==="power"?card.def.id:
     (card.kind==="restore"||card.kind==="restoreAll"?"tower":card.kind)+"-"+card.def.id)+".svg");
   }
-  if(card.rarity==="legend"||card.rarity==="mythic")fx("ui/loot-beam",CX,CY-60,{scale:1.4,layer:3});
+  if(rarityKey==="legend"||rarityKey==="mythic")fx("ui/loot-beam",CX,CY-60,{scale:1.4,layer:3});
   b.addEventListener("click",()=>chooseCard(card,context));
   wrap.appendChild(b);
  });

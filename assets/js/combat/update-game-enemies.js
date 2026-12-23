@@ -4,14 +4,14 @@
    ============================================================ */
 "use strict";
 /* ---------------- CẬP NHẬT GAMEPLAY ---------------- */
-function nearestMonster(x,y,range,canFly){
+function nearestMonster(x,y,range){
  let best=null,bd=range*range;
  /* rương bản đồ là mục tiêu đánh được: tháp/tướng trong tầm sẽ đánh
     rương khi nó là mục tiêu gần nhất (boss vẫn được tướng ưu tiên) */
  const pool=G.mapChest&&!G.mapChest.dead
   ?G.monsters.concat(G.mapChest):G.monsters;
  for(const m of pool){
-  if(m.dead||(m.fly&&!canFly))continue;
+  if(m.dead)continue;
   const d=dist2(x,y,m.x,m.y);
   if(d<bd){bd=d;best=m}
  }
@@ -282,7 +282,7 @@ function updateGame(dt){
    fx("impacts/shockwave-ring",CX,CY,{scale:2.6,layer:2});
    fxPool("el_wind",CX,CY-30,{scale:1.6,layer:2});
    G.monsters.slice().forEach(m=>{
-    if(!m.dead&&!m.fly&&Math.hypot(m.x-CX,m.y-CY)<230)
+    if(!m.dead&&Math.hypot(m.x-CX,m.y-CY)<230)
      damageMonster(m,skillDamage(26,null)*G.nova,"wind",{knock:64,stun:0.5,source:"Sóng xung kích",dmgType:"physical"});
    });
    sfx("boom");
@@ -388,14 +388,13 @@ function updateGame(dt){
 /* Tách bầy nhẹ (0.1.55): quái x3 + bầy 128 con hội tụ về
    Lâu Đài, không tách thì chồng đúng một điểm thành một
    cục. Lưới ô 34px, chỉ đẩy cặp gần hơn 27px ra xa nhau
-   một chút mỗi khung; Boss/khổng lồ không bị đẩy, quái bay
-   chỉ tách với quái bay. */
+   một chút mỗi khung; Boss/khổng lồ không bị đẩy. Mọi quái
+   cùng một lớp, tách với nhau như nhau (0.1.103). */
 function separateMonsters(){
  const cell=34,grid=new Map();
  for(const m of G.monsters){
   if(m.dead)continue;
-  const key=Math.floor(m.x/cell)+":"+Math.floor(m.y/cell)+
-   (m.fly?":f":":g");
+  const key=Math.floor(m.x/cell)+":"+Math.floor(m.y/cell);
   if(!grid.has(key))grid.set(key,[]);
   grid.get(key).push(m);
  }
@@ -405,7 +404,7 @@ function separateMonsters(){
   let checked=0,sepDone=false;
   for(let gx=cx-1;gx<=cx+1&&!sepDone;gx++)
   for(let gy=cy-1;gy<=cy+1&&!sepDone;gy++){
-   const list=grid.get(gx+":"+gy+(m.fly?":f":":g"));
+   const list=grid.get(gx+":"+gy);
    if(!list)continue;
    for(const o of list){
     if(o===m||o.dead)continue;
@@ -428,7 +427,7 @@ function updateMonsters(dt){
   if(m.dead)continue;
   m.flash=Math.max(0,m.flash-dt);m.wob+=dt*7;m.atkAnimT=Math.max(0,(m.atkAnimT||0)-dt);
   /* trạng thái */
-  if(m.burnT>0){m.burnT-=dt;m.burnAcc=(m.burnAcc||0)+m.burnDps*dt;
+  if(m.burnT>0){m.burnT-=dt;if(m.burnT<=0)m.trapBurnPct=0;m.burnAcc=(m.burnAcc||0)+Math.max(m.burnDps,(m.trapBurnPct||0)*m.maxHp)*dt;
    const bd=Math.floor(m.burnAcc);
    if(bd>0){m.burnAcc-=bd; /* đốt là phép: phá giáp trước, mới vào máu */
     const dealt=applyLayerDamage(m,bd,"magic",false);
@@ -438,7 +437,7 @@ function updateMonsters(dt){
    if(m.hp<=0){killMonster(m);continue}}
   /* rút máu băng của Bẫy Băng (0.1.78): sát thương lâu dài
      còn chạy sau khi quái đã đi qua bẫy, không giữ quái lại */
-  if(m.frostT>0){m.frostT-=dt;m.frostAcc=(m.frostAcc||0)+(m.frostDps||0)*dt;
+  if(m.frostT>0){m.frostT-=dt;if(m.frostT<=0)m.trapFrostPct=0;m.frostAcc=(m.frostAcc||0)+Math.max(m.frostDps||0,(m.trapFrostPct||0)*m.maxHp)*dt;
    const fd=Math.floor(m.frostAcc);
    if(fd>0){m.frostAcc-=fd;
     const dealt=applyLayerDamage(m,fd,"magic",false);
@@ -446,7 +445,7 @@ function updateMonsters(dt){
     recordDamage(m.lastHitSource,dealt,"magic")}
    if(Math.random()<dt*2)fx("status/frozen-chill",m.x,m.y-14,{scale:0.6,life:0.7,layer:2});
    if(m.hp<=0){killMonster(m);continue}}
-  if(m.poisonT>0){m.poisonT-=dt;m.poisonAcc=(m.poisonAcc||0)+m.poisonDps*dt;
+  if(m.poisonT>0){m.poisonT-=dt;if(m.poisonT<=0)m.trapPoisonPct=0;m.poisonAcc=(m.poisonAcc||0)+Math.max(m.poisonDps,(m.trapPoisonPct||0)*m.maxHp)*dt;
    const pd=Math.floor(m.poisonAcc);
    if(pd>0){m.poisonAcc-=pd; /* độc là phép: phá giáp trước, mới vào máu */
     const dealt=applyLayerDamage(m,pd,"magic",!!m.poisonPierce);
@@ -476,26 +475,44 @@ function updateMonsters(dt){
    /* đang gồng dậm AOE: Boss đứng gồng, vòng đỏ cảnh báo
       hiện dưới chân, không di chuyển/bắn/đập trong lúc gồng */
    if(m.stompWindup>0)continue;}
-  /* chọn mục tiêu: còn tháp phụ thì quái đánh tháp gần nhất trước,
-     phá hết tháp mới đánh lâu đài. Chỉ khiêu khích của Khiên Binh
-     mới kéo quái khỏi tháp; hết tháp mới xét tướng chắn đường. */
+  /* chọn mục tiêu (0.1.103): Tướng chắn đường/gần quái bị quái
+     đánh thật ngay cả khi còn tháp — quái cận chiến thấy Tướng
+     trong 105px (Khiên Binh/Golem kéo quái trong 155px) thì
+     quay sang đánh Tướng; xa hơn mới đánh tháp gần nhất, phá
+     hết tháp mới đánh Lâu Đài. Mọi quái như nhau, không còn
+     phân biệt bay/bộ. Boss giữ mục tiêu tháp/Lâu Đài nhưng đòn
+     diện rộng vẫn trúng Tướng quanh điểm đập. */
   const distCastle=Math.hypot(CX-m.x,CY-m.y);
   let target=null,targetKind=null,bestScore=1e18;
   /* bóng giả Sát Thủ trước mặt địch: địch bị phân bóng đánh vào
      bóng giả trước, bóng đỡ đúng 2 đòn rồi biến mất */
   const decoy=(G.assassinClones||[]).filter(c=>c.alive&&c.target===m)
    .sort((a,b)=>dist2(a.x,a.y,m.x,m.y)-dist2(b.x,b.y,m.x,m.y))[0];
-  if(decoy&&!m.fly){target=decoy;targetKind="clone"}
+  if(decoy){target=decoy;targetKind="clone"}
   let towerTarget=null,towerDist=1e18;
   for(const id in G.towers){
    const t=G.towers[id];if(!t||t.hp<=0)continue;
    const d=Math.hypot(t.x-m.x,t.y-m.y);
    if(d<towerDist){towerDist=d;towerTarget=t}
   }
+  /* Tướng chắn đường: gần nhất trong bán kính kéo quái */
+  let heroTarget=null,heroScore=1e18;
+  if(!m.boss)for(const id in G.minions){
+   const mn=G.minions[id];
+   if(!mn.alive||mn.stealthT>0)continue;
+   const d=Math.hypot(mn.x-m.x,mn.y-m.y);
+   const pull=(mn.def.behavior==="tank"||
+    mn.def.behavior==="golem")?155:105;
+   if(d>pull)continue;
+   const score=d-((mn.def.behavior==="tank"||
+    mn.def.behavior==="golem")?50:0);
+   if(score<heroScore){heroScore=score;heroTarget=mn}
+  }
   if(targetKind==="clone"){/* giữ mục tiêu bóng giả */}
+  else if(heroTarget){target=heroTarget;targetKind="minion"}
   else if(towerTarget){target=towerTarget;targetKind="tower"}
-  else if(!m.fly)for(const id in G.minions){
-   const mn=G.minions[id];if(!mn.alive||mn.def.behavior==="dragon"||mn.stealthT>0)continue;
+  else for(const id in G.minions){
+   const mn=G.minions[id];if(!mn.alive||mn.stealthT>0)continue;
    const d=Math.hypot(mn.x-m.x,mn.y-m.y);
    if(d>distCastle+70&&d>200)continue;
    const score=d-((mn.def.behavior==="tank"||mn.def.behavior==="golem")?95:0);
@@ -503,7 +520,7 @@ function updateMonsters(dt){
   }
   /* bị Khiên Binh khiêu khích: đuổi theo tướng đó (kể cả khi tướng rút về nhử quái) */
   if(m.tauntT>0){m.tauntT-=dt;
-   if(targetKind!=="clone"&&m.tauntTarget&&m.tauntTarget.alive&&!m.fly){target=m.tauntTarget;targetKind="minion"}}
+   if(targetKind!=="clone"&&m.tauntTarget&&m.tauntTarget.alive){target=m.tauntTarget;targetKind="minion"}}
   const tx=target?target.x:CX,ty=target?target.y:CY;
   const d=Math.hypot(tx-m.x,ty-m.y)||1;
   let stopD;

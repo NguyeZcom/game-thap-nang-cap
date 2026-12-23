@@ -25,31 +25,31 @@ const SKILLS=[
    Địa Chấn/Hố Đen/Ánh Sáng/Hồi Phục = Sử thi. Tháp Sét là Hiếm,
    tuyệt đối không phải Thường (sửa 0.1.28). */
 const TOWERS=[
- {id:"archer",name:"Tháp Cung",desc:"Bắn nhanh, đánh được quái bay",tier:"common",range:270,rate:0.45,dmg:14,el:"nature",dmgType:"physical",behavior:"single",canFly:true,proj:"projectiles/arrow-flight",hit:"projectiles/arrow-impact",icon:"projectiles/arrow-flight",hidden5:"Lv5 ẩn: bắn 3 mũi tên, mũi tên phụ 30% sát thương",hidden10:"Lv10: bắn 5 mũi tên, mũi tên phụ 50% sát thương",evo:{name:"Cung Thần Tháp",color:"#57e389",desc:"Bắn 5 mũi tên mỗi lượt, mũi tên phụ 50% sát thương"}},
+ {id:"archer",name:"Tháp Cung",desc:"Bắn nhanh",tier:"common",range:270,rate:0.45,dmg:14,el:"nature",dmgType:"physical",behavior:"single",proj:"projectiles/arrow-flight",hit:"projectiles/arrow-impact",icon:"projectiles/arrow-flight",hidden5:"Lv5 ẩn: bắn 3 mũi tên, mũi tên phụ 30% sát thương",hidden10:"Lv10: bắn 5 mũi tên, mũi tên phụ 50% sát thương",evo:{name:"Cung Thần Tháp",color:"#57e389",desc:"Bắn 5 mũi tên mỗi lượt, mũi tên phụ 50% sát thương"}},
  {id:"cannon",name:"Tháp Pháo",desc:"Nổ lan, trị quái đông",tier:"common",range:255,rate:1.6,dmg:36,el:"fire",dmgType:"physical",behavior:"splash",splash:86,proj:null,hit:"explosions/small-explosion",icon:"explosions/small-explosion",hidden5:"Lv5 ẩn: loạt pháo nổ lan diện rộng, 15% choáng 3 giây",hidden10:"Lv10: loạt pháo diện rộng lớn, 30% choáng 5 giây, vùng nổ lan 130",evo:{name:"Pháo Đài Hủy Diệt",color:"#ff7a3c",desc:"Loạt pháo diện rộng lớn, 30% choáng 5 giây"}},
  {id:"frost",name:"Tháp Băng",desc:"Làm chậm quanh tháp",tier:"rare",range:232,rate:0.8,dmg:12,el:"ice",dmgType:"magic",behavior:"slowAura",icon:"ice/frost-nova",hidden5:"Lv5 ẩn: Hào Quang Băng sóng tròn khắp bản đồ, chậm đánh/di chuyển 15% trong 3 giây, hồi 18 giây",hidden10:"Lv10: hào quang hồi 14 giây, chậm 30%, sóng chạm mép quay về 1 lần",evo:{name:"Băng Cung Vĩnh Cửu",color:"#6fd3ff",desc:"Hào Quang Băng hồi 14 giây, chậm 30%, sóng quay về"}},
  {id:"tesla",name:"Tháp Sét",desc:"Sét nhảy chuỗi nhiều quái",tier:"rare",range:262,rate:1.1,dmg:26,el:"lightning",dmgType:"mixed",behavior:"chain",chain:4,icon:"lightning/chain-lightning",hidden5:"Lv5 ẩn: sét trời đánh quái máu to nhất, vùng tĩnh điện 5 giây, nhiễm điện nhận thêm 20% sát thương",hidden10:"Lv10: 3 tia sét trời, vùng tĩnh điện 10 giây, nhiễm điện nhận thêm 40% sát thương",evo:{name:"Lôi Thần Tháp",color:"#c77dff",desc:"3 tia sét trời, vùng tĩnh điện 10 giây, nhiễm điện +40% sát thương nhận"}},
  {id:"venom",name:"Tháp Độc",desc:"Độc rút máu, trị quái trâu",tier:"rare",range:252,rate:0.9,dmg:16,el:"nature",dmgType:"magic",behavior:"poison",proj:"projectiles/acid-glob-flight",hit:"projectiles/acid-glob-impact",icon:"nature/poison-cloud",hidden5:"Lv5 ẩn: độc lan sang quái kề bên, rút 1,5% máu tối đa/giây trong 5 giây",hidden10:"Lv10: độc lan diện rộng xuyên giáp, rút 2,5% máu tối đa/giây trong 8 giây",evo:{name:"Độc Cung Vạn Cổ",color:"#57e389",desc:"Độc lan diện rộng xuyên giáp, rút 2,5% máu tối đa/giây trong 8 giây"}},
  {id:"flame",name:"Tháp Lửa",desc:"Vùng cháy rút máu quái qua",tier:"rare",range:256,rate:1.4,dmg:30,el:"fire",dmgType:"magic",behavior:"fireZone",proj:"projectiles/fireball-flight",hit:"fire/fireball-impact",icon:"fire/ground-flames",hidden5:"Lv5 ẩn: vòng lửa biên tròn quanh tháp, thiêu đốt mạnh dần theo cấp",hidden10:"Lv10: thêm 1 tháp ngẫu nhiên có vòng lửa, vùng cháy rộng 130",evo:{name:"Hỏa Diệm Tháp",color:"#ff7a3c",desc:"Vòng lửa cho thêm 1 tháp ngẫu nhiên, thiêu đốt cực mạnh"}},
- {id:"quake",name:"Tháp Địa Chấn",desc:"Đẩy lùi, choáng quái đất",tier:"epic",range:215,rate:2.2,dmg:38,el:"nature",dmgType:"physical",behavior:"quake",icon:"impacts/ground-slam",hidden5:"Lv5 ẩn: gom quái vào tháp, tháp bất tử 3 giây rồi đẩy văng xa, 15% choáng 3 giây",hidden10:"Lv10: gom quái, bất tử 5 giây, đẩy văng xa hơn, 30% choáng 5 giây",evo:{name:"Địa Chấn Thiên Tháp",color:"#ffb52e",desc:"Gom quái bất tử 5 giây rồi đẩy văng, 30% choáng 5 giây"}},
+ {id:"quake",name:"Tháp Địa Chấn",desc:"Đẩy lùi, choáng quái",tier:"epic",range:215,rate:2.2,dmg:38,el:"nature",dmgType:"physical",behavior:"quake",icon:"impacts/ground-slam",hidden5:"Lv5 ẩn: gom quái vào tháp, tháp bất tử 3 giây rồi đẩy văng xa, 15% choáng 3 giây",hidden10:"Lv10: gom quái, bất tử 5 giây, đẩy văng xa hơn, 30% choáng 5 giây",evo:{name:"Địa Chấn Thiên Tháp",color:"#ffb52e",desc:"Gom quái bất tử 5 giây rồi đẩy văng, 30% choáng 5 giây"}},
  {id:"void",name:"Tháp Hố Đen",desc:"Hút gom quái về một điểm",tier:"epic",range:300,rate:3.0,dmg:22,el:"shadow",dmgType:"physical",behavior:"void",icon:"arcane/gravity-well",hidden5:"Lv5 ẩn: ném bóng trọng lực tạo 1 hố đen siêu to, sau 5 giây vỡ thành hố nhỏ",hidden10:"Lv10: 2 hố đen siêu to, 50% nổ 2 lần, hố tồn tại lâu hơn mỗi cấp",evo:{name:"Hố Đen Vũ Tháp",color:"#b45cff",desc:"2 hố đen siêu to, 50% nổ 2 lần"}},
- {id:"light",name:"Tháp Ánh Sáng",desc:"Tia sáng tăng dần, trị Boss",tier:"epic",range:300,rate:0.25,dmg:16,el:"holy",dmgType:"magic",behavior:"beam",canFly:true,icon:"holy/divine-beam",hidden5:"Lv5 ẩn: tia sáng ngang hoặc dọc quét cố định toàn bản đồ, hồi 22 giây; đánh lan 5 mục tiêu giảm dần",hidden10:"Lv10: laze hồi 18 giây, quét chạm mép quay lại; 50% biến thành chữ thập ánh sáng xoay 2 vòng theo chiều kim đồng hồ",evo:{name:"Thánh Quang Tháp",color:"#ffe27a",desc:"Laze quét toàn bản đồ hồi 18 giây, chạm mép quay lại hoặc chữ thập xoay 2 vòng"}},
+ {id:"light",name:"Tháp Ánh Sáng",desc:"Tia sáng tăng dần, trị Boss",tier:"epic",range:300,rate:0.25,dmg:16,el:"holy",dmgType:"magic",behavior:"beam",icon:"holy/divine-beam",hidden5:"Lv5 ẩn: tia sáng ngang hoặc dọc quét cố định toàn bản đồ, hồi 22 giây; đánh lan 5 mục tiêu giảm dần",hidden10:"Lv10: laze hồi 18 giây, quét chạm mép quay lại; 50% biến thành chữ thập ánh sáng xoay 2 vòng theo chiều kim đồng hồ",evo:{name:"Thánh Quang Tháp",color:"#ffe27a",desc:"Laze quét toàn bản đồ hồi 18 giây, chạm mép quay lại hoặc chữ thập xoay 2 vòng"}},
  {id:"heal",name:"Tháp Hồi Phục",desc:"Hồi máu, tạo giáp đồng đội",tier:"epic",range:999,rate:1.4,dmg:0,el:"holy",dmgType:"magic",behavior:"heal",icon:"holy/healing-circle",hidden5:"Lv5 ẩn: mỗi 20 giây hồi đầy máu tháp thấp máu nhất",hidden10:"Lv10: mỗi 30 giây hồi phục 1 tháp vỡ gần đây",evo:{name:"Thần Y Tháp",color:"#7dffb0",desc:"Hồi đầy tháp thấp máu nhất và hồi phục tháp vỡ"}},
 ];
 /* hp dưới đây là máu gốc trước buff x2 (0.1.43); máu tối đa
-   thật qua minionMaxHp() và không bao giờ thấp hơn sàn 1/2
-   máu tháp phụ dày nhất cùng cấp (0.1.45) */
+   thật qua minionMaxHp() và không bao giờ thấp hơn sàn 75%
+   máu tháp phụ dày nhất cùng cấp (0.1.103) */
 const MINIONS=[
  {id:"swordsman",name:"Kiếm Sĩ",desc:"Chém cận chiến trước mặt",tier:"common",hp:150,dmg:15,rate:0.7,speed:118,range:52,behavior:"melee",el:"arcane",dmgType:"physical",fx:"melee/sword-combo",icon:"melee/sword-combo",skill:{name:"Chém Vòng Xoáy",cd:9,desc:"Lv5 chém vòng tròn quanh người; Lv10 chém 2 lớp, lớp ngoài to hơn và đẩy lùi quái"},evo:{name:"Kiếm Thánh",desc:"Chém vòng tròn 2 lớp, đẩy lùi quái trúng đòn"}},
  {id:"shieldbearer",name:"Khiên Binh",desc:"Máu dày, đứng trước chịu đòn cho đồng đội",tier:"common",hp:460,dmg:9,rate:0.9,speed:82,range:46,behavior:"tank",el:"holy",dmgType:"physical",fx:"melee/shield-bash",icon:"melee/shield-bash",skill:{name:"Khiêu Khích + Khiên",cd:12,desc:"Lv5 dựng khiên chặn quái và phản sát thương; Lv10 khiên lớn che Tướng phía sau, phản mạnh hơn và làm choáng quái đánh khiên"},retreatAt:0.22,evo:{name:"Thần Thuẫn",desc:"Khiên lớn che Tướng phía sau, phản sát thương và làm choáng"}},
- {id:"archer",name:"Cung Thủ",desc:"Bắn nhanh, đánh được quái bay",tier:"common",hp:105,dmg:13,rate:0.75,speed:104,range:235,behavior:"ranged",canFly:true,el:"nature",dmgType:"physical",proj:"projectiles/arrow-flight",hit:"projectiles/arrow-impact",icon:"projectiles/arrow-flight",skill:{name:"Loạt Tên",cd:0,desc:"Lv5 bắn 3 mũi tên cùng lúc, mũi phụ yếu hơn; Lv10 bắn 5 mũi và xuyên qua quái đầu tiên"},evo:{name:"Xạ Thần",desc:"Bắn 5 mũi tên xuyên qua quái đầu tiên"}},
+ {id:"archer",name:"Cung Thủ",desc:"Bắn nhanh",tier:"common",hp:105,dmg:13,rate:0.75,speed:104,range:235,behavior:"ranged",el:"nature",dmgType:"physical",proj:"projectiles/arrow-flight",hit:"projectiles/arrow-impact",icon:"projectiles/arrow-flight",skill:{name:"Loạt Tên",cd:0,desc:"Lv5 bắn 3 mũi tên cùng lúc, mũi phụ yếu hơn; Lv10 bắn 5 mũi và xuyên qua quái đầu tiên"},evo:{name:"Xạ Thần",desc:"Bắn 5 mũi tên xuyên qua quái đầu tiên"}},
  {id:"pyromancer",name:"Pháp Sư Lửa",desc:"Nổ phép diện rộng",tier:"rare",hp:125,dmg:38,rate:1.6,speed:92,range:225,behavior:"aoe",splash:72,el:"fire",dmgType:"magic",proj:"projectiles/fireball-flight",hit:"explosions/small-explosion",icon:"fire/fireball-impact",skill:{name:"Bùng Nổ Phép",cd:12,desc:"Lv5 cầu lửa nổ lan để lại vùng cháy; Lv10 mưa lửa nhiều cầu quanh mục tiêu, vùng cháy to và lâu hơn"},evo:{name:"Hỏa Thần",desc:"Mưa lửa quanh mục tiêu, vùng cháy to và lâu hơn"}},
  {id:"cryomancer",name:"Pháp Sư Băng",desc:"Đạn băng làm chậm một vùng",tier:"rare",hp:130,dmg:18,rate:1.1,speed:96,range:225,behavior:"slowShot",splash:66,el:"ice",dmgType:"magic",proj:"projectiles/ice-shard-flight",hit:"projectiles/ice-shard-impact",icon:"projectiles/ice-shard",skill:{name:"Bão Băng",cd:12,desc:"Lv5 băng diện rộng làm chậm tốc chạy và tốc đánh; Lv10 đóng băng cứng, tan băng nhận thêm sát thương"},evo:{name:"Băng Thần",desc:"Đóng băng cứng diện rộng, tan băng nhận thêm sát thương"}},
  {id:"assassin",name:"Sát Thủ",desc:"Ám sát quái máu cao nhất",tier:"rare",hp:160,dmg:70,rate:1.9,speed:168,range:50,behavior:"assassin",el:"shadow",dmgType:"physical",fx:"melee/backstab-flash",icon:"melee/backstab-flash",skill:{name:"Phân Bóng Ám Sát",cd:0,desc:"Lv5 phân bóng giả trước mặt địch đỡ 2 đòn, bóng gây 50% sát thương, ảnh thật phía sau chí mạng 250% đòn đầu; Lv10 né đòn 25%, phân 4 ảnh 4 góc chém chữ thập, chí mạng 350% ở 2 đòn đầu, bóng gây 65% sát thương"},evo:{name:"Ảnh Thần",desc:"Né đòn 25%, phân 4 ảnh chém chữ thập, chí mạng 350% ở 2 đòn đầu"}},
  {id:"knight",name:"Kỵ Sĩ",desc:"Lao thẳng, húc văng quái",tier:"rare",hp:300,dmg:33,rate:3.0,speed:130,range:200,behavior:"charger",el:"wind",dmgType:"physical",fx:"melee/lance-charge-cone",icon:"melee/lance-charge-cone",skill:{name:"Xung Phong",cd:12,desc:"Lv5 lao xuyên hàng quái, hất quái sang hai bên; Lv10 lao kèm cờ trận tăng tốc đánh cho Tướng đồng minh gần đường lao"},evo:{name:"Thánh Kỵ Sĩ",desc:"Lao kèm cờ trận, Tướng gần đường lao đánh nhanh hơn"}},
  {id:"priest",name:"Mục Sư",desc:"Hồi máu Tướng và lâu đài",tier:"epic",hp:160,dmg:0,rate:1.5,speed:98,range:230,behavior:"healer",el:"holy",dmgType:"magic",icon:"holy/holy-heal",skill:{name:"Hồi Máu Diện Rộng",cd:14,desc:"Lv5 hồi máu diện rộng cho Tướng và tháp quanh mình; Lv10 hồi đầy mục tiêu yếu nhất, tạo khiên cho Tướng quanh mình"},evo:{name:"Đại Giáo Chủ",desc:"Hồi đầy mục tiêu yếu nhất, tạo khiên cho Tướng quanh mình"}},
  {id:"golem",name:"Golem",desc:"Máu dày, dậm đất choáng rộng",tier:"epic",hp:700,dmg:44,rate:2.2,speed:62,range:78,behavior:"golem",el:"nature",dmgType:"physical",fx:"melee/hammer-smash",icon:"melee/hammer-smash",skill:{name:"Đập Đất",cd:13,desc:"Lv5 nện đất choáng diện rộng; Lv10 nện nứt sân, quái trong vùng bị chậm và nhận thêm sát thương"},retreatAt:0.22,evo:{name:"Golem Titan",desc:"Nện nứt sân, quái trong vùng chậm và nhận thêm sát thương"}},
- {id:"dragon",name:"Rồng Con",desc:"Bay phun lửa hình quạt",tier:"epic",hp:480,dmg:32,rate:0.55,speed:140,range:150,behavior:"dragon",canFly:true,el:"fire",dmgType:"magic",fx:"fire/fire-breath",icon:"fire/fire-breath",skill:{name:"Phun Lửa Hình Quạt",cd:11,desc:"Lv5 phun lửa hình nón đốt theo thời gian; Lv10 phun lửa vòng tròn, đốt mạnh dần khi quái đứng trong vòng"},rare:true,evo:{name:"Cổ Long",desc:"Phun lửa vòng tròn, đốt mạnh dần trong vòng lửa"}},
+ {id:"dragon",name:"Rồng Con",desc:"Phun lửa hình quạt",tier:"epic",hp:480,dmg:32,rate:0.55,speed:140,range:150,behavior:"dragon",el:"fire",dmgType:"magic",fx:"fire/fire-breath",icon:"fire/fire-breath",skill:{name:"Phun Lửa Hình Quạt",cd:11,desc:"Lv5 phun lửa hình nón đốt theo thời gian; Lv10 phun lửa vòng tròn, đốt mạnh dần khi quái đứng trong vòng"},rare:true,evo:{name:"Cổ Long",desc:"Phun lửa vòng tròn, đốt mạnh dần trong vòng lửa"}},
 ];
 /* 18 CHỦNG QUÁI MÀN 1 (0.1.55, Ngài chốt): toàn bộ phe quái
    dùng Pixel Grove 16-bit đồng dạng (assets/chars/pg/, atlas
@@ -68,7 +68,7 @@ const MONSTERS=[
  {id:"slime",name:"Slime",code:3001,hp:16,speed:42,dmg:4,xp:1,gold:1,scale:3.2,size:46,fromWave:1,weight:10,goldChance:0.18},
  {id:"goblin",name:"Yêu Tinh",code:3002,hp:26,speed:56,dmg:6,xp:1.4,gold:2,scale:3.4,size:54,fromWave:1,weight:8,goldChance:0.22},
  {id:"wolf",name:"Sói Nhanh",code:3003,hp:20,speed:96,dmg:5,xp:1.6,gold:2,scale:3.2,size:50,fromWave:2,weight:6,goldChance:0.24},
- {id:"bat",name:"Dơi Bay",code:3004,hp:18,speed:78,dmg:5,xp:1.8,gold:2,scale:3.0,size:46,fly:true,fromWave:2,weight:5,goldChance:0.24},
+ {id:"bat",name:"Dơi",code:3004,hp:18,speed:78,dmg:5,xp:1.8,gold:2,scale:3.0,size:46,fromWave:2,weight:5,goldChance:0.24},
  {id:"skeleton",name:"Xương Giáp",code:3005,hp:52,speed:46,dmg:8,xp:2.4,gold:3,scale:3.4,size:58,armorPercent:45,fromWave:3,weight:5,goldChance:0.34},
  {id:"bomber",name:"Quái Nổ",code:3006,hp:30,speed:64,dmg:26,xp:2.2,gold:3,scale:3.2,size:56,behavior:"explode",fromWave:4,weight:4,goldChance:0.30},
  {id:"shaman",name:"Pháp Sư Quái",code:3007,hp:44,speed:48,dmg:7,xp:3,gold:4,scale:3.4,size:62,behavior:"ranged",fromWave:4,weight:4,goldChance:0.36},
@@ -80,8 +80,8 @@ const MONSTERS=[
  {id:"ghost",name:"Ma Trắng",code:3013,hp:38,speed:58,dmg:8,xp:3,gold:4,scale:3.3,size:57,armorPercent:25,fromWave:3,weight:3,goldChance:0.32},
  {id:"starspider",name:"Nhện Sao",code:3014,hp:40,speed:70,dmg:8,xp:2.8,gold:4,scale:3.3,size:54,fromWave:4,weight:4,goldChance:0.30},
  {id:"treant",name:"Thụ Yêu",code:3015,hp:150,speed:32,dmg:13,xp:5,gold:7,scale:4.1,size:64,armorPercent:20,fromWave:4,weight:2.5,goldChance:0.50},
- {id:"wyvern",name:"Ấu Long Bay",code:3016,hp:72,speed:76,dmg:12,xp:4.5,gold:6,scale:3.7,size:58,fly:true,behavior:"ranged",fromWave:5,weight:2,goldChance:0.42},
- {id:"wisp",name:"Ma Trơi",code:3017,hp:26,speed:88,dmg:7,xp:3,gold:5,scale:3.1,size:52,fly:true,behavior:"ranged",fromWave:5,weight:3,goldChance:0.36},
+ {id:"wyvern",name:"Ấu Long",code:3016,hp:72,speed:76,dmg:12,xp:4.5,gold:6,scale:3.7,size:58,behavior:"ranged",fromWave:5,weight:2,goldChance:0.42},
+ {id:"wisp",name:"Ma Trơi",code:3017,hp:26,speed:88,dmg:7,xp:3,gold:5,scale:3.1,size:52,behavior:"ranged",fromWave:5,weight:3,goldChance:0.36},
  {id:"chestling",name:"Rương Quái",code:3018,hp:95,speed:66,dmg:6,xp:6,gold:16,scale:3.5,size:52,fromWave:5,weight:1.2,goldChance:0.95},
 ];
 const BOSSES=[
@@ -98,7 +98,7 @@ const POWER_CARDS=[
     bằng đúng 5 cấp nâng ở Chơi Thua Vào Đây, mỗi cấp -3 giây */
  {id:"p_towerhp",name:"Tháp Cứng Cáp",desc:"Lâu đài và tháp cứng hơn",icon:"holy/aegis-ward",key:"towerHp",val:60},
  {id:"p_regen",name:"Hồi Phục Lâu Đài",desc:"Lâu đài tự hồi máu",icon:"holy/regen-aura",key:"regen",val:4},
- {id:"p_shield",name:"Khiên Năng Lượng",desc:"Mở khiên lâu đài",icon:"scifi/energy-shield",key:"shield",val:50,rarity:"rare"},
+ {id:"p_shield",name:"Khiên Năng Lượng",desc:"Khiên Lâu Đài + toàn bộ tháp",icon:"scifi/energy-shield",key:"shield",val:50,rarity:"rare"},
  {id:"p_xp",name:"Mọt Sách",desc:"Nhận EXP nhiều hơn",icon:"ui/xp-orb-absorb",key:"xpGain",val:15},
  {id:"p_gold",name:"Săn Vàng",desc:"Quái rơi vàng nhiều hơn",icon:"ui/coin-pickup",key:"goldGain",val:25},
  {id:"p_chain",name:"Sét Lan",desc:"Chuột giật lan quái gần",icon:"lightning/chain-lightning",key:"chain",val:25,rarity:"rare"},
@@ -144,11 +144,11 @@ MINIONS.forEach(m=>{MINION_SKILL_TREES[m.id]={minionId:m.id,branches:[
    phân cấp, dòng Phân cấp, tooltip, trọng số/May Mắn) nhưng
    CHƯA gán cho tháp/Tướng nào; khi cần chỉ việc đặt
    tier:"mythic" cho đơn vị đó là gọi ra dùng ngay.
-   minTier là bậc thẻ TỐI THIỂU của đơn vị đó: thẻ Sử thi
-   luôn tím trở lên, tuyệt đối không xanh lá/trắng; thẻ
-   Huyền thoại luôn vàng trở lên. May Mắn cao quay được bậc
-   cao hơn phân cấp (cộng nhiều cấp hơn), không bao giờ thấp
-   hơn. Trọng số thẻ đơn vị MỚI còn nhân hệ số May Mắn trong
+   minTier là bậc phẩm chất của đơn vị đó và là bậc rương
+   tối thiểu chứa được thẻ: thẻ Sử thi luôn tím, thẻ Thường
+   luôn trắng/xám kể cả trong rương cao (0.1.103 — rương cao
+   chỉ cộng nhiều cấp hơn, không nhuộm phẩm chất thẻ).
+   Trọng số thẻ đơn vị MỚI còn nhân hệ số May Mắn trong
    roguelite-cards.js. Tổng loại sát thương tháp: 4,5 vật lý /
    5,5 phép (Sét 50/50, Hố Đen + Địa Chấn vật lý). */
 const UNIT_TIER={common:{name:"Thường",weight:1,minTier:1},
@@ -182,13 +182,19 @@ const RARITY_VN={common:"Thường",rare:"Hiếm",epic:"Sử thi",legend:"Huyề
    dải bẫy, hiệu ứng rút máu còn chạy tiếp sau khi quái qua.
    Bẫy hỗ trợ phòng thủ, không thay thế tháp/Tướng/chuột làm
    nguồn sát thương chính. Boss chịu chậm một nửa, đốt giáp tối
-   đa 12 điểm. Quái bay bay qua bẫy. */
+   đa 12 điểm. Bẫy đánh mọi quái như nhau. */
+/* 0.1.102 (Ngài chốt): bẫy là hàng Hiếm — sát thương trực
+   tiếp và đốt cố định tăng x3 so với 0.1.78; đốt theo thời
+   gian mỗi giây lấy giá trị CAO HƠN giữa đốt cố định (dot)
+   và đốt theo % máu tối đa của quái (pct, nhân trapMul theo
+   cấp bẫy): quái máu thấp ăn đốt cố định, quái máu cao ăn
+   đốt % máu. */
 const TRAP_TYPES=[
- {id:"light",name:"Ánh Sáng",color:"#ffe27a",dark:"#b8860b",el:"holy",dmgType:"magic",dmg:4},
- {id:"lightning",name:"Sét",color:"#c77dff",dark:"#6d28d9",el:"lightning",dmgType:"magic",dmg:6},
- {id:"fire",name:"Lửa",color:"#ff7a3c",dark:"#c2410c",el:"fire",dmgType:"magic",dmg:3},
- {id:"poison",name:"Độc",color:"#57e389",dark:"#15803d",el:"nature",dmgType:"magic",dmg:3},
- {id:"ice",name:"Băng",color:"#6fd3ff",dark:"#0369a1",el:"ice",dmgType:"magic",dmg:3},
+ {id:"light",name:"Ánh Sáng",color:"#ffe27a",dark:"#b8860b",el:"holy",dmgType:"magic",dmg:12,dot:15,pct:0.005},
+ {id:"lightning",name:"Sét",color:"#c77dff",dark:"#6d28d9",el:"lightning",dmgType:"magic",dmg:18,dot:12,pct:0.005},
+ {id:"fire",name:"Lửa",color:"#ff7a3c",dark:"#c2410c",el:"fire",dmgType:"magic",dmg:9,dot:18,pct:0.006},
+ {id:"poison",name:"Độc",color:"#57e389",dark:"#15803d",el:"nature",dmgType:"magic",dmg:9,dot:15,pct:0.006},
+ {id:"ice",name:"Băng",color:"#6fd3ff",dark:"#0369a1",el:"ice",dmgType:"magic",dmg:9,dot:15,pct:0.005},
 ];
 const TRAP_TICK=0.5;
 const TRAP_SECTORS=4; /* 4 hướng giữa hai đường, mỗi hướng một đoạn cung */

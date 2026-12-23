@@ -118,7 +118,7 @@ function redeemGiftCode(){
    reset một lần mới. */
 function wipePlayerProgress(){
  const settings=save.settings;
- Object.assign(save,{version:SAVE_VERSION,coins:0,lifetimeGoldEarned:0,gems:0,
+ Object.assign(save,{version:SAVE_VERSION,coins:50,starterGold50:true,lifetimeGoldEarned:0,gems:0,
   shards:0,recordWave:0,recordStage:0,runs:0,meta:{},tree:{},
   workshop:{},labs:{done:{},queue:null},
   cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},
@@ -247,7 +247,7 @@ function pauseTipDataAt(x,y){
    const src="Tướng · "+mn.def.name,st=sourceStats(src);
    const dmg=minionDmg(mn);
    return{ring:mn.alive?{kind:"minion",id:mn.def.id,x:mn.x,y:mn.y,
-     r:mn.def.range}:null,
+     r:minionRange(mn)}:null,
     title:mn.def.name+" · Lv"+mn.level+
      (isEvolvedMinion(mn)&&mn.def.evo?" · "+mn.def.evo.name:""),
     rows:[[trSource("Phân cấp"),unitTier(mn.def).name,"rarity-"+unitTierKey(mn.def)],
@@ -263,9 +263,8 @@ function pauseTipDataAt(x,y){
       tr("CARD_PER_SEC",{n:fmtN(st.dps)})],
      [trSource("Tổng sát thương"),fmtN(st.total)],
      [trSource("Số quái đã hạ"),fmtN(st.kills)],
-     [trSource("Tầm đánh"),fmtN(mn.def.range)],
-     [trSource("Tốc độ đánh"),
-      tr("CARD_HITS_PER_SEC",{n:fmtDecimal(1/mn.def.rate,2)})],
+     [trSource("Tốc độ"),(1/mn.def.rate).toFixed(2)+"/s"],
+     [trSource("Tầm đánh"),fmtN(minionRange(mn))],
      ["Skill",mn.def.skill?mn.def.skill.name+" · "+
        ((mn.skillCdT||0)>0?Math.ceil(mn.skillCdT)+"s"
         :trSource("sẵn sàng")):"—"]],
@@ -296,13 +295,9 @@ function pauseTipDataAt(x,y){
       tr("CARD_PER_SEC",{n:fmtN(st.dps)})],
      [trSource("Tổng sát thương"),fmtN(st.total)],
      [trSource("Số quái đã hạ"),fmtN(st.kills)],
-     [trSource("Tầm bắn"),fmtN(towerRange(t))],
-     [trSource("Tốc độ bắn"),
-      tr("CARD_HITS_PER_SEC",{n:fmtDecimal(
-       (typeof towerRateMulFor==="function"
-        ?towerRateMulFor(t.def):1)/t.def.rate,2)})],
-     [trSource("Đánh quái bay"),
-      t.def.canFly?trSource("Có"):trSource("Không")]],
+     [trSource("Tốc độ"),(((typeof towerRateMulFor==="function"
+        ?towerRateMulFor(t.def):1)/t.def.rate).toFixed(2)+"/s")],
+     [trSource("Tầm đánh"),fmtN(towerRange(t))]],
     desc:""};
   }
  }
@@ -355,9 +350,8 @@ function castlePauseTip(){
     [trSource("Cung Lâu Đài")+" Lv"+bow.level,
      tr("CARD_BOW_ARROWS",{dmg:fmtN(bow.dmg),n:bow.arrows}),
      "dmg-phys"],
-    [trSource("Tốc độ bắn cung"),
-     tr("CARD_HITS_PER_SEC",{n:fmtDecimal(bow.hitsPerSec,2)})],
-    [trSource("Tầm bắn cung"),fmtN(bow.range)],
+    [trSource("Tốc độ"),bow.hitsPerSec.toFixed(2)+"/s"],
+    [trSource("Tầm đánh"),fmtN(bow.range)],
     [trSource("DPS cung lý thuyết"),
      tr("CARD_PER_SEC",{n:fmtN(bow.dmg*bow.arrows/bow.rate)})],
     [trSource("DPS cung thực 10 giây"),
@@ -366,9 +360,8 @@ function castlePauseTip(){
     [trSource("Chiêu chuột"),
      tr("CARD_MOUSE_RING",{dmg:fmtN(G.mouseDmg),
       r:fmtN(G.mouseRadius)}),"dmg-magic"],
-    [trSource("Tốc độ đánh chuột"),
-     tr("CARD_HITS_PER_SEC",
-      {n:fmtDecimal(G.mouseHitsPerSec||1.25,2)})],
+    [trSource("Tốc độ"),
+     (G.mouseHitsPerSec||1.25).toFixed(2)+"/s"],
     [trSource("DPS chuột thực 10 giây"),
      tr("CARD_PER_SEC",{n:fmtN(mouseSt.dps)})],
     [trSource("Quái chuột đã hạ"),fmtN(mouseSt.kills)],

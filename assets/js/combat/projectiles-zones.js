@@ -129,7 +129,7 @@ function updateZonesTraps(dt){
   }
   if(z.kind==="crack"){
    for(const m of G.monsters){
-    if(m.dead||m.fly)continue;
+    if(m.dead)continue;
     if(Math.hypot(m.x-z.x,m.y-z.y)<=z.r){
      m.slowT=Math.max(m.slowT||0,0.6);
      m.slowF=Math.min(m.slowF||1,0.65);
@@ -164,7 +164,7 @@ function updateZonesTraps(dt){
      }else m.dragonRingT=0;
      return;
     }
-    if((z.kind==="void"||z.kind==="voidBig")&&!m.fly&&!m.boss&&d<z.r&&d>12){
+    if((z.kind==="void"||z.kind==="voidBig")&&!m.boss&&d<z.r&&d>12){
      const pull=z.pull||120;
      m.x+=(z.x-m.x)/d*pull*dt;m.y+=(z.y-m.y)/d*pull*dt;
     }
@@ -320,6 +320,15 @@ function trapMul(level){return 1+0.38*(Math.min(5,Math.max(1,level||1))-1)}
 function trapDmg(def,level){
  return Math.max(1,Math.round(skillDamage(def.dmg,null)*trapMul(level)));
 }
+/* đốt của bẫy mỗi giây: cao hơn giữa cố định và % máu tối đa */
+function trapDotFlat(def,level){
+ return Math.round(skillDamage(def.dot||0,null)*trapMul(level));
+}
+function trapDotPct(def,level){return (def.pct||0)*trapMul(level)}
+function trapDotDps(def,level,monster){
+ return Math.max(trapDotFlat(def,level),
+  trapDotPct(def,level)*((monster&&monster.maxHp)||0));
+}
 /* Đặt/nâng/thay một đoạn bẫy tại hướng sector:
    ô trống -> đặt mới cấp gain; cùng loại -> đoạn đó +gain cấp;
    khác loại -> thay bằng bẫy mới cấp gain (thẻ bậc cao cộng
@@ -377,7 +386,7 @@ function updateTraps(dt){
    {scale:0.42+seg.level*0.14,layer:0,alpha:0.9,life:0.9});
  }
  for(const m of G.monsters){
-  if(m.dead||m.fly)continue;
+  if(m.dead)continue;
   const trap=trapAt(m.x,m.y);
   /* giáp bị bẫy Độc đốt hồi dần khi quái đã ra khỏi đoạn Độc */
   if(m.armorCut>0&&(!trap||trap.type!=="poison"))
@@ -400,18 +409,21 @@ function updateTraps(dt){
    const f=1-(m.boss?slowPct/2:slowPct)/100;
    damageMonster(m,dmg,"ice",{slow:f,slowDur:1,source:src,dmgType:trap.def.dmgType});
    if(!m.dead){m.frostT=Math.max(m.frostT||0,7+trap.level);
-    m.frostDps=Math.max(m.frostDps||0,Math.round(skillDamage(5,null)*mul));
+    m.frostDps=Math.max(m.frostDps||0,trapDotFlat(trap.def,trap.level));
+    m.trapFrostPct=Math.max(m.trapFrostPct||0,trapDotPct(trap.def,trap.level));
     m.frostSource=src}
   }else if(trap.type==="fire"){
    damageMonster(m,dmg,"fire",{source:src,dmgType:trap.def.dmgType});
    if(!m.dead){m.burnT=Math.max(m.burnT,7+trap.level);
-    m.burnDps=Math.max(m.burnDps,Math.round(skillDamage(6,null)*mul));
+    m.burnDps=Math.max(m.burnDps,trapDotFlat(trap.def,trap.level));
+    m.trapBurnPct=Math.max(m.trapBurnPct||0,trapDotPct(trap.def,trap.level));
     m.burnSource=src}
   }else if(trap.type==="poison"){
    damageMonster(m,dmg,"nature",{source:src,dmgType:trap.def.dmgType});
    if(!m.dead){
     m.poisonT=Math.max(m.poisonT,9+trap.level);
-    m.poisonDps=Math.max(m.poisonDps,Math.round(skillDamage(5,null)*mul));
+    m.poisonDps=Math.max(m.poisonDps,trapDotFlat(trap.def,trap.level));
+    m.trapPoisonPct=Math.max(m.trapPoisonPct||0,trapDotPct(trap.def,trap.level));
     m.poisonSource=src;
     /* đốt giáp: mỗi nhịp trừ điểm giáp, có trần, hồi dần ngoài bẫy */
     const cap=m.boss?12:24;
@@ -424,9 +436,10 @@ function updateTraps(dt){
       8-12 giây sau khi quái đi qua, quái không bị giữ lại. */
    damageMonster(m,dmg,"lightning",{source:src,dmgType:trap.def.dmgType});
    if(!m.dead){m.burnT=Math.max(m.burnT,7+trap.level);
-    m.burnDps=Math.max(m.burnDps,Math.round(skillDamage(4,null)*mul));
+    m.burnDps=Math.max(m.burnDps,trapDotFlat(trap.def,trap.level));
+    m.trapBurnPct=Math.max(m.trapBurnPct||0,trapDotPct(trap.def,trap.level));
     m.burnSource=src}
-   const chained=G.monsters.filter(o=>o!==m&&!o.dead&&!o.fly&&
+   const chained=G.monsters.filter(o=>o!==m&&!o.dead&&
     Math.hypot(o.x-m.x,o.y-m.y)<=135)
     .sort((a,b)=>dist2(a.x,a.y,m.x,m.y)-dist2(b.x,b.y,m.x,m.y))
     .slice(0,2);
@@ -439,11 +452,12 @@ function updateTraps(dt){
    if(hadBuff&&!m.boss){
     m.buffArmor=0;m.buffSpeed=1;m.buffT=0;
     fx("holy/divine-beam",m.x,m.y-24,{scale:0.95,layer:2});
-    damageMonster(m,Math.round(skillDamage(14,null)*mul),"holy",
+    damageMonster(m,Math.round(skillDamage(42,null)*mul),"holy",
      {pierce:true,source:src,dmgType:trap.def.dmgType});
    }else{damageMonster(m,dmg,"holy",{source:src,dmgType:trap.def.dmgType});
     if(!m.dead){m.burnT=Math.max(m.burnT,5+trap.level);
-     m.burnDps=Math.max(m.burnDps,Math.round(skillDamage(5,null)*mul));
+     m.burnDps=Math.max(m.burnDps,trapDotFlat(trap.def,trap.level));
+     m.trapBurnPct=Math.max(m.trapBurnPct||0,trapDotPct(trap.def,trap.level));
      m.burnSource=src}}
   }
  }

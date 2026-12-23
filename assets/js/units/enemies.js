@@ -127,7 +127,7 @@ function spawnMonster(defId,atX,atY,opts){
   dmg:Math.max(1,Math.ceil(def.dmg*3.9*(1+(effWave-1)*0.11)*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1)*diff*MONSTER_DMG_MUL*HORDE_DMG_MUL*s1)),
   xp:def.xp*1.4*(1+(effWave-1)*0.15)*Math.pow(1.3,G.stage-1)*HORDE_XP_MUL,
   gold:def.gold*1.6*(1+(effWave-1)*0.12)*Math.pow(1.28,G.stage-1)*tierRewardMul(G.tier)*HORDE_GOLD_MUL,
-  fly:!!def.fly,armorPercent:def.armorPercent?Math.min(85,Math.ceil(def.armorPercent*diff)):0,
+  armorPercent:def.armorPercent?Math.min(85,Math.ceil(def.armorPercent*diff)):0,
   flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,
   burnT:0,burnDps:0,frostT:0,frostDps:0,poisonT:0,poisonDps:0,atkT:0,shootT:rand(1,2),dead:false,
   /* buff của quái (portal/bao vây): bẫy Ánh Sáng xóa được */
@@ -499,7 +499,7 @@ function spawnBoss(){
   trapBaseDmg:Math.ceil(16*Math.pow(1.25,G.stage-1)*diff*
    (G.stage===1?1.3:1)),
   xp:def.xp*1.4*Math.pow(1.3,G.stage-1),gold:def.gold*1.6*Math.pow(1.28,G.stage-1),
-  fly:false,armorPercent:0,flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,burnT:0,burnDps:0,frostT:0,frostDps:0,
+  armorPercent:0,flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,burnT:0,burnDps:0,frostT:0,frostDps:0,
   poisonT:0,poisonDps:0,atkT:0,shootT:1.2,dead:false,wob:0,emoteT:6,boss:true,
   phase:1,phaseScale:1,phaseScaleFrom:1,phaseScaleTarget:1,
   phaseGrowT:0,phaseGrowDur:0.75,summonT:3.5,hazardT:7,barrageT:8,

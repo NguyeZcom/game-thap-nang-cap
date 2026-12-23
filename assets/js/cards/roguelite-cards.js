@@ -43,7 +43,12 @@ function towerCardOptions(){
   /* bậc thẻ tối thiểu = đúng phân cấp, cả thẻ mới lẫn nâng
      cấp: Sử thi luôn tím+, Huyền thoại luôn vàng+ */
   weight:unitCardWeight(t,cur),minTier:unitTier(t).minTier,
-  rarity:unitTierKey(t),
+  /* thẻ xây tháp MỚI Lv1 luôn Thường, không nhãn góc
+     (0.1.104, Ngài chốt): phẩm chất thẻ không lấy theo phân
+     cấp tháp; phân cấp chỉ giữ vai trò cổng bậc rương/cấp
+     cộng (minTier/baseTier). Thẻ nâng cấp tháp đã có mới
+     hiện phẩm chất theo phân cấp. */
+  rarity:cur?unitTierKey(t):"common",
   /* cấp của đơn vị ngay cạnh tên: Tháp Độc Lv3 */
   title:lotXac?tr("CARD_TOWER_EVO_TITLE",{lv:lotXac,
     name:lotXac===10&&t.evo?t.evo.name:t.name,cur:cur,next:cur+1})
@@ -85,7 +90,15 @@ function minionCardOptions(){
      luôn tím+ (Rồng Con Sử thi cấp 3 cũng vậy) */
   minTier:unitTier(m).minTier,
   exclusive:evolving?4:0,
-  rarity:evolving&&unitTierKey(m)!=="mythic"?"legend":unitTierKey(m),
+  /* thẻ GỌI Tướng mới Lv1 của TOÀN BỘ 10 Tướng luôn Thường,
+     không nhãn góc (0.1.104, Ngài chốt): Sát Thủ/Pháp Sư/
+     Mục Sư/Golem/Rồng Con gọi mới đều Thường, tuyệt đối
+     không lấy phẩm chất theo phân cấp Tướng. Phân cấp chỉ
+     giữ vai trò cổng bậc rương/cấp cộng (minTier/baseTier).
+     Thẻ nâng cấp/tiến hoá Tướng đã có mới hiện phẩm chất
+     theo phân cấp/tiến hoá. */
+  rarity:!cur?"common"
+   :evolving&&unitTierKey(m)!=="mythic"?"legend":unitTierKey(m),
   /* cấp của Tướng ngay cạnh tên: Kiếm Sĩ Lv5 */
   title:evolving?tr("CARD_HERO_EVO_TITLE",
     {name:m.name,cur:cur,next:cur+1})
@@ -191,7 +204,9 @@ function restoreCardOptions(chestTier,offerKey){
  const firstDeclines=restoreDeclines(first);
  const out=[{kind:"restore",def:first.def,level:firstLv,broken:first,
   offeredIds:[first.def.id],
-  rarity:TIER_RARITY[chestTier],tier:chestTier,baseTier:chestTier,
+  /* phẩm chất theo đúng tháp vỡ (rương đúng bậc nên trùng
+     bậc rương, nhưng nguồn phẩm chất là tháp, không phải rương) */
+  rarity:unitTierKey(first.def),tier:chestTier,baseTier:chestTier,
   title:tr("CARD_RESTORE_TITLE_LV",
    {name:first.def.name,lv:firstLv}),
   tag:tr("CARD_TAG_RESTORE",{tier:tierName}),
@@ -211,7 +226,7 @@ function restoreCardOptions(chestTier,offerKey){
   out.push({kind:"restoreAll",def:first.def,level:firstLv,
    brokenList:allList,
    offeredIds:allList.map(b=>b.def.id),
-   rarity:TIER_RARITY[chestTier],
+   rarity:unitTierKey(first.def),
    tier:chestTier,baseTier:chestTier,
    title:allList.length===broken.length
     ?tr("CARD_RESTORE_ALL_TITLE")
@@ -431,7 +446,8 @@ function magnetCardEligible(){
  return magnetCardRemaining()>0&&magnetLevel()<5;
 }
 function powerCardOptions(){
- return POWER_CARDS.filter(c=>c.key!=="magnet"||magnetCardEligible())
+ return POWER_CARDS.filter(c=>(c.key!=="magnet"||magnetCardEligible())&&
+  (c.key!=="castleBow"||(typeof castleBowUnlocked==="function"&&castleBowUnlocked())))
  .map(c=>{
   /* thẻ nâng đơn vị/bẫy hiện cấp hiện tại ngay cạnh tên;
      chữ mô tả bẫy chỉ hiện trên thẻ, bản đồ chỉ có dải màu */
@@ -468,16 +484,24 @@ function powerCardOptions(){
    lvText=tr("CARD_BOW_LEVEL",{a:lv,b:lv+1});
   }
   const exclusive=c.exclusive||(c.id==="p_nova"?3:0);
+  /* PHẨM CHẤT THUỘC VỀ NỘI DUNG THẺ (0.1.103, Ngài chốt):
+     bẫy cố định Hiếm; chuột cơ bản/khiên thường/nâng cấp
+     thường là Thường; chỉ thẻ ghi rarity trong bảng dữ liệu
+     (Sét Lan, Chuột Lửa/Băng, Khiên Năng Lượng, Cung Lâu Đài,
+     Nam Châm, Hồi Sinh Nhanh...) mới Hiếm, Sử Thi/Huyền
+     Thoại/Thần Thoại theo đúng thẻ đặc biệt. baseTier/minTier
+     = đúng bậc phẩm chất đó, dùng làm cổng bậc rương: thẻ
+     Hiếm không bao giờ nằm trong rương Thường. */
+  const powerRarity=c.key==="trap"?"rare":(c.rarity||"common");
+  const powerTier={common:1,rare:2,epic:3,legend:4,mythic:5}[powerRarity]||1;
   return{
-  kind:"power",def:c,rarity:c.key==="trap"?"rare":(c.rarity||"common"),title:title,
+  kind:"power",def:c,rarity:powerRarity,title:title,
   tag:exclusive?tr("CARD_RARE_TIER_TAG",{n:exclusive}):tag,
   desc:desc,lvText:"",icon:c.icon,exclusive:exclusive,
-  baseTier:{common:1,rare:2,epic:3,legend:4,mythic:5}[c.rarity||"common"]||1,
+  baseTier:powerTier,
   /* thẻ hiếm riêng bậc cao cũng thưa dần đầu game, nâng Rương
      May Mắn trong Chơi Thua Vào Đây mới xuất hiện nhiều hơn */
-  /* bẫy và Nam Châm đều rank Hiếm: bậc thẻ tối thiểu 2,
-     không bao giờ nằm trong rương Thường bậc 1 */
-  minTier:(c.key==="trap"||c.key==="magnet")?2:1,
+  minTier:powerTier,
   weight:(c.key==="trap"?0.55:c.rarity==="mythic"?0.04:c.rarity==="legend"?0.12:
    c.rarity==="epic"?0.35:c.rarity==="rare"?0.75:1)*
    (exclusive>=3?0.15+0.85*chestLuckLevel()/10:1),
@@ -485,14 +509,22 @@ function powerCardOptions(){
  });
 }
 /* ----- HỆ THẺ THEO BẬC/CẤP + PHÂN CẤP -----
-   Màu viền thẻ/rương trùng màu phân cấp và giá trị phần
-   thưởng, số cấp cộng ghi rõ trên thẻ (ví dụ "Tháp Sét +4
-   cấp" viền Vàng). Thẻ đơn vị không bao giờ thấp hơn màu
-   phân cấp của nó; May Mắn quay cao hơn thì viền cao hơn:
-   Cấp cộng = cấp rương trừ cấp vật, tối thiểu +1 (xem
-   cardGainForTier): rương Sử thi cấp 3 mở đồ Thường cấp 1
-   ra +2; rương Huyền thoại cấp 4 mở Rồng Sử thi cấp 3 ra
-   +1; rương Thần thoại cấp 5 mở đồ Thường ra +4.
+   PHẨM CHẤT THUỘC VỀ TỪNG THẺ (0.1.103, Ngài chốt): viền và
+   nhãn góc thẻ lấy đúng phẩm chất nội dung thẻ (đơn vị mới
+   Lv1 mọi tháp/Tướng đều Thường, bẫy Hiếm cố định, thẻ đặc biệt Sử
+   Thi/Huyền Thoại/Thần Thoại theo bảng dữ liệu). Rương KHÔNG
+   nhuộm phẩm chất mọi thẻ thành bậc rương nữa — trước đây
+   rollCardTier ghi đè rarity = bậc rương nên rương Hiếm ra
+   3 thẻ đều Hiếm kể cả Tháp Cung Lv1. Rương chỉ quyết định
+   (1) phân phối: thẻ phẩm chất cao hơn bậc rương không vào
+   bộ bốc, thẻ đúng bậc rương được tăng trọng số; (2) mức
+   tăng cấp: cấp cộng = cấp rương trừ cấp vật, tối thiểu +1
+   (xem cardGainForTier): rương Sử thi cấp 3 mở đồ Thường
+   cấp 1 ra thẻ Thường +2 cấp; rương Huyền thoại cấp 4 mở
+   Rồng Sử thi cấp 3 ra thẻ Sử Thi +1; rương Thần thoại cấp
+   5 mở đồ Thường ra thẻ Thường +4 cấp. card.tier là bậc
+   RƯƠNG chứa thẻ (để tính cấp cộng/tên rương), card.rarity
+   là phẩm chất thật của thẻ — hai thứ tuyệt đối không lẫn.
    Áp dụng cho tháp, Tướng, bẫy đoạn cung, cung lâu đài và thẻ sức
    mạnh; thẻ hiếm riêng từng bậc vẫn tồn tại song song, rương
    cao không phải lúc nào cũng là cộng cấp.
@@ -517,9 +549,9 @@ function powerCardOptions(){
    ~9% ngay đầu game (gấp đôi bảng 4,686% công bố) và còn cao
    hơn khi đã sở hữu tháp/Tướng Sử thi; Trắng thật chỉ ~43%
    thay vì 68,1%. Nay rương QUAY BẬC TRƯỚC theo đúng phân bố
-   chestTierDistribution, rồi chỉ thẻ có minTier/thẻ hiếm
-   riêng không vượt bậc rương mới được vào bộ thẻ, và đúng
-   một thẻ đạt bậc rương: tỉ lệ rương thật bằng tỉ lệ công bố
+   chestTierDistribution, rồi chỉ thẻ có phẩm chất/thẻ hiếm
+   riêng không vượt bậc rương mới được vào bộ thẻ: tỉ lệ
+   rương thật bằng tỉ lệ công bố
    ở mọi cấp May Mắn, bất kể đang sở hữu đơn vị nào. Lượt
    trước boss cũng qua cùng cổng tỉ lệ này. Riêng lượt khởi
    đầu không phải rương, giữ nguyên luật cũ (tối đa một Sử
@@ -539,9 +571,35 @@ function powerCardOptions(){
 function cardItemTier(card){
  return clamp(card.baseTier||card.minTier||1,1,5);
 }
+/* Phẩm chất THẬT của thẻ, suy từ nội dung thẻ chứ không bao
+   giờ từ bậc rương chứa nó (0.1.103): đơn vị mới Lv1 luôn
+   Thường (0.1.104), nâng cấp/khôi phục theo phân cấp đơn vị,
+   bẫy cố định Hiếm, thẻ sức mạnh theo
+   rarity trong bảng dữ liệu, thẻ tiến hoá Tướng giữ phẩm
+   chất Huyền Thoại đã gán lúc tạo thẻ. Mọi nơi hiện viền/
+   nhãn/log thẻ đều qua đây để thẻ cũ trong rương chờ cũng
+   không bị nhuộm theo rương. */
+function cardRarityKey(card){
+ if(!card||!card.def)return (card&&card.rarity)||"common";
+ if(card.kind==="power")
+  return card.def.key==="trap"?"rare":(card.def.rarity||"common");
+ /* ĐƠN VỊ MỚI Lv1 LUÔN THƯỜNG (0.1.104, Ngài chốt): thẻ gọi
+    Tướng mới/xây tháp mới (level 0) của mọi Tướng/tháp đều
+    Thường không nhãn góc, kể cả thẻ cũ còn nằm trong rương
+    chờ từ trước khi sửa — không bao giờ lấy phẩm chất theo
+    phân cấp đơn vị. Chỉ nội dung thật sự hiếm như Khiên
+    Năng Lượng và bẫy mới Hiếm. */
+ if((card.kind==="tower"||card.kind==="minion")&&!card.level)
+  return "common";
+ if(card.kind==="minion"&&card.exclusive)
+  return card.rarity||"legend";
+ return unitTierKey(card.def);
+}
 function cardGainForTier(chestTier,itemTier){
  return Math.max(1,clamp(chestTier||1,1,5)-clamp(itemTier||1,1,5));
 }
+/* bảng tra bậc rương -> tên phẩm chất tương ứng, chỉ để
+   đối chiếu/log; tuyệt đối không gán cho card.rarity */
 const TIER_RARITY={1:"common",2:"rare",3:"epic",4:"legend",5:"mythic"};
 const CHEST_TIER_RATES_START=[88,10,1.6,0.35,0.05];
 const CHEST_TIER_RATES_MAX=[50,30,13,5,2];
@@ -574,15 +632,19 @@ function rollChestTier(luck){
  return 5;
 }
 function rollCardTier(card,forcedTier){
+ /* phẩm chất chốt theo nội dung thẻ ngay từ đây và không
+    bao giờ bị bậc rương ghi đè (0.1.103) */
+ card.rarity=cardRarityKey(card);
  if(card.kind==="restore"||card.kind==="restoreAll"){
   card.gain=1;return card;
  }
  if(card.exclusive){
   /* thẻ hiếm riêng cũng theo quy chuẩn chung: cấp cộng =
-     cấp rương trừ cấp vật (cấp hiếm riêng), tối thiểu +1 */
+     cấp rương trừ cấp vật (cấp hiếm riêng), tối thiểu +1;
+     phẩm chất giữ nguyên của thẻ (Khiên Bất Hoại Sử Thi
+     trong rương Huyền Thoại vẫn Sử Thi, chỉ cộng thêm cấp) */
   card.tier=forcedTier||card.exclusive;
   card.gain=cardGainForTier(card.tier,card.exclusive);
-  card.rarity=TIER_RARITY[card.tier];
   if(card.gain>1)retitleGainCard(card);
   return card;
  }
@@ -614,7 +676,9 @@ function rollCardTier(card,forcedTier){
  /* nam châm tối đa 5 cấp: cấp cộng không vượt trần 5 */
  if(card.kind==="power"&&card.def.key==="magnet")
   gain=Math.min(gain,Math.max(1,5-magnetLevel()));
- card.tier=tier;card.gain=gain;card.rarity=TIER_RARITY[tier];
+ /* card.tier = bậc rương (tính cấp cộng), card.rarity giữ
+    phẩm chất thật của thẻ đã chốt ở đầu hàm */
+ card.tier=tier;card.gain=gain;
  if(gain>1)retitleGainCard(card);
  return card;
 }
@@ -723,17 +787,29 @@ function makeCardOptions(context,forcedTier){
     10,56% ở May Mắn 0, gấp hơn đôi tỉ lệ công bố 4,686%. */
  const chestTier=forcedTier?clamp(Math.floor(forcedTier),1,5):rollChestTier();
  if(chestTier){
-  const eligible=c=>(c.minTier||1)<=chestTier&&
+  /* cổng phân phối theo PHẨM CHẤT THẬT của thẻ (0.1.103):
+     thẻ phẩm chất cao hơn bậc rương không vào bộ bốc — rương
+     Thường chỉ có thẻ Thường, thẻ Hiếm (kể cả Khiên Năng
+     Lượng, chuột nguyên tố, Cung Lâu Đài) chỉ từ rương Hiếm
+     trở lên, Sử Thi từ rương Sử Thi trở lên... Rương cao vẫn
+     chứa thẻ phẩm chất thấp hơn, bù bằng cấp cộng nhiều hơn */
+  const eligible=c=>cardItemTier(c)<=chestTier&&
    (!c.exclusive||c.exclusive<=chestTier);
   T=T.filter(eligible);M=M.filter(eligible);P=P.filter(eligible);
   /* rương bậc cao phải thật sự có cơ hội chứa đơn vị/thẻ hiếm
      riêng cùng bậc, không chỉ là thẻ Thường cộng nhiều cấp:
-     tăng trọng số thẻ đúng phân cấp của bậc rương */
+     tăng trọng số thẻ đúng phân cấp của bậc rương. Thẻ sức
+     mạnh Hiếm thường (không phải bẫy/Nam Châm) giữ nguyên
+     trọng số cũ như trước 0.1.103, không nhân thêm x3 để
+     rương Hiếm không ngập thẻ Hiếm */
   const boost=c=>{
    const mt=c.minTier||1;
    if(c.exclusive===chestTier)c.weight=(c.weight||1)*10;
-   else if(chestTier>=3&&mt>=3)c.weight=(c.weight||1)*10;
-   else if(chestTier===2&&mt===2)c.weight=(c.weight||1)*3;
+   else if(chestTier>=3&&mt>=3&&c.kind!=="power")
+    c.weight=(c.weight||1)*10;
+   else if(chestTier===2&&mt===2&&
+    (c.kind!=="power"||c.def.key==="trap"||c.def.key==="magnet"))
+    c.weight=(c.weight||1)*3;
    if(chestTier>=4&&(c.exclusive>=4||mt>=4))
     c.weight=(c.weight||1)*6;
   };
@@ -820,39 +896,39 @@ function subTowerMaxArmor(def,level){
   +(typeof towerArmorFlatFor==="function"
    ?towerArmorFlatFor(def):0);
 }
-/* SÀN MÁU TƯỚNG = 1/2 MÁU THÁP (0.1.45, Ngài chốt): máu tối đa
-   của MỌI Tướng ít nhất bằng một nửa máu tháp phụ dày nhất
-   (Địa Chấn 820 gốc) ở cùng cấp hiển thị. Tháp trần Lv10 nên
-   Tướng Lv11 giữ mốc Lv10. Phần trăm nhân vào sàn là phần
-   trăm lớn hơn trong hai phần trăm máu tháp / máu Tướng: tháp
-   được buff máu thì sàn Tướng nâng theo để không tụt dưới
-   1/2, thẻ máu Tướng vẫn tăng máu thật cho Tướng đang chạm
-   sàn. Tướng máu dày sẵn (Khiên Binh, Kỵ Sĩ, Golem, Rồng
-   Con) giữ nguyên số cao hơn sàn. */
+/* SÀN MÁU TƯỚNG = 75% MÁU THÁP (0.1.103, Ngài chốt Tướng
+   khoảng 75% tháp): máu tối đa của MỌI Tướng ít nhất bằng
+   75% máu tháp phụ dày nhất (Địa Chấn 820 gốc -> sàn gốc
+   615), scale theo chuỗi cấp Tướng (75% mức tăng tháp).
+   Phần trăm nhân vào sàn là phần
+   trăm lớn hơn trong hai phần trăm máu tháp / máu Tướng.
+   Tướng máu dày sẵn (Khiên Binh, Kỵ Sĩ, Golem, Rồng Con)
+   giữ nguyên số cao hơn sàn. */
 const MINION_HP_FLOOR_BASE=Math.ceil(
- Math.max(...Object.values(SUB_TOWER_HP))/2); /* 410 */
+ Math.max(...Object.values(SUB_TOWER_HP))*0.75); /* 615 */
 function minionHpFloor(level){
  const pct=G?Math.max(
   typeof towerHpPctFor==="function"
    ?towerHpPctFor({tier:"epic"}):100,
   G.minionHpPercent||100):100;
  return percentOfInt(percentOfInt(MINION_HP_FLOOR_BASE,
-  towerChainPercent(Math.min(level||1,TOWER_MAX_LEVEL))),pct);
+  minionChainPercent(level||1)),pct);
 }
 function minionMaxHp(def,level){
  const v=percentOfInt(def.hp,minionChainPercent(level));
  /* máu Tướng x2 theo buff sức mạnh 0.1.43 (MINION_POWER_MUL),
-    rồi nâng lên sàn 1/2 máu tháp nếu còn thấp hơn (0.1.45) */
+    rồi nâng lên sàn 75% máu tháp nếu còn thấp hơn (0.1.103) */
  const hp=percentOfInt(v,G?G.minionHpPercent:100)*MINION_POWER_MUL;
  return Math.max(hp,minionHpFloor(level));
 }
-/* Giáp Tướng là lớp riêng trước Máu (0.1.52): Giáp gốc chung
-   200 cho MỌI Tướng, tăng theo chuỗi cấp của Tướng, cộng
+/* Giáp Tướng là lớp riêng trước Máu: Giáp gốc chung 150 cho
+   MỌI Tướng (0.1.103, 75% mốc cũ 200), tăng theo chuỗi cấp
+   của Tướng, cộng
    thẳng số Giáp cố định từ các nút Tướng 301-310 đúng số ghi
    trong tooltip. Không còn Giáp = 2/3 Máu riêng từng Tướng. */
 function minionMaxArmor(def,level){
  const base=typeof MINION_BASE_ARMOR!=="undefined"
-  ?MINION_BASE_ARMOR:200;
+  ?MINION_BASE_ARMOR:150;
  const flat=typeof treeFx==="function"
   ?treeFx().minionArmorFlat:0;
  return percentOfInt(base,minionChainPercent(level))+flat;
@@ -962,7 +1038,11 @@ function buildTower(def,slotIdx,gain){
  const t={def,slot,x:pos.x,y:pos.y,level:startLv,timer:rand(0.1,0.4),beamTarget:null,beamT:0,flash:0,
   maxHp:subTowerMaxHp(def,startLv),hp:subTowerMaxHp(def,startLv),
   maxArmor:subTowerMaxArmor(def,startLv),
-  armor:subTowerMaxArmor(def,startLv)};
+  armor:subTowerMaxArmor(def,startLv),
+  /* tháp xây sau khi đã chọn Khiên Năng Lượng vẫn có khiên
+     đúng lượng tích lũy trong trận (0.1.103) */
+  shield:G.towerShieldBonusMax||0,
+  maxShield:G.towerShieldBonusMax||0};
  G.towers[def.id]=t;
  /* dựng lại bằng bất kỳ đường nào cũng dọn trạng thái khôi
     phục của tháp này ngay (0.1.93), không để thẻ/cờ cũ sót */
@@ -999,7 +1079,9 @@ function restoreTower(broken){
   beamTarget:null,beamT:0,flash:0,
   maxHp:subTowerMaxHp(def,rebuildLv),hp:subTowerMaxHp(def,rebuildLv),
   maxArmor:subTowerMaxArmor(def,rebuildLv),
-  armor:subTowerMaxArmor(def,rebuildLv)};
+  armor:subTowerMaxArmor(def,rebuildLv),
+  shield:G.towerShieldBonusMax||0,
+  maxShield:G.towerShieldBonusMax||0};
  G.towers[def.id]=t;
  /* khôi phục xong dọn ngay danh sách vỡ/cờ chờ/gắn kết của
     tháp này (0.1.93): không còn cảnh khôi phục xong vẫn
@@ -1088,7 +1170,25 @@ function applyPowerCard(c,sector,gain){
   applyDerived(true);refreshTowerHp();refreshMinionHp();
   healTower(2*v*gain)}
  else if(k==="regen")G.cardMul.regen+=v*gain;
- else if(k==="shield"){G.shieldBonusMax=(G.shieldBonusMax||0)+v*gain;G.shield+=v*gain;fxPool("shield",CX,CY-40,{scale:1.5,layer:2})}
+ else if(k==="shield"){
+  /* Khiên Năng Lượng Hiếm (0.1.103, Ngài chốt): tạo khiên
+     cho Lâu Đài VÀ toàn bộ tháp, mỗi tháp +50/gain khiên,
+     trừ khiên trước máu/giáp (damageSubTower). Tháp xây
+     sau cũng nhận đúng lượng tích lũy này. */
+  const amt=v*gain;
+  G.shieldBonusMax=(G.shieldBonusMax||0)+amt;G.shield+=amt;
+  G.towerShieldBonusMax=(G.towerShieldBonusMax||0)+amt;
+  const shielded=[];
+  for(const id in G.towers){const t=G.towers[id];
+   t.maxShield=(t.maxShield||0)+amt;
+   t.shield=(t.shield||0)+amt;
+   shielded.push(t.def.name+" "+Math.ceil(t.shield)+"/"+t.maxShield);
+   fxPool("shield",t.x,t.y-34,{scale:1.1,layer:2})}
+  fxPool("shield",CX,CY-40,{scale:1.5,layer:2});
+  logEvent("shield_card",{detail:"Khiên Năng Lượng +"+amt+
+   " Lâu Đài ("+Math.ceil(G.shield)+"/"+castleShieldMax()+")"+
+   (shielded.length?" + tháp: "+shielded.join(", "):"")});
+ }
  else if(k==="xpGain")G.cardMul.xpPicks+=gain;
  else if(k==="goldGain"){G.cardMul.goldPicks+=gain;G.goldRun=(G.goldRun||0)+40*gain;addText(CX,CY-110,"+"+(40*gain),"#ffd94d",16);fxPool("coin",CX,CY-70,{scale:1.1,layer:3});sfx("coin")}
  else if(k==="chain")G.chainChancePercent=Math.min(90,(G.chainChancePercent||0)+v*gain);
@@ -1097,7 +1197,7 @@ function applyPowerCard(c,sector,gain){
  else if(k==="towerDmg"){G.cardMul.towerDmgPicks+=gain;
   /* tăng đều sát thương tháp luôn kèm máu tháp (statValueAt subHp
      cộng cùng 20 điểm %): tính lại rồi làm mới máu tháp ngay;
-     sàn máu Tướng 1/2 máu tháp (0.1.45) cũng làm mới theo */
+     sàn máu Tướng 75% máu tháp (0.1.103) cũng làm mới theo */
   applyDerived(false);refreshTowerHp();refreshMinionHp();
   fxPool("shield",CX,CY-50,{scale:1.3,layer:2})}
  else if(k==="minionDmg"){G.cardMul.minionDmgPicks+=gain;
@@ -1124,8 +1224,8 @@ function applyPowerCard(c,sector,gain){
  }
  else if(k==="subTowerHp"){G.subTowerHpPicks=(G.subTowerHpPicks||0)+gain;
   /* tính lại phần trăm máu trước rồi mới làm mới máu tháp, nếu
-     không máu tháp vẫn theo phần trăm cũ; sàn máu Tướng 1/2
-     máu tháp (0.1.45) làm mới cùng lúc */
+     không máu tháp vẫn theo phần trăm cũ; sàn máu Tướng 75%
+     máu tháp (0.1.103) làm mới cùng lúc */
   applyDerived(false);refreshTowerHp();refreshMinionHp();
   fxPool("shield",CX,CY-50,{scale:1.4,layer:2})}
  else if(k==="repair"){
@@ -1193,9 +1293,9 @@ function applyCard(card,slotIdx){
  settleRestoreAfterPick(card);
  G.picksDone++;
  if(G.balanceLog)G.balanceLog.cards.push({t:Math.ceil(G.time),
-  title:card.title,rarity:card.rarity,tier:card.tier||1,
+  title:card.title,rarity:cardRarityKey(card),tier:card.tier||1,
   gain:card.gain||1,kind:card.kind});
- logEvent("card_pick",{detail:"chọn "+card.title+" ["+(RARITY_VN[card.rarity]||card.rarity)+"]"});
+ logEvent("card_pick",{detail:"chọn "+card.title+" ["+(RARITY_VN[cardRarityKey(card)]||cardRarityKey(card))+"]"});
  sfx("card");
 }
 

@@ -97,7 +97,7 @@ function updateTowerHidden(t,dt){
  if(def.id==="quake"&&t.pullT>0){
   t.pullT-=dt;t.invulnT=Math.max(t.invulnT,t.pullT);
   for(const m of G.monsters){
-   if(m.dead||m.fly||m.boss)continue;
+   if(m.dead||m.boss)continue;
    const d=Math.hypot(t.x-m.x,t.y-m.y);
    if(d<range*1.25&&d>46){m.x+=(t.x-m.x)/d*150*dt;m.y+=(t.y-m.y)/d*150*dt}
   }
@@ -106,7 +106,7 @@ function updateTowerHidden(t,dt){
    fx("impacts/ground-slam",t.x,t.y,{scale:2.2,layer:1});
    G.shake=Math.max(G.shake,save.settings.shake?6:0);sfx("boom");
    for(const m of G.monsters.slice()){
-    if(m.dead||m.fly)continue;
+    if(m.dead)continue;
     if(Math.hypot(m.x-t.x,m.y-t.y)<=range*1.25)
      damageMonster(m,dmg*2,"nature",{knock:120+16*lv,
       stun:Math.random()<stunCh?(m.boss?stunDur/2:stunDur):0,
@@ -165,7 +165,7 @@ function updateTowerHidden(t,dt){
   }
   sfx("zap");
  }else if(def.id==="quake"){
-  const any=G.monsters.some(m=>!m.dead&&!m.fly&&
+  const any=G.monsters.some(m=>!m.dead&&
    Math.hypot(m.x-t.x,m.y-t.y)<=range*1.25);
   if(!any){t.hiddenT=1;return}
   t.hiddenT=cd;towerAttackAnim(t,0.5,null);
@@ -419,14 +419,14 @@ function updateTowers(dt){
    continue;
   }
   if(def.behavior==="quake"){
-   const any=G.monsters.some(m=>!m.dead&&!m.fly&&Math.hypot(m.x-t.x,m.y-t.y)<=range)||
+   const any=G.monsters.some(m=>!m.dead&&Math.hypot(m.x-t.x,m.y-t.y)<=range)||
     (G.mapChest&&Math.hypot(G.mapChest.x-t.x,G.mapChest.y-t.y)<=range);
    if(!any){t.timer=0.3;continue}
    t.timer=def.rate;towerAttackAnim(t,0.46,null);
    fx("impacts/ground-slam",t.x,t.y,{scale:1.6,layer:1});
    fxPool("el_wind",t.x,t.y-16,{scale:1.1,layer:2});
    G.monsters.slice().forEach(m=>{
-    if(!m.dead&&!m.fly&&Math.hypot(m.x-t.x,m.y-t.y)<=range)
+    if(!m.dead&&Math.hypot(m.x-t.x,m.y-t.y)<=range)
      damageMonster(m,dmg,"nature",{
      knock:40+12*t.level,
      stun:isEvolvedTower(t)?1.1:0.55,source:"Tháp · "+def.name,dmgType:def.dmgType});
@@ -437,7 +437,7 @@ function updateTowers(dt){
    continue;
   }
   if(def.behavior==="void"){
-   const target=nearestMonster(t.x,t.y,range,false);
+   const target=nearestMonster(t.x,t.y,range);
    if(!target){t.timer=0.18;continue}
    t.timer=def.rate;towerAttackAnim(t,0.42,target);
    const vx=target.x,vy=target.y;
@@ -458,7 +458,7 @@ function updateTowers(dt){
    sfx("zap");
    continue;
   }
-  const target=nearestMonster(t.x,t.y,range,def.canFly);
+  const target=nearestMonster(t.x,t.y,range);
   if(!target){t.timer=0.12;continue}
   t.timer=def.rate;
   towerAttackAnim(t,0.4,target);
@@ -567,8 +567,14 @@ function castleBowStats(level){
   arrows:1+fx.bowArrowsExtra,level,
   dmgPct:fx.bowDmgPct,ratePct:fx.bowRatePct};
 }
+function castleBowUnlocked(){
+ return typeof treeFx==="function"&&!!treeFx().centerOpen;
+}
 function updateCastleBow(dt){
  if(!G||G.over)return;
+ /* 0.1.102 (Ngài chốt): lần chơi đầu Lâu Đài KHÔNG bắn;
+    mở nhánh Lâu Đài (nút 107) lần đầu mới bắn tên từ đó */
+ if(!castleBowUnlocked())return;
  G.castleBowTimer=(G.castleBowTimer==null?0.6:G.castleBowTimer)-dt;
  if(G.castleBowTimer>0)return;
  const st=castleBowStats();

@@ -337,7 +337,13 @@ h2 .ic{display:inline-flex;width:34px;height:34px;vertical-align:-8px;margin-rig
 /* cards */
 #levelup{background:rgba(8,16,12,.55)}
 #levelup .panel{background:transparent;border:none;box-shadow:none;width:min(920px,98vw);text-align:center;overflow:visible}
-#levelup h2{font-size:clamp(30px,5vw,44px);color:#ffd94d;text-shadow:0 3px 0 rgba(0,0,0,.5);margin:0 0 4px}
+#levelup h2{font-size:clamp(30px,5vw,44px);color:#ffffff;text-shadow:0 3px 0 rgba(0,0,0,.5);margin:0 0 14px;transform:translateY(-10px)}
+#levelup h2 .chest-tier-word{font-size:1.25em}
+#levelup h2 .tier-common{color:#d1d5db}
+#levelup h2 .tier-rare{color:#4ade80}
+#levelup h2 .tier-epic{color:#c084fc}
+#levelup h2 .tier-legend{color:#fbbf24}
+#levelup h2 .tier-mythic{background:linear-gradient(90deg,#ff6b61,#ffb340,#ffe14d,#5ee08a,#4db8ff,#8f8cff,#e08aff);-webkit-background-clip:text;background-clip:text;color:transparent}
 #levelup .hint{opacity:.92;text-shadow:0 1px 0 #000;margin-bottom:16px}
 #btnDeferChest,#btnReroll{margin-top:16px;background:rgba(18,30,24,.9);color:#ffe9a8;
  border:2px solid rgba(255,217,77,.65);border-radius:999px;padding:11px 24px;
@@ -1768,6 +1774,84 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
   background:linear-gradient(180deg,#24352c,#131d17);
   border:2px solid #c9a24d;border-image:none;border-radius:14px}
  #treeTip.important{border-color:#ffd94d;border-image:none}
+
+/* === 0.1.102 (Ngài chốt): thẻ chọn phần thưởng ===
+   Viền màu phẩm chất quanh thẻ + chữ phẩm chất góc trên
+   bên trái hơi nghiêng (Thường không ghi); thẻ to tương
+   xứng tỉ lệ HUD (--hud-zoom); icon mọi loại thẻ cùng
+   một khung, cùng vị trí; bảng chỉ số cùng thứ tự. */
+#levelup{overflow-y:auto;align-items:flex-start}
+#levelup .panel{margin:auto;
+ width:min(calc(880px*var(--hud-zoom,1)),97vw)}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:18px;align-items:stretch}
+.card{position:relative;width:auto;min-height:0;
+ padding:20px 18px 18px;gap:8px;outline:5px solid #9aa7b4;
+ outline-offset:2px}
+.card.r-common{outline-color:#9aa7b4}
+.card.r-rare{outline-color:#1e8a3c;
+ box-shadow:inset 0 0 0 999px rgba(34,179,77,.14),0 12px 28px rgba(0,0,0,.45)}
+.card.r-epic{outline-color:#9333ea;
+ box-shadow:inset 0 0 0 999px rgba(147,51,234,.15),0 0 26px rgba(147,51,234,.55),0 12px 28px rgba(0,0,0,.45)}
+.card.r-legend{outline-color:#e8a400;
+ box-shadow:inset 0 0 0 999px rgba(255,180,0,.16),0 0 26px rgba(255,180,0,.55),0 12px 28px rgba(0,0,0,.45)}
+.card.r-mythic{outline-color:#bf5af2;
+ box-shadow:inset 0 0 0 999px rgba(191,90,242,.15),0 0 30px rgba(191,90,242,.65),0 12px 28px rgba(0,0,0,.45)}
+/* nhãn phẩm chất góc thẻ (0.1.103, Ngài chốt): chỉ chữ đơn
+   giản đúng màu, hơi nghiêng, KHÔNG bọc vòng/khung; dời ra
+   trái trên; chữ dài Huyền Thoại/Thần Thoại xuống 2 dòng,
+   không dính mép thẻ */
+.rarity-corner{position:absolute;top:6px;left:8px;z-index:2;
+ transform:rotate(-8deg);transform-origin:left top;
+ font-family:var(--font-title);font-size:21px;line-height:1.08;
+ text-align:left;white-space:nowrap;pointer-events:none}
+.rarity-corner.rarity-long{white-space:normal;max-width:3.7em}
+.rarity-corner.rarity-rare{color:#137333}
+.rarity-corner.rarity-epic{color:#7c3aed}
+.rarity-corner.rarity-legend{color:#b45309}
+.rarity-corner.rarity-mythic{color:#c026d3}
+.card-icon{width:148px;height:148px;flex:none;display:flex;
+ align-items:center;justify-content:center}
+.card .card-icon img{width:100%;height:100%;object-fit:contain;
+ object-position:center}
+.card img.tower-img{width:100%;height:100%}
+/* ảnh tháp có khoảng trống trên/dưới không đều theo bậc:
+   phóng bù để thân tháp lấp đúng khung icon như Tướng/icon */
+.card img.tower-t1{transform:scale(1.42);transform-origin:50% 90%}
+.card img.tower-t2{transform:scale(1.16);transform-origin:50% 82%}
+.card img.tower-t3{transform:scale(1.04);transform-origin:50% 60%}
+.card h3{font-size:30px;line-height:1.18;min-height:2.36em}
+.card p{font-size:18px;line-height:1.35;min-height:2.7em}
+.card img.power-img{transform:scale(1.3)}
+.statlines{padding:12px 16px;margin-top:2px}
+.statlines li{font-size:17.5px;line-height:1.4;padding:4px 0;
+ min-height:1.4em;align-items:baseline}
+.statlines li>span,.statlines b{white-space:nowrap}
+#btnDeferChest,#btnReroll{font-size:19px;padding:13px 28px}
+@media (max-width:760px){
+ .cardActions{position:static}
+ #levelup .panel{width:100%}
+ #cards{display:flex;flex-direction:column;gap:14px}
+ .card{width:100%;padding:16px 16px 14px;gap:6px;outline-width:4px}
+ .card-icon{width:104px;height:104px}
+ .card h3{font-size:24px;min-height:0}
+ .card p{font-size:16px;min-height:0}
+ .statlines{display:block;padding:10px 14px}
+ .statlines li{font-size:16px;padding:3px 0}
+ .rarity-corner{font-size:18px;top:5px;left:7px}
+}
+@media (max-height:500px) and (orientation:landscape){
+ #levelup .panel{width:100%}
+ #cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .card{padding:10px 12px;gap:3px;outline-width:4px}
+ .card-icon{width:72px;height:72px}
+ .card h3{font-size:19px;min-height:0}
+ .card p{font-size:13.5px;min-height:0}
+ .statlines{padding:7px 10px}
+ .statlines li{font-size:13.5px;padding:2px 0}
+ .rarity-corner{font-size:15px;top:5px;left:7px}
+ #btnDeferChest,#btnReroll{font-size:15px;padding:9px 18px}
+}
 </style>
 </head>
 <body>
@@ -2258,7 +2342,7 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
     <button class="mbtn" id="btnSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span data-i18n="MENU_SETTINGS">Cài Đặt</span></button>
     <button class="mbtn" id="btnCredits"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="12" width="32" height="40" rx="4" fill="#f6ecd7" /><circle cx="16" cy="14" r="5" fill="#9c6a3c" /><circle cx="48" cy="14" r="5" fill="#9c6a3c" /><circle cx="16" cy="50" r="5" fill="#9c6a3c" /><circle cx="48" cy="50" r="5" fill="#9c6a3c" /><path d="M23 24L41 24" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 32L41 32" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 40L35 40" fill="none" stroke="#b09a72" stroke-width="3"/></g></svg></span><span data-i18n="MENU_CREDITS">Credits</span></button>
     <button class="mbtn danger" id="btnExit"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span data-i18n="MENU_EXIT">Bạn Sợ À?</span></button>
-    <div class="versionline"><span class="version-badge" id="menuVersion">v0.1.101</span></div>
+    <div class="versionline"><span class="version-badge" id="menuVersion">v0.1.104</span></div>
   </div>
   <canvas id="menuSwarm" aria-hidden="true"></canvas>
 </div>
@@ -2328,7 +2412,7 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
   <div class="toggle giftrow"><span data-i18n="SETTINGS_GIFT_CODE">Gift Code</span><div class="giftctl"><input id="giftCodeInput" type="text" data-i18n-placeholder="SETTINGS_GIFT_PLACEHOLDER" placeholder="Nhập Gift Code" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-aria-label="SETTINGS_GIFT_CODE" aria-label="Gift Code"><button id="btnGiftCode" data-i18n="SETTINGS_GIFT_CLAIM">Nhận</button></div><div class="giftmsg hidden" id="giftCodeMsg" role="status" aria-live="polite"></div></div>
   <div class="toggle"><span data-i18n="SETTINGS_REPORT">Báo cáo trận đấu</span><button id="btnSettingsLogJson" data-i18n="SETTINGS_REPORT_EXPORT">Xuất (.json)</button></div>
   <div class="toggle"><span data-i18n="SETTINGS_RESET_RUN">Reset lần chơi</span><button id="btnResetRun" class="dangerbtn" data-i18n="SETTINGS_RESET_BTN">Reset…</button></div>
-  <div class="toggle"><span></span><span class="version-badge" id="settingsVersion">v0.1.101</span></div>
+  <div class="toggle"><span></span><span class="version-badge" id="settingsVersion">v0.1.104</span></div>
   <div class="rowbtns"><button class="mbtn primary" data-close="settings" data-i18n="COMMON_DONE">Xong</button></div>
 </div></div>
 
@@ -2434,30 +2518,30 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
 /* 0.1.71: font Chim Bien da nhung base64 trong CSS (UVNChimBienNguyeZ0171), khong tai file ngoai. Chi kich hoat nap som de menu hien dung net ngay tu dau. */
 if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');}
 </script>
-<script src="assets/js/core/i18n.js?v=0.1.101"></script>
-<script src="assets/js/core/core-save.js?v=0.1.101"></script>
-<script src="assets/js/data/balance-workshop.js?v=0.1.101"></script>
-<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.1.101"></script>
-<script src="assets/js/effects/pvfx.js?v=0.1.101"></script>
-<script src="assets/js/audio/audio.js?v=0.1.101"></script>
-<script src="assets/js/render/graphics.js?v=0.1.101"></script>
-<script src="assets/js/data/units-data.js?v=0.1.101"></script>
-<script src="assets/js/data/registry.js?v=0.1.101"></script>
-<script src="assets/js/combat/state-combat.js?v=0.1.101"></script>
-<script src="assets/js/core/balance-log.js?v=0.1.101"></script>
-<script src="assets/js/units/enemies.js?v=0.1.101"></script>
-<script src="assets/js/skills/skills.js?v=0.1.101"></script>
-<script src="assets/js/cards/roguelite-cards.js?v=0.1.101"></script>
-<script src="assets/js/combat/update-game-enemies.js?v=0.1.101"></script>
-<script src="assets/js/units/towers.js?v=0.1.101"></script>
-<script src="assets/js/units/minions.js?v=0.1.101"></script>
-<script src="assets/js/combat/projectiles-zones.js?v=0.1.101"></script>
-<script src="assets/js/render/render.js?v=0.1.101"></script>
-<script src="assets/js/screens/hud-card-ui.js?v=0.1.101"></script>
-<script src="assets/js/screens/screens.js?v=0.1.101"></script>
-<script src="assets/js/progression/skilltree.js?v=0.1.101"></script>
-<script src="assets/js/progression/workshop-ui.js?v=0.1.101"></script>
-<script src="assets/js/screens/settings-events.js?v=0.1.101"></script>
-<script src="assets/js/core/loop-boot.js?v=0.1.101"></script>
+<script src="assets/js/core/i18n.js?v=0.1.104"></script>
+<script src="assets/js/core/core-save.js?v=0.1.104"></script>
+<script src="assets/js/data/balance-workshop.js?v=0.1.104"></script>
+<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.1.104"></script>
+<script src="assets/js/effects/pvfx.js?v=0.1.104"></script>
+<script src="assets/js/audio/audio.js?v=0.1.104"></script>
+<script src="assets/js/render/graphics.js?v=0.1.104"></script>
+<script src="assets/js/data/units-data.js?v=0.1.104"></script>
+<script src="assets/js/data/registry.js?v=0.1.104"></script>
+<script src="assets/js/combat/state-combat.js?v=0.1.104"></script>
+<script src="assets/js/core/balance-log.js?v=0.1.104"></script>
+<script src="assets/js/units/enemies.js?v=0.1.104"></script>
+<script src="assets/js/skills/skills.js?v=0.1.104"></script>
+<script src="assets/js/cards/roguelite-cards.js?v=0.1.104"></script>
+<script src="assets/js/combat/update-game-enemies.js?v=0.1.104"></script>
+<script src="assets/js/units/towers.js?v=0.1.104"></script>
+<script src="assets/js/units/minions.js?v=0.1.104"></script>
+<script src="assets/js/combat/projectiles-zones.js?v=0.1.104"></script>
+<script src="assets/js/render/render.js?v=0.1.104"></script>
+<script src="assets/js/screens/hud-card-ui.js?v=0.1.104"></script>
+<script src="assets/js/screens/screens.js?v=0.1.104"></script>
+<script src="assets/js/progression/skilltree.js?v=0.1.104"></script>
+<script src="assets/js/progression/workshop-ui.js?v=0.1.104"></script>
+<script src="assets/js/screens/settings-events.js?v=0.1.104"></script>
+<script src="assets/js/core/loop-boot.js?v=0.1.104"></script>
 </body>
 </html>
