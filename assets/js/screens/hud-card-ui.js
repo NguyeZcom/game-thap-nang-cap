@@ -901,6 +901,21 @@ function shortCardDesc(card){
 }
 let lastCardOptions=null,lastCardContext=null;
 function renderCardOptions(options,context){
+ /* KIỂM TRA THẺ CŨ NGAY TRƯỚC KHI HIỆN (0.1.93): mọi đường
+    hiện thẻ đều qua đây — mở rương, reroll, hủy đặt tháp
+    hiện lại bộ thẻ cũ — nên thẻ tháp đang vỡ xây mới Lv1-2,
+    thẻ khôi phục chết/sai lần vỡ/hết ô đều bị thay trước
+    khi người chơi nhìn thấy, và thẻ khôi phục đúng bậc
+    rương được gắn lại đúng luật. */
+ if(G&&options&&options.length){
+  const chestTier=pickMode==="reward"&&G.openChest
+   ?G.openChest.tier:null;
+  options=sanitizeStaleRestoreOptions(options,context,chestTier);
+  options=offerRestoreIfPending(options,chestTier,
+   pickMode==="reward"?G.openChest:"immediate");
+  if(pickMode==="reward"&&G.openChest)
+   G.openChest.options=options;
+ }
  lastCardOptions=options;lastCardContext=context;
  const wrap=$("cards");wrap.innerHTML="";
  options.forEach(card=>{
@@ -965,6 +980,31 @@ function renderCardOptions(options,context){
 function chooseCard(card,context){
  if(chestInteractionLocked())return;
  if($("levelup").classList.contains("hidden"))return;
+ /* CHỐT CHẶN LÚC BẤM THẺ (0.1.93): thẻ khôi phục/thẻ tháp
+    đã hết hiệu lực (tháp đã dựng lại, vỡ lại lần khác, hết
+    ô trống, tháp đang vỡ mà thẻ là xây mới Lv1-2) thì làm
+    mới bộ thẻ ngay, không mất lượt, không xây sai cấp. */
+ if(card.kind==="restore"||card.kind==="restoreAll"||
+  card.kind==="tower"){
+  const brokenNow=(G.brokenTowers||[])
+   .filter(b=>!G.towers[b.def.id]);
+  let valid=true;
+  if(card.kind==="restore")
+   valid=brokenNow.includes(card.broken)&&freeSlots().length>=1;
+  else if(card.kind==="restoreAll"){
+   const list=card.brokenList||[];
+   valid=list.length>0&&freeSlots().length>=list.length&&
+    list.every(b=>brokenNow.includes(b));
+  }else if(brokenNow.some(b=>b.def.id===card.def.id))
+   valid=false;
+  else if(card.level>0&&!G.towers[card.def.id])valid=false;
+  else if(!card.level&&!G.towers[card.def.id]&&
+   freeSlots().length<1)valid=false;
+  if(!valid){
+   renderCardOptions(lastCardOptions||[card],context);
+   sfx("click");return;
+  }
+ }
  /* thẻ Tướng mới trong rương chờ cũ mà nay đã đủ trần Tướng
     (khởi đầu 4): không cho chọn, giữ nguyên lượt để chọn thẻ
     khác, không mất thẻ oan và không vượt trần */

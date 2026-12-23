@@ -304,8 +304,23 @@
    điện, Độc phồng sôi, Lửa bùng cao, Địa Chấn nhấc rồi
    nện, Hố Đen co xoáy, Ánh Sáng nghiêng chiếu tia, Hồi
    Phục bay lên tỏa dấu cộng; mọi chuyển động êm, tuyệt đối
-   không nhấp nháy trắng. */
-const GAME_VERSION="0.1.92";
+   không nhấp nháy trắng.
+   0.1.93: sửa lỗi nặng khôi phục tháp Ngài báo — tháp vỡ
+   không còn ra thẻ tháp thường xây mới Lv1-2 ở bất kỳ
+   rương/lượt chọn nào (kể cả thẻ cũ trong rương xếp hàng,
+   thẻ nâng cấp bốc trước khi tháp vỡ, hủy đặt tháp hiện lại
+   bộ thẻ cũ), chỉ dựng lại bằng thẻ khôi phục đúng bậc
+   rương/Tháp Hồi Phục Lv10 đúng cấp xây lại; khôi phục
+   xong dọn ngay danh sách vỡ, cờ chờ và gắn kết rương ở
+   mọi đường dựng lại nên không còn hiện thẻ khôi phục của
+   chính tháp đó; hết ô trống không hiện thẻ khôi phục,
+   thẻ khôi phục nhiều tháp không vượt số ô trống; thẻ cũ
+   gắn lần vỡ trước bị thay đúng bậc rương, hết thẻ thay
+   thì bỏ thẻ chết, chọn thẻ khác khi thẻ khôi phục không
+   hiện không bị tính bỏ qua; Tháp Hồi Phục Lv10 khôi phục
+   đúng 30 giây như mô tả. Luật 0.1.46 giữ nguyên: đúng bậc
+   rương mới khôi phục, bỏ qua giảm cấp + tỉ lệ xuất hiện. */
+const GAME_VERSION="0.1.93";
 /* Phân giải đường dẫn ảnh (0.1.20): MỌI ảnh trong game đi qua
    assetURL. Bản Muse có thư mục assets/ nên trả nguyên đường dẫn.
    Bản xuất một file (GitHub Pages) không có thư mục assets/, trình

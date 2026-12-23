@@ -21,8 +21,18 @@ function unitCardWeight(def,cur){
 }
 function towerCardOptions(){
  const owned=Object.keys(G.towers).length;
+ /* THÁP ĐÃ VỠ KHÔNG BAO GIỜ RA THẺ THÁP THƯỜNG (0.1.93,
+    sửa lỗi nặng Ngài báo): tháp vỡ bị xóa khỏi G.towers nên
+    trước đây bị coi là tháp chưa có, thẻ xây mới Lv1-2 (cấp
+    cộng của rương) xuất hiện ở mọi rương/lượt chọn, xây lại
+    mất sạch cấp cũ và lách luật khôi phục. Tháp vỡ chỉ được
+    dựng lại bằng thẻ khôi phục đúng bậc rương (hoặc Tháp Hồi
+    Phục Lv10), đúng cấp xây lại của nó. */
+ const brokenIds=new Set((G.brokenTowers||[])
+  .filter(b=>!G.towers[b.def.id]).map(b=>b.def.id));
  /* full slot tháp: không còn thẻ tháp mới, chỉ nâng cấp tháp cũ */
- return TOWERS.filter(t=>G.towerUnlocks.includes(t.id)&&
+ return TOWERS.filter(t=>!brokenIds.has(t.id)&&
+  G.towerUnlocks.includes(t.id)&&
   (G.towers[t.id]?G.towers[t.id].level<TOWER_MAX_LEVEL:owned<G.slots))
  .map(t=>{
   const cur=G.towers[t.id]?G.towers[t.id].level:0;
@@ -161,6 +171,13 @@ function restoreDeclineWarning(b){
 }
 function restoreCardOptions(chestTier,offerKey){
  if(!chestTier)return[];
+ /* HẾT Ô TRỐNG THÌ KHÔNG HIỆN THẺ KHÔI PHỤC (0.1.93): trước
+    đây vẫn hiện, bấm chọn restoreTower không có ô để dựng,
+    mất lượt mà tháp vẫn vỡ nên rương sau lại hiện khôi phục
+    tiếp. Cờ chờ giữ nguyên, có ô trống thì rương đúng bậc
+    kế tiếp hiện thẻ như thường, không tính bỏ qua. */
+ const freeCount=freeSlots().length;
+ if(freeCount<1)return[];
  const broken=(G.brokenTowers||[]).filter(b=>!G.towers[b.def.id]);
  const matching=broken.filter(b=>restoreTierForDef(b.def)===chestTier);
  if(!matching.length)return[];
@@ -186,19 +203,23 @@ function restoreCardOptions(chestTier,offerKey){
    restoreDeclineWarning(first)+
    tr("CARD_RESTORE_ONLY_TIER",{tier:tierName}),
   lvText:"",icon:first.def.icon}];
- if(eligible.length>=2&&Math.random()<RESTORE_ALL_CHANCE){
+ /* thẻ khôi phục nhiều tháp chỉ gồm đúng số tháp dựng được
+    với số ô trống hiện có, không hứa dựng cả 3 tháp khi chỉ
+    còn 1 ô rồi dựng thiếu, phần còn lại lại hiện khôi phục */
+ const allList=eligible.slice(0,freeCount);
+ if(allList.length>=2&&Math.random()<RESTORE_ALL_CHANCE){
   out.push({kind:"restoreAll",def:first.def,level:firstLv,
-   brokenList:eligible.slice(),
-   offeredIds:eligible.map(b=>b.def.id),
+   brokenList:allList,
+   offeredIds:allList.map(b=>b.def.id),
    rarity:TIER_RARITY[chestTier],
    tier:chestTier,baseTier:chestTier,
-   title:eligible.length===broken.length
+   title:allList.length===broken.length
     ?tr("CARD_RESTORE_ALL_TITLE")
     :tr("CARD_RESTORE_N_TITLE",
-      {n:eligible.length,tier:tierName}),
+      {n:allList.length,tier:tierName}),
    tag:tr("CARD_TAG_RESTORE_ALL",{tier:tierName}),
-   desc:tr("CARD_RESTORE_ALL_DESC",{n:eligible.length,
-    tier:tierName,list:eligible.map(b=>b.def.name+" Lv"+
+   desc:tr("CARD_RESTORE_ALL_DESC",{n:allList.length,
+    tier:tierName,list:allList.map(b=>b.def.name+" Lv"+
      restoreRebuildLevel(b)).join(", ")}),
    lvText:"",icon:first.def.icon});
  }
@@ -223,6 +244,27 @@ function injectRestoreOptions(options,chestTier,offerKey){
 }
 function restorePendingBroken(){
  return (G&&G.brokenTowers||[]).filter(b=>!G.towers[b.def.id]);
+}
+/* ĐỒNG BỘ TRẠNG THÁI KHÔI PHỤC SAU MỌI ĐƯỜNG DỰNG LẠI THÁP
+   (0.1.93): thẻ khôi phục, Tháp Hồi Phục Lv10 tự khôi phục
+   hay bất kỳ đường nào dựng lại tháp đều qua đây. Tháp đã
+   dựng lại bị xóa khỏi danh sách vỡ; hết tháp vỡ thì xóa cờ
+   chờ và gắn kết rương; tháp vừa dựng lại đúng là tháp đã
+   hiện thẻ ở rương đang gắn kết thì gỡ gắn kết để rương để
+   dành chứa thẻ cũ không còn hiệu lực và tháp vỡ còn lại
+   được gắn vào rương đúng bậc kế tiếp. Trước đây chỉ chọn
+   thẻ khôi phục mới dọn cờ, tự khôi phục xong cờ chờ và thẻ
+   cũ trong rương để dành vẫn còn nên khôi phục xong vẫn
+   hiện khôi phục. */
+function syncRestoreState(restoredId){
+ if(!G)return;
+ G.brokenTowers=(G.brokenTowers||[])
+  .filter(b=>!G.towers[b.def.id]);
+ G.restorePending=G.brokenTowers.length>0;
+ if(!G.restorePending||(restoredId&&
+  (G.restoreOfferedIds||[]).includes(restoredId))){
+  G.restoreOfferChest=null;G.restoreOfferedIds=[];
+ }
 }
 /* Gắn thẻ khôi phục vào ĐÚNG một rương đúng bậc đang mở đầu
    tiên sau khi tháp vỡ. chestTier=null (lượt chọn không phải
@@ -254,38 +296,85 @@ function offerRestoreIfPending(options,chestTier,offerKey){
  }
  return out;
 }
-/* Thẻ khôi phục trong rương để dành có thể hết hiệu lực nếu
-   tháp đó đã được dựng lại bằng thẻ tháp thường ở rương khác,
-   hoặc bậc rương không còn đúng bậc tháp (thẻ cũ trước
-   0.1.41): thay bằng thẻ thường mới, không để người chơi
-   chọn phải thẻ chết mất lượt. */
+/* THẺ CŨ HẾT HIỆU LỰC TRONG RƯƠNG XẾP HÀNG/ĐỂ DÀNH (0.1.93
+   rà toàn bộ): rương bốc thẻ từ trước nên bộ thẻ có thể cũ
+   so với trận hiện tại. Các thẻ chết phải thay bằng thẻ
+   thường mới ĐÚNG BẬC RƯƠNG trước khi hiện, không để người
+   chơi chọn phải thẻ chết mất lượt:
+   - thẻ khôi phục: tháp đã dựng lại, sai bậc rương, hết ô
+     trống, hoặc thẻ gắn với lần vỡ CŨ (tháp đã khôi phục
+     rồi vỡ lại, cấp xây lại trên thẻ không còn đúng);
+   - thẻ khôi phục nhiều tháp: bất kỳ tháp nào trong danh
+     sách hết hiệu lực, hoặc số tháp vượt số ô trống;
+   - thẻ tháp thường của tháp ĐANG VỠ (xây lại Lv1-2 lách
+     khôi phục), thẻ nâng cấp của tháp không còn sở hữu,
+     thẻ xây mới của tháp đã sở hữu, thẻ xây mới khi hết ô.
+   Hết thẻ thay thế thì BỎ thẻ chết khỏi bộ thẻ, tuyệt đối
+   không giữ lại thẻ khôi phục chết như trước. Thẻ khôi phục
+   bị gỡ khỏi đúng rương đang gắn kết thì gỡ luôn gắn kết:
+   chọn thẻ khác trong rương đó không bị tính bỏ qua khôi
+   phục (thẻ có hiện đâu mà bỏ qua), tháp vỡ chờ rương đúng
+   bậc kế tiếp. */
 function sanitizeStaleRestoreOptions(options,context,chestTier){
- if(!options||!options.some(c=>c.kind==="restore"||c.kind==="restoreAll"))
-  return options;
- const broken=restorePendingBroken();
+ if(!G||!options||!options.length)return options;
+ const brokenById=new Map(restorePendingBroken()
+  .map(b=>[b.def.id,b]));
+ const freeCount=freeSlots().length;
  const stale=c=>{
-  if(!chestTier||c.tier!==chestTier)return true;
-  if(c.kind==="restore")
-   return restoreTierForDef(c.def)!==chestTier||
-    !broken.some(b=>b.def.id===c.def.id);
-  const list=c.brokenList||[];
-  return !list.length||list.some(b=>
-   restoreTierForDef(b.def)!==chestTier||
-   !broken.some(x=>x.def.id===b.def.id));
- };
- if(!options.some(stale))return options;
- const fresh=makeCardOptions(context||"normal").filter(c=>
-  c.kind!=="restore"&&c.kind!=="restoreAll"&&
-  !(c.kind==="power"&&c.def.key==="magnet")&&
-  !options.some(o=>o.kind===c.kind&&o.def&&c.def&&o.def.id===c.def.id));
- let fi=0;
- const out=options.map(c=>stale(c)?(fresh[fi++]||c):c);
- if(G&&!broken.length){
-  G.restorePending=false;
-  if(G.restoreOfferChest&&G.restoreOfferChest===G.openChest){
-   G.restoreOfferChest=null;G.restoreOfferedIds=[];
+  if(c.kind==="restore"){
+   const cur=brokenById.get(c.def.id);
+   return !chestTier||c.tier!==chestTier||!cur||
+    cur!==c.broken||freeCount<1||
+    c.level!==restoreRebuildLevel(cur);
   }
+  if(c.kind==="restoreAll"){
+   const list=c.brokenList||[];
+   return !chestTier||c.tier!==chestTier||!list.length||
+    list.length>freeCount||
+    list.some(b=>brokenById.get(b.def.id)!==b);
+  }
+  if(c.kind==="tower"){
+   if(brokenById.has(c.def.id))return true;
+   const owned=!!G.towers[c.def.id];
+   if(c.level>0&&!owned)return true;
+   if(!c.level&&owned)return true;
+   if(!c.level&&!owned&&freeCount<1)return true;
+  }
+  return false;
+ };
+ if(!options.some(stale)){syncRestoreState();return options}
+ const removedRestore=options.some(c=>
+  (c.kind==="restore"||c.kind==="restoreAll")&&stale(c));
+ const need=options.filter(stale).length;
+ const used=new Set(options.filter(c=>!stale(c))
+  .map(c=>c.kind+":"+c.def.id));
+ const fresh=[];
+ /* bốc thẻ thay thế đúng bậc rương; thẻ Nam Châm lọt vào
+    bộ bốc thử không tính lần xuất hiện vì không hiện ra */
+ const magnetOffersBefore=G.magnetCardOffers||0;
+ for(let attempt=0;attempt<10&&fresh.length<need;attempt++){
+  makeCardOptions(context||"normal",chestTier||undefined)
+   .forEach(c=>{
+    const key=c.kind+":"+c.def.id;
+    if(c.kind==="restore"||c.kind==="restoreAll")return;
+    if(c.kind==="power"&&c.def.key==="magnet")return;
+    if(used.has(key)||stale(c))return;
+    used.add(key);fresh.push(c);
+   });
  }
+ G.magnetCardOffers=magnetOffersBefore;
+ let fi=0;
+ const out=[];
+ options.forEach(c=>{
+  if(!stale(c))out.push(c);
+  else if(fi<fresh.length)out.push(fresh[fi++]);
+ });
+ if(removedRestore&&G.restoreOfferChest&&
+  (G.restoreOfferChest===G.openChest||
+   (G.restoreOfferChest==="immediate"&&!G.openChest))){
+  G.restoreOfferChest=null;G.restoreOfferedIds=[];
+ }
+ syncRestoreState();
  return out;
 }
 /* Sau mỗi lần chọn thẻ: chọn từ đúng rương đã gắn thẻ khôi
@@ -313,10 +402,9 @@ function settleRestoreAfterPick(card){
   }
   G.restoreOfferChest=null;G.restoreOfferedIds=[];
  }
- if(!restorePendingBroken().length){
-  G.restorePending=false;G.restoreOfferChest=null;
-  G.restoreOfferedIds=[];
- }else G.restorePending=true;
+ /* hết tháp vỡ thì xóa sạch cờ/gắn kết, còn tháp vỡ khác
+    thì cờ chờ tiếp cho rương đúng bậc của tháp đó */
+ syncRestoreState();
 }
 /* THẺ NAM CHÂM TRONG TRẬN (0.1.39, Ngài chốt): rank Hiếm.
    Mỗi trận thẻ chỉ XUẤT HIỆN tối đa bằng 5 trừ số lần đã nâng
@@ -828,6 +916,12 @@ function towerTransformFx(t){
 function buildTower(def,slotIdx,gain){
  gain=Math.max(1,gain||1);
  const existing=G.towers[def.id];
+ /* CHỐT CHẶN CUỐI (0.1.93): tháp đang vỡ tuyệt đối không
+    xây mới bằng đường thường ở Lv1-2, kể cả thẻ cũ lọt qua
+    mọi lớp lọc thẻ; chỉ thẻ khôi phục/Tháp Hồi Phục Lv10
+    dựng lại được, đúng cấp xây lại của tháp vỡ. */
+ if(!existing&&(G.brokenTowers||[])
+  .some(b=>b.def.id===def.id))return null;
  if(existing){
   const wasEvolved=isEvolvedTower(existing);
   const oldLv=existing.level;
@@ -870,12 +964,14 @@ function buildTower(def,slotIdx,gain){
   maxArmor:subTowerMaxArmor(def,startLv),
   armor:subTowerMaxArmor(def,startLv)};
  G.towers[def.id]=t;
+ /* dựng lại bằng bất kỳ đường nào cũng dọn trạng thái khôi
+    phục của tháp này ngay (0.1.93), không để thẻ/cờ cũ sót */
+ syncRestoreState(def.id);
  if(startLv>=5){t.hiddenT=0.8;
   addText(pos.x,pos.y-96,
    tr("FLOAT_METAMORPH",{lv:startLv>=10?10:5,
     name:startLv>=10?(def.evo?def.evo.name:def.name):def.name}),
    startLv>=10?"#ffd94d":unitElementColor(def),startLv>=10?20:17)}
- if(G.brokenTowers)G.brokenTowers=G.brokenTowers.filter(b=>b.def.id!==def.id);
  fx("arcane/magic-circle",pos.x,pos.y,{scale:1.2,layer:0});
  fxPool("build",pos.x,pos.y-24,{scale:1.3,layer:2});
  fxPool("crafting",pos.x,pos.y-14,{scale:1,layer:2});
@@ -886,7 +982,11 @@ function buildTower(def,slotIdx,gain){
  sfx("build");return t;
 }
 function restoreTower(broken){
- if(!broken||G.towers[broken.def.id])return null;
+ /* chỉ khôi phục đúng bản ghi lần vỡ HIỆN TẠI (0.1.93):
+    thẻ cũ gắn với lần vỡ trước (tháp đã khôi phục rồi vỡ
+    lại) không dựng lại theo cấp cũ được nữa */
+ if(!broken||G.towers[broken.def.id]||
+  !(G.brokenTowers||[]).includes(broken))return null;
  const free=freeSlots();
  const slot=free.includes(broken.slot)?broken.slot:free[0];
  if(slot==null)return null;
@@ -901,7 +1001,10 @@ function restoreTower(broken){
   maxArmor:subTowerMaxArmor(def,rebuildLv),
   armor:subTowerMaxArmor(def,rebuildLv)};
  G.towers[def.id]=t;
- G.brokenTowers=(G.brokenTowers||[]).filter(b=>b.def.id!==def.id);
+ /* khôi phục xong dọn ngay danh sách vỡ/cờ chờ/gắn kết của
+    tháp này (0.1.93): không còn cảnh khôi phục xong vẫn
+    hiện thẻ khôi phục của chính tháp đó */
+ syncRestoreState(def.id);
  fx("arcane/magic-circle",pos.x,pos.y,{scale:1.3,layer:0});
  fxPool("build",pos.x,pos.y-24,{scale:1.4,layer:2});
  fxPool("heal",pos.x,pos.y-40,{scale:1.1,layer:3});

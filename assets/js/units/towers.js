@@ -115,6 +115,25 @@ function updateTowerHidden(t,dt){
   }
   return;
  }
+ /* Tháp Hồi Phục Lv10: đúng 30 giây hồi phục 1 tháp vỡ như
+    mô tả (0.1.93 sửa: trước đây trừ 20 mỗi nhịp hồi máu
+    20 giây nên thật ra khoảng 40 giây mới khôi phục).
+    restoreTower tự dọn danh sách vỡ/cờ chờ/gắn kết rương,
+    khôi phục xong không còn hiện thẻ khôi phục của tháp đó. */
+ if(def.id==="heal"&&lv>=10){
+  t.restoreT=(t.restoreT==null?30:t.restoreT)-dt;
+  if(t.restoreT<=0){
+   t.restoreT=30;
+   const broken=(G.brokenTowers||[])
+    .find(b=>!G.towers[b.def.id]);
+   if(broken&&typeof restoreTower==="function"){
+    const restored=restoreTower(broken);
+    if(restored)addText(restored.x,restored.y-80,
+     tr("FLOAT_RESTORED",{name:restored.def.name}),
+     "#7dffb0",16);
+   }
+  }
+ }
  const cd=towerHiddenCd(t);
  if(!cd)return;
  if(t.hiddenT==null)t.hiddenT=1; /* vừa đạt Lv5 là kích hoạt ngay, không chờ hết hồi */
@@ -193,20 +212,6 @@ function updateTowerHidden(t,dt){
    fx("holy/healing-rain",towers[0].x,towers[0].y-30,{scale:2,layer:3});
    fx("holy/healing-circle",towers[0].x,towers[0].y,{scale:1.8,layer:1});
    addText(towers[0].x,towers[0].y-70,trSource("Hồi đầy máu"),"#7dffb0",15);
-  }
-  /* Lv10: 30s hồi phục 1 tháp vỡ gần đây */
-  if(lv>=10){
-   t.restoreT=(t.restoreT==null?30:t.restoreT)-20;
-   if(t.restoreT<=0){
-    t.restoreT=30;
-    const broken=(G.brokenTowers||[])[0];
-    if(broken&&typeof restoreTower==="function"){
-     const restored=restoreTower(broken);
-     if(restored)addText(restored.x,restored.y-80,
-      tr("FLOAT_RESTORED",{name:restored.def.name}),
-      "#7dffb0",16);
-    }
-   }
   }
   sfx("heal");
  }
