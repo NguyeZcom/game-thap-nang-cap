@@ -66,7 +66,7 @@ function continueStage(){
  /* thắng boss: đánh tiếp màn khó hơn, giữ tháp/tướng/cấp, chọn thẻ đầu màn */
  G.stage++;G.wave=1;G.waveTime=0;G.waveDur=15;
  G.encircleTimer=30;G.encircleCount=0;G.portalTimer=18;
- G.portal=null;G.portals=[];G.giantTimer=rand(55,80);G.giantCount=0;
+ G.portal=null;G.portals=[];G.encircleQueue=null;G.giantTimer=rand(55,80);G.giantCount=0;
  G.boss=null;G.bossIntroDone=false;
  G.mapChest=null;G.mapChestTimer=rand(18,24);G.coinsEarned=0;G.goldBonus=0;
  G.gemsEarned=0;G.shardsEarned=0;G.logged=false;G.brokenTowers=[];G.restorePending=false;G.restoreOfferChest=null;G.restoreOfferedIds=[];

@@ -27,9 +27,27 @@ function updateProjectiles(dt){
       p.el,{source:p.source,dmgType:p.dmgType});
     if(p.splash>60)sfx("boom");
    }else{
+    const hitTarget=p.target;
     damageMonster(p.target,p.dmg,p.el,{slow:p.slow,slowDur:1.8,burn:p.burn,
      poison:p.poison,poisonDur:p.poisonDur,poisonPct:p.poisonPct,
      poisonPierce:p.poisonPierce,source:p.source,dmgType:p.dmgType});
+    /* Cung Thủ Lv10: mũi tên xuyên qua quái đầu tiên, trúng
+       thêm quái phía sau theo hướng bay */
+    if(p.pierceLeft>0){
+     const dirx=hitTarget.x-p.x,diry=hitTarget.y-p.y;
+     const dl=Math.hypot(dirx,diry)||1;
+     const behind=G.monsters.filter(m=>!m.dead&&m!==hitTarget&&
+       Math.hypot(m.x-hitTarget.x,m.y-hitTarget.y)<=150&&
+       ((m.x-hitTarget.x)*dirx+(m.y-hitTarget.y)*diry)/dl>18)
+      .sort((a,b)=>dist2(a.x,a.y,hitTarget.x,hitTarget.y)-
+       dist2(b.x,b.y,hitTarget.x,hitTarget.y))[0];
+     if(behind){
+      fx("projectiles/arrow-impact",behind.x,behind.y-20,
+       {scale:0.8,layer:2});
+      damageMonster(behind,percentOfInt(p.dmg,p.piercePercent||80),
+       p.el,{source:p.source,dmgType:p.dmgType});
+     }
+    }
     /* Độc Lv5+: lan sang quái kề bên */
     if(p.poisonSpread&&p.target&&!p.target.dead)
      for(const m of G.monsters){
@@ -64,7 +82,8 @@ function updateProjectiles(dt){
     ?percentOfInt(maxHp,p.pctMaxHp)
     :(isTower&&p.towerDmg?p.towerDmg:p.dmg);
    /* đạn nhắm tướng/tháp đã ngã/bị phá thì tan tại chỗ, không tự chuyển sang đánh lâu đài */
-   if(p.targetKind==="minion"&&p.targetRef&&p.targetRef.alive)damageMinion(p.targetRef,p.dmg,{dmgType:"magic"});
+   if(p.targetKind==="clone"&&p.targetRef&&p.targetRef.alive)damageAssassinClone(p.targetRef,p.dmg,p.attacker);
+   else if(p.targetKind==="minion"&&p.targetRef&&p.targetRef.alive)damageMinion(p.targetRef,p.dmg,{dmgType:"magic",attacker:p.attacker});
    else if(p.targetKind==="tower"&&p.targetRef&&G.towers[p.targetRef.def.id]===p.targetRef)
     damageSubTower(p.targetRef,pctDmg(p.targetRef.maxHp,true),{dmgType:"magic"});
    else if(p.targetKind==="castle"||!p.targetKind){
@@ -104,6 +123,23 @@ function updateZonesTraps(dt){
     fxPool("el_shadow",z.x+rand(-40,40),z.y+rand(-30,30),{scale:0.8,layer:1});
    }
   }
+  if(z.kind==="dragonRing"&&z.host){
+   if(!z.host.alive){z.until=0}
+   else{z.x=z.host.x;z.y=z.host.y}
+  }
+  if(z.kind==="crack"){
+   for(const m of G.monsters){
+    if(m.dead||m.fly)continue;
+    if(Math.hypot(m.x-z.x,m.y-z.y)<=z.r){
+     m.slowT=Math.max(m.slowT||0,0.6);
+     m.slowF=Math.min(m.slowF||1,0.65);
+     m.atkSlowT=Math.max(m.atkSlowT||0,0.6);
+     m.atkSlowF=Math.min(m.atkSlowF||1,0.75);
+     m.vulnT=Math.max(m.vulnT||0,0.6);
+     m.vulnAmp=Math.max(m.vulnAmp||0,25);
+    }
+   }
+  }
   if(z.kind==="static"){
    for(const m of G.monsters){
     if(m.dead)continue;
@@ -117,6 +153,17 @@ function updateZonesTraps(dt){
    G.monsters.slice().forEach(m=>{
     if(m.dead)return;
     const d=Math.hypot(m.x-z.x,m.y-z.y);
+    if(z.kind==="dragonRing"){
+     if(d<=z.r){
+      /* đốt mạnh dần: đứng trong vòng càng lâu hệ số càng cao,
+         tối đa gấp 3 lần nhịp đầu */
+      m.dragonRingT=(m.dragonRingT||0)+dt;
+      const stack=1+Math.min(2,m.dragonRingT*0.45);
+      damageMonster(m,z.dps*stack*dt,z.el,{continuous:true,
+       burn:true,source:z.source||"Vùng hiệu ứng",dmgType:z.dmgType});
+     }else m.dragonRingT=0;
+     return;
+    }
     if((z.kind==="void"||z.kind==="voidBig")&&!m.fly&&!m.boss&&d<z.r&&d>12){
      const pull=z.pull||120;
      m.x+=(z.x-m.x)/d*pull*dt;m.y+=(z.y-m.y)/d*pull*dt;

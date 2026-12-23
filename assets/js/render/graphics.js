@@ -10,7 +10,29 @@
    patch-gg/pixelfx xuất sprite sheet. Icon tu ve cho Thap Thap Thap (assets/icons/).
    Hạt bổ sung: Kenney particle pack CC0 (assets/particles/). */
 const IMG={};
-function loadImg(src){const im=new Image();im.src=assetURL(src);return im}
+function loadImg(src){const im=new Image();im.decoding="async";
+ im.src=assetURL(src);return im}
+/* giải mã trước sprite theo đợt lúc rảnh (0.1.94): quái/tháp/
+   Tướng xuất hiện lần đầu không còn khựng khung hình vì trình
+   duyệt giải mã ảnh ngay lúc vẽ; rải 6 ảnh/đợt qua idle
+   callback, không chặn menu/trận */
+function preloadDecode(imgs){
+ const queue=imgs.filter(Boolean);
+ const step=()=>{
+  for(let i=0;i<6&&queue.length;i++){
+   const im=queue.shift();
+   if(im.decode)im.decode().catch(()=>{});
+  }
+  if(queue.length){
+   if(window.requestIdleCallback)
+    requestIdleCallback(step,{timeout:800});
+   else setTimeout(step,120);
+  }
+ };
+ if(window.requestIdleCallback)
+  requestIdleCallback(step,{timeout:800});
+ else setTimeout(step,300);
+}
 function tsImg(name){if(!IMG[name])IMG[name]=loadImg("assets/ts/"+name+".png");return IMG[name]}
 function partImg(name){if(!IMG["p_"+name])IMG["p_"+name]=loadImg("assets/particles/"+name+".png");return IMG["p_"+name]}
 const ICON_IMG={};
@@ -25,12 +47,21 @@ TS_UNITS.forEach(id=>{tsImg(id+"-idle");tsImg(id+"-run");tsImg(id+"-attack")});
 TS_LANCERS.forEach(id=>{tsImg(id+"-idle");tsImg(id+"-run");
  ["Right","DownRight","Down","UpRight","Up"].forEach(d=>tsImg(id+"-attack-"+d))});
 ["cloud1","cloud2","fire-fx","dust-fx"].forEach(tsImg);
-/* Model lâu đài + tháp phụ (0.1.90, Ngài chốt): 10 tháp bậc 1
-   cấp 1-4, 10 tháp bậc 2 cấp 5-9 và 10 tháp bậc 3 cấp 10,
-   cắt từ đúng 3 bảng ảnh Ngài duyệt, tách nền trong suốt,
-   cùng tâm đế/chân đế, xuất WebP tối ưu (320-352px). Bậc 3
-   cao hơn bậc 2, hào quang trong ảnh + hào quang lột xác. */
+/* Model lâu đài + tháp phụ (0.1.101, Ngài gửi bộ mới
+   towers_processed.zip): 30 tháp PNG 512x512 Ngài tự cắt,
+   nền trong suốt, đế căn sẵn cùng tâm/đáy, thay TOÀN BỘ asset
+   tháp cũ ở trận/màn hình chờ/menu/thẻ/sổ tay/báo cáo, xuất
+   WebP tối ưu giữ nguyên chi tiết. Bậc 1 Lv1-4, bậc 2 Lv5-9,
+   bậc 3 Lv10, bậc cao to cao hơn rõ rệt. */
 const TOWER_IMG={};
+/* 5 HÌNH THÁI LÂU ĐÀI (0.1.98 Ngài chốt luật, 0.1.99 Ngài gửi
+   ảnh): cắt tách đúng 5 lâu đài từ bảng ảnh Ngài vẽ (2172x724,
+   nền trong suốt thật) thành castle-form1..5.webp, giữ nguyên
+   chi tiết/hào quang, đệm trong suốt 14px quanh mép, tâm đế
+   đặt đúng giữa khung. Game tự chọn hình thái theo cấp Lâu
+   Đài (mỗi 2 cấp 1 hình thái, xem castleForm ở cuối file). */
+const CASTLE_FORM_SPRITES=["castle-form1","castle-form2",
+ "castle-form3","castle-form4","castle-form5"];
 ["castle","castle-small","tower-archer","tower-cannon","tower-frost","tower-tesla",
  "tower-venom","tower-flame","tower-quake","tower-void","tower-light",
  "tower-heal","tower-archer-lv5","tower-cannon-lv5","tower-frost-lv5",
@@ -39,6 +70,7 @@ const TOWER_IMG={};
  "tower-archer-lv10","tower-cannon-lv10","tower-frost-lv10",
  "tower-tesla-lv10","tower-venom-lv10","tower-flame-lv10","tower-quake-lv10",
  "tower-void-lv10","tower-light-lv10","tower-heal-lv10"]
+ .concat(CASTLE_FORM_SPRITES.filter(Boolean))
  .forEach(n=>{TOWER_IMG[n]=loadImg("assets/towers/"+n+".webp")});
 function towerImg(name){return TOWER_IMG[name]}
 ["light_01","flame_01","magic_01","spark_01","circle_01","smoke_01"].forEach(partImg);
@@ -87,9 +119,13 @@ function pgScale(def,mul){
  if(!cfg)return 1;
  return ((def.size||56)/cfg.bodyH)*(mul||1);
 }
-/* màu viền hào quang + vòng chân Tướng theo độ hiếm (0.1.55):
-   Thường trắng bạc, Hiếm xanh lá, Sử thi tím, Huyền thoại
-   vàng, Thần thoại xoay 7 màu theo thời gian */
+/* 0.1.98 (Ngài chốt): TOÀN BỘ Tướng mọi bậc mọi cấp dùng
+   VIỀN TRẮNG bao quanh thân giống Tướng Thường, bỏ viền màu
+   theo phẩm chất quanh thân; phân bậc CHỈ bằng vòng tròn
+   dưới chân theo màu độ hiếm: Thường trắng bạc, Hiếm xanh
+   lá, Sử thi tím, Huyền thoại vàng, Thần thoại xoay 7 màu.
+   Hào quang bậc 3 giữ nhẹ phía sau, không đổi màu viền thân. */
+const HERO_OUTLINE="#ffffff";
 const RARITY_AURA={common:"#f1f5f9",rare:"#22c55e",epic:"#a855f7",
  legend:"#f5b921",mythic:"#ff4fd8"};
 function rarityAuraColor(def,tsec){
@@ -129,6 +165,13 @@ const NEW_CHARS={};
    lật nên khi quay mặt trái độ dịch tự đảo chiều. */
 Object.keys(NEW_CHARS).forEach(id=>{[1,5,10].forEach(lv=>{
  IMG["hero_"+id+"_lv"+lv]=loadImg("assets/chars/hero/"+id+"-lv"+lv+".webp")})});
+preloadDecode([].concat(Object.values(TOWER_IMG),
+ Object.keys(PG_MONSTERS).flatMap(id=>
+  [IMG["pg_"+id],IMG["pg_"+id+"_elite"],
+   IMG["pg_"+id+"_giant"]]),
+ Object.keys(NEW_CHARS).flatMap(id=>
+  [IMG["hero_"+id+"_lv1"],IMG["hero_"+id+"_lv5"],
+   IMG["hero_"+id+"_lv10"]])));
 const CHAR_FILTER={};
 /* ----- CHU KỲ ÁNH SÁNG MỘT NGÀY TRONG TRẬN -----
    Đầu trận sáng sớm: mặt trời hướng Đông (bên phải), bóng đổ
@@ -174,11 +217,12 @@ function getShadowSprite(){
  x.fillStyle=g;x.fillRect(0,0,128,128);
  shadowSprite=c;return c;
 }
-function shadowEllipse(cx,cy,rx,ry,alpha){
+function shadowEllipse(cx,cy,rx,ry,alpha,targetCtx){
  if(rx<=0||ry<=0||alpha<=0)return;
- ctx.save();ctx.globalAlpha*=alpha;
- ctx.drawImage(getShadowSprite(),cx-rx,cy-ry,rx*2,ry*2);
- ctx.restore();
+ const c=targetCtx||ctx;
+ c.save();c.globalAlpha*=alpha;
+ c.drawImage(getShadowSprite(),cx-rx,cy-ry,rx*2,ry*2);
+ c.restore();
 }
 /* Sprite hào quang vẽ sẵn theo bộ màu, đệm theo khóa màu: thay
    gradient radial tạo mới mỗi khung cho đồ rơi/portal/rương/
@@ -201,14 +245,14 @@ function drawGlow(x,y,rx,ry,stops,alpha){
  ctx.drawImage(glowSprite(stops),x-rx,y-ry,rx*2,ry*2);
  ctx.restore();
 }
-function shadow(x,y,w,alpha){
+function shadow(x,y,w,alpha,targetCtx){
  const a=alpha==null?0.30:alpha,sun=sunState();
  /* vệt mềm theo hướng nắng, tâm chỉ lệch tối đa ~1/3 bề rộng
     bóng và luôn chồng lớp tiếp xúc ở chân */
  shadowEllipse(x+sun.dx*w*0.34,y+w*0.05,
-  w*(1+Math.abs(sun.dx)*0.30),w*0.30,a*0.55);
+  w*(1+Math.abs(sun.dx)*0.30),w*0.30,a*0.55,targetCtx);
  /* lớp tiếp xúc: tâm đúng chân sprite, cùng hướng sáng mọi đơn vị */
- shadowEllipse(x,y,w*0.92,w*0.26,a);
+ shadowEllipse(x,y,w*0.92,w*0.26,a,targetCtx);
 }
 /* Chớp sáng khi trúng đòn + lọc màu nhân vật: đệm sẵn bản đã
    xử lý theo từng khung sprite (0.1.19). Trước đây ctx.filter
@@ -227,6 +271,20 @@ function tintedFrame(img,sx,sy,sw,sh,mode){
  const x=c.getContext("2d");
  if(sil){
   x.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
+  /* 0.1.95 VIỀN KHÔNG RÁCH: silhouette chỉ lấy phần thân đặc
+     (alpha>=150) làm alpha cứng, bỏ halo mềm/bóng chân/mảnh
+     nền dính alpha thấp; khung Tướng 256 cắt viền dưới mốc
+     chân 240 để không còn vệt tím rách dưới giày */
+  try{
+   const data=x.getImageData(0,0,c.width,c.height),px=data.data;
+   const footY=(sw===256&&sh===256)?Math.floor(c.height*240/256):c.height;
+   for(let row=0;row<c.height;row++)
+    for(let col=0;col<c.width;col++){
+     const i=(row*c.width+col)*4;
+     px[i+3]=(row<footY&&px[i+3]>=150)?255:0;
+    }
+   x.putImageData(data,0,0);
+  }catch(e){/* ảnh chưa sẵn sàng: giữ silhouette thường */}
   x.globalCompositeOperation="source-in";
   x.fillStyle=mode.slice(11);x.fillRect(0,0,c.width,c.height);
  }else{
@@ -238,37 +296,40 @@ function tintedFrame(img,sx,sy,sw,sh,mode){
   tintFrameCache.delete(tintFrameCache.keys().next().value);
  return c;
 }
-function blitFrame(img,sx,sy,sw,sh,dx,dy,dw,dh,o,id){
+function blitFrame(img,sx,sy,sw,sh,dx,dy,dw,dh,o,id,targetCtx){
+ const c=targetCtx||ctx;
  /* 0.1.47: bỏ hẳn lớp chớp trắng khi trúng đòn (cấm nhấp
     nháy hại sức khỏe); phản hồi trúng đòn là animation
     đánh/trúng, hạt hiệu ứng, số sát thương và thanh máu */
- /* VIỀN HÀO QUANG TƯỚNG (0.1.55): bóng silhouette màu độ
-    hiếm vẽ lệch 8 hướng sau sprite, đệm sẵn từng khung */
+ /* VIỀN TRẮNG TƯỚNG (0.1.98): bóng silhouette trắng vẽ lệch
+    8 hướng sau sprite, đệm sẵn từng khung; đủ dày/mượt để
+    Tướng nổi bật trên nền sân, không rách, không dính nền */
  if(o&&o.outline){
   const sil=tintedFrame(img,sx,sy,sw,sh,"silhouette:"+o.outline);
   const k=Math.max(2,dw*0.030);
-  ctx.save();ctx.globalAlpha*=0.92;
+  c.save();c.globalAlpha*=0.92;
   for(const[ox,oy]of[[-k,0],[k,0],[0,-k],[0,k],
     [-k*0.72,-k*0.72],[k*0.72,-k*0.72],[-k*0.72,k*0.72],[k*0.72,k*0.72]])
-   ctx.drawImage(sil,dx+ox,dy+oy,dw,dh);
-  ctx.restore();
+   c.drawImage(sil,dx+ox,dy+oy,dw,dh);
+  c.restore();
  }
  if(CHAR_FILTER[id]){
-  ctx.drawImage(tintedFrame(img,sx,sy,sw,sh,CHAR_FILTER[id]),
+  c.drawImage(tintedFrame(img,sx,sy,sw,sh,CHAR_FILTER[id]),
    dx,dy,dw,dh);
   return;
  }
- ctx.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh);
+ c.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh);
 }
 /* Vẽ nhân vật: anim idle|run|attack|hurt, dir 0=lên 1=trái 2=xuống 3=phải,
    prog 0..1 tiến trình attack/hurt, t giây cho idle/run */
 function drawChar(id,x,y,o){
  o=o||{};const s=o.scale||0.62,anim=o.anim||"idle",t=o.t||0;
- ctx.save();
- if(o.alpha!=null)ctx.globalAlpha=o.alpha;
+ const c=o.ctx||ctx; /* 0.1.95: bầy quái menu vẽ lên canvas phủ riêng */
+ c.save();
+ if(o.alpha!=null)c.globalAlpha=o.alpha;
  if(o.fall){ /* ngã khi chết: xoay quanh chân + mờ dần */
-  ctx.translate(x,y);ctx.rotate(-o.fall*1.35);ctx.translate(-x,-y);
-  ctx.globalAlpha*=1-o.fall*0.85;
+  c.translate(x,y);c.rotate(-o.fall*1.35);c.translate(-x,-y);
+  c.globalAlpha*=1-o.fall*0.85;
  }
  if(PG_MONSTERS[id]){
   const cfg=PG_MONSTERS[id];
@@ -279,9 +340,9 @@ function drawChar(id,x,y,o){
    const sx=(f%cfg.cols)*cfg.fw,sy=Math.floor(f/cfg.cols)*cfg.fh;
    const pulse=anim==="attack"?1+Math.sin((o.prog||0)*Math.PI)*0.07:1;
    const dw=cfg.fw*s*pulse,dh=cfg.fh*s*pulse;
-   ctx.imageSmoothingEnabled=false;
-   ctx.translate(x,y);if(o.flip)ctx.scale(-1,1);
-   ctx.drawImage(img,sx,sy,cfg.fw,cfg.fh,-cfg.ax*s*pulse,-cfg.ay*s*pulse,dw,dh);
+   c.imageSmoothingEnabled=false;
+   c.translate(x,y);if(o.flip)c.scale(-1,1);
+   c.drawImage(img,sx,sy,cfg.fw,cfg.fh,-cfg.ax*s*pulse,-cfg.ay*s*pulse,dw,dh);
   }
  }else if(NEW_CHARS[id]){
   const stageLv=(o.level||1)>=10?10:(o.level||1)>=5?5:1;
@@ -292,9 +353,14 @@ function drawChar(id,x,y,o){
     f=Math.min(cfg.atkFrames-1,Math.floor((o.prog||0)*cfg.atkFrames))}
    else{row=0;f=Math.floor(t*(anim==="run"?10:5)+(o.phase||0))%cfg.frames}
    const w=fs*s;
-   ctx.translate(x,y);if(o.flip)ctx.scale(-1,1);
-   if(anim==="hurt")ctx.rotate(-0.13*Math.sin((o.prog||0)*Math.PI));
-   blitFrame(img,f*fs,row*fs,fs,fs,-w/2,-cfg.anchorY*s,w,w,o,id);
+   c.translate(x,y);if(o.flip)c.scale(-1,1);
+   if(anim==="hurt")c.rotate(-0.13*Math.sin((o.prog||0)*Math.PI));
+   /* 0.1.98: Tướng luôn viền trắng mọi nơi vẽ (trận, màn hình
+      chờ, menu, xác ngã, bóng hồi sinh, trang kiểm chứng);
+      chỉ phân thân bóng Sát Thủ truyền outline:false */
+   const oo=o.outline===false?o:
+    Object.assign({},o,{outline:HERO_OUTLINE});
+   blitFrame(img,f*fs,row*fs,fs,fs,-w/2,-cfg.anchorY*s,w,w,oo,id,c);
   }
  }else if(TS_UNITS.includes(id)||TS_LANCERS.includes(id)){
   const lancer=TS_LANCERS.includes(id),fs=lancer?320:192,feetY=lancer?198:136;
@@ -310,8 +376,8 @@ function drawChar(id,x,y,o){
    if(anim==="attack")f=Math.min(frames-1,Math.floor((o.prog||0)*frames));
    else f=Math.floor(t*(anim==="run"?10:7)+(o.phase||0))%frames;
    const w=fs*s,h=fs*s;
-   ctx.translate(x,y);if(o.flip)ctx.scale(-1,1);
-   blitFrame(img,f*fs,0,fs,fs,-w/2,-feetY*s,w,h,o,id);
+   c.translate(x,y);if(o.flip)c.scale(-1,1);
+   blitFrame(img,f*fs,0,fs,fs,-w/2,-feetY*s,w,h,o,id,c);
   }
  }else if(LPC_CHARS[id]){
   const img=IMG["lpc_"+id],fs=128;
@@ -323,17 +389,17 @@ function drawChar(id,x,y,o){
    else{row=o.dir==null?2:o.dir;
     f=anim==="run"?1+Math.floor(t*9+(o.phase||0))%8:0}
    const w=fs*s;
-   blitFrame(img,f*fs,row*fs,fs,fs,x-w/2,y-116*s,w,w,o,id);
+   blitFrame(img,f*fs,row*fs,fs,fs,x-w/2,y-116*s,w,w,o,id,c);
   }
  }else if(CRITTERS[id]){
-  const c=CRITTERS[id],img=IMG["crit_"+id];
+  const crit=CRITTERS[id],img=IMG["crit_"+id];
   if(img.complete&&img.naturalWidth){
-   const f=Math.floor(t*c.fps+(o.phase||0))%c.frames;
-   ctx.translate(x,y);if(o.flip)ctx.scale(-1,1);
-   blitFrame(img,f*c.fw,0,c.fw,c.fh,-c.ox*s,-c.oy*s,c.fw*s,c.fh*s,o,id);
+   const f=Math.floor(t*crit.fps+(o.phase||0))%crit.frames;
+   c.translate(x,y);if(o.flip)c.scale(-1,1);
+   blitFrame(img,f*crit.fw,0,crit.fw,crit.fh,-crit.ox*s,-crit.oy*s,crit.fw*s,crit.fh*s,o,id,c);
   }
  }
- ctx.restore();
+ c.restore();
 }
 /* trạng thái hoạt ảnh từ chuyển động thật của thực thể */
 function entityAnim(e,dt,attacking,attackProg){
@@ -780,51 +846,6 @@ function drawClouds(t,cx){
   ctx.restore();
  }
 }
-/* Đế thật của từng sprite công trình, đo từ kênh alpha của file
-   ảnh (bottom = hàng pixel cuối của đế / chiều cao ảnh, cx = tâm
-   ngang của đế / chiều rộng ảnh, width = bề rộng đế / chiều rộng
-   ảnh). Mỗi sprite có khoảng trong suốt ở đáy khác nhau (tháp
-   pháo/băng/sét thừa tới 26px, lâu đài chỉ 7px) nên bóng neo theo
-   đáy khung ảnh sẽ tách khỏi chân nhà, mỗi nhà lệch một kiểu.
-   Bóng phải neo theo các số đo này mới khớp đế. */
-const BUILDING_FOOT={
- castle:{bottom:249/256,cx:159.5/320,width:256/320},
- "tower-archer":{bottom:240/256,cx:96/192,width:177/192},
- "tower-cannon":{bottom:230/256,cx:63.5/128,width:94/128},
- "tower-frost":{bottom:230/256,cx:63.5/128,width:94/128},
- "tower-tesla":{bottom:230/256,cx:63.5/128,width:94/128},
- "tower-flame":{bottom:245/256,cx:95.5/192,width:170/192},
- "tower-venom":{bottom:178/192,cx:56.5/128,width:82/128},
- "tower-quake":{bottom:173/192,cx:63.5/128,width:98/128},
- "tower-void":{bottom:310/320,cx:95.5/192,width:146/192},
- "tower-light":{bottom:310/320,cx:95.5/192,width:146/192},
- "tower-heal":{bottom:310/320,cx:95.5/192,width:146/192}};
-/* hình học đế công trình khi vẽ rộng w, đáy khung tại baseY */
-function buildingFoot(name,x,baseY,w){
- const img=tsImg(name);
- const h=img.naturalWidth?w*img.naturalHeight/img.naturalWidth:w;
- const f=BUILDING_FOOT[name]||{bottom:0.96,cx:0.5,width:0.82};
- return{h:h,x:x+(f.cx-0.5)*w,y:baseY-(1-f.bottom)*h,rx:w*f.width/2};
-}
-/* Bóng công trình hai lớp, cùng hướng nắng từ trên cho lâu đài
-   và mọi tháp phụ: lớp tiếp xúc mỏng ôm đúng chân đế, lớp mềm
-   rộng hơn nhưng rất nhạt. Không dùng elip dày tâm nằm dưới đế
-   như trước vì phần lộ ra thành một vệt tách khỏi chân tháp. */
-function buildingShadow(foot){
- const rx=foot.rx,sun=sunState();
- const ox=sun.dx*rx*0.55,oy=sun.dy*rx*0.30;
- shadowEllipse(foot.x+ox,foot.y+1+oy,rx*1.04,rx*1.04*0.19,0.25);
- shadowEllipse(foot.x+ox*0.5,foot.y-1+oy*0.5,rx*0.94,rx*0.94*0.13,0.38);
-}
-/* nhà/tháp Tiny Swords neo đáy tại (x, baseY), rộng w */
-function drawBuilding(name,x,baseY,w,flash){
- const img=tsImg(name);
- if(!img.complete||!img.naturalWidth)return 0;
- const foot=buildingFoot(name,x,baseY,w),h=foot.h;
- buildingShadow(foot);
- ctx.drawImage(img,x-w/2,baseY-h,w,h);
- return h;
-}
 /* 0.1.90: mỗi tháp [ảnh bậc 1, bậc 2 cấp 5, bậc 3 cấp 10,
    đỉnh thật 3 bậc] — đỉnh thật đo từ kênh alpha để ngọc/hào
    quang lột xác neo đúng ngọn tháp. Cả 10 tháp cùng tỉ lệ cắt
@@ -841,65 +862,74 @@ const TOWER_BUILDING={
  void:["tower-void","tower-void-lv5","tower-void-lv10",0.126,0.100,0.093],
  light:["tower-light","tower-light-lv5","tower-light-lv10",0.065,0.053,0.012],
  heal:["tower-heal","tower-heal-lv5","tower-heal-lv10",0.212,0.083,0.081]};
-const TOWER_STAGE_WIDTH=[104,124,136];
-/* Đế thật của từng model đã duyệt, đo từ kênh alpha của file
-   ảnh (bottom = hàng pixel cuối của đế / chiều cao ảnh, cx =
-   tâm ngang của đế / chiều rộng ảnh, width = bề rộng đế /
-   chiều rộng ảnh). Bóng neo theo các số đo này mới khớp chân
-   từng tháp; neo theo đáy khung ảnh thì mỗi tháp lệch một kiểu
-   vì khoảng trong suốt ở đáy và tâm đế mỗi model khác nhau. */
-const TOWER_FOOT={
- "castle-small":{bottom:692/701,cx:0.494,width:0.714},
- "tower-archer":{bottom:0.977,cx:0.5,width:0.81},
- "tower-cannon":{bottom:0.977,cx:0.5,width:0.81},
- "tower-frost":{bottom:0.977,cx:0.5,width:0.81},
- "tower-tesla":{bottom:0.977,cx:0.5,width:0.81},
- "tower-flame":{bottom:0.977,cx:0.5,width:0.81},
- "tower-venom":{bottom:0.977,cx:0.5,width:0.81},
- "tower-quake":{bottom:0.977,cx:0.5,width:0.90},
- "tower-void":{bottom:0.977,cx:0.5,width:0.81},
- "tower-light":{bottom:0.977,cx:0.5,width:0.81},
- "tower-heal":{bottom:0.977,cx:0.5,width:0.81},
- "tower-archer-lv5":{bottom:0.978,cx:0.5,width:0.755},
- "tower-cannon-lv5":{bottom:0.978,cx:0.5,width:0.755},
- "tower-frost-lv5":{bottom:0.978,cx:0.5,width:0.755},
- "tower-tesla-lv5":{bottom:0.978,cx:0.5,width:0.755},
- "tower-flame-lv5":{bottom:0.978,cx:0.5,width:0.755},
- "tower-venom-lv5":{bottom:0.978,cx:0.5,width:0.755},
- "tower-quake-lv5":{bottom:0.978,cx:0.5,width:0.83},
- "tower-void-lv5":{bottom:0.978,cx:0.5,width:0.755},
- "tower-light-lv5":{bottom:0.978,cx:0.5,width:0.755},
- "tower-heal-lv5":{bottom:0.978,cx:0.5,width:0.79},
- "tower-archer-lv10":{bottom:0.981,cx:0.5,width:0.76},
- "tower-cannon-lv10":{bottom:0.981,cx:0.5,width:0.76},
- "tower-frost-lv10":{bottom:0.981,cx:0.5,width:0.76},
- "tower-tesla-lv10":{bottom:0.981,cx:0.5,width:0.76},
- "tower-flame-lv10":{bottom:0.981,cx:0.5,width:0.76},
- "tower-venom-lv10":{bottom:0.981,cx:0.5,width:0.76},
- "tower-quake-lv10":{bottom:0.981,cx:0.5,width:0.84},
- "tower-void-lv10":{bottom:0.981,cx:0.5,width:0.76},
- "tower-light-lv10":{bottom:0.981,cx:0.5,width:0.76},
- "tower-heal-lv10":{bottom:0.981,cx:0.5,width:0.76}};
+/* 0.1.94 CHUẨN HOÁ KÍCH THƯỚC/ĐẾ THÁP (giữ nguyên 30 ảnh
+   Ngài duyệt, chỉ đổi tỉ lệ vẽ + điểm neo): trước đây mọi tháp
+   vẽ cùng bề rộng khung nên tháp thân thấp (Pháo/Địa Chấn)
+   bé hẳn, tháp thân cao (Ánh Sáng/Sét) cao vọt, bậc 3 cao
+   gấp ~1,65 lần bậc 1 vì khung ảnh cao hơn. Nay đo thật từ
+   kênh alpha từng ảnh: contentH = chiều cao thân, baseW = bề
+   rộng đế, bottom = hàng pixel cuối của đế. Hệ số vẽ là trung
+   bình nhân của (chiều cao đích/contentH) và (đế đích/baseW)
+   nên cả chiều cao lẫn đế đều đồng đều trong cùng bậc, tỉ lệ
+   ảnh không bị bóp méo. Đích: bậc 1 cao ~108/đế ~76, bậc 2
+   cao ~128/đế ~88, bậc 3 cao ~150/đế ~100. */
+const TOWER_METRICS={
+ "tower-archer":[353,226,496],"tower-archer-lv5":[423,257,497],"tower-archer-lv10":[475,284,496],
+ "tower-cannon":[337,224,496],"tower-cannon-lv5":[415,246,497],"tower-cannon-lv10":[466,277,496],
+ "tower-flame":[377,224,497],"tower-flame-lv5":[426,246,497],"tower-flame-lv10":[488,272,496],
+ "tower-frost":[370,226,497],"tower-frost-lv5":[448,246,497],"tower-frost-lv10":[483,277,496],
+ "tower-heal":[353,224,496],"tower-heal-lv5":[428,246,496],"tower-heal-lv10":[488,273,496],
+ "tower-light":[369,224,497],"tower-light-lv5":[433,247,498],"tower-light-lv10":[488,277,496],
+ "tower-quake":[353,224,497],"tower-quake-lv5":[414,246,497],"tower-quake-lv10":[469,277,496],
+ "tower-tesla":[375,227,497],"tower-tesla-lv5":[419,250,498],"tower-tesla-lv10":[466,277,496],
+ "tower-venom":[382,224,497],"tower-venom-lv5":[445,247,497],"tower-venom-lv10":[488,277,496],
+ "tower-void":[379,245,497],"tower-void-lv5":[427,266,497],"tower-void-lv10":[478,277,496],
+ /* 5 hình thái Lâu Đài (0.1.99): [cao thân, rộng đế, hàng
+    cuối đế] đo từ alpha ảnh Ngài vẽ, cùng chuẩn neo đế tháp */
+ "castle-form1":[313,310,327],"castle-form2":[377,330,391],
+ "castle-form3":[506,380,520],"castle-form4":[602,408,616],
+ "castle-form5":[674,449,688]};
+const TOWER_STAGE_TARGET=[[108,76],[128,88],[150,100]];
+function towerStageOfSprite(name){
+ return /-lv10$/.test(name)?2:/-lv5$/.test(name)?1:0;
+}
+function towerDrawScale(name){
+ const m=TOWER_METRICS[name];
+ if(!m)return 0.34;
+ const t=TOWER_STAGE_TARGET[towerStageOfSprite(name)];
+ return Math.sqrt((t[0]/m[0])*(t[1]/m[1]));
+}
+/* bề rộng vẽ của tháp theo bậc (dùng cho hào quang/vòng/tinh
+   thể quanh thân trong drawTower) */
+function towerDrawWidth(name){
+ const img=towerImg(name);
+ const iw=img&&img.naturalWidth?img.naturalWidth:320;
+ return iw*towerDrawScale(name);
+}
 function drawTowerSprite(name,x,baseY,w,flash,hOverride){
  const img=towerImg(name);
  if(!img||!img.complete||!img.naturalWidth)return 0;
- const h=hOverride||w*img.naturalHeight/img.naturalWidth;
- /* bóng theo chu kỳ nắng, tâm tiếp xúc đúng tâm đế thật */
- const foot=TOWER_FOOT[name]||{bottom:0.985,cx:0.5,width:0.62};
- shadow(x+(foot.cx-0.5)*w,baseY-(1-foot.bottom)*h+1,
-  w*foot.width/2*1.04,0.30);
- /* tháp/Lâu Đài là tranh vẽ mịn thu nhỏ từ ảnh 440px: BẮT
-    BUỘC làm mịn chất lượng cao khi vẽ (0.1.75, Ngài chốt:
-    tháp răng cưa quá nhiều trên máy tính bảng — canvas tắt
-    làm mịn toàn cục cho quái pixel và tầm nhìn mobile thu
-    nhỏ thế giới làm tháp bị lấy mẫu điểm gần nhất, mép vỡ
-    răng cưa). Vẽ xong trả lại trạng thái cũ cho quái pixel. */
+ const m=TOWER_METRICS[name];
+ /* w là bề rộng khung đích do drawTower tính từ towerDrawWidth;
+    hOverride chỉ là nhịp squash animation (tỉ lệ dọc), không
+    bóp méo tỉ lệ gốc ngoài nhịp đánh */
+ const scale=w/img.naturalWidth;
+ const h=hOverride||img.naturalHeight*scale;
+ /* neo đế: hàng pixel cuối của đế (m[2]) trùng baseY, tâm đế
+    trùng x — mọi tháp đứng cùng một mặt sân, bóng ôm đúng đế */
+ const bottom=m?m[2]:img.naturalHeight*0.985;
+ const drawY=baseY-bottom*(h/img.naturalHeight);
+ const baseW=m?m[1]*scale:w*0.68;
+ /* 0.1.96: bóng tiếp xúc tháp nhẹ, ôm trong hình đế; đế ảnh
+    đã làm sáng sạch nên không chồng bóng đen dày gây lem */
+ shadow(x,baseY+1,baseW/2*0.97,0.15);
  const prevSmooth=ctx.imageSmoothingEnabled;
  ctx.imageSmoothingEnabled=true;
  ctx.imageSmoothingQuality="high";
- ctx.drawImage(img,x-w/2,baseY-h,w,h);
+ ctx.drawImage(img,x-w/2,drawY,w,h);
  ctx.imageSmoothingEnabled=prevSmooth;
- return h;
+ /* chiều cao thân thật trên màn hình để neo ngọc/hào quang */
+ return m?m[0]*(h/img.naturalHeight):h;
 }
 /* Hiệu ứng riêng từng tháp, nhẹ nhàng ít hạt cho nhẹ FPS: Lửa
    cháy miệng núi lửa, Độc bong bóng sôi trong bình, Ánh Sáng
@@ -1128,9 +1158,11 @@ function drawMinionStageFx(mn,x,y,s,tsec,anim){
  if(!stage)return;
  const def=mn.def,color=unitElementColor(def);
  const auraR=(stage===2?104:76)*Math.max(0.72,s/0.62)+Math.sin(tsec*4+x)*7;
+ /* 0.1.98: hào quang lột xác giữ NHẸ phía sau thân, viền
+    thân vẫn trắng, không nhuộm màu quanh người */
  drawGlow(x,y-58*s,auraR,auraR,stage===2?
-  [color+"cc",color+"66",color+"00"]:
-  [color+"88",color+"33",color+"00"]);
+  [color+"8c",color+"40",color+"00"]:
+  [color+"66",color+"26",color+"00"]);
  if(stage===2){ /* cột sáng sau lưng */
   const g=ctx.createLinearGradient(0,y-215*s,0,y);
   g.addColorStop(0,"rgba(255,240,170,0)");
@@ -1148,7 +1180,7 @@ function drawMinionStageFx(mn,x,y,s,tsec,anim){
   /* phân thân bóng hai bên */
   for(const dir of[-1,1])
    drawChar(def.id,x+dir*44*s,y,{scale:s,anim:"idle",alpha:0.30,level:10,
-    flip:dir<0,t:tsec+dir,phase:dir*2});
+    outline:false,flip:dir<0,t:tsec+dir,phase:dir*2});
  }else if(def.id==="golem"){
   /* gai đá vàng trên vai + vương miện đá */
   ctx.fillStyle="#8a7f68";ctx.strokeStyle="rgba(43,26,0,.8)";ctx.lineWidth=2.4;
@@ -1351,7 +1383,7 @@ function drawTower(t,x,y,tsec){
  const sprite=b[stage];
  const topFrac=b[3+stage];
  const stageColor=unitElementColor(t.def);
- const bw0=TOWER_STAGE_WIDTH[stage],baseY=y+40;
+ const bw0=towerDrawWidth(sprite),baseY=y+40;
  /* ANIMATION THÁP ĐÁNH (0.1.47, Ngài chốt): idle thở nhẹ theo
     nhịp riêng; khi đánh tháp chuyển động rõ một nhịp êm rồi
     hồi về dáng cũ — Pháo giật lùi ngược hướng bắn, Cung lao
@@ -1455,7 +1487,11 @@ function drawTower(t,x,y,tsec){
     stage===2?19:13,stageColor,0.97);
  }
  const img0=towerImg(sprite);
- const hNat=img0&&img0.naturalWidth?bw*img0.naturalHeight/img0.naturalWidth:bw*1.15;
+ /* chiều cao thân thật (không phải chiều cao khung ảnh) để
+    hào quang nạp đòn/ngọc đỉnh neo đúng ngọn tháp mọi bậc */
+ const met0=TOWER_METRICS[sprite];
+ const hNat=img0&&img0.naturalWidth&&met0
+  ?met0[0]*bw/img0.naturalWidth:bw*1.15;
  /* hào quang nạp đòn ở đỉnh tháp: sáng lên rồi tắt êm theo
     đúng nhịp animation, không lóe tắt/bật */
  if(atkGlow>0.02)
@@ -1464,7 +1500,8 @@ function drawTower(t,x,y,tsec){
  ctx.save();
  ctx.translate(x+dx,baseY+dy);ctx.rotate(rot);
  ctx.translate(-(x+dx),-(baseY+dy));
- const h=drawTowerSprite(sprite,x+dx,baseY+dy,bw,0,hNat*squash);
+ const h=drawTowerSprite(sprite,x+dx,baseY+dy,bw,0,
+  img0&&img0.naturalWidth?img0.naturalHeight*bw/img0.naturalWidth*squash:undefined);
  const topY=baseY+dy-h+h*topFrac;
  drawTowerFx(t,x+dx,baseY+dy,bw,h,tsec);
  ctx.restore();
@@ -1524,35 +1561,85 @@ function drawTower(t,x,y,tsec){
   });
  }
 }
-/* ----- LÂU ĐÀI NHỎ, TO DẦN THEO NÂNG CẤP (0.1.15) -----
-   Model đơn giản một lâu đài + một tháp phụ nhỏ
-   (castle-small.webp), rộng 92 lúc chưa nâng cấp (cũ 178, che
-   slot tháp chéo). Mỗi cấp nâng cấp lâu đài vĩnh viễn (Xưởng:
-   máu/hồi/giáp lâu đài; Chơi Thua Vào Đây nhánh Lâu Đài: cung +
-   khiên) nhà to thêm 0,9px bề rộng, tối đa 128 ở 40 cấp —
-   vẫn không che slot tháp quanh (tâm slot cốt lõi cách tâm
-   khoảng 190 ở màn hình máy tính, đế tháp nằm ngoài lâu đài). */
+/* ----- CẤP + 5 HÌNH THÁI LÂU ĐÀI (0.1.98, Ngài chốt) -----
+   Cấp Lâu Đài = làm tròn lên của (tổng cấp 6 nút nâng cấp
+   liên quan đến Lâu Đài / 6). 6 nút đó là toàn bộ nhánh
+   Lâu Đài trừ nút trung tâm 107 khai mở cây:
+   101 Sát thương Lâu Đài (Cung) · 102 Khiên Lâu Đài ·
+   103 Tốc Độ Bắn Cung · 104 Máu Lâu Đài · 105 Giáp Lâu Đài ·
+   106 Hồi Máu Lâu Đài (mỗi nút tối đa 10 cấp, tổng tối đa
+   60, cấp Lâu Đài 0-10; chưa nâng nút nào = cấp 0).
+   Lâu Đài có 5 hình thái, mỗi 2 cấp là 1 hình thái:
+   cấp 1-2 hình thái 1, 3-4 hình thái 2, 5-6 hình thái 3,
+   7-8 hình thái 4, 9-10 hình thái 5 (cấp 0 dùng hình thái 1).
+   Ảnh 5 hình thái Ngài vẽ (0.1.99, CASTLE_FORM_SPRITES ở đầu
+   file) có tỉ lệ gốc rất khác nhau: hình thái 1 gần vuông
+   (340x341), hình thái 5 cao gấp 1,45 lần rộng (483x702) nên
+   KHÔNG ép chung một tỉ lệ khung như ảnh cũ (ép là bóp méo
+   hình thái 1). Mỗi hình thái giữ đúng tỉ lệ gốc, bề rộng
+   khung tăng dần theo cấp (CASTLE_LEVEL_WIDTH): cấp 0 khung
+   112x112, cấp 5 (hình thái 3) 136x177, cấp 10 (hình thái 5)
+   170x247 — hình thái cao to và cao hơn rõ rệt, bề rộng tối
+   đa 170 vẫn chừa khoảng trống tới vòng slot tháp (bán kính
+   trong tối đa 190). Tâm đế đá neo trùng tâm quảng trường;
+   thanh máu/khiên/giáp, vòng khiên, điểm bắn cung và điểm
+   vàng bay vào cổng đều neo theo kích thước/tỉ lệ từng
+   hình thái này. */
+const CASTLE_LEVEL_NODES=["n101","n102","n103","n104","n105","n106"];
 function castleUpgradeTotal(){
- /* lâu đài to dần theo tổng cấp nhánh Lâu Đài 101-107 */
+ /* tổng cấp đúng 6 nút Lâu Đài 101-106 (không tính 107) */
  let total=0;
  if(save&&save.skilltree)
-  ["n101","n102","n103","n104","n105","n106","n107"]
-   .forEach(id=>{total+=save.skilltree[id]||0});
+  CASTLE_LEVEL_NODES.forEach(id=>{total+=save.skilltree[id]||0});
  return total;
 }
-function castleDrawSize(){
- const up=castleUpgradeTotal();
- const w=92+Math.min(36,up*0.9);
- const h=w*1.45; /* tỉ lệ sprite lâu đài mới, nén dọc nhẹ */
- /* tâm bệ đá tròn của sprite nằm ở 73,8% chiều cao khung;
-    neo sao cho tâm bệ trùng đúng tâm plaza (0.1.63, Ngài
-    chốt) thay vì lệch xuống dưới như neo cũ baseOff=50 */
- const baseOff=Math.round(h*0.262);
- return{up:up,w:w,h:h,baseOff:baseOff,topOff:baseOff-h};
+function castleLevel(){
+ /* trung bình tổng 6 nút, làm tròn lên: tổng 1-6 -> cấp 1,
+    7-12 -> cấp 2, ... 55-60 -> cấp 10 */
+ return clamp(Math.ceil(castleUpgradeTotal()/6),0,10);
+}
+function castleForm(level){
+ /* mỗi 2 cấp 1 hình thái, cấp 0 cũng là hình thái 1 */
+ const lv=clamp(level==null?castleLevel():level,0,10);
+ return clamp(Math.ceil(lv/2),1,5);
+}
+function castleSpriteName(form){
+ return CASTLE_FORM_SPRITES[clamp(form||1,1,5)-1]||"castle-small";
+}
+/* khung ảnh gốc từng hình thái: [rộng, cao, đáy đế thấp hơn
+   tâm đế bao nhiêu px gốc] đo từ alpha ảnh Ngài vẽ; tâm đế
+   đã đặt đúng giữa khung khi cắt nên neo ngang luôn trùng */
+const CASTLE_FORM_FRAME=[[340,341,67],[360,405,67],
+ [410,534,67],[439,630,69],[483,702,77]];
+/* bề rộng khung vẽ theo cấp Lâu Đài 0-10: mỗi cấp to thêm,
+   nhảy hình thái (cấp 3/5/7/9) cao vọt theo tỉ lệ gốc */
+const CASTLE_LEVEL_WIDTH=[112,116,120,125,131,136,143,149,
+ 156,163,170];
+/* điểm bắn cung + tâm cổng chính theo tỉ lệ chiều cao khung
+   từng hình thái (tháp trung tâm/cổng nằm thấp dần khi nhà
+   cao lên): cung bắn từ thân tháp giữa, vàng bay vào cổng */
+const CASTLE_BOW_FRAC=[0.36,0.34,0.40,0.46,0.55];
+const CASTLE_GATE_FRAC=[0.68,0.73,0.80,0.83,0.83];
+function castleDrawSize(levelOverride){
+ const level=clamp(levelOverride==null?castleLevel():
+  levelOverride,0,10);
+ const form=castleForm(level);
+ const frame=CASTLE_FORM_FRAME[form-1];
+ const w=CASTLE_LEVEL_WIDTH[level];
+ /* chiều cao đúng tỉ lệ gốc của hình thái, không bóp méo */
+ const h=w*frame[1]/frame[0];
+ /* neo tâm đế đá trùng đúng tâm quảng trường (0.1.63, Ngài
+    chốt): đáy đế nằm thấp hơn tâm plaza baseOff px */
+ const baseOff=Math.round(frame[2]*w/frame[0]);
+ const topOff=baseOff-h;
+ return{level:level,form:form,
+  up:castleUpgradeTotal(),w:w,h:h,baseOff:baseOff,topOff:topOff,
+  bowYOff:topOff+h*CASTLE_BOW_FRAC[form-1],
+  dropOff:topOff+h*CASTLE_GATE_FRAC[form-1]};
 }
 function drawCastle(cx,cy,flash){
  const s=castleDrawSize();
- const h=drawTowerSprite("castle-small",cx,cy+s.baseOff,s.w,
+ const h=drawTowerSprite(castleSpriteName(s.form),cx,cy+s.baseOff,s.w,
   flash||0,s.h);
  return cy+s.baseOff-h;
 }

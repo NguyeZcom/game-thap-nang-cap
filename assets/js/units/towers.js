@@ -578,15 +578,18 @@ function updateCastleBow(dt){
   .sort((a,b)=>dist2(a.x,a.y,CX,CY)-dist2(b.x,b.y,CX,CY));
  if(!pool.length){G.castleBowTimer=0.15;return}
  G.castleBowTimer=st.rate;
+ /* điểm bắn cung neo theo kích thước Lâu Đài hiện tại:
+    nhà càng nâng càng cao thì mũi tên xuất phát càng cao */
+ const bowY=CY+castleDrawSize().bowYOff;
  for(let i=0;i<st.arrows;i++){
   const target=pool[Math.min(i,pool.length-1)];
   const dmg=i<pool.length?st.dmg:percentOfInt(st.dmg,60);
-  fireProjectile(CX+(i-(st.arrows-1)/2)*(st.arrows>6?9:14),CY-96,target,
+  fireProjectile(CX+(i-(st.arrows-1)/2)*(st.arrows>6?9:14),bowY,target,
    {dmg,el:"nature",speed:520,
     projFx:"projectiles/arrow-flight",
     hitFx:"projectiles/arrow-impact",source:"Lâu đài · Cung",dmgType:"physical"});
  }
- if(Math.random()<0.4)fxPool("crafting",CX,CY-96,{scale:0.6,layer:2});
+ if(Math.random()<0.4)fxPool("crafting",CX,bowY,{scale:0.6,layer:2});
 }
 /* ----- KHIÊN NĂNG LƯỢNG LÂU ĐÀI (0.1.14) -----
    Khiên KHÔNG có sẵn nữa. Chỉ xuất hiện khi:

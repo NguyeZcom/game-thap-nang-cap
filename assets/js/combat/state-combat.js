@@ -71,6 +71,12 @@ function shiftWorld(dx,dy){
  G.eProjectiles.forEach(p=>{mv(p);
   if(typeof p.tx==="number"){p.tx+=dx;p.ty+=dy}});
  G.zones.forEach(mv);
+ if(G.assassinClones)G.assassinClones.forEach(c=>{mv(c);
+  if(typeof c.ox==="number"){/* offset tương đối mục tiêu, không dời */}});
+ if(G.slashFx)G.slashFx.forEach(f=>{mv(f);
+  if(typeof f.x2==="number"){f.x2+=dx;f.y2+=dy}
+  if(typeof f.x3==="number"){f.x3+=dx;f.y3+=dy}
+  if(typeof f.x4==="number"){f.x4+=dx;f.y4+=dy}});
  G.orbs.forEach(mv);
  G.texts.forEach(mv);
  if(G.corpses)G.corpses.forEach(mv);
@@ -122,10 +128,11 @@ function newRun(stage){
   /* bẫy 4 đoạn cung giữa hai đường: mỗi ô null hoặc {type,level};
      đầu trận không có bẫy nào, chỉ đặt khi chọn thẻ bẫy */
   trapSectors:[null,null,null,null],trapFxT:0,
-  portal:null,portals:[],portalTimer:18,encircleTimer:30,encircleCount:0,
+  portal:null,portals:[],portalTimer:18,encircleTimer:30,encircleCount:0,encircleQueue:null,
   giantTimer:rand(55,80),giantCount:0,
   slots:2,towers:{},minions:{},traps:[],
   monsters:[],projectiles:[],eProjectiles:[],zones:[],orbs:[],texts:[],corpses:[],
+  assassinClones:[],slashFx:[],heroFxQueue:[],
   /* 0,5 = 0,4/0,8: nhịp đầu cũng thuộc khoảng giảm 20%
      quái trước giây 30 (0.1.73) */
   spawnTimer:0.5,boss:null,bossIntroDone:false,shake:0,hitStop:0,
@@ -334,13 +341,22 @@ function damageMonster(m,amount,el,opts){
    magicAmt=percentOfInt(magicAmt,100+m.staticAmp);
   }else dmg=percentOfInt(dmg,100+m.staticAmp);
  }
- const critChance=(G.critChancePercent||0)+(opts.critBonusPercent||0);
+ /* nhận thêm sát thương (tan băng Lv10 / sân nứt Golem Lv10) */
+ if(m.vulnT>0&&m.vulnAmp){
+  if(dmgType==="mixed"){
+   physAmt=percentOfInt(physAmt,100+m.vulnAmp);
+   magicAmt=percentOfInt(magicAmt,100+m.vulnAmp);
+  }else dmg=percentOfInt(dmg,100+m.vulnAmp);
+ }
+ const critChance=opts.forceCrit?100:opts.noCrit?0:
+  (G.critChancePercent||0)+(opts.critBonusPercent||0);
  const crit=Math.random()*100<critChance;
+ const critMul=opts.critPercent||G.critPercent||220;
  if(crit){
   if(dmgType==="mixed"){
-   physAmt=percentOfInt(physAmt,G.critPercent||220);
-   magicAmt=percentOfInt(magicAmt,G.critPercent||220);
-  }else dmg=percentOfInt(dmg,G.critPercent||220);
+   physAmt=percentOfInt(physAmt,critMul);
+   magicAmt=percentOfInt(magicAmt,critMul);
+  }else dmg=percentOfInt(dmg,critMul);
  }
  if(dmgType==="mixed")dmg=physAmt+magicAmt;
  if(m.isChest){
@@ -365,12 +381,20 @@ function damageMonster(m,amount,el,opts){
  m.flash=0.09;m.lastHitSource=opts.source||"Khác";
  m.lastHitType=dmgType;
  if(opts.knock&&!m.fly&&!m.boss){
-  const a=Math.atan2(m.y-CY,m.x-CX);
-  m.x+=Math.cos(a)*opts.knock;m.y+=Math.sin(a)*opts.knock;
+  if(typeof opts.knockX==="number"){
+   m.x+=opts.knockX;m.y+=opts.knockY||0;
+  }else{
+   const a=Math.atan2(m.y-CY,m.x-CX);
+   m.x+=Math.cos(a)*opts.knock;m.y+=Math.sin(a)*opts.knock;
+  }
   if(Math.random()<0.4)fxPool("knock",m.x,m.y,{scale:0.8,layer:1});
  }
  if(opts.slow){m.slowT=Math.max(m.slowT,opts.slowDur||1.2);m.slowF=Math.min(m.slowF||1,opts.slow)}
- if(opts.freeze&&Math.random()<opts.freeze){m.freezeT=Math.max(m.freezeT,1);fx("status/frozen-chill",m.x,m.y-14,{scale:0.8,life:1,layer:2})}
+ if(opts.atkSlowF){m.atkSlowT=Math.max(m.atkSlowT||0,opts.atkSlowDur||2.4);
+  m.atkSlowF=Math.min(m.atkSlowF||1,opts.atkSlowF)}
+ if(opts.vulnAmp){m.vulnT=Math.max(m.vulnT||0,opts.vulnDur||3);
+  m.vulnAmp=Math.max(m.vulnAmp||0,opts.vulnAmp)}
+ if(opts.freeze&&Math.random()<opts.freeze){m.freezeT=Math.max(m.freezeT,opts.freezeDur||1);fx("status/frozen-chill",m.x,m.y-14,{scale:0.8,life:1,layer:2})}
  if(opts.burn){m.burnT=Math.max(m.burnT,3);
   m.burnDps=Math.max(m.burnDps,percentOfInt(baseAmount,35));
   m.burnSource=opts.source||m.burnSource}
@@ -390,8 +414,6 @@ function damageMonster(m,amount,el,opts){
  }
  if(crit||dealt>=40)addText(m.x+rand(-8,8),m.y-44,fmtN(dealt),
   dmgType==="physical"?"#5ea8ff":dmgType==="mixed"?"#c77dff":"#ff9a3d",crit?20:15);
- if(typeof isEvolvedKillerSource==="function"&&isEvolvedKillerSource(opts.source))
-  m.evolvedKill=true;
  if(m.hp<=0)killMonster(m);
 }
 function killMonster(m){
@@ -416,14 +438,17 @@ function killMonster(m){
  /* Vàng + EXP rớt ra: rê chuột/chạm qua để nhặt thủ công, hoặc
     nam châm cấp 1-5 kéo bị động về lâu đài (cấp 0 không kéo).
     Giá trị rơi là số nguyên làm tròn lên theo phần trăm nhận được. */
- /* Tướng tiến hoá giết quái: rớt x2 EXP và x2 vàng */
- const evoMul=m.evolvedKill?2:1;
+ /* Nội tại ẩn Tướng Lv10 (0.1.100): chỉ tính khi đòn kết liễu
+    là của Tướng Lv10+ (lastHitSource phủ đòn thường, đạn, kỹ
+    năng lẫn đốt/độc do Tướng gây ra); không hiển thị trong game */
+ const lv10Mul=(typeof isLv10KillerSource==="function"&&
+  isLv10KillerSource(m.lastHitSource))?2:1;
  /* EXP hạt lẻ (0.1.55): quái x3 nên EXP từng con thường
     dưới 1; hạt EXP mang giá trị lẻ thật, không làm tròn
     lên 1 từng con kẻo tổng EXP phình gấp rưỡi. Hạt gần
     nhau tự gộp thành hạt lớn ở spawnPickup. */
  const xpVal=Math.max(0.1,Math.round(
-  m.xp*Number(G.xpPercent)/100*evoMul*100)/100);
+  m.xp*Number(G.xpPercent)/100*lv10Mul*100)/100);
  /* TỈ LỆ RƠI VÀNG BẦY ĐÀN (0.1.55): không phải con nào
     cũng rơi vàng. Tỉ lệ gốc từng chủng (goldChance, quái
     yếu thấp, quái trâu/Rương Quái cao) nhân 0,65, giá trị
@@ -442,7 +467,7 @@ function killMonster(m){
      HORDE_GOLD_CHANCE_MUL:1),0,1));
  const goldDrops=Math.random()<goldChance;
  const goldVal=goldDrops?Math.max(1,Math.ceil(
-  m.gold*sizeGoldMul*Number(G.goldPercent)/100))*evoMul:0;
+  m.gold*sizeGoldMul*Number(G.goldPercent)/100))*lv10Mul:0;
  if(m.giant){
   /* khổng lồ chết: vàng + EXP tung thành nhiều hạt quanh
      xác cho đã tay, cộng 1 rương Hiếm trở lên chắc chắn
@@ -587,7 +612,7 @@ function explodeBomber(m){
  if(d<120&&!Object.keys(G.towers).length)damageTower(percentOfInt(m.dmg,160),m.x,m.y,{dmgType:"physical"});
  for(const id in G.minions){const mn=G.minions[id];
   if(mn.alive&&Math.hypot(mn.x-m.x,mn.y-m.y)<78)
-   damageMinion(mn,percentOfInt(m.dmg,120),{dmgType:"physical"})}
+   damageMinion(mn,percentOfInt(m.dmg,120),{dmgType:"physical",attacker:m})}
  for(const id in G.towers){const t=G.towers[id];
   if(Math.hypot(t.x-m.x,t.y-m.y)<92)
    damageSubTower(t,percentOfInt(m.dmg,220),{dmgType:"physical"})}
@@ -596,9 +621,31 @@ function damageMinion(mn,amount,opts){
  opts=opts||{};
  if(!mn||!mn.alive||!Number.isFinite(amount)||amount<=0)return;
  amount=Math.ceil(amount);
+ const rawAmount=amount;
+ /* Sát Thủ Lv10: né đòn 25% mọi đòn vào ảnh thật */
+ if(mn.def.id==="assassin"&&(mn.level||1)>=10&&!opts.noDodge&&
+    Math.random()<0.25){
+  mn.dodgeCount=(mn.dodgeCount||0)+1;
+  fx("shadow/shadow-step",mn.x,mn.y-16,{scale:0.9,layer:2});
+  fxPool("dash",mn.x,mn.y-14,{scale:0.7,layer:2});
+  return;
+ }
+ /* Khiên Binh Lv5+: quái đánh vào khiên bị phản một phần sát
+    thương; Lv10 phản mạnh hơn + choáng ngắn. Tướng đứng sau
+    trong vùng khiên lớn (coverT) cũng được che + phản. */
+ const shielded=mn.shieldT>0||(mn.coverT||0)>0;
+ if(shielded&&opts.attacker&&!opts.attacker.dead&&
+    opts.attacker.def&&mn.reflectPercent){
+  const reflect=percentOfInt(rawAmount,mn.reflectPercent);
+  if(reflect>0)damageMonster(opts.attacker,reflect,"holy",
+   {stun:mn.shieldStun||0,source:"Tướng · Khiên Binh",
+    dmgType:"physical",noCrit:true});
+  fxPool("shield",mn.x,mn.y-26,{scale:0.85,layer:2});
+ }
  if(mn.shield>0){const ab=Math.min(mn.shield,amount);
   mn.shield-=ab;amount-=ab;if(amount<=0)return}
  if(mn.shieldT>0)amount=percentOfInt(amount,40); /* khiên của Khiên Binh */
+ else if((mn.coverT||0)>0)amount=percentOfInt(amount,50); /* khiên lớn che Tướng phía sau */
  /* tiến hoá: Thần Thuẫn giảm 50%, Golem Titan giảm 40% sát thương nhận */
  if(typeof isEvolvedMinion==="function"&&isEvolvedMinion(mn)){
   if(mn.def.id==="shieldbearer")amount=percentOfInt(amount,50);

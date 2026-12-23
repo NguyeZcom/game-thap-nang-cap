@@ -351,7 +351,14 @@ function reportSourceIcon(source){
  const find=(list,prefix)=>{
   const d=(list||[]).find(x=>x.name===name);
   return d?"assets/icons/"+prefix+"-"+d.id+".svg":null};
- if(source.startsWith("Tháp ·"))return find(TOWERS,"tower")||"assets/icons/p_fortify.svg";
+ if(source.startsWith("Tháp ·")){
+  const d=(TOWERS||[]).find(x=>x.name===name);
+  if(d){
+   const own=(typeof G!=="undefined"&&G&&G.towers)?G.towers[d.id]:null;
+   return towerAssetPath(d.id,own?own.level:1);
+  }
+  return "assets/icons/p_fortify.svg";
+ }
  if(source.startsWith("Tướng ·")){
   /* icon Tướng trong báo cáo đúng hình mốc cấp hiện tại
      (assets Lv1/5/10, 0.1.43), không còn icon vẽ tay chung */
@@ -376,7 +383,10 @@ function renderBalanceReport(){
   if(cls)el.className=cls;
   if(text!=null)el.innerHTML=kwHTML(text);return el};
  const iconImg=path=>{const im=document.createElement("img");
-  im.alt="";im.src=assetURL(path);return im};
+  im.alt="";im.src=assetURL(path);
+  /* 0.1.98: icon Tướng báo cáo viền trắng như trong trận */
+  if(/^assets\/chars\/evo\//.test(path))im.className="hero-img";
+  return im};
  /* ----- hàng thẻ chỉ số chính: icon rõ nghĩa, gọn diện tích ----- */
  if(hero){
   hero.innerHTML="";

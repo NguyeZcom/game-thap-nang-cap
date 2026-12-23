@@ -178,7 +178,8 @@ function cardStatLines(card){
   lines.push([trSource("Phân cấp"),unitTier(d).name,"rarity-"+unitTierKey(d)]);
   if(d.skill){
    lines.push(["Skill",d.skill.name]);
-   lines.push([trSource("Hồi chiêu skill"),d.skill.cd+"s"]);
+   if(d.skill.cd>0)
+    lines.push([trSource("Hồi chiêu skill"),d.skill.cd+"s"]);
   }
   if(nextLv>=minionMaxLevel()&&d.evo)lines.push([trSource("Tiến hoá"),d.evo.name]);
   return lines;
@@ -844,12 +845,10 @@ function openLevelUp(mode){
  $("lvTitle").textContent=rewardChest
   ?tr("CARD_CHEST_TITLE",{tier:rewardChest.tierName})
   :(titles[context]||titles.normal);
- /* chỉ số May Mắn + số rương chờ hiện ngay trên màn chọn thẻ */
- $("lvHint").textContent=tr("HUD_LUCK_VALUE",
-   {n:chestLuckLevel()})+
-  (pickMode==="reward"&&waiting>0
-   ?tr("CARD_WAITING_CHESTS",{n:waiting}):"");
- $("lvHint").classList.remove("hidden");
+ /* 0.1.94 Ngài cấm chữ thừa: bỏ dòng May Mắn/số rương chờ
+    trên màn chọn thẻ (nút rương đã hiện số rương chờ) */
+ $("lvHint").textContent="";
+ $("lvHint").classList.add("hidden");
  $("btnDeferChest").classList.toggle("hidden",pickMode!=="reward");
  let options=pickMode==="reward"&&G.openChest?
   G.openChest.options:makeCardOptions(context);
@@ -922,14 +921,11 @@ function renderCardOptions(options,context){
   const b=document.createElement("button");
   b.className="card r-"+(((card.kind==="tower"||card.kind==="minion")&&
    unitTierKey(card.def)==="mythic")?"mythic":card.rarity);
-  b.innerHTML='<span class="tag"></span><img alt=""><h3></h3><p></p><ul class="statlines"></ul><span class="lv"></span>';
-  /* nhãn thẻ tô đúng màu phân cấp của đơn vị (Sử thi tím,
-     Hiếm xanh lá, Thường xám, Huyền thoại vàng); thẻ sức
-     mạnh/khôi phục tô theo bậc thẻ */
-  b.querySelector(".tag").className="tag tag-"+(
-   (card.kind==="tower"||card.kind==="minion")
-    ?unitTierKey(card.def):card.rarity);
-  b.querySelector(".tag").textContent=card.tag;
+  /* 0.1.94 Ngài cấm chữ thừa: thẻ chỉ còn tên + mô tả ngắn +
+     bảng chỉ số; bỏ hẳn ribbon nhãn ("Tăng sức mạnh · Hiếm ·
+     còn 5 lần xuất hiện trong trận" và mọi nhãn tương tự),
+     phân cấp đã đọc từ màu viền thẻ */
+  b.innerHTML='<img alt=""><h3></h3><p></p><ul class="statlines"></ul><span class="lv"></span>';
   b.querySelector("h3").innerHTML=kwHTML(card.title);
   b.querySelector("p").innerHTML=kwHTML(shortCardDesc(card));
   b.querySelector(".lv").textContent=card.lvText||"";
@@ -948,8 +944,19 @@ function renderCardOptions(options,context){
      tới Lv10+ lột xác II — đúng 3 ảnh Lv1/5/10 đã duyệt */
   const cardImg=b.querySelector("img");
   if(card.kind==="minion"){
-   cardImg.className="evo-img";
+   cardImg.className="evo-img"+(card.def.id==="knight"?" evo-knight":"");
    cardImg.src=assetURL(minionEvoAsset(card.def.id,(card.level||0)+1));
+  }else if(card.kind==="tower"||card.kind==="restore"||
+   card.kind==="restoreAll"){
+   /* thẻ tháp/khôi phục hiện đúng ảnh tháp mới theo cấp đích,
+      không còn icon SVG tháp cũ (0.1.94) */
+   const targetLv=card.kind==="tower"
+    ?(card.level||0)+(card.gain||1)
+    :(card.broken?card.broken.level:
+     (card.brokenList&&card.brokenList[0]
+      ?card.brokenList[0].level:1));
+   cardImg.className="evo-img tower-img";
+   cardImg.src=assetURL(towerAssetPath(card.def.id,targetLv));
   }else{
    cardImg.src=assetURL("assets/icons/"+(card.kind==="power"?card.def.id:
     (card.kind==="restore"||card.kind==="restoreAll"?"tower":card.kind)+"-"+card.def.id)+".svg");

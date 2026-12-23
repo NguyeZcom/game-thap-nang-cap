@@ -261,6 +261,7 @@ const TRANSLATION_ROWS=[
  /* ---------- Credits ---------- */
  ["CREDITS_TITLE","Credits","Credits"],
  ["CREDITS_INTRO","Giấy phép của các asset và thư viện thật sự đang dùng trong game:","Licenses of the assets and libraries actually used in the game:"],
+ ["CREDITS_TESTERS_TITLE","Tester tâm huyết hơn 100 giờ chơi","Dedicated testers with over 100 hours played"],
  ["CREDITS_BACK","Quay Lại Menu","Back to Menu"],
  /* ---------- thoát game ---------- */
  ["EXIT_CONFIRM_TEXT","Thoát thật không? Tiến trình nâng cấp vĩnh viễn và kỷ lục đã được lưu.","Really quit? Permanent upgrades and records are saved."],

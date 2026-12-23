@@ -320,7 +320,43 @@
    hiện không bị tính bỏ qua; Tháp Hồi Phục Lv10 khôi phục
    đúng 30 giây như mô tả. Luật 0.1.46 giữ nguyên: đúng bậc
    rương mới khôi phục, bỏ qua giảm cấp + tỉ lệ xuất hiện. */
-const GAME_VERSION="0.1.93";
+/* 0.1.94: rà soát toàn diện — chống cache JS/asset tháp+Tướng
+   theo phiên bản (hết ảnh tháp cũ do cache), thẻ/sổ tay/báo cáo
+   dùng đúng 30 ảnh tháp mới, chuẩn hoá kích thước/đế tháp và
+   Tướng (Kỵ Sĩ không còn bé tẹo), chia spawn bầy đông theo
+   khung hình hết đứng hình, RESET TIỀN đợt mới cho MỌI save
+   chưa có cờ moneyReset094 kể cả save version 6.
+   0.1.95 (Ngài chốt): màn hình chờ spawn quái cực đông và
+   liên tục — đủ 18 chủng chạy khắp menu, đợt dâng thêm theo
+   chu kỳ, tháp chờ bắn hạ rồi quái mới tràn vào thay thế;
+   spawn chia theo khung hình, trần theo diện tích màn hình
+   + cấp đồ họa và tự hạ khi khung hình chậm, không thêm chữ.
+   RESET TOÀN BỘ TÀI NGUYÊN + CÂY KỸ NĂNG đúng một lần cho
+   mọi save cũ (cờ fullReset095, SAVE_VERSION 8): vàng/Linh
+   Thạch/Mảnh/tổng vàng tích lũy/Gift Code và mọi nâng cấp
+   vĩnh viễn về 0/trống; chỉ giữ cài đặt, kỷ lục, số trận và
+   lịch sử trận. Cảnh chờ không đụng trận thật/cân bằng.
+   Lâu Đài càng nâng càng to và cao rõ rệt từng cấp (tổng cấp
+   nhánh 101-107: khung 88x127 ở cấp 0 lên 155x239 ở cấp 61),
+   đế neo tâm quảng trường, thanh máu/điểm bắn cung theo cỡ.
+   Quét sạch alpha 30 ảnh Tướng + 30 ảnh tháp: xóa mảnh hàng
+   bên dính, vệt đen/nền thừa chân đế, vá lỗ áo trắng Mục Sư,
+   viền độ hiếm không rách; giữ nguyên kim cương tím Hố Đen và
+   mọi chi tiết thiết kế/hào quang đã duyệt. Tướng bậc 1 thay
+   bộ ảnh mới Ngài duyệt, cắt từng pixel, animation đủ 8 khung,
+   thân đồng đều 86-96px, Kỵ Sĩ không bé. Credits dọn thừa:
+   chỉ assets GitHub thật dùng (Pixel Grove), thêm tester
+   Nguyễn Vũ Lam / Tạ Anh Kiệt hơn 100 giờ chơi.
+   0.1.100 (Ngài chốt): Tướng Lv10 chắc chắn lột xác bậc 3 +
+   nội tại ẩn x2 vàng/EXP khi kết liễu quái, không hiển thị
+   trong game; tính theo đòn kết liễu, dưới Lv10 không có.
+   0.1.101 (Ngài chốt): bộ skill Tướng Lv5/Lv10 đủ 10 Tướng
+   (Sát Thủ phân bóng giả đỡ 2 đòn 50%/65%, chí mạng
+   250%/350%, Lv10 né 25% + 4 ảnh chém chữ thập, mục tiêu
+   1 trong 10 quái máu cao nhất) + thay toàn bộ 30 asset tháp
+   bằng bộ Ngài tự cắt (towers_processed.zip), cân đối kích
+   thước/neo đế theo bậc, WebP tối ưu. Không push GitHub. */
+const GAME_VERSION="0.1.101";
 /* Phân giải đường dẫn ảnh (0.1.20): MỌI ảnh trong game đi qua
    assetURL. Bản Muse có thư mục assets/ nên trả nguyên đường dẫn.
    Bản xuất một file (GitHub Pages) không có thư mục assets/, trình
@@ -329,7 +365,21 @@ const GAME_VERSION="0.1.93";
    thì toàn bộ ảnh bản một file trống trơn (lỗi 0.1.19). */
 function assetURL(path){
  const d=window.__ASSET_DATA__;
- return (d&&d[path])||path;
+ if(d&&d[path])return d[path];
+ /* 0.1.94 chống cache: ảnh tháp/Tướng từng bị trình duyệt giữ
+    bản cũ cùng tên file nên tháp cũ vẫn hiện dù file đã thay;
+    gắn phiên bản game vào URL để luôn nạp đúng bộ ảnh mới.
+    Bản một file đi qua __ASSET_DATA__ ở trên, không dính query. */
+ if(/^assets\/(towers|chars\/(hero|evo))\//.test(path))
+  return path+(path.indexOf("?")>=0?"&":"?")+"v="+GAME_VERSION;
+ return path;
+}
+/* đường dẫn đúng 30 ảnh tháp mới Ngài duyệt theo bậc cấp:
+   Lv1-4 bậc 1, Lv5-9 bậc 2, Lv10+ bậc 3. Mọi thẻ/sổ tay/báo
+   cáo dùng chung hàm này, không icon tháp cũ. */
+function towerAssetPath(id,level){
+ const lv=(level||1)>=10?"-lv10":(level||1)>=5?"-lv5":"";
+ return "assets/towers/tower-"+id+lv+".webp";
 }
 /* =====================================================================
    GAME THÁP NÂNG CẤP — bản mẫu trình duyệt
@@ -412,7 +462,7 @@ const CURRENCIES={
  shards:{name:"Mảnh Vỡ Tinh Thể",label:"MẢNH VỠ TINH THỂ"},
 };
 const currencyName=c=>(CURRENCIES[c]||CURRENCIES.coins).name;
-const SAVE_KEY="thap-nang-cap-save", SAVE_VERSION=6;
+const SAVE_KEY="thap-nang-cap-save", SAVE_VERSION=8;
 let save={version:SAVE_VERSION,coins:0,lifetimeGoldEarned:0,gems:0,shards:0,recordWave:0,recordStage:0,runs:0,
  meta:{},tree:{},workshop:{},labs:{done:{},queue:null},
  cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},tier:1,maxTier:1,skilltree:{},
@@ -420,7 +470,7 @@ let save={version:SAVE_VERSION,coins:0,lifetimeGoldEarned:0,gems:0,shards:0,reco
  settings:{music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,
   mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,
   uiScale:"default",language:"vi"}};
-let saveMigrated=false;
+let saveMigrated=false,moneyJustReset=false;
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
   if(s&&typeof s==="object"){save=Object.assign(save,s);save.settings=Object.assign({music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,uiScale:"default",language:"vi"},s.settings||{});
    /* ngôn ngữ (0.1.84): save cũ chưa có thì tiếng Việt,
@@ -463,12 +513,33 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
     saveMigrated=true}
    else save.shards=0;
    delete save.stones;
-   /* RESET TIỀN CŨ 0.1.92 (Ngài chốt): save trước bản này
-      xóa sạch tiền tệ + tổng vàng tích lũy đúng một lần */
-   if((s.version||1)<6&&!s.moneyReset092){
+   /* RESET TOÀN BỘ 0.1.95 (Ngài chốt: "reset vàng là phải
+      reset toàn bộ tài nguyên lẫn cây kỹ năng"): MỌI save
+      chưa có cờ fullReset095 — bất kể version và bất kể đã
+      qua các đợt reset 0.1.92/0.1.94 hay chưa — đều bị xóa
+      sạch đúng một lần ngay lúc nạp, trước mọi chuyển đổi
+      cây cũ có thể hoàn tiền cộng ngược lại:
+      - tài nguyên: vàng, Linh Thạch, Mảnh Vỡ Tinh Thể, tổng
+        vàng tích lũy về 0; Gift Code trống, nhận lại được;
+      - cây kỹ năng/nâng cấp vĩnh viễn: skilltree, meta,
+        tree, workshop, labs, cards, uw về trống, tier và
+        maxTier về 1; tree58=true để chuyển đổi cây 58 nút
+        không dựng lại cấp/hoàn tiền từ tiến trình cũ.
+      Chỉ giữ cài đặt, kỷ lục (recordWave/recordStage), số
+      trận (runs) và lịch sử trận. Cờ ghi ngay xuống save
+      nên nạp lại lần hai không reset phần mới kiếm được. */
+   if(!s.fullReset095){
     save.coins=0;save.gems=0;save.shards=0;
     save.lifetimeGoldEarned=0;save.giftCodes={};
-    save.moneyReset092=true;saveMigrated=true;
+    save.meta={};save.tree={};save.workshop={};
+    save.labs={done:{},queue:null};
+    save.cards={owned:{},equipped:[]};
+    save.uw={unlocked:{},levels:{}};
+    save.skilltree={};save.tier=1;save.maxTier=1;
+    save.tree58=true;
+    save.moneyReset092=true;save.moneyReset094=true;
+    save.fullReset0141=true;save.fullReset095=true;
+    saveMigrated=true;moneyJustReset=true;
    }
   }
   save.version=SAVE_VERSION;
@@ -486,16 +557,24 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
      không còn dữ liệu, nhưng người đã giàu không bị coi là
      người chơi lần đầu. Từ bản này mọi vàng nhận thêm đều
      cộng thẳng vào tổng, tiêu vàng không làm tổng giảm. */
-  {let seed=save.moneyReset092?0:save.coins;
-   try{const logs=JSON.parse(
-     localStorage.getItem("thap-nang-cap-run-logs")||"[]");
-    if(!save.moneyReset092&&Array.isArray(logs))seed=Math.max(seed,
-     logs.reduce((a,l)=>a+cleanNum(l&&l.coinsEarned),0));
-   }catch(e2){}
-   if(!save.moneyReset092&&save.giftCodes&&save.giftCodes.nguyez)
-    seed=Math.max(seed,10000);
+  {const justReset=moneyJustReset;
+   /* chỉ gieo mốc cho save thật cũ chưa từng có trường tổng
+      vàng tích lũy; save đã có trường này (kể cả vừa reset
+      0.1.95 về 0 rồi kiếm lại ít) giữ nguyên số đã lưu,
+      tuyệt đối không gieo lại từ lịch sử trận/Gift Code cũ */
+   const seedAllowed=!justReset&&s.lifetimeGoldEarned==null;
+   let seed=seedAllowed?save.coins:0;
+   if(seedAllowed){
+    try{const logs=JSON.parse(
+      localStorage.getItem("thap-nang-cap-run-logs")||"[]");
+     if(Array.isArray(logs))seed=Math.max(seed,
+      logs.reduce((a,l)=>a+cleanNum(l&&l.coinsEarned),0));
+    }catch(e2){}
+    if(save.giftCodes&&save.giftCodes.nguyez)
+     seed=Math.max(seed,10000);
+   }
    const before=save.lifetimeGoldEarned;
-   save.lifetimeGoldEarned=Math.max(
+   save.lifetimeGoldEarned=justReset?0:Math.max(
     cleanNum(save.lifetimeGoldEarned),seed);
    if(save.lifetimeGoldEarned!==before)saveMigrated=true;}
   save.gems=cleanNum(save.gems);

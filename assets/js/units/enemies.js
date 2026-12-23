@@ -154,10 +154,15 @@ function spawnMonster(defId,atX,atY,opts){
     trong, sát thương x1,6 (đội trưởng x1,4), chậm hơn
     8%, vàng/EXP nhân theo hệ số sức bền, chắc chắn rơi
     vàng. Viền hào quang xanh lá + vòng chân. */
- const eliteAlive=G.monsters.filter(o=>o.elite&&!o.dead).length;
+ /* 0.1.94 hiệu năng: chỉ đếm tinh anh khi thật sự xét suất
+    ngẫu nhiên; trước đây lọc toàn bộ quái (tới 320 con) ở
+    MỌI lần spawn nên đợt bầy 102 con là 102 lượt quét */
+ const eliteRoll=!opts.eliteLight&&!opts.giant&&!opts.elite&&
+  G.wave>=3&&G.wave<10&&Math.random()<0.013;
+ const eliteAlive=eliteRoll
+  ?G.monsters.reduce((n,o)=>n+(o.elite&&!o.dead?1:0),0):0;
  if(!opts.eliteLight&&!opts.giant&&
-    (opts.elite||(G.wave>=3&&G.wave<10&&eliteAlive<3&&
-     Math.random()<0.013))){
+    (opts.elite||(eliteRoll&&eliteAlive<3))){
   const waveElite=!!opts.eliteWave;
   const mul=waveElite?4:6;
   const total=hp*mul;
@@ -293,12 +298,17 @@ function spawnEncircleWave(){
  }else{
   const rx=W*0.52,ry=H*0.52;
   const off=rand(0,Math.PI*2);
+  /* 0.1.94 hết đứng hình spawn đông: vòng vây 102 con trước
+     đây sinh đồng bộ trong MỘT khung hình (tạo quái + hiệu
+     ứng + giải mã sprite cùng lúc) làm màn hình chờ/đứng.
+     Nay xếp hàng và rải đều vài khung hình (updateEncircleQueue
+     tối đa 14 con/khung, ~0,12 giây cho 102 con) — mắt vẫn
+     thấy vòng vây ập vào cùng lúc, khung hình không khựng. */
+  G.encircleQueue=[];
   for(let i=0;i<n;i++){
    const a=off+i/n*Math.PI*2;
-   const mon=spawnSwarmMonster(CX+Math.cos(a)*rx,
-    CY+Math.sin(a)*ry,captainIdx.has(i),false);
-   if(i%4===0)fxPool("summon",clamp(mon.x,30,W-30),
-    clamp(mon.y,44,H-30),{scale:0.85,layer:2});
+   G.encircleQueue.push({x:CX+Math.cos(a)*rx,
+    y:CY+Math.sin(a)*ry,captain:captainIdx.has(i),i:i});
   }
   banner(tr("BANNER_ELITE_PACK"));
   logEvent("encircle",{detail:"đợt "+waveNo+" lúc "+
@@ -308,6 +318,21 @@ function spawnEncircleWave(){
  }
  sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?5:0);
  return n;
+}
+/* rải spawn vòng vây theo khung hình (0.1.94): tối đa 14
+   con/khung và tôn trọng trần quái sống, phần còn lại chờ
+   khung sau — không cắt số lượng đợt */
+function updateEncircleQueue(){
+ if(!G.encircleQueue||!G.encircleQueue.length)return;
+ let budget=14;
+ while(budget-->0&&G.encircleQueue.length&&
+       aliveMonsters()<MONSTER_ALIVE_CAP){
+  const q=G.encircleQueue.shift();
+  const mon=spawnSwarmMonster(q.x,q.y,q.captain,false);
+  if(q.i%4===0)fxPool("summon",clamp(mon.x,30,W-30),
+   clamp(mon.y,44,H-30),{scale:0.85,layer:2});
+ }
+ if(!G.encircleQueue.length)G.encircleQueue=null;
 }
 function updatePortal(dt){
  if(!G.portals||!G.portals.length){G.portal=null;return}
@@ -321,7 +346,10 @@ function updatePortal(dt){
   /* tràn ra trong khoảng 7 giây/cổng; chạm trần quái sống
      thì cổng chờ, quái xếp hàng không bị cắt */
   const interval=Math.max(0.16,7/Math.max(1,p.spawnLeft+p.spawned));
-  while(p.spawnT<=0&&p.spawnLeft>0&&
+  /* trần spawn mỗi khung cho mỗi cổng (0.1.94): dt dài/game
+     x2 không còn dồn cả chục con vào một khung hình */
+  let portalBudget=6;
+  while(p.spawnT<=0&&p.spawnLeft>0&&portalBudget-->0&&
         aliveMonsters()<MONSTER_ALIVE_CAP){
    p.spawnT+=interval;p.spawnLeft--;p.spawned++;
    const capEvery=p.captainLeft>0?
@@ -507,7 +535,10 @@ function onBossKilled(m){
  G.shake=Math.max(G.shake,save.settings.shake?12:0);
  sfx("boom");setTimeout(()=>sfx("level"),350);
  $("bosswrap").classList.add("hidden");
- setTimeout(()=>{if(G&&!G.over)gameOver(true)},1600);
+ /* gắn timer với đúng trận boss vừa chết (0.1.94): thoát ra
+    menu rồi vào trận mới trong 1,6 giây không bị kết thúc oan */
+ const bossRun=G;
+ setTimeout(()=>{if(G===bossRun&&!G.over)gameOver(true)},1600);
 }
 function banner(txt){
  const b=$("wavebanner");b.textContent=txt;b.style.opacity=1;

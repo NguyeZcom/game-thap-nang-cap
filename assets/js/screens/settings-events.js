@@ -123,7 +123,9 @@ function wipePlayerProgress(){
   workshop:{},labs:{done:{},queue:null},
   cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},
   tier:1,maxTier:1,skilltree:{},tree58:true,giftCodes:{},
-  goldReset0138:true,fullReset0138:true,fullReset0141:true,settings});
+  goldReset0138:true,fullReset0138:true,fullReset0141:true,
+  moneyReset092:true,moneyReset094:true,fullReset095:true,
+  settings});
  delete save.stones;
  if(typeof treeBonusCache!=="undefined")treeBonusCache=null;
  /* cây về ẩn hết, chỉ còn nút Lâu Đài chờ mở 50 vàng */
@@ -421,7 +423,9 @@ function bookCard(icon,name,sub,subClass){
  const card=document.createElement("div");card.className="bookcard";
  if(icon){
   const img=document.createElement("img");
-  img.src=assetURL(icon);img.alt="";card.appendChild(img);
+  img.src=assetURL(icon);img.alt="";
+  if(/^assets\/towers\//.test(icon))img.className="tower-img";
+  card.appendChild(img);
  }else{
   const p=document.createElement("div");p.className="portrait";
   p.textContent="?";card.appendChild(p);
@@ -442,6 +446,7 @@ function bookHeroCard(m){
   fig.className="evoform evoform-"+lv;
   const img=document.createElement("img");
   img.src=assetURL(minionEvoAsset(m.id,lv));
+  if(m.id==="knight")img.className="evo-knight";
   img.alt=m.name+" Lv"+lv;
   const cap=document.createElement("figcaption");
   cap.textContent="Lv"+lv+(lv===5?tr("BOOK_EVO_1"):
@@ -515,7 +520,7 @@ function renderBook(tab){
   MINIONS.forEach(m=>grid.appendChild(bookHeroCard(m)));
  else if(bookTab==="thap")
   TOWERS.forEach(t=>grid.appendChild(bookCard(
-   "assets/icons/tower-"+t.id+".svg",t.name,unitTier(t).name,"rarity-"+unitTierKey(t))));
+   towerAssetPath(t.id,1),t.name,unitTier(t).name,"rarity-"+unitTierKey(t))));
  else if(bookTab==="quai")
   MONSTERS.forEach(m=>grid.appendChild(bookCard(
    "assets/chars/pg/"+m.id+"-portrait.png",m.name,
