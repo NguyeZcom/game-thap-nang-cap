@@ -1,0 +1,145 @@
+/* ============================================================
+   16-screens.js — Luồng màn hình: menu, vào trận, tổng kết, thưởng vàng cuối trận
+   Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
+   ============================================================ */
+"use strict";
+/* ---------------- LUỒNG MÀN HÌNH ---------------- */
+function show(id,on){$(id).classList.toggle("hidden",!on)}
+function menuStats(){
+ const rec=save.recordWave||0;
+ const recTxt=rec?("Màn "+(Math.floor((rec-1)/10)+1)+" · Wave "+(((rec-1)%10)+1)):"Chưa có";
+ if($("menuRecord"))$("menuRecord").textContent=recTxt;
+ $("menuCoins").textContent=fmtBig(save.coins);
+ if($("menuGems"))$("menuGems").textContent=fmtBig(save.gems||0);
+ if($("menuShards"))$("menuShards").textContent=fmtBig(save.shards||0);
+ if($("menuLuck"))$("menuLuck").textContent=chestLuckLevel();
+ currencyPills();
+}
+function toMenu(){
+ if(typeof cancelBossIntro==="function")cancelBossIntro();
+ screen="menu";G=null;fxInstances=[];ringFx=null;
+ show("menu",true);show("hud",false);show("upgrades",false);show("summary",false);
+ show("pause",false);show("levelup",false);show("bosswrap",false);show("exitScreen",false);show("dpsBox",false);show("chestOpen",false);show("creditsScreen",false);
+ document.body.classList.remove("playing","placing","place-hover");
+ menuStats();
+}
+function startRun(stage){
+ if(typeof cancelBossIntro==="function")cancelBossIntro();
+ audioInit();
+ G=newRun(stage||1);
+ /* vẽ lại nền để vòng đá ôm đúng số slot tháp đã mở */
+ rebuildFields();
+ screen="game";fxInstances=[];ringFx=null;
+ show("menu",false);show("upgrades",false);show("summary",false);show("pause",false);
+ show("exitScreen",false);show("hud",true);show("bosswrap",false);
+ document.body.classList.remove("placing","place-hover");
+ document.body.classList.add("playing");
+ mouse.x=CX;mouse.y=CY-120;
+ if(G.startMinion)summonMinion(MINIONS[0]);
+ /* Tháp Cung Khởi Đầu (0.1.40): nâng nút sau Mở Slot Tháp thì
+    đầu trận có sẵn 1 Tháp Cung ở slot trống đầu tiên, cấp
+    tháp bằng cấp nút (1/2/3), chiếm 1 slot như tháp thường */
+ const startArcherLv=(typeof skillLv==="function")?skillLv("n214"):0;
+ if(startArcherLv>0){
+  const archerDef=TOWERS.find(t=>t.id==="archer");
+  if(archerDef)buildTower(archerDef,null,Math.min(3,startArcherLv));
+ }
+ buildSkillBar();
+ /* điện thoại: bảng DPS thu gọn sẵn để không che bản đồ */
+ const dpsBox=$("dpsBox");
+ if(window.innerWidth<=760||window.innerHeight<=500){dpsBox.classList.add("collapsed");
+  $("dpsToggle").textContent="+"}
+ else{dpsBox.classList.remove("collapsed");
+  $("dpsToggle").textContent="–"}
+ updateHud();renderDpsPanel(true);
+ logEvent("run_start",{detail:"bắt đầu màn "+G.stage});
+ $("btnSpeed").classList.toggle("hidden",!labDone("lab_speed"));
+ $("btnSpeed").textContent="x1";
+ openLevelUp();
+}
+function continueStage(){
+ if(typeof cancelBossIntro==="function")cancelBossIntro();
+ /* thắng boss: đánh tiếp màn khó hơn, giữ tháp/tướng/cấp, chọn thẻ đầu màn */
+ G.stage++;G.wave=1;G.waveTime=0;G.waveDur=15;
+ G.encircleTimer=30;G.encircleCount=0;G.portalTimer=18;
+ G.portal=null;G.portals=[];G.giantTimer=rand(55,80);G.giantCount=0;
+ G.boss=null;G.bossIntroDone=false;
+ G.mapChest=null;G.mapChestTimer=rand(18,24);G.coinsEarned=0;G.goldBonus=0;
+ G.gemsEarned=0;G.shardsEarned=0;G.logged=false;G.brokenTowers=[];G.restorePending=false;G.restoreOfferChest=null;G.restoreOfferedIds=[];
+ G.bossStartTime=null;G.bossKillTime=null;
+ G.hp=Math.min(G.maxHp,G.hp+percentOfInt(G.maxHp,110));
+ G.kills=0;G.bossKills=0;G.over=false;G.victory=false;G.awarded=false;
+ G.monsters=[];G.projectiles=[];G.eProjectiles=[];G.zones=[];G.corpses=[];
+ G.pendingPicks++;G.pickContext="start";G.pausedFlag=false;
+ initBalanceState(G);G.levelTimes=[]; /* log riêng cho màn tiếp theo */
+ logEvent("stage_continue",{detail:"đánh tiếp màn "+G.stage});
+ show("summary",false);show("hud",true);
+ openLevelUp();updateHud();
+}
+/* Thưởng cuối trận vào kho đúng một lần, dù thua, thắng, hay
+   thoát giữa trận về menu:
+   - Vàng: nhặt trong trận + thưởng wave/boss.
+   - Linh Thạch: wave x3 (tối đa wave 10) + hạ boss 35 Linh Thạch.
+   - Mảnh Vỡ Tinh Thể: CỰC HIẾM, chỉ khi xong một màn chơi
+     (thắng boss) mới nhận, màn N nhận N mảnh. Slot tháp đầu tiên
+     mở bằng 15.000 vàng (0.1.46); mảnh dùng cho các slot sau, Tiến Hoá
+     Sớm và Thần Thông. */
+function awardRunGold(countRun){
+ if(!G||G.awarded)return G?G.coinsEarned||0:0;
+ G.awarded=true;
+ if(countRun)save.runs=(save.runs||0)+1;
+ G.goldBonus=Math.ceil(G.wave*6+G.bossKills*180+(G.stage-1)*30);
+ G.coinsEarned=Math.ceil(G.goldRun||0)+G.goldBonus;
+ G.gemsEarned=Math.ceil(Math.min(10,G.wave)*3+G.bossKills*35);
+ G.shardsEarned=G.victory?G.stage:0;
+ save.coins+=G.coinsEarned;
+ save.gems=(save.gems||0)+G.gemsEarned;
+ save.shards=(save.shards||0)+G.shardsEarned;
+ persist();
+ if(typeof appendRunLog==="function")appendRunLog();
+ return G.coinsEarned;
+}
+function gameOver(victory){
+ if(!G||G.over)return;
+ if(typeof cancelBossIntro==="function")cancelBossIntro();
+ G.over=true;G.victory=victory;G.state=victory?"victory":"over";
+ /* thắng trận: khe jingle riêng, hết jingle tự về nhạc menu */
+ if(victory&&typeof onVictoryMusic==="function")onVictoryMusic();
+ if(G.balanceLog)G.balanceLog.result=victory?"thắng boss":"lâu đài sụp đổ";
+ logEvent("run_end",{detail:victory?"thắng boss":"lâu đài sụp đổ ở wave "+G.wave+
+  " sau "+fmtT(G.time)});
+ document.body.classList.remove("placing","place-hover");
+ show("dpsBox",false);
+ const totalWave=(G.stage-1)*10+Math.min(10,G.wave);
+ if(totalWave>(save.recordWave||0))save.recordWave=totalWave;
+ save.recordStage=Math.max(save.recordStage||0,G.stage);
+ /* đồ đang bay về lâu đài (nhặt thủ công hoặc nam châm kéo)
+    được cộng ngay khi trận kết thúc, không mất oan;
+    đồ còn nằm trên đất chưa nhặt thì vẫn mất như cũ */
+ for(const o of G.orbs||[]){
+  if(o.done||o.state!=="fly")continue;
+  o.done=true;
+  if(o.kind==="gold"){
+   if(G.economy)G.economy.goldCollected+=o.val;
+   G.goldRun=(G.goldRun||0)+o.val;
+  }else{
+   if(G.economy)G.economy.xpCollected+=o.val;
+   G.xp+=o.val;
+   while(G.xp>=G.xpNext){G.xp-=G.xpNext;G.level++;G.xpNext=xpNextFor(G.level)}
+  }
+ }
+ let earned=0;
+ if(!G.awarded){
+  earned=awardRunGold(true);
+ }
+ if(!victory){
+  fx("explosions/big-explosion",CX,CY-30,{scale:2.4,layer:3});
+  fxPool("explosions",CX,CY-30,{scale:2,layer:3});
+  G.shake=Math.max(G.shake,save.settings.shake?14:0);
+  sfx("boom");
+ }
+ $("sumTitle").textContent=victory?("Thắng Boss Màn "+G.stage+"!"):"Lâu Đài Đã Sụp Đổ";
+ /* thẻ chỉ số + báo cáo gọn do renderBalanceReport dựng */
+ renderBalanceReport();
+ setTimeout(()=>{if(G&&G.over){show("summary",true);menuStats()}},victory?500:1100);
+}

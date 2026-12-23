@@ -1,0 +1,302 @@
+/* ============================================================
+   01-core-save.js — Lõi: tiện ích dùng chung + lưu dữ liệu localStorage có phiên bản
+   Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
+   ============================================================ */
+"use strict";
+/* Phiên bản game: đánh số từ 0.1.0, bản hiện tại 0.1.59.
+   Bản sau tăng dần 0.1.60, 0.1.61... chỉ sửa đúng hằng số này,
+   menu chính và Cài đặt tự hiện theo.
+   0.1.51: nút cây bỏ số STT; Máu đỏ tươi pha trắng, Giáp xanh
+   dương tươi pha trắng mọi vị trí; số hiện tại trắng, số cấp
+   sau xanh lá; tooltip ngắn theo số gốc (100 -> 125), không
+   còn "điểm %"; line mờ dưới tiêu đề và trên chi phí, chi phí
+   vàng to hơn chữ tooltip thường 33%.
+   0.1.52: gọi tháp phụ là "Tháp", lâu đài là "Lâu Đài"
+   (tách biệt Tháp phụ và Lâu Đài); tooltip nút
+   Máu + Giáp tách 2 dòng: Máu ghi % (0% -> 25%), Giáp ghi số
+   cố định cộng thẳng (0 -> 100) cho toàn bộ tháp, Thường /
+   Hiếm / Sử thi, Tướng và Lâu Đài; Giáp trong trận cộng đúng
+   số cố định đó trên Giáp gốc chung, bỏ Giáp = 2/3 Máu riêng
+   từng tháp/Tướng.
+   0.1.53: scale Giáp cố định nút Toàn Bộ Tháp bỏ gấp đôi mỗi
+   cấp (Lv10 51.200 quá lớn), đổi theo cùng đường cong % của
+   nút Máu: 100/164/272/444/732/1.204/1.980/3.252/5.352/8.800;
+   nút phân cấp Thường/Hiếm/Sử thi bằng một nửa:
+   50/82/136/222/366/602/990/1.626/2.676/4.400. Tooltip và
+   Giáp thật trong trận cùng đọc một bảng số này.
+   0.1.54: Giáp cố định nút Toàn Bộ Tháp chốt Fibonacci
+   100-8.900 (Ngài chốt, để thiết kế các màn chơi sau: 4 màn
+   cơ bản, màn 5 boss rush mỗi 30 giây 1 boss từ màn 1-4,
+   phút thứ 3 boss cuối Quỷ Vương): Lv1-10 là
+   100/200/300/500/800/1.300/2.100/3.400/5.500/8.900; nút
+   phân cấp Thường/Hiếm/Sử thi bằng một nửa:
+   50/100/150/250/400/650/1.050/1.700/2.750/4.450. Tooltip
+   và Giáp thật trong trận cùng đọc một bảng số này.
+   0.1.55: 18 chủng quái Pixel Grove 16-bit đồng dạng vào
+   màn 1 (mở dần wave 1-5), số lượng quái x3, máu từng con
+   24%, sát thương 20%, vàng/EXP tổng thể giữ như cũ (không
+   phải con nào cũng rơi vàng). Đợt 30 giây: bầy tinh anh
+   nhẹ 32/64/128 vòng vây hoặc 4-8 cổng dịch chuyển chia
+   đều phương, có đội trưởng tinh anh thật. Thi thoảng quái
+   khổng lồ hào quang vàng x3,5 rơi nhiều vàng/EXP + 1
+   rương Hiếm trở lên. Quái viền hào quang đỏ/xanh lá/vàng
+   theo loại; Tướng viền hào quang + vòng chân theo độ
+   hiếm. Giữ nguyên 10 Tướng, chỉ sửa nhẹ Kiếm Sĩ/Khiên
+   Binh/Kỵ Sĩ khác silhouette + tăng viền tối/tương phản.
+   0.1.56: căn lại tâm Mục Sư — thân lệch phải 13px trong
+   khung sprite (quyền trượng bên trái) làm vòng chân trông
+   lệch trái; dịch neo sprite để vòng/bóng đúng dưới chân.
+   0.1.57: tooltip nút phần trăm ghi đủ dấu % theo số gốc
+   (100% -> 125%, Ngài chốt), thống nhất mọi nút phần trăm
+   trong cây, bảng chỉ số và dòng phần trăm tooltip thẻ
+   trong trận; vẫn không ghi "điểm %".
+   0.1.58: giá nâng cấp chưa đủ tiền để màu cam hơi tối
+   (Ngài chốt: xanh lá quá nổi bật) — tooltip cây mọi tiền
+   tệ và nhãn 50 vàng nút Lâu Đài; đủ tiền giữ nguyên màu.
+   0.1.59: chỉ số/mốc viết nhiều dòng, mỗi cái một dòng riêng
+   (Ngài chốt) — mốc mũi tên nút 101 tách Lv4/Lv6/Lv8/Lv10
+   thẳng cột tooltip và chỉ hiện mốc đã đạt (cấp 0-3 ẩn hết
+   dòng mốc), rà tooltip cây + dòng chỉ số trên thẻ không còn
+   dồn nhiều chỉ số một hàng; nút 101 đổi tên
+   "Sát thương Lâu Đài (Cung)" mọi chỗ hiển thị. VFX: bỏ bốc
+   ngẫu nhiên cả nhóm PVFX (nguồn vệt đất/khói nâu lem trên
+   cỏ), mọi pool chọn lọc đúng ngữ cảnh từ PVFX Foundry CC0;
+   cảnh nền bỏ khói/nước; vùng lửa/tĩnh điện/hố đen/bẫy băng
+   và trạng thái chậm/điện/đóng băng dùng sprite PVFX thật;
+   sửa 3 ID hiệu ứng sai tên nhóm trước đây không hiện.
+   UI dùng element Tiny Swords thật (nút xanh/đỏ, ribbon,
+   giấy cuộn, giấy tối viền vàng, bảng gỗ, thanh bar, con
+   trỏ) cho menu/HUD/tooltip/thẻ/panel.
+   0.1.67: nhạc nền tách khúc menu/trận/Boss/thắng trận.
+   "Before the Siege" (Ngài gửi) cho menu chính + đầu
+   trận/wave thường, cân -16,8 LUFS, loop 105 giây chồng mờ
+   4,375 giây không khựng, menu nhỏ hơn trận, vào trận chạy
+   tiếp cùng vị trí. Boss và jingle thắng trận khe riêng
+   (tạm synth riêng, chờ file thay độc lập). Tuân thủ nút
+   Nhạc nền + thanh âm lượng nhạc 0-10 mặc định 5, chỉ phát
+   sau tương tác đầu tiên.
+   0.1.68: Ngài chốt nhạc quá căng, hạ gain mọi khúc khoảng
+   5 dB (menu 0,30 / trận 0,42 / Boss 0,45 / thắng 0,5),
+   synth Boss + jingle thắng cũng nhẹ theo; mặc định thanh
+   nhạc 5 nghe thư giãn, không át SFX.
+   0.1.69: "Call to the Ramparts" (file thứ hai Ngài gửi,
+   179,85 giây) làm nhạc trận chính wave 3 trở đi, cân
+   -17,2 LUFS, loop 168 giây chồng mờ 8 giây, gain 0,40 nhẹ
+   thanh mượt dài cho game indie chơi lâu; "Before the
+   Siege" giữ menu + đầu trận wave 1-2 (gain 0,30/0,36),
+   Boss/thắng trận vẫn khe riêng. Nạp sẵn bài trận từ menu
+   để chuyển khúc wave 3 liền mạch.
+   0.1.70: sửa dứt điểm font không đổi trên máy Ngài (khôi
+   phục tên file font cũ 056-UVNChimBien-R-NguyeZ.* cho HTML
+   trong cache, tên mới uvn-chim-bien-0170.*, áp Chim Biển
+   toàn bộ chữ UI, JS kiểm chứng + nạp lại font dự phòng);
+   "Cobblestone Sun" (Ngài gửi, 120,37 giây) làm nhạc menu
+   chính nhẹ thanh mượt, cân khoảng -17,3 LUFS, cắt 118
+   giây, loop 110 giây chồng mờ 8 giây, gain 0,30; "Before
+   the Siege" giữ đầu trận wave 1-2, "Call to the Ramparts"
+   trận chính wave 3+.
+   0.1.71: Ngài vẫn thấy font menu không đổi -> nhúng thẳng
+   UVN Chim Biển base64 vào CSS index.html, family duy nhất
+   UVNChimBienNguyeZ0171, bỏ hoàn toàn file font ngoài/cache;
+   menu chỉ định thẳng family nhúng; canvas/skilltree dùng
+   cùng family mới.
+   0.1.72: sát thương chuột làm lại 5 nút Bậc 1-5 ứng 5 màn
+   (004/215/313/416/011, cổng 3 nút Lv3/5/7/9, bảng số trong
+   skilltree.js + tab Sheet "Sát thương chuột"); giảm sát
+   thương/đòn (gốc 15), tốc độ chuột nút 005 dùng chung mọi
+   Bậc 10 cấp đắt, nhịp 2,0 -> 5,0 đòn/giây; nhãn phiên
+   bản gọn "v0.1.72" canh giữa banner mọi nơi hiện phiên bản.
+   0.1.73: giảm đúng 20% lượng quái thường trước giây 30
+   (khoảng thả dài 1/0,8 lần, nhịp đầu 0,4 -> 0,5 giây);
+   từ giây 30 trở đi mọi nhịp/số lượng giữ nguyên như cũ;
+   banner phiên bản canh giữa menu, chữ canh giữa trục dọc.
+   0.1.74: vẽ lại map trận — bỏ tranh nền cây to/đá lớn che
+   tầm nhìn, nền cỏ sáng sạch vẽ sẵn, trang trí thấp (ao nhỏ,
+   bụi, đá nhỏ) chỉ ở góc/rìa, sân/đường đối xứng và Lâu Đài
+   giữa vòng gạch giữ nguyên; menu giữ tranh nền cũ. */
+const GAME_VERSION="0.1.74";
+/* Phân giải đường dẫn ảnh (0.1.20): MỌI ảnh trong game đi qua
+   assetURL. Bản Muse có thư mục assets/ nên trả nguyên đường dẫn.
+   Bản xuất một file (GitHub Pages) không có thư mục assets/, trình
+   đóng gói nhúng sẵn window.__ASSET_DATA__ (data URI của đủ 185
+   ảnh game vẽ) và assetURL trả data URI tương ứng — thiếu bước này
+   thì toàn bộ ảnh bản một file trống trơn (lỗi 0.1.19). */
+function assetURL(path){
+ const d=window.__ASSET_DATA__;
+ return (d&&d[path])||path;
+}
+/* =====================================================================
+   GAME THÁP NÂNG CẤP — bản mẫu trình duyệt
+   Kiến trúc data-driven: tháp phụ / tướng / skill / thẻ / quái / boss /
+   nâng cấp vĩnh viễn / hiệu ứng đều khai báo dạng bảng dữ liệu.
+   Thêm loại mới = thêm 1 mục dữ liệu (+ behavior nếu cần), không viết
+   lại hệ thống. Save localStorage có số phiên bản (SAVE_VERSION).
+   VFX: PVFX Foundry 1.4.0 (CC0) — đủ 453 hiệu ứng, 23 nhóm, Lit+Strict,
+   đóng gói atlas theo nhóm, tải lười theo nhóm + tải nền.
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+{if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');document.fonts.load('800 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');document.fonts.load('700 16px "Libertinus Sans"');}
+ const mv=$("menuVersion");if(mv)mv.textContent="v"+GAME_VERSION;
+ const sv=$("settingsVersion");if(sv)sv.textContent="v"+GAME_VERSION;}
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+const rand=(a,b)=>a+Math.random()*(b-a), irand=(a,b)=>Math.floor(rand(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const dist2=(x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1;return dx*dx+dy*dy};
+/* Mọi số người chơi nhìn thấy đều là số nguyên làm tròn LÊN.
+   Công thức nâng cấp tính từng cấp trên giá trị nguyên đã cộng của
+   cấp trước, không giữ phần lẻ để cộng dồn ở cấp sau. */
+const ceilInt=n=>typeof n==="bigint"?n:Math.ceil(Number(n)||0);
+const fmtT=s=>{s=Math.max(0,Math.ceil(Number(s)||0));
+ return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const fmtN=n=>typeof n==="bigint"?n.toLocaleString("vi-VN")
+ :Math.ceil(Number(n)||0).toLocaleString("vi-VN");
+/* Chữ Máu/Giáp đồng nhất mọi vị trí hiển thị (0.1.51): Máu đỏ
+   tươi pha trắng, Giáp xanh dương tươi pha trắng trên nền tối
+   (.kw-hp/.kw-armor trong index.html, thẻ nền sáng có bản đậm).
+   kwHTML() escape trước rồi mới bọc span, dùng cho mọi chuỗi
+   chữ đưa vào innerHTML. */
+const escHTML=s=>String(s).replace(/[&<>"']/g,
+ c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kwHTML=s=>escHTML(s)
+ .replace(/Máu|máu|MÁU/g,m=>'<span class="kw-hp">'+m+"</span>")
+ .replace(/Giáp|giáp|GIÁP/g,m=>'<span class="kw-armor">'+m+"</span>");
+/* cộng p% vào một số nguyên rồi làm tròn lên, bằng số học nguyên */
+function addPercentInt(v,p){
+ if(typeof v==="bigint"){
+  const num=v*BigInt(100+p);
+  return (num+99n)/100n;
+ }
+ return Math.floor((v*(100+p)+99)/100);
+}
+/* lấy percent% của một số nguyên, làm tròn lên */
+function percentOfInt(v,percent){
+ if(typeof v==="bigint"){
+  const num=v*BigInt(Math.ceil(Number(percent)));
+  return (num+99n)/100n;
+ }
+ if(typeof percent==="bigint"){
+  const num=BigInt(Math.ceil(v))*percent;
+  return Number((num+99n)/100n);
+ }
+ return Math.floor((v*percent+99)/100);
+}
+/* Sát thương chuột 0.1.72: 5 nút Bậc trong skilltree.js
+   (MOUSE_TIER_VALS, gốc 25/đòn ở 2 đòn/giây, bảng giảm theo tốc độ rồi
+   +25%/cấp, mỗi Bậc x3,5). Hàm +10% phẳng trần 40 cấp cũ
+   đã bỏ hẳn, không còn nguồn sát thương chuột nào khác. */
+
+/* ---------------- SAVE (có phiên bản) ----------------
+   0.1.6: KHÔI PHỤC Linh Thạch (trước 0.1.40 gọi là Ngọc) và Đá Sức Mạnh (đổi tên thành Mảnh Vỡ
+   Tinh Thể) — hai tài nguyên NGOÀI trận. Trong trận chỉ có vàng
+   (nâng cấp ngoài trận) và EXP (mở rương), tiền mặt bỏ vĩnh viễn.
+   - Save trước 0.1.5 còn trường gems/stones: khôi phục nguyên
+     số, stones đổi tên thành shards, không quy đổi, không mất.
+   - Save 0.1.5 (version 4) đã quy đổi Linh Thạch/đá sang vàng và xóa
+     hai trường: giữ nguyên số vàng đã quy đổi (giá trị không mất,
+     không nhân đôi bằng cách cấp lại Linh Thạch/đá), gems/shards bắt
+     đầu từ 0 và kiếm lại theo luật mới. Mọi nâng cấp đã mua bằng
+     vàng ở 0.1.5 giữ nguyên. */
+const CURRENCIES={
+ coins:{name:"vàng",label:"VÀNG"},
+ gems:{name:"Linh Thạch",label:"LINH THẠCH"},
+ shards:{name:"Mảnh Vỡ Tinh Thể",label:"MẢNH VỠ TINH THỂ"},
+};
+const currencyName=c=>(CURRENCIES[c]||CURRENCIES.coins).name;
+const SAVE_KEY="thap-nang-cap-save", SAVE_VERSION=5;
+let save={version:SAVE_VERSION,coins:0,gems:0,shards:0,recordWave:0,recordStage:0,runs:0,
+ meta:{},tree:{},workshop:{},labs:{done:{},queue:null},
+ cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},tier:1,maxTier:1,skilltree:{},
+ giftCodes:{},
+ settings:{music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,
+  mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,
+  uiScale:"default"}};
+let saveMigrated=false;
+try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
+  if(s&&typeof s==="object"){save=Object.assign(save,s);save.settings=Object.assign({music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,uiScale:"default"},s.settings||{});
+   /* tầm nhìn mobile: save cũ chưa có trường này thì mặc định
+      Cân bằng; giá trị lạ cũng quay về Cân bằng */
+   if(!["near","balanced","far"].includes(save.settings.mobileView))
+    save.settings.mobileView="balanced";
+   if(!["potato","ram8","nasa"].includes(save.settings.graphics))
+    save.settings.graphics="ram8";
+   /* âm lượng nhạc/SFX 0-10 (0.1.47): save cũ chưa có thì
+      mặc định 5 đúng âm lượng trước đây; giá trị lạ kẹp 0-10 */
+   ["musicVol","sfxVol"].forEach(k=>{
+    const v=Math.round(Number(save.settings[k]));
+    save.settings[k]=Number.isFinite(v)?clamp(v,0,10):5;});
+   if(!["small","s125","default","s175","large"].includes(save.settings.uiScale))
+    save.settings.uiScale="default";
+   save.meta=s.meta||{};save.tree=s.tree||{};save.workshop=s.workshop||{};
+   save.labs=s.labs||{done:{},queue:null};save.cards=s.cards||{owned:{},equipped:[]};
+   save.uw=s.uw||{unlocked:{},levels:{}};save.skilltree=s.skilltree||{};
+   /* Gift Code đã nhận (mỗi mã 1 lần cho mỗi lần chơi);
+      save cũ chưa có trường này thì chưa nhận mã nào */
+   save.giftCodes=(s.giftCodes&&typeof s.giftCodes==="object"&&
+    !Array.isArray(s.giftCodes))?s.giftCodes:{};
+   if((s.version||1)<3){ /* save cũ: hoàn tiền cây/cộng điểm sang tiền vàng Xưởng */
+    let refund=0;Object.values(save.meta).forEach(v=>refund+=(Number(v)||0)*30);
+    Object.keys(save.tree).forEach(()=>refund+=200);
+    save.coins=(save.coins||0)+refund;save.meta={};save.tree={};
+   }
+   /* khôi phục Linh Thạch + đá cũ (đổi tên Mảnh Vỡ Tinh Thể) nếu save
+      còn hai trường này; save 0.1.5 không còn thì bắt đầu từ 0,
+      vàng đã quy đổi ở 0.1.5 giữ nguyên, không cấp lại hai lần */
+   if(s.gems!=null)save.gems=Math.max(0,Math.ceil(Number(s.gems)||0));
+   else if(s.version==null||s.version<4)save.gems=0;
+   else save.gems=Math.max(0,Math.ceil(Number(s.gems)||0));
+   if(s.shards!=null)save.shards=Math.max(0,Math.ceil(Number(s.shards)||0));
+   else if(s.stones!=null){save.shards=Math.max(0,Math.ceil(Number(s.stones)||0));
+    saveMigrated=true}
+   else save.shards=0;
+   delete save.stones;
+  }
+  save.version=SAVE_VERSION;
+  /* tiền tệ/kỷ lục hỏng kiểu (chuỗi, object, NaN) phải về 0,
+     không để NaN lan ra giao diện và lưu ngược vào save */
+  const cleanNum=v=>Math.max(0,Math.ceil(Number(v)||0));
+  save.coins=cleanNum(save.coins);
+  save.gems=cleanNum(save.gems);
+  save.shards=cleanNum(save.shards);
+  save.recordWave=cleanNum(save.recordWave);
+  save.recordStage=cleanNum(save.recordStage);
+  save.runs=cleanNum(save.runs);
+  save.tier=Math.max(1,cleanNum(save.tier));
+  save.maxTier=Math.max(save.tier,cleanNum(save.maxTier));
+}}catch(e){}
+/* ghi ngay save đã đổi tên đá -> mảnh để lần nạp sau không xử lý lại */
+if(saveMigrated)persist();
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
+/* Đồ họa 3 cấp (0.1.26): Củ Khoai Tây nhẹ nhất (DPR trần 1,
+   ít hiệu ứng, không rung màn hình) · Máy tính RAM 8Gb cân bằng
+   như cũ (DPR trần 2, tự hạ khi FPS thấp) · Siêu Máy Tính Nasa
+   nét tối đa (DPR trần 3, nhiều hiệu ứng, không tự hạ DPR). */
+const GRAPHICS_LEVELS={
+ potato:{name:"Củ Khoai Tây",dprCap:1,fxMax:60,shake:false,adapt:true},
+ ram8:{name:"Máy tính RAM 8Gb",dprCap:2,fxMax:200,shake:true,adapt:true},
+ nasa:{name:"Siêu Máy Tính Nasa",dprCap:3,fxMax:320,shake:true,adapt:false}};
+function graphicsKey(){
+ const k=save&&save.settings&&save.settings.graphics;
+ return GRAPHICS_LEVELS[k]?k:"ram8";
+}
+function graphicsLevel(){return GRAPHICS_LEVELS[graphicsKey()]}
+
+
+
+/* TỈ LỆ UI TRONG TRẬN BẢN PC (0.1.47, Ngài chốt): mặc định
+   150% kích cỡ cũ cho thanh trên, DPS, nút pause và mọi bảng
+   trong trận; Cài đặt chọn 100/125/150/175/200% như tầm nhìn
+   Gần/Cân bằng/Xa của mobile. Chỉ bản PC: layout mobile luôn
+   về 1 để HUD điện thoại giữ nguyên. Thẻ chọn nâng cấp, menu
+   Cài đặt và menu ngoài trận không nằm trong #hud nên không
+   bị phóng, giữ tỉ lệ cố định. */
+const UI_SCALE_FACTOR={small:1,s125:1.25,default:1.5,s175:1.75,large:2};
+function uiScaleKey(){
+ const k=save&&save.settings&&save.settings.uiScale;
+ return UI_SCALE_FACTOR[k]?k:"default";
+}
+function uiScaleFactor(){return UI_SCALE_FACTOR[uiScaleKey()]}
+function applyUiScale(){
+ const mobile=typeof isMobileLayout==="function"&&isMobileLayout();
+ document.documentElement.style.setProperty("--hud-zoom",
+  String(mobile?1:uiScaleFactor()));
+}

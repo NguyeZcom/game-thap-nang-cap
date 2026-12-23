@@ -1,0 +1,752 @@
+/* core/balance-log.js — DPS theo nguồn + báo cáo trận đấu tiếng Việt
+   đọc ngay trong game + xuất báo cáo JSON chuẩn cho agent đọc */
+"use strict";
+const DPS_WINDOW=10;
+function initBalanceState(g){
+ g.dmgStats={};g.dmgEvents=[];g.dpsUiT=0;g.unitKills={};
+ g.damageTaken={castle:0,subTower:0,minion:0,shieldAbsorbed:0};
+ g.economy={goldDropped:0,goldCollected:0,goldMissed:0,
+  xpDropped:0,xpCollected:0,xpMissed:0};
+ g.balanceLog={startedAt:new Date().toISOString(),events:[],waves:[],
+  cards:[],chests:[],builds:[],minions:[],skills:{},
+  deaths:[],result:null};
+ return g;
+}
+/* ----- LOG NGẦM MỌI TRẬN -----
+   Mỗi trận kết thúc (thắng, thua, thoát giữa trận) ghi ngầm toàn
+   bộ log vào kho riêng. Giữ tối đa 100 trận hoặc 1MB: đủ ngưỡng
+   thì xóa trận cũ nhất rồi ghi tiếp, thống kê luôn có số chuẩn. */
+const RUN_LOG_KEY="thap-nang-cap-run-logs";
+const RUN_LOG_MAX_RUNS=100,RUN_LOG_MAX_BYTES=1024*1024;
+function loadRunLogs(){
+ try{const raw=localStorage.getItem(RUN_LOG_KEY);
+  const arr=raw?JSON.parse(raw):[];
+  return Array.isArray(arr)?arr:[]}catch(e){return[]}
+}
+function runLogsBytes(logs){
+ try{return new Blob([JSON.stringify(logs)]).size}
+ catch(e){return JSON.stringify(logs).length}
+}
+function appendRunLog(){
+ if(!G||G.logged)return loadRunLogs();
+ G.logged=true;
+ const entry=balanceLogObject();
+ if(!entry.result)entry.result="thoát giữa trận";
+ entry.gemsEarned=Math.ceil(G.gemsEarned||0);
+ entry.shardsEarned=Math.ceil(G.shardsEarned||0);
+ entry.castleBowLevel=G.castleBowLevel||1;
+ entry.slots=G.slots;entry.minionCap=G.minionCap;
+ const logs=loadRunLogs();
+ logs.push(entry);
+ while(logs.length>RUN_LOG_MAX_RUNS||runLogsBytes(logs)>RUN_LOG_MAX_BYTES)
+  logs.shift();
+ try{localStorage.setItem(RUN_LOG_KEY,JSON.stringify(logs))}catch(e){
+  /* kho đầy: bỏ dần trận cũ nhất tới khi ghi được */
+  while(logs.length>1){logs.shift();
+   try{localStorage.setItem(RUN_LOG_KEY,JSON.stringify(logs));break}catch(e2){}}
+ }
+ return logs;
+}
+function runLogStats(){
+ const logs=loadRunLogs();
+ const n=logs.length;
+ const sum=f=>logs.reduce((a,l)=>a+(Number(f(l))||0),0);
+ const wins=logs.filter(l=>l.result==="thắng boss").length;
+ return{count:n,wins,bytes:runLogsBytes(logs),
+  avgStage:n?sum(l=>l.stage)/n:0,avgWave:n?sum(l=>Math.min(10,l.wave))/n:0,
+  avgKills:n?sum(l=>l.kills)/n:0,avgTime:n?sum(l=>l.timeSeconds)/n:0,
+  totalGold:sum(l=>l.coinsEarned),totalGems:sum(l=>l.gemsEarned),
+  totalShards:sum(l=>l.shardsEarned),
+  bestStage:logs.reduce((a,l)=>Math.max(a,l.stage||0),0)};
+}
+function logEvent(type,data){
+ if(!G||!G.balanceLog)return;
+ const ev=Object.assign({t:Math.ceil(G.time||0),
+  wave:G.wave,stage:G.stage,type},data||{});
+ G.balanceLog.events.push(ev);
+ if(G.balanceLog.events.length>2500)G.balanceLog.events.splice(0,500);
+ return ev;
+}
+/* DPS tách hai loại sát thương: vật lý và phép, theo từng nguồn
+   và tổng cả trận (bảng DPS + báo cáo cuối trận). */
+function recordDamage(source,amount,type){
+ if(!G||!(amount>0))return;
+ source=source||"Khác";
+ /* mixed (Tháp Sét) = 50% vật lý + 50% phép: ghi tách hai nửa.
+    Lỗi cũ ép mọi loại không phải vật lý thành phép nên báo cáo
+    ghi Tháp Sét toàn phép, vật lý 0. damageMonster ghi sẵn số
+    thật từng nửa; nhánh này đỡ các đường ghi tổng mixed còn
+    lại (ví dụ đánh rương bản đồ). */
+ if(type==="mixed"){
+  recordDamage(source,Math.ceil(amount/2),"physical");
+  recordDamage(source,Math.floor(amount/2),"magic");
+  return;
+ }
+ type=type==="physical"?"physical":"magic";
+ if(!G.dmgStats)G.dmgStats={};
+ if(!G.dmgEvents)G.dmgEvents=[];
+ if(!G.dmgStats[source])
+  G.dmgStats[source]={total:0,physical:0,magic:0};
+ G.dmgStats[source].total+=amount;
+ G.dmgStats[source][type]+=amount;
+ G.dmgEvents.push({t:G.time,source,amount,type});
+ const cutoff=G.time-DPS_WINDOW-1;
+ while(G.dmgEvents.length&&G.dmgEvents[0].t<cutoff)G.dmgEvents.shift();
+}
+function dpsRows(){
+ if(!G||!G.dmgStats)return[];
+ const recent={},recentType={physical:0,magic:0};
+ (G.dmgEvents||[]).forEach(e=>{
+  if(e.t>=G.time-DPS_WINDOW){
+   recent[e.source]=(recent[e.source]||0)+e.amount;
+   recentType[e.type==="physical"?"physical":"magic"]+=e.amount;
+  }
+ });
+ const span=Math.max(1,Math.min(DPS_WINDOW,G.time||1));
+ const totalAll=Object.values(G.dmgStats)
+  .reduce((a,v)=>a+(typeof v==="number"?v:v.total),0);
+ const rows=Object.keys(G.dmgStats).map(source=>{
+  const v=G.dmgStats[source];
+  const total=typeof v==="number"?v:v.total;
+  const physical=typeof v==="number"?0:v.physical;
+  const magic=typeof v==="number"?total:v.magic;
+  return{source,total,physical,magic,
+   type:physical>0&&magic>0?"mixed":
+    physical>magic?"physical":"magic",
+   dps:(recent[source]||0)/span,
+   pct:totalAll?total/totalAll*100:0,
+   kills:(G.unitKills&&G.unitKills[source])||0};
+ }).sort((a,b)=>b.total-a.total);
+ rows.typeDps={physical:recentType.physical/span,
+  magic:recentType.magic/span};
+ rows.typeTotal={
+  physical:rows.reduce((a,r)=>a+r.physical,0),
+  magic:rows.reduce((a,r)=>a+r.magic,0)};
+ return rows;
+}
+function renderDpsPanel(force){
+ const box=$("dpsBox");if(!box)return;
+ const show=!!G&&screen==="game"&&!G.over;
+ box.classList.toggle("hidden",!show);
+ if(!show)return;
+ if(!force&&G.dpsUiT>0)return;
+ G.dpsUiT=0.5;
+ const rows=dpsRows();
+ const totalDps=rows.reduce((a,r)=>a+r.dps,0);
+ /* tổng DPS: số vật lý xanh dương, số phép cam, không ghi chữ */
+ const tot=$("dpsTotal");tot.innerHTML="";
+ const mkNum=(cls,val)=>{const s=document.createElement("span");
+  s.className=cls;s.textContent=val;return s};
+ tot.append(mkNum("dmg-phys",fmtBig(rows.typeDps?rows.typeDps.physical:0)),
+  document.createTextNode(" · "),
+  mkNum("dmg-magic",fmtBig(rows.typeDps?rows.typeDps.magic:0)));
+ const wrap=$("dpsRows");
+ if(!rows.length){
+  wrap.innerHTML='<div class="dpsempty">—</div>';
+  return;
+ }
+ const max=Math.max(...rows.map(r=>r.total),1);
+ wrap.innerHTML=rows.slice(0,14).map(r=>
+  '<div class="dpsrow"><span class="src"></span><span class="num"></span>'+
+  '<span class="dpsbar"><i class="phys"></i><i class="magic"></i></span></div>'
+ ).join("");
+ [...wrap.children].forEach((el,i)=>{
+  const r=rows[i];
+  /* tên nguồn tô màu theo loại chiếm đa số; thanh chia đoạn
+     xanh dương (vật lý) / cam (phép) đúng tỉ lệ, không ghi chữ */
+  const src=el.querySelector(".src");
+  src.textContent=(i+1)+". "+r.source;
+  src.className="src "+(r.type==="physical"?"dmg-phys":
+   r.type==="mixed"?"dmg-mixed":"dmg-magic");
+  el.querySelector(".num").textContent=fmtBig(r.dps)+" · "+fmtBig(r.total)+
+   " · "+fmtN(r.pct)+"%"+(r.kills?" · "+fmtN(r.kills):"");
+  const w=Math.max(2,r.total/max*100);
+  const pw=r.total?r.physical/r.total*w:0;
+  el.querySelector(".dpsbar i.phys").style.width=pw+"%";
+  el.querySelector(".dpsbar i.magic").style.width=(w-pw)+"%";
+ });
+}
+function balanceLogObject(){
+ if(!G)return{};
+ const dropsOnGround=(G.orbs||[]).filter(o=>!o.done&&o.state!=="fly");
+ const intMap=o=>Object.fromEntries(Object.entries(o||{})
+  .map(([k,v])=>[k,typeof v==="number"?Math.ceil(v):v]));
+ return{
+  game:"Tháp Tháp Tháp",
+  gameVersion:typeof GAME_VERSION!=="undefined"?GAME_VERSION:null,
+  exportedAt:new Date().toISOString(),
+  startedAt:G.balanceLog?G.balanceLog.startedAt:null,
+  result:G.balanceLog?G.balanceLog.result:null,
+  stage:G.stage,wave:G.wave,timeSeconds:Math.ceil(G.time),
+  level:G.level,kills:G.kills,castleHp:Math.ceil(G.hp),castleMaxHp:G.maxHp,
+  castleShield:Math.ceil(G.shield||0),
+  castleShieldMax:typeof castleShieldMax==="function"
+   ?Math.ceil(castleShieldMax()||0):null,
+  castleArmor:Math.ceil(G.armor||0),
+  castleMaxArmor:Math.ceil(G.maxArmor||0),
+  castleArmorFlatBonus:Math.ceil(G.armorFlat||0),
+  armorPercent:null,
+  regenPerSecond:Math.ceil(G.regen||0),
+  mouseDamage:Math.ceil(Number(G.mouseDmg)||0),
+  mouseRadius:Math.ceil(G.mouseRadius||0),
+  picksDone:G.picksDone||0,bossKills:G.bossKills||0,
+  bossDurationSeconds:G.bossStartTime!=null
+   ?Math.ceil((G.bossKillTime!=null?G.bossKillTime:G.time)-G.bossStartTime)
+   :null,
+  mapChestsOpened:G.mapChestsOpened||0,
+  mapChestsMissed:G.mapChestsMissed||0,
+  castleBowLevel:G.castleBowLevel||1,
+  magnetLevel:typeof magnetLevel==="function"?magnetLevel():0,
+  magnetFarthestSeconds:typeof magnetFlySeconds==="function"
+   ?magnetFlySeconds():0,
+  magnetSpeedPxPerSecond:typeof magnetSpeed==="function"
+   ?Math.ceil(magnetSpeed()):0,
+  slots:G.slots,minionCap:G.minionCap,
+  goldRun:Math.ceil(G.goldRun||0),goldBonus:Math.ceil(G.goldBonus||0),
+  coinsEarned:Math.ceil(G.coinsEarned||0),
+  gemsEarned:Math.ceil(G.gemsEarned||0),
+  shardsEarned:Math.ceil(G.shardsEarned||0),
+  levelTimes:(G.levelTimes||[]).map(t=>Math.ceil(t)),
+  dpsBySource:dpsRows().map(r=>({source:r.source,
+   type:r.type==="physical"?"Vật lý":
+    r.type==="mixed"?"50% Vật lý · 50% Phép":"Phép",
+   physical:Math.ceil(r.physical),magic:Math.ceil(r.magic),
+   kills:r.kills||0,
+   dps10s:Math.ceil(r.dps),total:Math.ceil(r.total),
+   percent:Math.ceil(r.pct)})),
+  damageTaken:intMap(G.damageTaken),
+  economy:Object.assign(intMap(G.economy),{
+   onGroundGold:Math.ceil(dropsOnGround.filter(o=>o.kind==="gold")
+    .reduce((a,o)=>a+o.val,0)),
+   onGroundXp:Math.ceil(dropsOnGround.filter(o=>o.kind==="xp")
+    .reduce((a,o)=>a+o.val,0)),
+  }),
+  permanent:{workshop:Object.assign({},save.workshop||{}),
+   skilltree:Object.assign({},save.skilltree||{}),
+   labs:Object.assign({},(save.labs&&save.labs.done)||{}),
+   cardsEquipped:(save.cards&&save.cards.equipped)||[],
+   ultimateWeapons:JSON.parse(JSON.stringify(save.uw||{}))},
+  towers:Object.values(G.towers||{}).map(t=>({id:t.def.id,name:t.def.name,
+   level:t.level,slot:t.slot,hp:Math.ceil(t.hp),maxHp:t.maxHp})),
+  minions:Object.values(G.minions||{}).map(m=>({id:m.def.id,name:m.def.name,
+   level:m.level,alive:m.alive,hp:Math.ceil(m.hp),maxHp:m.maxHp})),
+  traps:(G.trapSectors||[]).map((t,i)=>t?{sector:i+1,
+   sectorName:["12h–3h","3h–6h","6h–9h","9h–12h"][i]||null,
+   type:t.type,level:t.level}:null).filter(Boolean),
+  waves:G.balanceLog?G.balanceLog.waves:[],
+  cards:G.balanceLog?G.balanceLog.cards:[],
+  chests:G.balanceLog?G.balanceLog.chests:[],
+  builds:G.balanceLog?G.balanceLog.builds:[],
+  minionEvents:G.balanceLog?G.balanceLog.minions:[],
+  skillsCast:G.balanceLog?G.balanceLog.skills:{},
+  deaths:G.balanceLog?G.balanceLog.deaths:[],
+  events:G.balanceLog?G.balanceLog.events:[],
+ };
+}
+/* ----- báo cáo trận đấu đọc được trong game (màn tổng kết) ----- */
+const LOG_EVENT_LABELS={run_start:"Bắt đầu trận",stage_continue:"Đánh tiếp",
+ wave:"Wave mới",level_up:"Lên cấp",chest_queue:"Rương xuất hiện",chest_open:"Mở rương",card_pick:"Chọn thẻ",
+ map_chest_spawn:"Rương bản đồ xuất hiện",map_chest_open:"Đánh vỡ rương bản đồ",
+ map_chest_missed:"Rương bản đồ biến mất",
+ build:"Xây / nâng tháp",skill:"Tung Thần Thông",
+ minion_down:"Tướng ngã",minion_respawn:"Tướng hồi sinh",minion_evolve:"Tướng tiến hoá",boss_phase:"Boss chuyển giai đoạn",boss_teleport:"Boss biến thân",boss_lock:"Boss khóa tháp",boss_stomp:"Boss dậm AOE",run_end:"Kết thúc trận"};
+function logTimeline(o){
+ return (o.events||[]).filter(e=>LOG_EVENT_LABELS[e.type])
+  .map(e=>({t:e.t,wave:e.wave,label:LOG_EVENT_LABELS[e.type],
+   detail:e.detail||""}));
+}
+function logCause(o){
+ if(o.result==="thắng boss")return "Thắng boss màn "+o.stage;
+ if(o.result==="lâu đài sụp đổ"||o.result==="tháp sụp đổ")
+  return "Lâu đài bị phá ở wave "+Math.min(10,o.wave);
+ return "Trận chưa kết thúc";
+}
+function logReportData(){
+ const o=balanceLogObject();
+ const time=Math.max(1,o.timeSeconds||1);
+ return{o,time,
+  summary:[
+   ["Kết quả / nguyên nhân",logCause(o)],
+   ["Thời gian trận",fmtT(o.timeSeconds)+" ("+fmtN(o.timeSeconds)+" giây)"],
+   ["Đạt tới","Màn "+o.stage+" · Wave "+Math.min(10,o.wave)],
+   ["Cấp",o.level+" · "+(G?G.picksDone:0)+" thẻ đã chọn"],
+   ["Quái đã giết",fmtN(o.kills)],
+   ["Máu lâu đài còn",fmtN(Math.max(0,o.castleHp))+" / "+fmtN(o.castleMaxHp)],
+   ["Mốc lên cấp",o.levelTimes.length?o.levelTimes.map(t=>fmtT(t)).join(" · "):"Chưa lên cấp"],
+  ],
+  damage:o.dpsBySource.map(r=>({source:r.source,type:r.type,
+   physical:r.physical,magic:r.magic,kills:r.kills,total:r.total,
+   avgDps:r.total/time,pct:r.percent})),
+  taken:[
+   ["Lâu đài nhận",fmtN(o.damageTaken.castle||0)],
+   ["Khiên hấp thụ",fmtN(o.damageTaken.shieldAbsorbed||0)],
+   ["Tháp phụ nhận",fmtN(o.damageTaken.subTower||0)],
+   ["Tướng nhận",fmtN(o.damageTaken.minion||0)],
+  ],
+  economy:[
+   ["Vàng rơi / nhặt",fmtN(o.economy.goldDropped||0)+" / "+fmtN(o.economy.goldCollected||0)],
+   ["Vàng bỏ sót / còn trên đất",fmtN(o.economy.goldMissed||0)+" / "+fmtN(o.economy.onGroundGold||0)],
+   ["Vàng nhặt trong trận",fmtN(o.goldRun)],
+   ["EXP rơi / nhặt",fmtN(o.economy.xpDropped||0)+" / "+fmtN(o.economy.xpCollected||0)],
+   ["EXP bỏ sót / còn trên đất",fmtN(o.economy.xpMissed||0)+" / "+fmtN(o.economy.onGroundXp||0)],
+   ["Rương bản đồ mở / bỏ lỡ",fmtN(G?G.mapChestsOpened||0:0)+" / "+fmtN(G?G.mapChestsMissed||0:0)],
+   ["Thưởng cuối trận","+"+fmtN(o.coinsEarned)+" vàng (gồm "+fmtN(o.goldRun)+
+    " vàng nhặt + "+fmtN(o.goldBonus)+" thưởng wave/boss)"],
+   ["Linh Thạch nhận","+"+fmtN(G?G.gemsEarned||0:0)+" Linh Thạch"],
+   ["Mảnh Vỡ Tinh Thể nhận",G&&G.shardsEarned
+    ?"+"+fmtN(G.shardsEarned)+" mảnh (xong màn "+o.stage+")"
+    :"0 (chỉ nhận khi xong một màn chơi)"],
+  ],
+  /* KHÔNG đưa thống kê nội bộ (số trận/kho log) vào báo cáo
+     người chơi xem; log ngầm chỉ phục vụ cân bằng phía sau */
+  skills:Object.keys(o.skillsCast).sort((a,b)=>o.skillsCast[b]-o.skillsCast[a])
+   .map(k=>[k,o.skillsCast[k]+" lần"]),
+  timeline:logTimeline(o),
+ };
+}
+/* icon mô tả nguồn sát thương trong báo cáo: tháp/Tướng/skill
+   đúng icon của chúng, nguồn khác icon chung dễ hiểu */
+function reportSourceIcon(source){
+ const name=String(source||"").replace(/^[^·]+·\s*/,"");
+ const find=(list,prefix)=>{
+  const d=(list||[]).find(x=>x.name===name);
+  return d?"assets/icons/"+prefix+"-"+d.id+".svg":null};
+ if(source.startsWith("Tháp ·"))return find(TOWERS,"tower")||"assets/icons/p_fortify.svg";
+ if(source.startsWith("Tướng ·")){
+  /* icon Tướng trong báo cáo đúng hình mốc cấp hiện tại
+     (assets Lv1/5/10, 0.1.43), không còn icon vẽ tay chung */
+  const d=(MINIONS||[]).find(x=>x.name===name);
+  if(d){
+   const own=(typeof G!=="undefined"&&G&&G.minions)?G.minions[d.id]:null;
+   return minionEvoAsset(d.id,own?own.level:1);
+  }
+  return "assets/icons/p_miniondmg.svg";
+ }
+ if(source.startsWith("Thần Thông ·"))return find(SKILLS,"skill")||"assets/icons/p_skill.svg";
+ if(source.startsWith("Lâu đài"))return "assets/icons/p_castlebow.svg";
+ if(source.startsWith("Bẫy"))return "assets/icons/p_trap_spike.svg";
+ if(source.includes("chuột")||source.includes("Chuột"))return "assets/icons/p_dmg.svg";
+ return "assets/icons/p_nova.svg";
+}
+function renderBalanceReport(){
+ const box=$("sumLog"),hero=$("sumStats");
+ if(!box||!G)return;
+ const r=logReportData(),o=r.o;
+ const mk=(tag,cls,text)=>{const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(text!=null)el.innerHTML=kwHTML(text);return el};
+ const iconImg=path=>{const im=document.createElement("img");
+  im.alt="";im.src=assetURL(path);return im};
+ /* ----- hàng thẻ chỉ số chính: icon rõ nghĩa, gọn diện tích ----- */
+ if(hero){
+  hero.innerHTML="";
+  const bossDur=G.bossStartTime!=null
+   ?fmtT((G.bossKillTime!=null?G.bossKillTime:G.time)-G.bossStartTime):null;
+  const tiles=[
+   ["assets/icons/p_fortify.svg","Đạt tới",
+    "Màn "+o.stage+" · Wave "+Math.min(10,o.wave),
+    logCause(o)],
+   ["assets/icons/p_speed.svg","Thời gian trận",fmtT(o.timeSeconds),
+    bossDur?"Boss: "+bossDur:""],
+   ["assets/icons/p_dmg.svg","Quái đã giết",fmtN(o.kills),""],
+   ["assets/icons/p_xp.svg","Cấp",fmtN(o.level),
+    fmtN(G.picksDone||0)+" thẻ đã chọn"],
+   ["assets/icons/p_gold.svg","Vàng nhận","+"+fmtBig(o.coinsEarned),
+    "nhặt "+fmtBig(o.economy.goldCollected||0)+
+    " + thưởng "+fmtBig(o.goldBonus||0)],
+   ["assets/icons/p_gem.svg","Linh Thạch nhận",
+    "+"+fmtBig(G.gemsEarned||0),"tổng "+fmtBig(save.gems||0)],
+   ["assets/icons/p_shard.svg","Mảnh Vỡ Tinh Thể",
+    "+"+fmtBig(G.shardsEarned||0),"tổng "+fmtBig(save.shards||0)],
+   ["assets/icons/p_towerhp.svg","Máu lâu đài còn",
+    fmtN(Math.max(0,o.castleHp))+" / "+fmtN(o.castleMaxHp),""],
+  ];
+  tiles.forEach(([icon,label,value,sub])=>{
+   const tile=mk("div","herotile");
+   tile.appendChild(iconImg(icon));
+   const main=mk("div");
+   main.appendChild(mk("div","hl",label));
+   main.appendChild(mk("div","hv",value));
+   if(sub)main.appendChild(mk("div","hs",sub));
+   tile.appendChild(main);hero.appendChild(tile);
+  });
+ }
+ /* ----- mặc định: chỉ top 5 nguồn sát thương, có icon + thanh
+    vật lý xanh dương / phép cam; thống kê dài nằm trong
+    #sumDetail ẩn, bấm nút mới hiện ----- */
+ box.innerHTML="";
+ box.appendChild(mk("div","topdmgtitle","Sát thương cao nhất"));
+ if(!r.damage.length)
+  box.appendChild(mk("div","logempty","Chưa gây sát thương."));
+ const maxTotal=Math.max(1,...r.damage.map(d=>d.total));
+ const dmgRow=(d,i,parent)=>{
+  const item=mk("div","logdmg"),top=mk("div","top");
+  const srcEl=mk("span","src");
+  srcEl.appendChild(iconImg(reportSourceIcon(d.source)));
+  const nameEl=mk("span",d.type==="Vật lý"?"dmg-phys":
+   d.type&&d.type.indexOf("50%")===0?"dmg-mixed":"dmg-magic",
+   (i+1)+". "+d.source);
+  srcEl.appendChild(nameEl);top.appendChild(srcEl);
+  const numEl=mk("span","num");
+  numEl.append(mk("span","dmg-phys",fmtN(d.physical||0)),
+   document.createTextNode(" · "),
+   mk("span","dmg-magic",fmtN(d.magic||0)),
+   document.createTextNode(" · DPS TB "+fmtN(d.avgDps)+" · "+
+    fmtN(d.pct)+"%"+(d.kills?" · "+fmtN(d.kills)+" kill":"")));
+  top.appendChild(numEl);
+  const bar=mk("div","logbar");
+  const w=Math.max(2,d.total/maxTotal*100);
+  const pw=d.total?(d.physical||0)/d.total*w:0;
+  const pf=mk("i","phys"),mf=mk("i","magic");
+  pf.style.width=pw+"%";mf.style.width=(w-pw)+"%";
+  bar.append(pf,mf);item.append(top,bar);parent.appendChild(item);
+ };
+ r.damage.slice(0,5).forEach((d,i)=>dmgRow(d,i,box));
+ const detail=mk("div","hidden");detail.id="sumDetail";
+ box.appendChild(detail);
+ const section=title=>{const s=mk("section","logsec");
+  s.appendChild(mk("h4",null,title));detail.appendChild(s);return s};
+ const rows=(parent,list,empty)=>{
+  if(!list.length){parent.appendChild(mk("div","logempty",empty));return}
+  list.forEach(x=>{const row=mk("div","logrow");
+   row.appendChild(mk("span","lv",x[0]));
+   row.appendChild(mk("span","rv",x[1]));parent.appendChild(row)});
+ };
+ rows(section("Tóm tắt trận"),r.summary,"Chưa có dữ liệu trận.");
+ const dmgSec=section("Sát thương theo nguồn (toàn bộ)");
+ if(!r.damage.length)
+  dmgSec.appendChild(mk("div","logempty","Chưa gây sát thương."));
+ r.damage.forEach((d,i)=>dmgRow(d,i,dmgSec));
+ rows(section("Sát thương nhận"),r.taken,"Chưa nhận sát thương.");
+ rows(section("Vàng / EXP"),r.economy,"Chưa có dữ liệu kinh tế.");
+ rows(section("Skill đã tung"),r.skills,"Chưa tung skill nào.");
+ const tlSec=section("Dòng thời gian trận đấu");
+ if(!r.timeline.length)
+  tlSec.appendChild(mk("div","logempty","Chưa có sự kiện."));
+ else{
+  const list=mk("div","loglist");
+  r.timeline.forEach(e=>{
+   const item=mk("div","logitem");
+   item.appendChild(mk("span","lt",fmtT(e.t)));
+   item.appendChild(mk("span","lw","Wave "+Math.min(10,e.wave||1)));
+   item.appendChild(mk("span","ld",e.label+(e.detail?" — "+e.detail:"")));
+   list.appendChild(item);
+  });
+  tlSec.appendChild(list);
+ }
+ /* nút ẩn/hiện thống kê chi tiết, mặc định ẩn mỗi lần mở báo cáo */
+ const toggle=$("btnLogToggle");
+ if(toggle){
+  toggle.textContent="Xem thống kê chi tiết";
+  toggle.setAttribute("aria-expanded","false");
+  toggle.onclick=()=>{
+   const show=detail.classList.contains("hidden");
+   detail.classList.toggle("hidden",!show);
+   toggle.textContent=show?"Ẩn thống kê chi tiết":"Xem thống kê chi tiết";
+   toggle.setAttribute("aria-expanded",show?"true":"false");
+   sfx("click");
+  };
+ }
+}
+/* ----- XUẤT BÁO CÁO JSON CHUẨN CHO AGENT ĐỌC -----
+   Một file JSON duy nhất, xuất được ở màn tổng kết và trong
+   Cài đặt (kể cả khi đang ở menu, chưa vào trận):
+   - schema/schemaVersion + glossary: agent tự hiểu mã kết quả,
+     loại sát thương, loại sự kiện mà không cần đoán.
+   - currentRun: trận đang chơi / vừa kết thúc, null nếu xuất
+     từ menu khi không có trận nào đang mở.
+   - runHistory: toàn bộ log trận đã lưu (cũ -> mới), kể cả log
+     của bản cũ được chuẩn hoá về cùng một cấu trúc.
+   - historySummary + playerProgress: số tổng và tiến trình
+     vĩnh viễn tại thời điểm xuất.
+   Mọi giá trị đều qua jsonSafeValue (BigInt/NaN/Infinity/vòng
+   lặp -> giá trị JSON hợp lệ) và chuỗi xuất ra được JSON.parse
+   kiểm chứng lại trước khi tải xuống. */
+const REPORT_SCHEMA="thap-thap-thap.battle-report";
+const REPORT_SCHEMA_VERSION=1;
+const REPORT_EVENT_LABELS_VI=Object.assign({},LOG_EVENT_LABELS,{
+ kill:"Giết quái",pickup_missed:"Bỏ sót đồ rơi",
+ chest_defer:"Ẩn rương chọn sau",elite_spawn:"Quái tinh anh xuất hiện",
+ portal:"Cổng dịch chuyển mở",encircle:"Bầy tinh anh vòng vây",
+ giant_spawn:"Quái khổng lồ xuất hiện",giant_chest:"Rương quái khổng lồ",
+ boss_lock:"Boss khóa tháp",boss_stomp:"Boss dậm AOE",
+ boss_spawn:"Boss xuất hiện",tower_transform:"Tháp biến hình",
+ trap_place:"Đặt bẫy",trap_upgrade:"Nâng cấp bẫy",
+ trap_replace:"Thay bẫy"});
+function reportEventLabelVi(type){
+ if(REPORT_EVENT_LABELS_VI[type])return REPORT_EVENT_LABELS_VI[type];
+ if(typeof type==="string"&&type.indexOf("trap_")===0)return "Bẫy";
+ return type||"Sự kiện";
+}
+function jsonSafeValue(value,seen){
+ if(value===null)return null;
+ const kind=typeof value;
+ if(kind==="string"||kind==="boolean")return value;
+ if(kind==="number")return Number.isFinite(value)?value:null;
+ if(kind==="bigint"){
+  const max=BigInt(Number.MAX_SAFE_INTEGER);
+  return value<=max&&value>=-max?Number(value):value.toString();
+ }
+ if(kind!=="object")return null; /* undefined/function/symbol */
+ if(value instanceof Date)
+  return Number.isNaN(value.getTime())?null:value.toISOString();
+ seen=seen||new WeakSet();
+ if(seen.has(value))return null; /* vòng lặp tham chiếu */
+ seen.add(value);
+ let out;
+ if(Array.isArray(value))
+  out=value.map(v=>jsonSafeValue(v,seen));
+ else{
+  out={};
+  Object.keys(value).forEach(k=>{out[k]=jsonSafeValue(value[k],seen)});
+ }
+ seen.delete(value);
+ return out;
+}
+const jsonNum=(v,fallback)=>{
+ const n=Number(v);
+ return Number.isFinite(n)?n:(fallback===undefined?null:fallback)};
+const jsonInt=(v,fallback)=>{
+ const n=jsonNum(v,null);
+ return n===null?(fallback===undefined?null:fallback):Math.ceil(n)};
+const jsonRound2=v=>{
+ const n=jsonNum(v,null);
+ return n===null?null:Math.round(n*100)/100};
+function reportResultInfo(raw,isCurrentRun){
+ const label=typeof raw==="string"&&raw?raw:null;
+ let code="unknown";
+ if(label==="thắng boss")code="victory";
+ else if(label==="lâu đài sụp đổ"||label==="tháp sụp đổ")code="defeat";
+ else if(label==="thoát giữa trận")code="abandoned";
+ else if(!label&&isCurrentRun)code="in_progress";
+ return{code,labelVi:label||
+  (code==="in_progress"?"Đang chơi":"Chưa rõ")};
+}
+function reportDamageTypeInfo(raw,physical,magic){
+ let code=null;
+ if(raw==="Vật lý"||raw==="physical")code="physical";
+ else if(raw==="Phép"||raw==="magic")code="magic";
+ else if(raw==="mixed"||(typeof raw==="string"&&raw.indexOf("50%")===0))
+  code="mixed";
+ else if(physical>0&&magic>0)code="mixed";
+ else if(physical>0)code="physical";
+ else if(magic>0)code="magic";
+ const labels={physical:"Vật lý",magic:"Phép",
+  mixed:"50% Vật lý · 50% Phép"};
+ return{code:code||"unknown",
+  labelVi:labels[code]||(typeof raw==="string"?raw:"Chưa rõ")};
+}
+function normalizeRunForJson(raw,options){
+ raw=raw&&typeof raw==="object"?raw:{};
+ options=options||{};
+ const duration=Math.max(0,jsonInt(raw.timeSeconds,0));
+ const waveRaw=jsonInt(raw.wave,null);
+ const damageRows=Array.isArray(raw.dpsBySource)?raw.dpsBySource:[];
+ return{
+  isCurrentRun:!!options.isCurrentRun,
+  historyIndex:options.historyIndex==null?null:options.historyIndex,
+  gameVersion:typeof raw.gameVersion==="string"?raw.gameVersion:null,
+  result:reportResultInfo(raw.result,options.isCurrentRun),
+  timing:{
+   startedAt:typeof raw.startedAt==="string"?raw.startedAt:null,
+   recordedAt:typeof raw.exportedAt==="string"?raw.exportedAt:null,
+   durationSeconds:duration,
+   levelUpTimesSeconds:Array.isArray(raw.levelTimes)
+    ?raw.levelTimes.map(t=>jsonInt(t,0)):[],
+   bossDurationSeconds:jsonInt(raw.bossDurationSeconds,null)},
+  progress:{
+   stage:jsonInt(raw.stage,null),
+   waveRaw:waveRaw,
+   waveDisplay:waveRaw===null?null:Math.min(10,Math.max(1,waveRaw)),
+   towerLevel:jsonInt(raw.level,null),
+   cardsPicked:jsonInt(raw.picksDone,null),
+   bossKills:jsonInt(raw.bossKills,null),
+   mapChestsOpened:jsonInt(raw.mapChestsOpened,null),
+   mapChestsMissed:jsonInt(raw.mapChestsMissed,null)},
+  castle:{
+   hp:jsonInt(raw.castleHp,null),maxHp:jsonInt(raw.castleMaxHp,null),
+   shield:jsonInt(raw.castleShield,null),
+   shieldMax:jsonInt(raw.castleShieldMax,null),
+   armor:jsonInt(raw.castleArmor,null),
+   armorMax:jsonInt(raw.castleMaxArmor,null),
+   armorFlatBonus:jsonInt(raw.castleArmorFlatBonus,null),
+   armorPercent:jsonInt(raw.armorPercent,null),
+   regenPerSecond:jsonInt(raw.regenPerSecond,null),
+   mouseDamage:jsonInt(raw.mouseDamage,null),
+   mouseRadius:jsonInt(raw.mouseRadius,null)},
+  combat:{
+   kills:jsonInt(raw.kills,0),
+   damageBySource:damageRows.map((r,i)=>{
+    r=r&&typeof r==="object"?r:{};
+    const physical=jsonInt(r.physical,0),magic=jsonInt(r.magic,0);
+    const total=jsonInt(r.total,physical+magic);
+    return{rank:i+1,
+     source:typeof r.source==="string"?r.source:"Khác",
+     damageType:reportDamageTypeInfo(r.type,physical,magic),
+     physicalDamage:physical,magicDamage:magic,totalDamage:total,
+     averageDps:duration>0?jsonRound2(total/duration):0,
+     recentDps10s:jsonInt(r.dps10s,null),
+     sharePercent:jsonRound2(r.percent),
+     kills:jsonInt(r.kills,0)}}),
+   damageTaken:{
+    castle:jsonInt(raw.damageTaken&&raw.damageTaken.castle,0),
+    shieldAbsorbed:jsonInt(
+     raw.damageTaken&&raw.damageTaken.shieldAbsorbed,0),
+    subTowers:jsonInt(raw.damageTaken&&raw.damageTaken.subTower,0),
+    minions:jsonInt(raw.damageTaken&&raw.damageTaken.minion,0)}},
+  economy:{
+   goldDropped:jsonInt(raw.economy&&raw.economy.goldDropped,0),
+   goldCollected:jsonInt(raw.economy&&raw.economy.goldCollected,0),
+   goldMissed:jsonInt(raw.economy&&raw.economy.goldMissed,0),
+   goldOnGround:jsonInt(raw.economy&&raw.economy.onGroundGold,0),
+   xpDropped:jsonInt(raw.economy&&raw.economy.xpDropped,0),
+   xpCollected:jsonInt(raw.economy&&raw.economy.xpCollected,0),
+   xpMissed:jsonInt(raw.economy&&raw.economy.xpMissed,0),
+   xpOnGround:jsonInt(raw.economy&&raw.economy.onGroundXp,0)},
+  rewards:{
+   goldCollectedInRun:jsonInt(raw.goldRun,0),
+   goldBonus:jsonInt(raw.goldBonus,0),
+   goldTotal:jsonInt(raw.coinsEarned,0),
+   gems:jsonInt(raw.gemsEarned,null),
+   crystalShards:jsonInt(raw.shardsEarned,null)},
+  build:{
+   castleBowLevel:jsonInt(raw.castleBowLevel,null),
+   towerSlots:jsonInt(raw.slots,null),
+   minionCap:jsonInt(raw.minionCap,null),
+   towers:Array.isArray(raw.towers)?jsonSafeValue(raw.towers):[],
+   minions:Array.isArray(raw.minions)?jsonSafeValue(raw.minions):[],
+   traps:Array.isArray(raw.traps)?jsonSafeValue(raw.traps):[]},
+  permanentUpgrades:jsonSafeValue(raw.permanent||{}),
+  skillsCast:Object.keys(raw.skillsCast||{})
+   .map(name=>({name:name,count:jsonInt(raw.skillsCast[name],0)}))
+   .sort((a,b)=>b.count-a.count),
+  waves:Array.isArray(raw.waves)?jsonSafeValue(raw.waves):[],
+  cardsPickedDetail:Array.isArray(raw.cards)?jsonSafeValue(raw.cards):[],
+  chestsOpenedDetail:Array.isArray(raw.chests)
+   ?jsonSafeValue(raw.chests):[],
+  buildsDetail:Array.isArray(raw.builds)?jsonSafeValue(raw.builds):[],
+  minionEvents:Array.isArray(raw.minionEvents)
+   ?jsonSafeValue(raw.minionEvents):[],
+  deaths:Array.isArray(raw.deaths)?jsonSafeValue(raw.deaths):[],
+  events:(Array.isArray(raw.events)?raw.events:[]).map(e=>{
+   e=e&&typeof e==="object"?e:{};
+   return{timeSeconds:jsonInt(e.t,null),
+    stage:jsonInt(e.stage,null),wave:jsonInt(e.wave,null),
+    type:typeof e.type==="string"?e.type:"unknown",
+    labelVi:reportEventLabelVi(e.type),
+    detailVi:typeof e.detail==="string"?e.detail:""}}),
+ };
+}
+function buildBalanceReportJson(source){
+ const history=loadRunLogs().map((entry,i)=>
+  normalizeRunForJson(entry,{historyIndex:i}));
+ const hasCurrent=typeof G!=="undefined"&&!!G;
+ const currentRun=hasCurrent
+  ?normalizeRunForJson(balanceLogObject(),{isCurrentRun:true}):null;
+ if(currentRun)currentRun.alreadyInRunHistory=!!G.logged;
+ const countBy=code=>history.filter(r=>r.result.code===code).length;
+ const sumHistory=pick=>history.reduce(
+  (a,r)=>a+(Number(pick(r))||0),0);
+ const doc={
+  schema:REPORT_SCHEMA,
+  schemaVersion:REPORT_SCHEMA_VERSION,
+  game:{name:"Tháp Tháp Tháp",
+   version:typeof GAME_VERSION!=="undefined"?GAME_VERSION:null},
+  exportedAt:new Date().toISOString(),
+  exportSource:source==="settings"||source==="summary"
+   ?source:"unknown",
+  language:"vi",
+  units:{time:"seconds from run start unless the field name says At",
+   timestamps:"ISO 8601 UTC",damage:"damage points",
+   percent:"0-100",gold:"vàng",gems:"Linh Thạch",
+   crystalShards:"Mảnh Vỡ Tinh Thể"},
+  glossary:{
+   resultCodes:{victory:"thắng boss",defeat:"lâu đài sụp đổ",
+    abandoned:"thoát giữa trận",in_progress:"đang chơi",
+    unknown:"log cũ không ghi kết quả"},
+   damageTypeCodes:{physical:"Vật lý (số xanh dương trong game)",
+    magic:"Phép (số cam trong game)",
+    mixed:"50% Vật lý · 50% Phép",unknown:"chưa rõ loại"},
+   eventTypes:REPORT_EVENT_LABELS_VI,
+   notes:[
+    "runHistory is ordered oldest to newest; the last entry is the latest finished run.",
+    "currentRun is null when exported from Settings at the main menu with no run open.",
+    "If currentRun.alreadyInRunHistory is true, currentRun duplicates the last runHistory entry.",
+    "waveDisplay is capped at 10 for display; waveRaw is the recorded value.",
+    "null means the value was not recorded (for example in logs from older game versions), not zero.",
+    "detailVi and name fields keep the original Vietnamese game text."]},
+  historySummary:{
+   runCount:history.length,
+   victoryCount:countBy("victory"),
+   defeatCount:countBy("defeat"),
+   abandonedCount:countBy("abandoned"),
+   bestStage:history.reduce(
+    (a,r)=>Math.max(a,r.progress.stage||0),0),
+   totalKills:sumHistory(r=>r.combat.kills),
+   totalGoldEarned:sumHistory(r=>r.rewards.goldTotal),
+   totalGemsEarned:sumHistory(r=>r.rewards.gems),
+   totalCrystalShardsEarned:sumHistory(
+    r=>r.rewards.crystalShards),
+   averageDurationSeconds:history.length
+    ?jsonRound2(sumHistory(r=>r.timing.durationSeconds)
+      /history.length):0,
+   averageKills:history.length
+    ?jsonRound2(sumHistory(r=>r.combat.kills)/history.length):0},
+  currentRun:currentRun,
+  runHistory:history,
+  playerProgress:{
+   coins:jsonInt(save&&save.coins,0),
+   gems:jsonInt(save&&save.gems,0),
+   crystalShards:jsonInt(save&&save.shards,0),
+   recordWave:jsonInt(save&&save.recordWave,0),
+   recordStage:jsonInt(save&&save.recordStage,0),
+   runsPlayed:jsonInt(save&&save.runs,0),
+   tier:jsonInt(save&&save.tier,null),
+   maxTier:jsonInt(save&&save.maxTier,null),
+   settings:jsonSafeValue((save&&save.settings)||{}),
+   permanentUpgrades:{
+    workshop:jsonSafeValue((save&&save.workshop)||{}),
+    skilltree:jsonSafeValue((save&&save.skilltree)||{}),
+    labsDone:jsonSafeValue(
+     (save&&save.labs&&save.labs.done)||{}),
+    cardsOwned:jsonSafeValue(
+     (save&&save.cards&&save.cards.owned)||{}),
+    cardsEquipped:jsonSafeValue(
+     (save&&save.cards&&save.cards.equipped)||[]),
+    ultimateWeapons:jsonSafeValue((save&&save.uw)||{})}},
+ };
+ return jsonSafeValue(doc);
+}
+function balanceReportJsonText(source){
+ let doc;
+ try{doc=buildBalanceReportJson(source)}
+ catch(e){
+  /* không bao giờ xuất file hỏng: lỗi dựng báo cáo thì xuất
+     khung JSON tối thiểu ghi rõ lỗi để agent còn đọc được */
+  doc={schema:REPORT_SCHEMA,schemaVersion:REPORT_SCHEMA_VERSION,
+   game:{name:"Tháp Tháp Tháp",
+    version:typeof GAME_VERSION!=="undefined"?GAME_VERSION:null},
+   exportedAt:new Date().toISOString(),
+   exportSource:source==="settings"||source==="summary"
+    ?source:"unknown",
+   error:String((e&&e.message)||e),
+   currentRun:null,runHistory:[]};
+ }
+ const text=JSON.stringify(doc,null,2)+"\n";
+ JSON.parse(text); /* kiểm chứng hợp lệ trước khi tải xuống */
+ return text;
+}
+function downloadReportFile(name,text,type){
+ const blob=new Blob([text],{type:type});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportBalanceLog(source){
+ const stamp=new Date().toISOString().replace(/[:.]/g,"-");
+ const text=balanceReportJsonText(source);
+ downloadReportFile("thap-thap-thap-bao-cao-"+stamp+".json",
+  text,"application/json;charset=utf-8");
+ return text;
+}

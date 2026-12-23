@@ -1,0 +1,1395 @@
+/* ============================================================
+   06-graphics.js — Đồ họa Tiny Swords/LPC/pixelfx: nhân vật, nền, trang trí, lâu đài, tháp phụ
+   Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
+   ============================================================ */
+"use strict";
+/* ---------------- ĐỒ HỌA: TINY SWORDS + LPC + PIXELFX ----------------
+   Nhân vật/nhà/terrain chính: Tiny Swords (Free Pack) của Pixel Frog
+   (assets/ts/). Nhân vật pack không có (golem, rồng, sói, xương):
+   ghép lớp Universal LPC (assets/chars/). Slime/dơi: critters của
+   patch-gg/pixelfx xuất sprite sheet. Icon tu ve cho Thap Thap Thap (assets/icons/).
+   Hạt bổ sung: Kenney particle pack CC0 (assets/particles/). */
+const IMG={};
+function loadImg(src){const im=new Image();im.src=assetURL(src);return im}
+function tsImg(name){if(!IMG[name])IMG[name]=loadImg("assets/ts/"+name+".png");return IMG[name]}
+function partImg(name){if(!IMG["p_"+name])IMG["p_"+name]=loadImg("assets/particles/"+name+".png");return IMG["p_"+name]}
+const ICON_IMG={};
+function iconImg(name){if(!ICON_IMG[name])ICON_IMG[name]=loadImg("assets/icons/"+name+".svg");return ICON_IMG[name]}
+
+/* Tiny Swords units: idle/run/attack, khung 192 (lancer 320, attack theo hướng) */
+/* Tướng đã vẽ lại toàn bộ (NEW_CHARS), quái thường dùng
+   Pixel Grove (PG_MONSTERS); Tiny Swords chỉ còn Boss lancer */
+const TS_UNITS=[];
+const TS_LANCERS=["boss"];
+TS_UNITS.forEach(id=>{tsImg(id+"-idle");tsImg(id+"-run");tsImg(id+"-attack")});
+TS_LANCERS.forEach(id=>{tsImg(id+"-idle");tsImg(id+"-run");
+ ["Right","DownRight","Down","UpRight","Up"].forEach(d=>tsImg(id+"-attack-"+d))});
+["cloud1","cloud2","fire-fx","dust-fx"].forEach(tsImg);
+/* Model lâu đài + tháp phụ phong cách phác thảo đã duyệt
+   (assets/towers/*.webp, cắt từ bảng 8 mẫu + 3 mẫu bổ sung
+   Địa Chấn/Hố Đen/Hồi Phục cùng phong cách), bỏ model cũ. */
+const TOWER_IMG={};
+["castle","castle-small","tower-archer","tower-cannon","tower-frost","tower-tesla",
+ "tower-venom","tower-flame","tower-quake","tower-void","tower-light",
+ "tower-heal"].forEach(n=>{TOWER_IMG[n]=loadImg("assets/towers/"+n+".webp")});
+function towerImg(name){return TOWER_IMG[name]}
+["light_01","flame_01","magic_01","spark_01","circle_01","smoke_01"].forEach(partImg);
+/* LPC bổ sung: khung 128, hàng walk(4 hướng)/attack(4)/hurt(1) */
+const LPC_CHARS={}; /* sói/xương đã sang Pixel Grove 0.1.55 */
+Object.keys(LPC_CHARS).forEach(id=>{IMG["lpc_"+id]=loadImg("assets/chars/"+id+".png")});
+/* pixelfx critters */
+const CRITTERS={}; /* slime/dơi đã sang Pixel Grove 0.1.55 */
+Object.keys(CRITTERS).forEach(id=>{IMG["crit_"+id]=loadImg("assets/chars/"+id+".png")});
+/* PIXEL GROVE 16-BIT (0.1.55): 18 chủng quái đồng dạng một
+   hệ hình riêng cho phe quái, atlas animation xuất sẵn từ
+   bộ Pixel Grove CC0 (24 khung/con, phát 12 fps trong trận),
+   KHÔNG chạy mã vẽ Pixel Grove từng con mỗi khung hình nên
+   bầy 128 quái vẫn nhẹ. Mỗi chủng 3 bản viền hào quang
+   nướng sẵn vào sprite: thường đỏ, tinh anh xanh lá,
+   khổng lồ vàng. ax/ay = điểm neo chân trong khung. */
+const PG_MONSTERS={
+ slime:{fw:64,fh:62,frames:24,cols:6,ax:31.5,ay:58,bodyH:54},
+ goblin:{fw:70,fh:62,frames:24,cols:6,ax:34.5,ay:58,bodyH:54},
+ wolf:{fw:72,fh:62,frames:24,cols:6,ax:35.5,ay:58,bodyH:54},
+ bat:{fw:72,fh:57,frames:24,cols:6,ax:35.5,ay:53,bodyH:49},
+ skeleton:{fw:56,fh:64,frames:24,cols:6,ax:27.5,ay:60,bodyH:56},
+ bomber:{fw:65,fh:65,frames:20,cols:6,ax:32.0,ay:61,bodyH:57},
+ shaman:{fw:54,fh:70,frames:24,cols:6,ax:26.5,ay:66,bodyH:64},
+ ogre:{fw:62,fh:69,frames:24,cols:6,ax:30.5,ay:65,bodyH:61},
+ orc:{fw:66,fh:64,frames:24,cols:6,ax:32.5,ay:60,bodyH:56},
+ zombie:{fw:61,fh:67,frames:24,cols:6,ax:30.0,ay:63,bodyH:59},
+ scorpion:{fw:71,fh:59,frames:24,cols:6,ax:35.0,ay:55,bodyH:51},
+ stonegolem:{fw:71,fh:60,frames:24,cols:6,ax:35.0,ay:56,bodyH:52},
+ ghost:{fw:65,fh:67,frames:24,cols:6,ax:32.0,ay:63,bodyH:59},
+ starspider:{fw:62,fh:69,frames:24,cols:6,ax:30.5,ay:65,bodyH:61},
+ treant:{fw:73,fh:64,frames:24,cols:6,ax:36.0,ay:60,bodyH:56},
+ wyvern:{fw:73,fh:67,frames:24,cols:6,ax:36.0,ay:63,bodyH:59},
+ wisp:{fw:66,fh:67,frames:24,cols:6,ax:32.5,ay:63,bodyH:59},
+ chestling:{fw:66,fh:66,frames:24,cols:6,ax:32.5,ay:62,bodyH:58},
+};
+Object.keys(PG_MONSTERS).forEach(id=>{
+ IMG["pg_"+id]=loadImg("assets/chars/pg/"+id+".png");
+ IMG["pg_"+id+"_elite"]=loadImg("assets/chars/pg/"+id+"-elite.png");
+ IMG["pg_"+id+"_giant"]=loadImg("assets/chars/pg/"+id+"-giant.png");
+});
+/* hệ số vẽ quái Pixel Grove: def.size là chiều cao thân đích */
+function pgScale(def,mul){
+ const cfg=PG_MONSTERS[def&&def.id];
+ if(!cfg)return 1;
+ return ((def.size||56)/cfg.bodyH)*(mul||1);
+}
+/* màu viền hào quang + vòng chân Tướng theo độ hiếm (0.1.55):
+   Thường trắng bạc, Hiếm xanh lá, Sử thi tím, Huyền thoại
+   vàng, Thần thoại xoay 7 màu theo thời gian */
+const RARITY_AURA={common:"#f1f5f9",rare:"#22c55e",epic:"#a855f7",
+ legend:"#f5b921",mythic:"#ff4fd8"};
+function rarityAuraColor(def,tsec){
+ const tier=(def&&def.tier)||"common";
+ if(tier==="mythic")
+  return "hsl("+Math.floor(((tsec||0)*70)%360)+",95%,62%)";
+ return RARITY_AURA[tier]||RARITY_AURA.common;
+}
+
+
+/* 0.1.22: TOÀN BỘ 10 Tướng dạng thường cắt đúng pixel bảng assets
+   Ngài duyệt (Kiếm Sĩ, Khiên Binh, Cung Thủ, Pháp Sư Lửa/Băng,
+   Sát Thủ nhỏ nhất, Kỵ Sĩ không ngựa cầm thương, Mục Sư, Golem
+   to nhất, Rồng Con — cùng một phong cách, dạng thường trước
+   biến hình). Animation đơn giản ít khung cho nhẹ FPS:
+   assets/chars/*-new.png khung 192, hàng 0 idle/chạy 4 khung
+   nhún nhịp, hàng 1 đánh 4 khung lấy đà -> lao/niệm -> giữ ->
+   thu về. Chạy chỉ tăng nhịp khung so với idle. */
+const NEW_CHARS={};
+["swordsman","shieldbearer","archer","pyromancer","cryomancer",
+ "assassin","knight","priest","golem","dragon"].forEach(id=>{
+ NEW_CHARS[id]={frames:4,atkFrames:4,anchorY:186}});
+/* Mục Sư (0.1.56): quyền trượng bên trái kéo tâm khung 192,
+   thân/gót áo thật nằm lệch phải ~13px so với tâm khung nên
+   vòng chân + bóng (vẽ tại tâm thực thể) trông lệch trái.
+   anchorX dịch sprite sang trái đúng 13px trong khung để
+   thân Mục Sư về đúng tâm thực thể; vẽ trong hệ tọa độ đã
+   lật nên khi quay mặt trái độ dịch tự đảo chiều. */
+NEW_CHARS.priest.anchorX=13;
+Object.keys(NEW_CHARS).forEach(id=>{IMG["new_"+id]=loadImg("assets/chars/"+id+"-new.png")});
+const CHAR_FILTER={};
+/* ----- CHU KỲ ÁNH SÁNG MỘT NGÀY TRONG TRẬN -----
+   Đầu trận sáng sớm: mặt trời hướng Đông (bên phải), bóng đổ
+   dài về phía Tây (trái). Giữa trận (~nửa số wave) nắng mạnh
+   giữa trưa: bóng ngắn dưới chân. Wave cuối chiều tà: mặt trời
+   hướng Tây (trái), bóng đổ dài về Đông (phải), màu ấm dần rồi
+   dịu tối nhẹ, không tối khó nhìn. Chỉ đổi màu/bóng, không đổi
+   gameplay. t: 0 = sáng sớm, 0,5 = giữa trưa, 1 = chiều tà. */
+function sunState(){
+ let t=0.12;
+ if(typeof G!=="undefined"&&G&&screen==="game"){
+  const prog=((Math.min(10,G.wave||1)-1)+
+   Math.min(1,(G.waveTime||0)/Math.max(1,G.waveDur||15)))/10;
+  t=clamp(prog,0,1);
+ }
+ const ang=Math.PI*t; /* 0 đông -> pi tây qua đỉnh trưa */
+ const elev=Math.sin(ang); /* 0 thấp, 1 đỉnh */
+ return{t:t,elev:elev,
+  /* hướng bóng: sáng đổ về Tây (-x), chiều đổ về Đông (+x),
+     độ dài tỉ lệ nghịch độ cao mặt trời, trưa ngắn nhất */
+  dx:-Math.cos(ang)*(1.15-elev*0.85),
+  dy:0.22+ (1-elev)*0.10,
+  warm:t<0.5?0.35*(1-t*2):0.25+0.75*((t-0.5)*2),
+  dusk:Math.max(0,(t-0.78)/0.22)};
+}
+/* Bóng neo đúng chân: lớp tiếp xúc luôn ôm tâm chân (x,y) nên
+   không bao giờ tách khỏi đế; lớp mềm chỉ kéo dài thêm về phía
+   ngược mặt trời và vẫn chồng lên lớp tiếp xúc. Trước đây cả
+   elip bị dịch tâm theo nắng nên bóng trông lệch khỏi chân. */
+/* Sprite bóng vẽ sẵn một lần (0.1.19 tối ưu FPS): trước đây mỗi
+   thực thể tạo 2 gradient radial mỗi khung hình, đông quái là
+   hàng trăm gradient/khung. Nay chỉ drawImage sprite co giãn,
+   hình bóng giữ nguyên. */
+let shadowSprite=null;
+function getShadowSprite(){
+ if(shadowSprite)return shadowSprite;
+ const c=document.createElement("canvas");c.width=c.height=128;
+ const x=c.getContext("2d");
+ const g=x.createRadialGradient(64,64,64*0.15,64,64,64);
+ g.addColorStop(0,"rgba(24,44,18,1)");
+ g.addColorStop(0.72,"rgba(24,44,18,0.72)");
+ g.addColorStop(1,"rgba(24,44,18,0)");
+ x.fillStyle=g;x.fillRect(0,0,128,128);
+ shadowSprite=c;return c;
+}
+function shadowEllipse(cx,cy,rx,ry,alpha){
+ if(rx<=0||ry<=0||alpha<=0)return;
+ ctx.save();ctx.globalAlpha*=alpha;
+ ctx.drawImage(getShadowSprite(),cx-rx,cy-ry,rx*2,ry*2);
+ ctx.restore();
+}
+/* Sprite hào quang vẽ sẵn theo bộ màu, đệm theo khóa màu: thay
+   gradient radial tạo mới mỗi khung cho đồ rơi/portal/rương/
+   hào quang tiến hoá/hiệu ứng đỉnh tháp. */
+const glowSpriteCache={};
+function glowSprite(stops){
+ const key=stops.join("|");
+ if(glowSpriteCache[key])return glowSpriteCache[key];
+ const c=document.createElement("canvas");c.width=c.height=128;
+ const x=c.getContext("2d");
+ const g=x.createRadialGradient(64,64,2,64,64,64);
+ stops.forEach((col,i)=>g.addColorStop(i/(stops.length-1),col));
+ x.fillStyle=g;x.fillRect(0,0,128,128);
+ glowSpriteCache[key]=c;return c;
+}
+function drawGlow(x,y,rx,ry,stops,alpha){
+ if(rx<=0||ry<=0)return;
+ ctx.save();
+ if(alpha!=null)ctx.globalAlpha*=alpha;
+ ctx.drawImage(glowSprite(stops),x-rx,y-ry,rx*2,ry*2);
+ ctx.restore();
+}
+function shadow(x,y,w,alpha){
+ const a=alpha==null?0.30:alpha,sun=sunState();
+ /* vệt mềm theo hướng nắng, tâm chỉ lệch tối đa ~1/3 bề rộng
+    bóng và luôn chồng lớp tiếp xúc ở chân */
+ shadowEllipse(x+sun.dx*w*0.34,y+w*0.05,
+  w*(1+Math.abs(sun.dx)*0.30),w*0.30,a*0.55);
+ /* lớp tiếp xúc: tâm đúng chân sprite, cùng hướng sáng mọi đơn vị */
+ shadowEllipse(x,y,w*0.92,w*0.26,a);
+}
+/* Chớp sáng khi trúng đòn + lọc màu nhân vật: đệm sẵn bản đã
+   xử lý theo từng khung sprite (0.1.19). Trước đây ctx.filter
+   chạy lại trên từng sprite mỗi khung hình, đông quái là phần
+   nặng nhất của render. Nay khung nào cũng chỉ drawImage. */
+const tintFrameCache=new Map();
+function tintedFrame(img,sx,sy,sw,sh,mode){
+ const key=img.src+"|"+sx+","+sy+","+sw+","+sh+"|"+mode;
+ const hit=tintFrameCache.get(key);
+ if(hit){tintFrameCache.delete(key);tintFrameCache.set(key,hit);return hit}
+ const sil=mode.indexOf("silhouette:")===0;
+ const c=document.createElement("canvas");
+ /* bản bóng viền hào quang vẽ nửa phân giải: viền mềm như
+    hào quang thật và nhẹ bộ nhớ đệm */
+ c.width=sil?Math.max(2,sw>>1):sw;c.height=sil?Math.max(2,sh>>1):sh;
+ const x=c.getContext("2d");
+ if(sil){
+  x.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
+  x.globalCompositeOperation="source-in";
+  x.fillStyle=mode.slice(11);x.fillRect(0,0,c.width,c.height);
+ }else{
+  x.filter=mode;
+  x.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
+ }
+ tintFrameCache.set(key,c);
+ if(tintFrameCache.size>160)
+  tintFrameCache.delete(tintFrameCache.keys().next().value);
+ return c;
+}
+function blitFrame(img,sx,sy,sw,sh,dx,dy,dw,dh,o,id){
+ /* 0.1.47: bỏ hẳn lớp chớp trắng khi trúng đòn (cấm nhấp
+    nháy hại sức khỏe); phản hồi trúng đòn là animation
+    đánh/trúng, hạt hiệu ứng, số sát thương và thanh máu */
+ /* VIỀN HÀO QUANG TƯỚNG (0.1.55): bóng silhouette màu độ
+    hiếm vẽ lệch 8 hướng sau sprite, đệm sẵn từng khung */
+ if(o&&o.outline){
+  const sil=tintedFrame(img,sx,sy,sw,sh,"silhouette:"+o.outline);
+  const k=Math.max(2,dw*0.030);
+  ctx.save();ctx.globalAlpha*=0.92;
+  for(const[ox,oy]of[[-k,0],[k,0],[0,-k],[0,k],
+    [-k*0.72,-k*0.72],[k*0.72,-k*0.72],[-k*0.72,k*0.72],[k*0.72,k*0.72]])
+   ctx.drawImage(sil,dx+ox,dy+oy,dw,dh);
+  ctx.restore();
+ }
+ if(CHAR_FILTER[id]){
+  ctx.drawImage(tintedFrame(img,sx,sy,sw,sh,CHAR_FILTER[id]),
+   dx,dy,dw,dh);
+  return;
+ }
+ ctx.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh);
+}
+/* Vẽ nhân vật: anim idle|run|attack|hurt, dir 0=lên 1=trái 2=xuống 3=phải,
+   prog 0..1 tiến trình attack/hurt, t giây cho idle/run */
+function drawChar(id,x,y,o){
+ o=o||{};const s=o.scale||0.62,anim=o.anim||"idle",t=o.t||0;
+ ctx.save();
+ if(o.alpha!=null)ctx.globalAlpha=o.alpha;
+ if(o.fall){ /* ngã khi chết: xoay quanh chân + mờ dần */
+  ctx.translate(x,y);ctx.rotate(-o.fall*1.35);ctx.translate(-x,-y);
+  ctx.globalAlpha*=1-o.fall*0.85;
+ }
+ if(PG_MONSTERS[id]){
+  const cfg=PG_MONSTERS[id];
+  const img=IMG["pg_"+id+(o.variant?"_"+o.variant:"")];
+  if(img.complete&&img.naturalWidth){
+   const fps=anim==="attack"?18:12;
+   const f=Math.floor(t*fps+(o.phase||0)*3)%cfg.frames;
+   const sx=(f%cfg.cols)*cfg.fw,sy=Math.floor(f/cfg.cols)*cfg.fh;
+   const pulse=anim==="attack"?1+Math.sin((o.prog||0)*Math.PI)*0.07:1;
+   const dw=cfg.fw*s*pulse,dh=cfg.fh*s*pulse;
+   ctx.imageSmoothingEnabled=false;
+   ctx.translate(x,y);if(o.flip)ctx.scale(-1,1);
+   ctx.drawImage(img,sx,sy,cfg.fw,cfg.fh,-cfg.ax*s*pulse,-cfg.ay*s*pulse,dw,dh);
+  }
+ }else if(NEW_CHARS[id]){
+  const img=IMG["new_"+id],fs=192,cfg=NEW_CHARS[id];
+  if(img.complete&&img.naturalWidth){
+   let row,f;
+   if(anim==="attack"){row=1;
+    f=Math.min(cfg.atkFrames-1,Math.floor((o.prog||0)*cfg.atkFrames))}
+   else{row=0;f=Math.floor(t*(anim==="run"?9:5)+(o.phase||0))%cfg.frames}
+   const w=fs*s;
+   ctx.translate(x,y);if(o.flip)ctx.scale(-1,1);
+   blitFrame(img,f*fs,row*fs,fs,fs,-w/2-(cfg.anchorX||0)*s,
+    -cfg.anchorY*s,w,w,o,id);
+  }
+ }else if(TS_UNITS.includes(id)||TS_LANCERS.includes(id)){
+  const lancer=TS_LANCERS.includes(id),fs=lancer?320:192,feetY=lancer?198:136;
+  let img;
+  if(anim==="attack"&&lancer){
+   const dirs=["Right","DownRight","Down","DownRight","Right","UpRight","Up","UpRight"];
+   const sector=((Math.round((o.angle||0)/(Math.PI/4))%8)+8)%8;
+   img=tsImg(id+"-attack-"+dirs[sector]);
+  }else img=tsImg(id+"-"+(anim==="attack"?"attack":anim==="run"?"run":"idle"));
+  if(img.complete&&img.naturalWidth){
+   const frames=img._frames||(img._frames=Math.max(1,Math.round(img.naturalWidth/fs)));
+   let f;
+   if(anim==="attack")f=Math.min(frames-1,Math.floor((o.prog||0)*frames));
+   else f=Math.floor(t*(anim==="run"?10:7)+(o.phase||0))%frames;
+   const w=fs*s,h=fs*s;
+   ctx.translate(x,y);if(o.flip)ctx.scale(-1,1);
+   blitFrame(img,f*fs,0,fs,fs,-w/2,-feetY*s,w,h,o,id);
+  }
+ }else if(LPC_CHARS[id]){
+  const img=IMG["lpc_"+id],fs=128;
+  if(img.complete&&img.naturalWidth){
+   let row,f;
+   if(anim==="hurt"){row=8;f=Math.min(5,Math.floor((o.prog||0)*6))}
+   else if(anim==="attack"){row=4+(o.dir==null?2:o.dir);
+    f=Math.min(LPC_CHARS[id].atk-1,Math.floor((o.prog||0)*LPC_CHARS[id].atk))}
+   else{row=o.dir==null?2:o.dir;
+    f=anim==="run"?1+Math.floor(t*9+(o.phase||0))%8:0}
+   const w=fs*s;
+   blitFrame(img,f*fs,row*fs,fs,fs,x-w/2,y-116*s,w,w,o,id);
+  }
+ }else if(CRITTERS[id]){
+  const c=CRITTERS[id],img=IMG["crit_"+id];
+  if(img.complete&&img.naturalWidth){
+   const f=Math.floor(t*c.fps+(o.phase||0))%c.frames;
+   ctx.translate(x,y);if(o.flip)ctx.scale(-1,1);
+   blitFrame(img,f*c.fw,0,c.fw,c.fh,-c.ox*s,-c.oy*s,c.fw*s,c.fh*s,o,id);
+  }
+ }
+ ctx.restore();
+}
+/* trạng thái hoạt ảnh từ chuyển động thật của thực thể */
+function entityAnim(e,dt,attacking,attackProg){
+ const px=e._px==null?e.x:e._px,py=e._py==null?e.y:e._py;
+ const vx=dt>0?(e.x-px)/dt:0,vy=dt>0?(e.y-py)/dt:0;
+ e._px=e.x;e._py=e.y;
+ const sp=Math.hypot(vx,vy);
+ if(sp>14){e._angle=Math.atan2(vy,vx);e._flip=vx<-6?true:vx>6?false:(e._flip||false)}
+ const a=e._angle==null?Math.PI/2:e._angle;
+ const dir=Math.abs(Math.sin(a))>Math.abs(Math.cos(a))?(Math.sin(a)>0?2:0):(Math.cos(a)>0?3:1);
+ /* Đang di chuyển thì luôn chạy animation đi: tránh kẹt một khung tấn công
+    khi mục tiêu đổi vị trí giữa đòn (quái kiếm khiên to từng bị lỗi này). */
+ return{anim:attacking&&sp<=14?"attack":sp>14?"run":"idle",prog:attackProg||0,
+  flip:!!e._flip,angle:a,dir:dir,phase:(e.wob||0)*2};
+}
+
+/* ---------------- NỀN MÀN CHƠI (vẽ sẵn 1 lần) ---------------- */
+let fieldGame=null,fieldMenu=null,decorGame=[],decorMenu=[];
+function seeded(seed){let s=seed;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648}}
+/* Nền màn chơi — chất liệu từ chính pixel ảnh Ngài duyệt:
+   - assets/bg-field.webp: cỏ, cây tán tròn, bụi, đá tảng, hoa và
+     ao xanh ngọc ở hai góc như ảnh dựng khổ ngang (khối gò đá
+     phủ cỏ ở mép trái trên đã san phẳng thành cỏ, 0.1.18).
+   - assets/road-stone.webp: texture đá phiến be ấm cắt từ ảnh
+     sân chuẩn, lát cả mặt sân, đường chữ thập và đường ngoài.
+   - assets/arena-plaza.webp: chỉ còn cắt bệ tròn giữa (họa tiết
+     kim cương vàng/xanh ngọc) đặt đúng tâm sân; toàn bộ lưới
+     gạch, chữ thập, gờ viền và cổng vẽ lại trên một hệ tọa độ
+     ở drawArena vì ảnh sân cũ lệch tâm (0.1.18).
+   Tháp phụ và lâu đài giữ nguyên model ảnh đã duyệt, cấm
+   thay đổi. */
+const BG_FIELD=loadImg("assets/bg-field.webp");
+const ARENA_PLAZA=loadImg("assets/arena-plaza.webp");
+const ROAD_STONE=loadImg("assets/road-stone.webp");
+/* Vòng tháp cốt lõi đặt đúng tỉ lệ ảnh chuẩn: tâm tháp phụ ở
+   khoảng 63% bán kính sân, đế tháp nằm gọn trong vòng đá.
+   0.1.34: vòng slot là HÌNH TRÒN thật (bán kính ngang = dọc)
+   ở mọi khổ màn — trước đây màn dọc ép bán kính dọc xuống 150
+   và lớp ngoài cộng lệch 128/96 thành elip, góc chia đều trên
+   giấy nhưng nhìn trên màn bị méo, slot lớp ngoài đè gần slot
+   trong. Nay 5–8 slot chia đều góc trên một vòng tròn, 9–12
+   slot giữ nguyên vòng trong 8 ô và đẩy phần thừa ra vòng
+   ngoài cùng tâm, cách vòng trong một khoảng rõ (92–122). */
+function coreSlotRadii(){
+ const r=clamp(Math.min(W,H)*0.235,84,190);
+ return{x:r,y:r};
+}
+function slotRingRadii(){
+ const inner=coreSlotRadii().x;
+ const gap=clamp(inner*0.70,92,122);
+ /* trần theo chiều ngắn của màn: tháp lớp ngoài ở góc chéo
+    không chui dưới HUD trên/dưới hay bảng DPS góc phải */
+ const cap=Math.min(W,H)/2-58;
+ const outer=Math.max(inner+72,Math.min(inner+gap,cap));
+ return{inner:inner,outer:outer};
+}
+/* Hình học sân suy từ ảnh: vòng đá lớn như ảnh dựng nhưng chỉ
+   bo đủ vòng tháp cốt lõi và thừa một phần đá quanh đế tháp;
+   mở slot lớp ngoài (>8) vòng đá chỉ nở vừa đủ ôm tâm tháp
+   lớp ngoài + 20 (trước đây nở tới mép màn, sân chạm HUD trên
+   dưới, đường chữ thập phình theo). Bề rộng đường, bệ giữa và
+   vòng họa tiết luôn theo bán kính cốt lõi coreR nên mở thêm
+   slot không làm sân/đường/bẫy nhảy hình; đường trong vòng
+   rộng theo đúng tỉ lệ ảnh gốc (0,374 bán kính cốt lõi),
+   đường ngoài chỉ 50% bề rộng đường trong, chênh rõ. */
+function plazaGeom(){
+ const rings=slotRingRadii();
+ let count=2;
+ if(typeof unlockedSlotCount==="function")count=unlockedSlotCount();
+ if(typeof G!=="undefined"&&G&&G.slots)count=Math.max(count,G.slots);
+ let coreR=clamp(Math.min(W,H)*0.306,215,300);
+ coreR=Math.max(coreR,rings.inner+85);
+ coreR=Math.min(coreR,Math.min(W,H)*0.49);
+ let radius=coreR;
+ if(count>8)radius=Math.max(radius,rings.outer+20);
+ radius=Math.min(radius,Math.min(W,H)*0.485);
+ const roadW=coreR*0.374;
+ return{rx:radius,ry:radius,coreR:coreR,roadW:roadW,roadOutW:roadW*0.50};
+}
+/* ----- SÂN ĐÁ VẼ LẠI TRÊN MỘT HỆ TỌA ĐỘ (0.1.18) -----
+   Ảnh sân cũ là elip lệch tâm: tâm elip, tâm chữ thập và tâm
+   bệ giữa nằm ba chỗ khác nhau nên gạch lệch đường, đường lệch
+   cổng viền. Nay toàn bộ lưới gạch trong sân, đường chữ thập,
+   gờ viền, bốn cổng và đường ngoài đều suy từ đúng một tâm
+   (cx,cy), một bán kính R, một bề rộng đường roadW và một pha
+   gạch neo tại tâm: gạch cắt đúng biên vòng tròn, không tràn,
+   không hụt, mối gạch qua cổng liên tục. Chất liệu vẫn là
+   texture đá cắt từ ảnh chuẩn (road-stone) và bệ giữa cắt từ
+   chính ảnh sân chuẩn; tháp đã duyệt không đổi. */
+function stoneTile(x,dx,dy,w,h,flipX,flipY,sx,sw){
+ if(!ROAD_STONE.complete||!ROAD_STONE.naturalWidth)return;
+ x.save();x.translate(dx+w/2,dy+h/2);
+ x.scale(flipX?-1:1,flipY?-1:1);
+ /* vẽ thừa 1px mỗi chiều để không hở khe giữa hai tile */
+ x.drawImage(ROAD_STONE,sx||0,0,sw||ROAD_STONE.naturalWidth,
+  ROAD_STONE.naturalHeight,-w/2-0.5,-h/2-0.5,w+1,h+1);
+ x.restore();
+}
+function drawDiamondInlay(x,px,py,size,rot){
+ x.save();x.translate(px,py);x.rotate(rot||0);
+ x.fillStyle="#c9a24d";x.strokeStyle="rgba(96,72,30,.75)";x.lineWidth=1.4;
+ x.beginPath();x.moveTo(0,-size);x.lineTo(size*0.72,0);
+ x.lineTo(0,size);x.lineTo(-size*0.72,0);x.closePath();x.fill();x.stroke();
+ x.fillStyle="#2fa8a0";
+ x.beginPath();x.moveTo(0,-size*0.55);x.lineTo(size*0.4,0);
+ x.lineTo(0,size*0.55);x.lineTo(-size*0.4,0);x.closePath();x.fill();
+ x.restore();
+}
+/* Đường ngoài vòng: bắt đầu đúng miệng cổng (bề rộng bằng
+   đường trong), thu hẹp dần qua đoạn đệm đá rồi chạy thẳng ra
+   mép màn hình ở bề rộng đường ngoài. Tile dùng cùng tỉ lệ và
+   cùng pha neo tâm như đường trong nên mối gạch khớp qua cổng,
+   mép đường thẳng hàng mép cổng, không chồng chéo. */
+function drawRoadStrip(x,cx,cy,dir,len,g){
+ const R=g.rx,roadW=g.roadW,outW=g.roadOutW;
+ const tileH=roadW*252/208;
+ const apron=clamp(R*0.22,36,64);
+ len=Math.max(len,R+apron+8);
+ const ang=[Math.PI,-Math.PI/2,0,Math.PI/2][dir];
+ x.save();x.translate(cx,cy);x.rotate(ang);
+ const poly=()=>{
+  x.beginPath();
+  x.moveTo(-roadW/2,R-4);x.lineTo(roadW/2,R-4);
+  x.lineTo(outW/2,R+apron);x.lineTo(outW/2,len);
+  x.lineTo(-outW/2,len);x.lineTo(-outW/2,R+apron);
+  x.closePath();
+ };
+ x.save();poly();x.clip();
+ x.fillStyle="#ddd2b8";x.fillRect(-roadW/2,R-4,roadW,len-R+4);
+ const k0=Math.floor((R-4)/tileH-0.5),k1=Math.ceil(len/tileH+0.5);
+ for(let k=k0;k<=k1;k++)
+  stoneTile(x,-roadW/2,k*tileH-tileH/2,roadW,tileH,false,!!(k%2));
+ x.restore();
+ /* mép đường: một nét viền đá chạy liên tục từ cổng ra ngoài */
+ x.strokeStyle="rgba(96,82,60,.55)";x.lineWidth=2.5;x.lineJoin="round";
+ [-1,1].forEach(sgn=>{
+  x.beginPath();
+  x.moveTo(sgn*roadW/2,R-2);
+  x.lineTo(sgn*outW/2,R+apron);
+  x.lineTo(sgn*outW/2,len);
+  x.stroke();
+ });
+ x.restore();
+}
+/* Một nhánh chữ thập trong vòng, cắt đúng biên vòng tròn */
+function drawCrossBand(x,cx,cy,g,rot){
+ const R=g.rx,roadW=g.roadW,tileH=roadW*252/208;
+ x.save();x.translate(cx,cy);x.rotate(rot);
+ x.beginPath();x.arc(0,0,R,0,7);x.clip();
+ x.fillStyle="#e2d7bd";x.fillRect(-roadW/2,-R,roadW,2*R);
+ const k1=Math.ceil(R/tileH+0.5);
+ for(let k=-k1;k<=k1;k++)
+  stoneTile(x,-roadW/2,k*tileH-tileH/2,roadW,tileH,false,!!(k%2));
+ x.restore();
+ /* mép đường thẳng, dài đúng tới điểm cắt vòng tròn */
+ const half=Math.sqrt(Math.max(0,R*R-(roadW/2)*(roadW/2)));
+ x.save();x.translate(cx,cy);x.rotate(rot);
+ [-1,1].forEach(sgn=>{
+  x.strokeStyle="rgba(110,94,68,.65)";x.lineWidth=3;
+  x.beginPath();x.moveTo(sgn*roadW/2,-half);
+  x.lineTo(sgn*roadW/2,half);x.stroke();
+  x.strokeStyle="rgba(255,250,230,.45)";x.lineWidth=1.6;
+  x.beginPath();x.moveTo(sgn*(roadW/2-4),-half);
+  x.lineTo(sgn*(roadW/2-4),half);x.stroke();
+ });
+ x.restore();
+}
+function drawArena(x,cx,cy){
+ const g=plazaGeom(),R=g.rx,roadW=g.roadW;
+ const rimW=clamp(R*0.055,13,20);
+ /* đường ngoài trước, sân phủ lên miệng cổng */
+ drawRoadStrip(x,cx,cy,0,cy+g.roadOutW,g);
+ drawRoadStrip(x,cx,cy,2,H-cy+g.roadOutW,g);
+ drawRoadStrip(x,cx,cy,3,cx+g.roadOutW,g);
+ drawRoadStrip(x,cx,cy,1,W-cx+g.roadOutW,g);
+ /* bóng mềm của cả sân trên cỏ */
+ x.save();
+ x.shadowColor="rgba(24,44,20,.35)";x.shadowBlur=18;x.shadowOffsetY=8;
+ x.fillStyle="#ddd2b8";
+ x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
+ x.restore();
+ /* lưới gạch mặt sân: neo tâm, cắt đúng biên vòng tròn */
+ x.save();
+ x.beginPath();x.arc(cx,cy,R,0,7);x.clip();
+ x.fillStyle="#ddd2b8";x.fillRect(cx-R,cy-R,2*R,2*R);
+ const sc=roadW/208,fw=176*sc,fh=252*sc;
+ const i1=Math.ceil(R/fw+0.5),j1=Math.ceil(R/fh+0.5);
+ for(let i=-i1;i<=i1;i++)for(let j=-j1;j<=j1;j++){
+  const dx=cx+i*fw-fw/2,dy=cy+j*fh-fh/2;
+  stoneTile(x,dx,dy,fw,fh,!!((i+j)%2),!!(j%2),16,176);
+  const hash=((i*73856093)^(j*19349663))>>>0,t=(hash%100)/100;
+  x.fillStyle=t>0.5?"rgba(255,244,214,"+((t-0.5)*0.16)+")"
+   :"rgba(122,110,82,"+((0.5-t)*0.12)+")";
+  x.fillRect(dx,dy,fw,fh);
+ }
+ /* vòng họa tiết đồng tâm, bị chữ thập phủ lên như ảnh chuẩn;
+    theo coreR để mở slot lớp ngoài không làm họa tiết nhảy */
+ x.strokeStyle="rgba(176,148,96,.55)";x.lineWidth=3;
+ x.beginPath();x.arc(cx,cy,g.coreR*0.615,0,7);x.stroke();
+ x.strokeStyle="rgba(255,250,230,.50)";x.lineWidth=2;
+ x.beginPath();x.arc(cx,cy,g.coreR*0.582,0,7);x.stroke();
+ x.restore();
+ /* đường chữ thập cùng tâm, cùng pha gạch với đường ngoài */
+ drawCrossBand(x,cx,cy,g,0);
+ drawCrossBand(x,cx,cy,g,Math.PI/2);
+ /* gờ viền đá chia khối, đứt đúng bốn cổng bề rộng roadW */
+ const tones=["#e6dcc4","#ded2b6","#e9e0ca","#d8cbac","#e2d6ba"];
+ x.save();
+ x.beginPath();
+ x.rect(cx-R-4,cy-R-4,2*R+8,2*R+8);
+ x.rect(cx-roadW/2,cy-R-4,roadW,rimW+8);
+ x.rect(cx-roadW/2,cy+R-rimW-4,roadW,rimW+8);
+ x.rect(cx-R-4,cy-roadW/2,rimW+8,roadW);
+ x.rect(cx+R-rimW-4,cy-roadW/2,rimW+8,roadW);
+ x.clip("evenodd");
+ const segs=64;
+ for(let i=0;i<segs;i++){
+  const a0=i*2*Math.PI/segs,a1=(i+1)*2*Math.PI/segs;
+  x.beginPath();
+  x.arc(cx,cy,R,a0,a1);
+  x.arc(cx,cy,R-rimW,a1,a0,true);
+  x.closePath();
+  x.fillStyle=tones[((i*2654435761)>>>0)%tones.length];
+  x.fill();
+  x.strokeStyle="rgba(112,96,70,.55)";x.lineWidth=1.2;x.stroke();
+ }
+ x.restore();
+ /* viền trong/ngoài của gờ, chỉ chạy giữa các cổng */
+ const ga=Math.asin(clamp((roadW/2)/R,0,1));
+ for(let q=0;q<4;q++){
+  const mid=-Math.PI/4+q*Math.PI/2,span=Math.PI/4-ga;
+  [[R,"rgba(96,82,60,.65)",2.5],[R-rimW,"rgba(96,82,60,.55)",2.2],
+   [R-rimW/2,"rgba(255,250,230,.40)",1.6]].forEach(cfg=>{
+   x.strokeStyle=cfg[1];x.lineWidth=cfg[2];
+   x.beginPath();x.arc(cx,cy,cfg[0],mid-span,mid+span);x.stroke();
+  });
+ }
+ /* mặt cắt gờ tại hai mép mỗi cổng, thẳng hàng mép đường */
+ for(let q=0;q<4;q++){
+  const base=q*Math.PI/2;
+  [-1,1].forEach(sgn=>{
+   const a=base+sgn*ga;
+   x.strokeStyle="rgba(96,82,60,.70)";x.lineWidth=2.5;
+   x.beginPath();
+   x.moveTo(cx+Math.cos(a)*(R-rimW),cy+Math.sin(a)*(R-rimW));
+   x.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);
+   x.stroke();
+  });
+ }
+ /* bệ tròn giữa vẽ lại bằng hình học đối xứng (0.1.63, Ngài
+    chốt): ảnh bệ cũ là elip, ô kim cương xếp lệch không đều
+    quanh tâm nên bỏ hẳn ảnh cắt; nay gạch quạt 24 múi, vòng
+    đồng tâm và 8 ô kim cương xanh chia đều 45 độ quanh đúng
+    tâm sân (cx,cy), theo coreR không phình khi mở slot ngoài */
+ const medR=g.coreR*0.30;
+ x.save();
+ x.beginPath();x.arc(cx,cy,medR,0,7);x.clip();
+ x.fillStyle="#e7dcc0";x.fillRect(cx-medR,cy-medR,2*medR,2*medR);
+ /* mặt trong: 12 múi gạch quạt luân phiên hai tông đá */
+ for(let i=0;i<12;i++){
+  const a0=i*Math.PI/6,a1=a0+Math.PI/6;
+  x.beginPath();x.moveTo(cx,cy);
+  x.arc(cx,cy,medR*0.68,a0,a1);x.closePath();
+  x.fillStyle=i%2?"#e2d6ba":"#eadfc6";x.fill();
+  x.strokeStyle="rgba(130,108,68,.45)";x.lineWidth=1.4;x.stroke();
+ }
+ /* vành ngoài: 24 viên gạch quạt bằng nhau, mạch đều quanh tâm */
+ for(let i=0;i<24;i++){
+  const a0=i*Math.PI/12,a1=a0+Math.PI/12;
+  x.beginPath();
+  x.arc(cx,cy,medR*0.97,a0,a1);
+  x.arc(cx,cy,medR*0.68,a1,a0,true);
+  x.closePath();
+  x.fillStyle=i%2?"#ded0b0":"#e9dfc6";x.fill();
+  x.strokeStyle="rgba(120,100,64,.55)";x.lineWidth=1.4;x.stroke();
+ }
+ /* cánh hoa: 8 vòng tròn nhỏ đều 45 độ, tâm trên vành ngoài */
+ x.strokeStyle="rgba(176,148,96,.65)";x.lineWidth=2;
+ for(let q=0;q<8;q++){
+  const a=q*Math.PI/4;
+  x.beginPath();
+  x.arc(cx+Math.cos(a)*medR*0.825,cy+Math.sin(a)*medR*0.825,
+   medR*0.145,0,7);
+  x.stroke();
+ }
+ x.restore();
+ /* vòng đồng tâm + 8 ô kim cương xanh đều 45 độ */
+ [[1,"rgba(150,120,70,.9)",3],[0.97,"rgba(255,248,220,.55)",1.8],
+  [0.68,"rgba(150,120,70,.75)",2.4],[0.45,"rgba(176,148,96,.5)",1.8]
+ ].forEach(cfg=>{
+  x.strokeStyle=cfg[1];x.lineWidth=cfg[2];
+  x.beginPath();x.arc(cx,cy,medR*cfg[0],0,7);x.stroke();
+ });
+ for(let q=0;q<8;q++){
+  const a=q*Math.PI/4;
+  drawDiamondInlay(x,cx+Math.cos(a)*medR*0.825,
+   cy+Math.sin(a)*medR*0.825,medR*0.105,a+Math.PI/2);
+ }
+ /* họa tiết kim cương: bốn góc chéo + bốn đầu đường tại cổng */
+ for(let q=0;q<4;q++){
+  const da=Math.PI/4+q*Math.PI/2,dr=R-rimW-clamp(R*0.075,16,24);
+  drawDiamondInlay(x,cx+Math.cos(da)*dr,cy+Math.sin(da)*dr,
+   clamp(R*0.038,8,13),da+Math.PI/2);
+  const ca=q*Math.PI/2,cr=R-rimW-clamp(R*0.06,13,19);
+  drawDiamondInlay(x,cx+Math.cos(ca)*cr,cy+Math.sin(ca)*cr,
+   clamp(R*0.030,7,10),ca+Math.PI/2);
+ }
+ return g;
+}
+/* ----- MAP TRẬN VẼ LẠI (0.1.74, Ngài chốt từ ảnh trận) -----
+   Tranh nền cũ có cây tán lớn, đá tảng và ao lấn sâu vào vùng
+   chơi, che quái/tháp/đường một cách bất logic. Map trận nay
+   vẽ sẵn một lần bằng hình học: cỏ sáng sạch, vệt cỏ mềm và
+   hoa/cỏ vụn thấp ngoài sân + ngoài đường; trang trí (ao nhỏ,
+   bụi thấp, đá nhỏ) chỉ nằm ở góc/rìa màn hình, bị mép màn
+   cắt bớt, không cây to/đá lớn trong vùng chơi. Sân đá, đường
+   chữ thập đối xứng và bệ tròn giữa giữ nguyên hệ tọa độ
+   drawArena (Lâu Đài đúng tâm vòng gạch). Menu giữ tranh cũ. */
+function drawEdgeBush(x,px,py,r,rnd){
+ x.save();
+ x.fillStyle="rgba(30,60,24,.18)";
+ x.beginPath();x.ellipse(px,py+r*0.42,r*1.05,r*0.34,0,0,7);x.fill();
+ const blobs=7;
+ for(let i=0;i<blobs;i++){
+  const a=i/blobs*Math.PI*2+rnd()*0.5;
+  const bx=px+Math.cos(a)*r*0.48,by=py+Math.sin(a)*r*0.30;
+  const br=r*(0.52+rnd()*0.22);
+  x.fillStyle=i%2?"#4e9a3c":"#5cab45";
+  x.beginPath();x.arc(bx,by,br,0,7);x.fill();
+ }
+ x.fillStyle="#79c657";
+ x.beginPath();x.arc(px-r*0.18,py-r*0.30,r*0.55,0,7);x.fill();
+ x.fillStyle="rgba(255,255,240,.75)";
+ for(let i=0;i<5;i++){
+  x.beginPath();
+  x.arc(px+(rnd()-0.5)*r*1.3,py+(rnd()-0.5)*r*0.8,1.8,0,7);x.fill();
+ }
+ x.restore();
+}
+function drawEdgeRock(x,px,py,w,rnd){
+ const h=w*0.55;
+ x.save();
+ x.fillStyle="rgba(30,60,24,.18)";
+ x.beginPath();x.ellipse(px,py+h*0.34,w*0.55,h*0.30,0,0,7);x.fill();
+ x.fillStyle="#9aa3a0";x.strokeStyle="rgba(84,94,92,.65)";x.lineWidth=2;
+ x.beginPath();
+ x.moveTo(px-w/2,py+h/2);
+ x.lineTo(px-w*0.34,py-h*0.28-rnd()*4);
+ x.lineTo(px-w*0.05,py-h/2);
+ x.lineTo(px+w*0.30,py-h*0.30);
+ x.lineTo(px+w/2,py+h/2);
+ x.closePath();x.fill();x.stroke();
+ x.fillStyle="rgba(255,255,255,.35)";
+ x.beginPath();
+ x.moveTo(px-w*0.34,py-h*0.28);x.lineTo(px-w*0.05,py-h/2);
+ x.lineTo(px+w*0.12,py-h*0.08);x.lineTo(px-w*0.16,py+h*0.05);
+ x.closePath();x.fill();
+ x.restore();
+}
+function drawEdgePond(x,px,py,rx,ry){
+ x.save();
+ x.fillStyle="#d9c491";
+ x.beginPath();x.ellipse(px,py,rx+10,ry+8,0,0,7);x.fill();
+ const g=x.createRadialGradient(px-rx*0.3,py-ry*0.3,8,px,py,rx);
+ g.addColorStop(0,"#7fd8d2");g.addColorStop(0.65,"#43b8bd");
+ g.addColorStop(1,"#2f9aa8");
+ x.fillStyle=g;
+ x.beginPath();x.ellipse(px,py,rx,ry,0,0,7);x.fill();
+ x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=2.5;
+ x.beginPath();x.ellipse(px-rx*0.18,py-ry*0.18,rx*0.55,ry*0.45,0,Math.PI*1.05,Math.PI*1.65);x.stroke();
+ x.beginPath();x.ellipse(px+rx*0.28,py+ry*0.22,rx*0.34,ry*0.30,0,Math.PI*0.1,Math.PI*0.55);x.stroke();
+ x.restore();
+}
+function drawCleanField(x,cx,cy,seed){
+ const rnd=seeded(seed);
+ const g=plazaGeom(),R=g.rx,roadHalf=g.roadW/2+14;
+ const base=x.createRadialGradient(cx,cy,40,cx,cy,Math.max(W,H)*0.72);
+ base.addColorStop(0,"#97d95e");base.addColorStop(0.55,"#7cc74c");
+ base.addColorStop(1,"#5da83c");
+ x.fillStyle=base;x.fillRect(0,0,W,H);
+ /* vệt cỏ sáng/tối rất mềm, không tạo mảng che tầm nhìn */
+ for(let i=0;i<240;i++){
+  const px=rnd()*W,py=rnd()*H,r=34+rnd()*96;
+  x.fillStyle=rnd()<0.5?"rgba(255,250,190,.055)":"rgba(38,96,34,.06)";
+  x.beginPath();x.ellipse(px,py,r,r*0.55,rnd()*Math.PI,0,7);x.fill();
+ }
+ const onGrass=(px,py)=>
+  Math.hypot(px-cx,py-cy)>R+16&&
+  Math.abs(px-cx)>roadHalf&&Math.abs(py-cy)>roadHalf;
+ /* đốm cỏ vụn + tuft thấp: chỉ trên cỏ, ngoài sân và đường */
+ for(let i=0;i<1500;i++){
+  const px=rnd()*W,py=rnd()*H;
+  if(!onGrass(px,py))continue;
+  x.fillStyle=rnd()<0.5?"rgba(255,255,220,.10)":"rgba(34,92,32,.12)";
+  x.fillRect(px,py,2.2,2.2);
+ }
+ x.lineCap="round";
+ for(let i=0;i<340;i++){
+  const px=rnd()*W,py=rnd()*H;
+  if(!onGrass(px,py))continue;
+  const s=0.7+rnd()*0.7;
+  x.strokeStyle=rnd()<0.5?"rgba(52,128,42,.55)":"rgba(126,196,80,.65)";
+  x.lineWidth=1.8;
+  for(let k=-1;k<=1;k++){
+   x.beginPath();x.moveTo(px+k*3*s,py);
+   x.quadraticCurveTo(px+k*5*s,py-6*s,px+k*7*s,py-10*s);x.stroke();
+  }
+ }
+ /* hoa vụn thưa, thấp sát mặt cỏ */
+ const petal=["#ffffff","#ffe27a","#ffb7d5"];
+ for(let i=0;i<110;i++){
+  const px=rnd()*W,py=rnd()*H;
+  if(!onGrass(px,py))continue;
+  x.fillStyle=petal[Math.floor(rnd()*petal.length)];
+  for(let k=0;k<4;k++){
+   const a=k*Math.PI/2+rnd();
+   x.beginPath();x.arc(px+Math.cos(a)*2.6,py+Math.sin(a)*2.6,2.1,0,7);x.fill();
+  }
+  x.fillStyle="#f5a623";
+  x.beginPath();x.arc(px,py,1.7,0,7);x.fill();
+ }
+ /* trang trí chỉ ở góc/rìa, bị mép màn cắt bớt: ao nhỏ hai góc
+    chéo, bụi thấp + đá nhỏ hai góc còn lại, bụi thấp dọc mép
+    trên/dưới xa đường giữa. Không cây to, không đá lớn. */
+ drawEdgePond(x,-26,-18,118,58);
+ drawEdgePond(x,W+26,H+18,118,58);
+ drawEdgeBush(x,W-8,16,40,rnd);
+ drawEdgeRock(x,W-58,34,44,rnd);
+ drawEdgeBush(x,8,H-16,40,rnd);
+ drawEdgeRock(x,58,H-34,44,rnd);
+ drawEdgeBush(x,W*0.13,2,30,rnd);
+ drawEdgeBush(x,W*0.87,2,30,rnd);
+ drawEdgeBush(x,W*0.13,H-2,30,rnd);
+ drawEdgeBush(x,W*0.87,H-2,30,rnd);
+ drawEdgeRock(x,10,H*0.24,36,rnd);
+ drawEdgeRock(x,W-10,H*0.76,36,rnd);
+}
+function buildField(cx,cy,seed,clean){
+ const c=document.createElement("canvas");
+ /* canvas nền đúng độ phân giải thiết bị (W*VIEW*DPR = bề ngang
+    màn hình thật x DPR): trước đây W*DPR thừa 1/VIEW mỗi chiều
+    trên điện thoại (gấp ~2,7 lần số pixel) mà vẽ ra màn hình
+    vẫn bị thu nhỏ lại, tốn bộ nhớ và băng thông mỗi khung */
+ c.width=Math.max(2,Math.round(W*VIEW*DPR));
+ c.height=Math.max(2,Math.round(H*VIEW*DPR));
+ const x=c.getContext("2d");x.scale(VIEW*DPR,VIEW*DPR);
+ x.imageSmoothingEnabled=true;
+ x.imageSmoothingQuality="high";
+ if(clean){
+  /* map trận 0.1.74: nền cỏ sáng sạch, trang trí chỉ ở rìa */
+  drawCleanField(x,cx,cy,seed);
+ }else if(BG_FIELD.complete&&BG_FIELD.naturalWidth){
+  /* phủ kín màn hình (cover), căn tâm tranh vào tâm sân (cx,cy)
+     để khoảng cỏ thoáng giữa tranh luôn nằm dưới lâu đài,
+     kể cả điện thoại dọc bị cắt hai bên */
+  const sc=Math.max(W/BG_FIELD.naturalWidth,H/BG_FIELD.naturalHeight);
+  const dw=BG_FIELD.naturalWidth*sc,dh=BG_FIELD.naturalHeight*sc;
+  const dx=clamp(cx-dw/2,Math.min(0,W-dw),0);
+  const dy=clamp(cy-dh/2,Math.min(0,H-dh),0);
+  x.drawImage(BG_FIELD,dx,dy,dw,dh);
+ }else{
+  /* tranh chưa tải xong: cỏ xanh mượt tạm, tải xong vẽ lại ngay */
+  const g=x.createRadialGradient(cx,cy,40,cx,cy,Math.max(W,H)*0.75);
+  g.addColorStop(0,"#8fd45a");g.addColorStop(0.55,"#6fbf45");g.addColorStop(1,"#4e9a34");
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+ }
+ /* sân đá tròn + đường chữ thập từ pixel ảnh đã duyệt */
+ const plaza=drawArena(x,cx,cy);
+ /* nắng ấm giữa sân + tối viền rất nhẹ: nhân vật/hiệu ứng nổi rõ,
+    không đổi màu mặt cỏ */
+ const sun=x.createRadialGradient(cx,cy,30,cx,cy,Math.min(W,H)*0.62);
+ sun.addColorStop(0,"rgba(255,246,190,.14)");sun.addColorStop(1,"rgba(255,246,190,0)");
+ x.fillStyle=sun;x.fillRect(0,0,W,H);
+ const vg=x.createRadialGradient(cx,cy,Math.min(W,H)*0.46,cx,cy,Math.max(W,H)*0.80);
+ vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(18,40,16,.18)");
+ x.fillStyle=vg;x.fillRect(0,0,W,H);
+ return{canvas:c,decor:[],plazaR:plaza.rx};
+}
+function rebuildFields(){
+ if(!W||!H)return;
+ fieldGame=buildField(CX,CY,12345,true);decorGame=fieldGame.decor;
+ const mcx=W>820?CX+215:CX;
+ fieldMenu=buildField(mcx,CY,777,false);decorMenu=fieldMenu.decor;
+}
+/* tranh nền tải xong vẽ lại nền ngay cho đúng mặt cỏ phác thảo */
+[BG_FIELD,ARENA_PLAZA,ROAD_STONE].forEach(im=>{
+ if(!im.complete)im.addEventListener("load",rebuildFields)});
+/* Trang trí mặt đất CỐ ĐỊNH: vị trí sinh một lần bằng hạt giống trong
+   buildField, vẽ một khung duy nhất chọn theo pha hạt giống (d.ph).
+   Không đổi khung theo thời gian, không cộng vận tốc vào tọa độ —
+   chỉ mây (drawClouds) mới trôi. Lỗi cũ: sheet cây 1536px gồm 8 khung
+   192px nhưng code cắt khung 256px rồi đổi khung theo thời gian, mỗi
+   khung lệch ngang một đoạn nên cây trông như đang chạy. */
+function drawDecor(d){
+ const img=tsImg(d.kind==="sheep"?"sheep":d.kind==="stump"?"stump":
+  d.kind==="goldstone"?"goldstone":d.kind+d.v);
+ if(!img.complete||!img.naturalWidth)return;
+ if(d.kind==="tree"){
+  const fw=192,fh=img.naturalHeight,f=Math.floor(d.ph)%8,s=0.62*d.s*(256/fh);
+  shadow(d.x,d.y+2,44*d.s,0.26);
+  ctx.drawImage(img,f*fw,0,fw,fh,d.x-fw*s/2,d.y+18*0.62*d.s-fh*s,fw*s,fh*s);
+ }else if(d.kind==="bush"){
+  const fs=128,f=Math.floor(d.ph)%8,s=0.85*d.s;
+  shadow(d.x,d.y+2,30*d.s,0.22);
+  ctx.drawImage(img,f*fs,0,fs,fs,d.x-fs*s/2,d.y-76*s,fs*s,fs*s);
+ }else if(d.kind==="sheep"){
+  const fs=128,f=Math.floor(d.ph)%6,s=d.s;
+  shadow(d.x,d.y+2,24,0.22);
+  ctx.save();ctx.translate(d.x,d.y);if(d.flip)ctx.scale(-1,1);
+  ctx.drawImage(img,f*fs,0,fs,fs,-fs*s/2,-82*s,fs*s,fs*s);ctx.restore();
+ }else{
+  const s=(d.kind==="rock"?0.95:0.8)*d.s;
+  shadow(d.x,d.y+2,24*d.s,0.22);
+  ctx.drawImage(img,d.x-img.naturalWidth*s/2,d.y-img.naturalHeight*s+6,
+   img.naturalWidth*s,img.naturalHeight*s);
+ }
+}
+function drawClouds(t,cx){
+ for(let i=0;i<3;i++){
+  const img=tsImg(i%2?"cloud2":"cloud1");
+  if(!img.complete||!img.naturalWidth)continue;
+  const speed=7+i*3,span=W+620;
+  const px=((t*speed+i*span/3)%span)-310,py=40+i*(H/3.4);
+  ctx.save();ctx.globalAlpha=0.16;
+  ctx.drawImage(img,0,0,576,256,px,py,430,191);
+  ctx.restore();
+ }
+}
+/* Đế thật của từng sprite công trình, đo từ kênh alpha của file
+   ảnh (bottom = hàng pixel cuối của đế / chiều cao ảnh, cx = tâm
+   ngang của đế / chiều rộng ảnh, width = bề rộng đế / chiều rộng
+   ảnh). Mỗi sprite có khoảng trong suốt ở đáy khác nhau (tháp
+   pháo/băng/sét thừa tới 26px, lâu đài chỉ 7px) nên bóng neo theo
+   đáy khung ảnh sẽ tách khỏi chân nhà, mỗi nhà lệch một kiểu.
+   Bóng phải neo theo các số đo này mới khớp đế. */
+const BUILDING_FOOT={
+ castle:{bottom:249/256,cx:159.5/320,width:256/320},
+ "tower-archer":{bottom:240/256,cx:96/192,width:177/192},
+ "tower-cannon":{bottom:230/256,cx:63.5/128,width:94/128},
+ "tower-frost":{bottom:230/256,cx:63.5/128,width:94/128},
+ "tower-tesla":{bottom:230/256,cx:63.5/128,width:94/128},
+ "tower-flame":{bottom:245/256,cx:95.5/192,width:170/192},
+ "tower-venom":{bottom:178/192,cx:56.5/128,width:82/128},
+ "tower-quake":{bottom:173/192,cx:63.5/128,width:98/128},
+ "tower-void":{bottom:310/320,cx:95.5/192,width:146/192},
+ "tower-light":{bottom:310/320,cx:95.5/192,width:146/192},
+ "tower-heal":{bottom:310/320,cx:95.5/192,width:146/192}};
+/* hình học đế công trình khi vẽ rộng w, đáy khung tại baseY */
+function buildingFoot(name,x,baseY,w){
+ const img=tsImg(name);
+ const h=img.naturalWidth?w*img.naturalHeight/img.naturalWidth:w;
+ const f=BUILDING_FOOT[name]||{bottom:0.96,cx:0.5,width:0.82};
+ return{h:h,x:x+(f.cx-0.5)*w,y:baseY-(1-f.bottom)*h,rx:w*f.width/2};
+}
+/* Bóng công trình hai lớp, cùng hướng nắng từ trên cho lâu đài
+   và mọi tháp phụ: lớp tiếp xúc mỏng ôm đúng chân đế, lớp mềm
+   rộng hơn nhưng rất nhạt. Không dùng elip dày tâm nằm dưới đế
+   như trước vì phần lộ ra thành một vệt tách khỏi chân tháp. */
+function buildingShadow(foot){
+ const rx=foot.rx,sun=sunState();
+ const ox=sun.dx*rx*0.55,oy=sun.dy*rx*0.30;
+ shadowEllipse(foot.x+ox,foot.y+1+oy,rx*1.04,rx*1.04*0.19,0.25);
+ shadowEllipse(foot.x+ox*0.5,foot.y-1+oy*0.5,rx*0.94,rx*0.94*0.13,0.38);
+}
+/* nhà/tháp Tiny Swords neo đáy tại (x, baseY), rộng w */
+function drawBuilding(name,x,baseY,w,flash){
+ const img=tsImg(name);
+ if(!img.complete||!img.naturalWidth)return 0;
+ const foot=buildingFoot(name,x,baseY,w),h=foot.h;
+ buildingShadow(foot);
+ ctx.drawImage(img,x-w/2,baseY-h,w,h);
+ return h;
+}
+/* 0.1.22: 10 tháp phụ cắt đúng pixel bảng phác thảo Ngài duyệt —
+   toàn thân và chân đế toát đúng bản chất từng tháp, không chỉ
+   đầu tháp: Cung cây cổ thụ rễ quấn, Pháo sắt bánh răng, Băng
+   tinh thể, Sét cuộn dây đồng cầu điện, Độc bình thuốc sôi,
+   Lửa núi lửa dung nham, Địa Chấn đá rễ tinh thể, Hố Đen xoáy
+   tím, Ánh Sáng cổng vàng, Hồi Phục tim lá. Bề rộng vẽ chuẩn
+   hoá theo chiều cao khoảng 128px trong trận; biến hình cấp
+   10 to hơn + hào quang. Lâu đài giữ nguyên model đã duyệt. */
+const TOWER_BUILDING={archer:["tower-archer",81],cannon:["tower-cannon",86],
+ frost:["tower-frost",81],tesla:["tower-tesla",79],venom:["tower-venom",84],
+ flame:["tower-flame",83],quake:["tower-quake",87],void:["tower-void",82],
+ light:["tower-light",84],heal:["tower-heal",83]};
+/* Đế thật của từng model đã duyệt, đo từ kênh alpha của file
+   ảnh (bottom = hàng pixel cuối của đế / chiều cao ảnh, cx =
+   tâm ngang của đế / chiều rộng ảnh, width = bề rộng đế /
+   chiều rộng ảnh). Bóng neo theo các số đo này mới khớp chân
+   từng tháp; neo theo đáy khung ảnh thì mỗi tháp lệch một kiểu
+   vì khoảng trong suốt ở đáy và tâm đế mỗi model khác nhau. */
+const TOWER_FOOT={
+ "castle-small":{bottom:692/701,cx:0.494,width:0.714},
+ "tower-archer":{bottom:1,cx:0.509,width:0.936},
+ "tower-cannon":{bottom:1,cx:0.516,width:0.932},
+ "tower-frost":{bottom:1,cx:0.497,width:0.957},
+ "tower-tesla":{bottom:1,cx:0.494,width:0.880},
+ "tower-flame":{bottom:1,cx:0.490,width:0.739},
+ "tower-venom":{bottom:1,cx:0.493,width:0.945},
+ "tower-quake":{bottom:1,cx:0.506,width:0.707},
+ "tower-void":{bottom:1,cx:0.526,width:0.693},
+ "tower-light":{bottom:1,cx:0.505,width:0.700},
+ "tower-heal":{bottom:1,cx:0.499,width:0.757}};
+function drawTowerSprite(name,x,baseY,w,flash,hOverride){
+ const img=towerImg(name);
+ if(!img||!img.complete||!img.naturalWidth)return 0;
+ const h=hOverride||w*img.naturalHeight/img.naturalWidth;
+ /* bóng theo chu kỳ nắng, tâm tiếp xúc đúng tâm đế thật */
+ const foot=TOWER_FOOT[name]||{bottom:0.985,cx:0.5,width:0.62};
+ shadow(x+(foot.cx-0.5)*w,baseY-(1-foot.bottom)*h+1,
+  w*foot.width/2*1.04,0.30);
+ ctx.drawImage(img,x-w/2,baseY-h,w,h);
+ return h;
+}
+/* Hiệu ứng riêng từng tháp, nhẹ nhàng ít hạt cho nhẹ FPS: Lửa
+   cháy miệng núi lửa, Độc bong bóng sôi trong bình, Ánh Sáng
+   vòng sáng quanh tinh thể chỉnh hướng theo mục tiêu, Băng hàn
+   khí tỏa xuống, Sét tia điện nảy quanh cuộn dây, Hố Đen hạt
+   xoáy quanh tâm, Hồi Phục hạt sáng từ tim lá, Địa Chấn vòng
+   bụi đế, Pháo khói miệng pháo, Cung nắng lấp lánh tán cây. */
+function towerFxRand(seed){const v=Math.sin(seed*127.1)*43758.5453;return v-Math.floor(v)}
+function drawTowerFx(t,x,baseY,w,h,tsec){
+ const id=t.def.id,topY=baseY-h;
+ const cx=x,seedBase=x*0.37+baseY*0.11;
+ ctx.save();
+ if(id==="flame"){
+  /* lửa cháy bập bùng trên chậu lửa đỉnh tháp + tàn lửa bay lên */
+  const fy=topY+h*0.13;
+  for(let i=0;i<3;i++){
+   const ph=tsec*7+i*2.1,sw=Math.sin(ph)*3;
+   const fh=h*0.13*(0.85+0.3*Math.sin(ph*1.7));
+   drawGlow(cx+sw,fy-fh*0.35,w*0.10,fh*0.62,
+    ["rgba(255,240,170,.95)","rgba(255,150,50,.85)","rgba(255,80,20,0)"]);
+  }
+  for(let i=0;i<5;i++){
+   const life=((tsec*0.55+i*0.21+seedBase)%1);
+   ctx.fillStyle="rgba(255,"+Math.round(170-life*80)+",60,"+(0.9-life*0.8)+")";
+   ctx.beginPath();ctx.arc(cx+Math.sin((life*5+i)*2.2)*w*0.09,
+    fy-life*h*0.20,2.2-life*1.2,0,7);ctx.fill();
+  }
+ }else if(id==="venom"){
+  /* cầu độc sôi ùng ục: bong bóng nổi lên trong cầu rồi vỡ */
+  const oy=topY+h*0.17,orad=w*0.11;
+  for(let i=0;i<7;i++){
+   const life=((tsec*0.42+i*0.17+seedBase)%1);
+   const bx=cx+(towerFxRand(i+seedBase)-0.5)*orad*1.3;
+   const by=oy+orad*0.75-life*orad*1.5;
+   ctx.strokeStyle="rgba(190,255,170,"+(0.85-life*0.5)+")";
+   ctx.fillStyle="rgba(140,255,120,"+(0.30-life*0.18)+")";
+   ctx.lineWidth=1.4;ctx.beginPath();
+   ctx.arc(bx,by,1.8+life*3.4,0,7);ctx.fill();ctx.stroke();
+  }
+  const pulse=0.16+0.07*Math.sin(tsec*3.2+seedBase);
+  drawGlow(cx,oy,orad*1.9,orad*1.9,
+   ["rgba(120,255,110,0.23)","rgba(120,255,110,0)"],pulse/0.23);
+ }else if(id==="light"){
+  /* cầu mặt trời xoay; có mục tiêu thì vòng xoay chỉnh hướng
+     về phía mục tiêu, tia sáng phát từ cầu theo hướng đó */
+  const oy=topY+h*0.09,orad=w*0.12;
+  const aiming=!!t.beamTarget;
+  const aimA=aiming?Math.atan2(t.beamY-oy,t.beamX-cx):tsec*0.7+seedBase;
+  ctx.save();ctx.translate(cx,oy);ctx.rotate(aimA);
+  ctx.strokeStyle="rgba(255,205,80,.9)";ctx.lineWidth=2.4;
+  ctx.beginPath();ctx.arc(0,0,orad*1.45,0,7);ctx.stroke();
+  for(let i=0;i<4;i++){
+   const a=i*Math.PI/2+(aiming?0:tsec*0.7);
+   const dx=Math.cos(a)*orad*1.45,dy=Math.sin(a)*orad*1.45;
+   ctx.save();ctx.translate(dx,dy);ctx.rotate(a+Math.PI/4);
+   ctx.fillStyle="#ffd94d";ctx.fillRect(-4,-4,8,8);ctx.restore();
+  }
+  if(aiming){
+   ctx.fillStyle="rgba(255,240,170,.95)";
+   ctx.beginPath();ctx.arc(orad*1.45,0,4.5,0,7);ctx.fill();
+  }
+  ctx.restore();
+  drawGlow(cx,oy,orad*2.1,orad*2.1,
+   ["rgba(255,236,160,0.5)","rgba(255,236,160,0)"],
+   (aiming?0.5:0.30)/0.5);
+ }else if(id==="frost"){
+  /* hàn khí tỏa xuống quanh tinh thể băng + hạt tuyết lấp lánh */
+  const oy=topY+h*0.10;
+  for(let i=0;i<4;i++){
+   const life=((tsec*0.30+i*0.27+seedBase)%1);
+   const mx=cx+Math.sin(life*4+i*1.7)*w*0.24;
+   const my=oy+life*h*0.34;
+   drawGlow(mx,my,w*0.20,w*0.20,
+    ["rgba(200,240,255,0.34)","rgba(200,240,255,0)"],
+    Math.max(0,(0.34-life*0.28)/0.34));
+  }
+  for(let i=0;i<6;i++){
+   const life=((tsec*0.5+i*0.19+seedBase)%1);
+   ctx.fillStyle="rgba(230,250,255,"+(0.9-life*0.7)+")";
+   ctx.beginPath();ctx.arc(cx+(towerFxRand(i*3+seedBase)-0.5)*w*0.6,
+    oy-life*h*0.06+life*h*0.3,1.7,0,7);ctx.fill();
+  }
+ }else if(id==="tesla"){
+  /* tia điện cố định giữa các tinh thể, điểm giữa uốn êm
+     theo sin chậm và độ sáng thở nhẹ — không nhảy vị trí
+     ngẫu nhiên từng khung gây nhấp nháy (0.1.47) */
+  const oy=topY+h*0.12;
+  const pts=[[cx,oy-h*0.10],[cx-w*0.30,oy+h*0.02],[cx+w*0.30,oy+h*0.02],
+   [cx-w*0.16,oy+h*0.20],[cx+w*0.16,oy+h*0.20],[cx,oy+h*0.30]];
+  const pairs=[[0,1],[0,2],[1,5],[2,5],[3,4]];
+  ctx.lineCap="round";
+  pairs.forEach((pr,k)=>{
+   const a=pts[pr[0]],b=pts[pr[1]];
+   const sway=Math.sin(tsec*2.1+k*1.7+seedBase)*5;
+   const bright=0.55+0.25*Math.sin(tsec*1.8+k*2.3+seedBase);
+   ctx.strokeStyle=k%2?"rgba(190,130,255,"+bright+")"
+    :"rgba(240,220,255,"+(bright+0.2)+")";
+   ctx.lineWidth=k%2?1.6:2.2;ctx.beginPath();ctx.moveTo(a[0],a[1]);
+   for(let seg=1;seg<5;seg++){
+    const f=seg/5;
+    ctx.lineTo(a[0]+(b[0]-a[0])*f+Math.sin(f*Math.PI)*sway,
+     a[1]+(b[1]-a[1])*f+Math.cos(f*Math.PI)*sway*0.6);
+   }
+   ctx.lineTo(b[0],b[1]);ctx.stroke();
+  });
+ }else if(id==="void"){
+  /* hạt xoáy quanh tâm hố đen */
+  const oy=topY+h*0.24;
+  for(let i=0;i<7;i++){
+   const a=tsec*2.4+i*(Math.PI*2/7)+seedBase;
+   const r=w*0.30*(0.75+0.25*Math.sin(tsec*3+i));
+   ctx.fillStyle="rgba(205,150,255,.9)";
+   ctx.beginPath();ctx.arc(cx+Math.cos(a)*r,oy+Math.sin(a)*r*0.42,
+    2.1,0,7);ctx.fill();
+  }
+ }else if(id==="heal"){
+  /* hạt sáng xanh bay lên từ tim lá */
+  const oy=topY+h*0.26;
+  for(let i=0;i<5;i++){
+   const life=((tsec*0.36+i*0.23+seedBase)%1);
+   ctx.fillStyle="rgba(170,255,180,"+(0.9-life*0.8)+")";
+   const px=cx+Math.sin(life*5+i*2)*w*0.16,py=oy+life*-h*0.10+life*h*0.24;
+   ctx.fillRect(px-1.4,py-4.4,2.8,8.8);ctx.fillRect(px-4.4,py-1.4,8.8,2.8);
+  }
+ }else if(id==="quake"){
+  /* bụi đá rung nhẹ quanh đế + vệt nứt phát sáng nhấp nháy */
+  const life=(tsec*0.8+seedBase)%1;
+  ctx.strokeStyle="rgba(220,180,120,"+(0.5-life*0.45)+")";
+  ctx.lineWidth=2.5;ctx.beginPath();
+  ctx.ellipse(cx,baseY-6,w*(0.30+life*0.24),w*(0.30+life*0.24)*0.30,0,0,7);
+  ctx.stroke();
+ }else if(id==="cannon"){
+  /* khói mỏng thỉnh thoảng thoát miệng pháo */
+  const life=((tsec*0.28+seedBase)%1);
+  if(life<0.7){
+   const mx=cx-w*0.30,my=topY+h*0.15-life*h*0.10;
+   drawGlow(mx,my,10+life*16,10+life*16,
+    ["rgba(240,240,240,0.4)","rgba(240,240,240,0)"],
+    Math.max(0,(0.4-life*0.5)/0.4));
+  }
+ }else if(id==="archer"){
+  /* lá cây cổ thụ lấp lánh nắng trên tán */
+  const oy=topY+h*0.09;
+  const tw=0.5+0.5*Math.sin(tsec*1.6+seedBase);
+  ctx.fillStyle="rgba(255,240,190,"+(0.55+tw*0.25)+")";
+  ctx.beginPath();ctx.arc(cx+w*0.10,oy,3+tw*0.9,0,7);ctx.fill();
+ }
+ ctx.restore();
+}
+
+/* ----- LỘT XÁC Lv5 / Lv10 TOÀN BỘ TƯỚNG + THÁP (0.1.36) -----
+   Mốc cố định: Lv1-4 dạng thường · Lv5-9 lột xác I (to hơn,
+   hào quang + vòng nguyên tố xoay, tinh thể hai bên, ngọc bay
+   quanh) · Lv10 lột xác II (to vượt trội, vòng kép vàng, hào
+   quang/cánh/phân thân theo loại, mảnh vỡ bay quanh, cột sáng).
+   Tướng tiến hoá cuối (Lv11, hoặc sớm hơn nhờ Tiến Hoá Sớm)
+   giữ hình lột xác II ở kích thước siêu to. Màu theo nguyên tố/
+   màu biến hình riêng từng loại nên mỗi đơn vị lột xác một vẻ. */
+const ELEMENT_COLORS={nature:"#57e389",fire:"#ff7a3c",ice:"#6fd3ff",
+ lightning:"#c77dff",shadow:"#b45cff",holy:"#ffe27a",wind:"#7dd3fc",
+ arcane:"#f0abfc",physical:"#ffd94d"};
+function unitStage(level){return (level||1)>=10?2:(level||1)>=5?1:0}
+function unitStageLabel(level){
+ const s=unitStage(level);
+ return s===2?"Lột xác Lv10":s===1?"Lột xác Lv5":"Chưa lột xác";
+}
+/* Assets Tướng 3 mốc Lv1/Lv5/Lv10 (0.1.43, Ngài duyệt đúng 3
+   ảnh tuong-lv1/5/10): 30 ảnh nền trong suốt trong
+   assets/chars/evo/, xuất bằng đúng drawChar +
+   drawMinionStageFx + minionScale trong trận nên hình trên
+   thẻ chọn Tướng, sổ tay và báo cáo khớp hệt hình trong trận
+   từng mốc — Lv1-4 dạng thường, Lv5-9 lột xác I (hào quang +
+   vòng đứt + tinh thể), Lv10+ lột xác II (cánh/phân thân/gai
+   đá + hào quang vàng + vòng kép). Nạp sẵn cả 30 ảnh ngay khi
+   mở game để thẻ lột xác không chớp icon cũ. */
+const MINION_EVO_ASSETS=[
+ "assets/chars/evo/swordsman-lv1.png","assets/chars/evo/swordsman-lv5.png","assets/chars/evo/swordsman-lv10.png",
+ "assets/chars/evo/shieldbearer-lv1.png","assets/chars/evo/shieldbearer-lv5.png","assets/chars/evo/shieldbearer-lv10.png",
+ "assets/chars/evo/archer-lv1.png","assets/chars/evo/archer-lv5.png","assets/chars/evo/archer-lv10.png",
+ "assets/chars/evo/pyromancer-lv1.png","assets/chars/evo/pyromancer-lv5.png","assets/chars/evo/pyromancer-lv10.png",
+ "assets/chars/evo/cryomancer-lv1.png","assets/chars/evo/cryomancer-lv5.png","assets/chars/evo/cryomancer-lv10.png",
+ "assets/chars/evo/assassin-lv1.png","assets/chars/evo/assassin-lv5.png","assets/chars/evo/assassin-lv10.png",
+ "assets/chars/evo/knight-lv1.png","assets/chars/evo/knight-lv5.png","assets/chars/evo/knight-lv10.png",
+ "assets/chars/evo/priest-lv1.png","assets/chars/evo/priest-lv5.png","assets/chars/evo/priest-lv10.png",
+ "assets/chars/evo/golem-lv1.png","assets/chars/evo/golem-lv5.png","assets/chars/evo/golem-lv10.png",
+ "assets/chars/evo/dragon-lv1.png","assets/chars/evo/dragon-lv5.png","assets/chars/evo/dragon-lv10.png"];
+MINION_EVO_ASSETS.forEach(p=>{IMG["evo_"+p]=loadImg(p)});
+function minionEvoAsset(id,level){
+ return "assets/chars/evo/"+id+"-lv"+
+  ((level||1)>=10?10:(level||1)>=5?5:1)+".png";
+}
+function unitElementColor(def){
+ return (def&&def.evo&&def.evo.color)||
+  ELEMENT_COLORS[def&&def.el]||"#ffd94d";
+}
+function drawStageDiamond(x,y,r,color,alpha){
+ ctx.save();if(alpha!=null)ctx.globalAlpha*=alpha;
+ ctx.fillStyle=color;ctx.strokeStyle="rgba(43,26,0,.75)";ctx.lineWidth=1.8;
+ ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r*0.68,y);
+ ctx.lineTo(x,y+r);ctx.lineTo(x-r*0.68,y);ctx.closePath();
+ ctx.fill();ctx.stroke();
+ ctx.fillStyle="rgba(255,255,255,.85)";
+ ctx.beginPath();ctx.moveTo(x,y-r*0.55);ctx.lineTo(x+r*0.34,y);
+ ctx.lineTo(x,y+r*0.2);ctx.lineTo(x-r*0.34,y);ctx.closePath();ctx.fill();
+ ctx.restore();
+}
+function drawStageRing(x,y,rx,color,tsec,stage){
+ ctx.save();
+ ctx.strokeStyle=color;ctx.lineWidth=stage===2?3.4:2.6;
+ ctx.setLineDash([14,9]);ctx.lineDashOffset=-tsec*(stage===2?46:30);
+ ctx.beginPath();ctx.ellipse(x,y,rx,rx*0.22,0,0,7);ctx.stroke();
+ ctx.setLineDash([]);
+ if(stage===2){
+  ctx.strokeStyle="rgba(255,217,77,.95)";ctx.lineWidth=2.4;
+  ctx.setLineDash([7,11]);ctx.lineDashOffset=tsec*38;
+  ctx.beginPath();ctx.ellipse(x,y,rx*1.14,rx*1.14*0.22,0,0,7);ctx.stroke();
+  ctx.setLineDash([]);
+ }
+ ctx.restore();
+}
+/* trang trí lột xác của Tướng, vẽ TRƯỚC sprite (sau lưng) */
+function drawMinionStageFx(mn,x,y,s,tsec,anim){
+ const evolved=typeof isEvolvedMinion==="function"&&isEvolvedMinion(mn);
+ const stage=evolved?2:unitStage(mn.level);
+ if(!stage)return;
+ const def=mn.def,color=unitElementColor(def);
+ const auraR=(stage===2?104:76)*Math.max(0.72,s/0.62)+Math.sin(tsec*4+x)*7;
+ drawGlow(x,y-58*s,auraR,auraR,
+  [color+"88",color+"33",color+"00"]);
+ if(stage===2){ /* cột sáng sau lưng */
+  const g=ctx.createLinearGradient(0,y-215*s,0,y);
+  g.addColorStop(0,"rgba(255,240,170,0)");
+  g.addColorStop(0.75,"rgba(255,240,170,.20)");
+  g.addColorStop(1,"rgba(255,240,170,0)");
+  ctx.fillStyle=g;ctx.fillRect(x-34*s,y-215*s,68*s,215*s);
+ }
+ drawStageRing(x,y+4,58*s*(stage===2?1.25:1),color,tsec,stage);
+ if(stage===1){
+  /* tinh thể vai hai bên */
+  for(const dir of[-1,1])
+   drawStageDiamond(x+dir*46*s,y-92*s+Math.sin(tsec*3+dir)*4*s,
+    13*s,color,0.95);
+ }else if(def.id==="assassin"){
+  /* phân thân bóng hai bên */
+  for(const dir of[-1,1])
+   drawChar(def.id,x+dir*44*s,y,{scale:s,anim:"idle",alpha:0.30,
+    flip:dir<0,t:tsec+dir,phase:dir*2});
+ }else if(def.id==="golem"){
+  /* gai đá vàng trên vai + vương miện đá */
+  ctx.fillStyle="#8a7f68";ctx.strokeStyle="rgba(43,26,0,.8)";ctx.lineWidth=2.4;
+  for(const dir of[-1,1])for(let i=0;i<3;i++){
+   const bx=x+dir*(34+i*17)*s,by=y-(118-i*16)*s;
+   ctx.beginPath();ctx.moveTo(bx-13*s,by+16*s);
+   ctx.lineTo(bx+dir*7*s,by-24*s);ctx.lineTo(bx+15*s,by+14*s);
+   ctx.closePath();ctx.fill();ctx.stroke();
+  }
+ }else{
+  /* đôi cánh nguyên tố sau lưng (rồng: cánh lửa to hơn) */
+  const wing=def.id==="dragon"?1.3:1;
+  for(const dir of[-1,1]){
+   const flap=Math.sin(tsec*3.4+x*0.01)*8*s;
+   ctx.save();ctx.globalAlpha=0.62;
+   ctx.fillStyle=color;ctx.strokeStyle="rgba(255,240,190,.9)";ctx.lineWidth=2.4;
+   ctx.beginPath();
+   ctx.moveTo(x+dir*16*s,y-96*s);
+   ctx.quadraticCurveTo(x+dir*82*s*wing,y-(168*s)-flap,
+    x+dir*104*s*wing,y-(128*s)-flap);
+   ctx.quadraticCurveTo(x+dir*76*s*wing,y-(112*s)-flap*0.5,
+    x+dir*88*s*wing,y-74*s);
+   ctx.quadraticCurveTo(x+dir*52*s*wing,y-82*s,x+dir*24*s,y-66*s);
+   ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.globalAlpha=0.5;ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.8;
+   for(let i=1;i<=3;i++){
+    ctx.beginPath();ctx.moveTo(x+dir*20*s,y-92*s);
+    ctx.quadraticCurveTo(x+dir*(48+i*14)*s*wing,y-(104+i*16)*s-flap*0.7,
+     x+dir*(66+i*11)*s*wing,y-(92+i*12)*s-flap*0.7);ctx.stroke();
+   }
+   ctx.restore();
+  }
+ }
+ /* ngọc nguyên tố bay quanh thân: Lv5 hai viên, Lv10 bốn viên */
+ const orbs=stage===2?4:2;
+ for(let i=0;i<orbs;i++){
+  const a=tsec*(stage===2?2.5:1.9)+i*(Math.PI*2/orbs)+x*0.01;
+  drawStageDiamond(x+Math.cos(a)*56*s,
+   y-92*s+Math.sin(a)*34*s,(stage===2?10:8.5)*s,
+   i%2?"#ffd94d":color,0.96);
+ }
+ if(stage===2){
+  /* hào quang vàng trên đầu */
+  const hy=y-162*s+Math.sin(tsec*2.8+x)*3*s;
+  ctx.save();ctx.strokeStyle="#ffd94d";ctx.lineWidth=3.4;
+  ctx.shadowColor="rgba(255,201,60,.9)";ctx.shadowBlur=12;
+  ctx.beginPath();ctx.ellipse(x,hy,27*s,8.5*s,0,0,7);ctx.stroke();
+  ctx.restore();
+ }
+}
+function drawTower(t,x,y,tsec){
+ const b=TOWER_BUILDING[t.def.id]||["tower-cannon",100];
+ /* lột xác Lv5 (x1,2) / Lv10 (x1,42): to dần rõ rệt từng mốc */
+ const stage=unitStage(t.level),evolved=stage===2;
+ const stageColor=unitElementColor(t.def);
+ const bw0=b[1]*[1,1.2,1.42][stage],baseY=y+40;
+ /* ANIMATION THÁP ĐÁNH (0.1.47, Ngài chốt): idle thở nhẹ theo
+    nhịp riêng; khi đánh tháp chuyển động rõ một nhịp êm rồi
+    hồi về dáng cũ — Pháo giật lùi ngược hướng bắn, Cung lao
+    tới hướng bắn, Địa Chấn nện ép xuống, Băng/Sét/Độc/Lửa/
+    Hố Đen/Ánh Sáng/Hồi Phục nảy lên + phồng thân + nghiêng
+    theo mục tiêu, Ánh Sáng chiếu tia thì nghiêng êm liên
+    tục. Neo chân đế, đế không trượt khỏi sân. TUYỆT ĐỐI
+    không chớp trắng/nhấp nháy (cấm hại sức khỏe). */
+ const idlePh=tsec*1.7+(x+y)*0.013;
+ let bw=bw0,squash=1+Math.sin(idlePh)*0.008,dx=0,dy=0,rot=0,atkGlow=0;
+ const adx=t.atkDx||0,ady=t.atkDy==null?-1:t.atkDy;
+ const atk=t.atkT||0;
+ if(t.def.behavior==="beam"&&t.beamTarget){
+  const e=0.6+0.25*Math.sin(tsec*2.6+(x+y)*0.013);
+  dx=adx*5*e;dy=ady*3*e;rot=adx*0.045*e;
+  squash+=0.03*e;bw=bw0*(1+0.03*e);atkGlow=e*0.5;
+ }else if(atk>0){
+  const dur=t.atkDur||0.4;
+  const pr=clamp(1-atk/dur,0,1);
+  /* bao hình êm: vọt nhanh đầu nhịp, hồi chậm cuối nhịp */
+  const e=Math.sin(Math.pow(pr,0.72)*Math.PI);
+  atkGlow=e;
+  if(t.def.id==="cannon"){
+   dx=-adx*11*e;dy=-ady*5*e+2.5*e;rot=-adx*0.07*e;
+   squash-=0.09*e;bw=bw0*(1+0.05*e);
+  }else if(t.def.id==="quake"){
+   dy=5*e;squash-=0.13*e;bw=bw0*(1+0.09*e);
+  }else if(t.def.id==="archer"){
+   dx=adx*8*e;dy=ady*4*e-2*e;rot=adx*0.06*e;
+   squash+=0.07*e;bw=bw0*(1-0.02*e);
+  }else if(t.def.id==="heal"){
+   dy=-8*e;squash+=0.06*e;bw=bw0*(1+0.06*e);
+  }else{
+   dx=adx*6*e;dy=-7*e+ady*2.5*e;rot=adx*0.055*e;
+   squash+=0.08*e;bw=bw0*(1+0.07*e);
+  }
+ }
+ /* bị quái đánh: rung ngang êm tắt dần, không chớp sáng */
+ if(t.hitT>0){
+  const hp2=t.hitT/0.28;
+  dx+=Math.sin((1-hp2)*Math.PI*3)*3.2*hp2;
+  squash-=0.03*hp2;
+ }
+ if(stage>=1){
+  const auraR=(stage===2?104:78)+Math.sin(tsec*4+x)*8;
+  drawGlow(x,y-36,auraR,auraR,
+   [stageColor+"99",stageColor+"44",stageColor+"00"]);
+  if(stage===2){ /* cột sáng sau tháp lột xác Lv10 */
+   const g=ctx.createLinearGradient(0,baseY-230,0,baseY);
+   g.addColorStop(0,"rgba(255,240,170,0)");
+   g.addColorStop(0.78,"rgba(255,240,170,.18)");
+   g.addColorStop(1,"rgba(255,240,170,0)");
+   ctx.fillStyle=g;ctx.fillRect(x-bw*0.34,baseY-230,bw*0.68,230);
+  }
+  drawStageRing(x,baseY-4,bw*0.54,stageColor,tsec,stage);
+  /* tinh thể nguyên tố hai bên đế, Lv10 to và lơ lửng cao hơn */
+  for(const dir of[-1,1])
+   drawStageDiamond(x+dir*bw*0.56,
+    baseY-(stage===2?34:22)+Math.sin(tsec*2.8+dir+x*0.01)*4,
+    stage===2?19:13,stageColor,0.97);
+ }
+ const img0=towerImg(b[0]);
+ const hNat=img0&&img0.naturalWidth?bw*img0.naturalHeight/img0.naturalWidth:bw*1.15;
+ /* hào quang nạp đòn ở đỉnh tháp: sáng lên rồi tắt êm theo
+    đúng nhịp animation, không lóe tắt/bật */
+ if(atkGlow>0.02)
+  drawGlow(x+dx,baseY-hNat*0.82,bw*0.52,bw*0.52,
+   [stageColor+"aa",stageColor+"00"],atkGlow*0.55);
+ ctx.save();
+ ctx.translate(x+dx,baseY+dy);ctx.rotate(rot);
+ ctx.translate(-(x+dx),-(baseY+dy));
+ const h=drawTowerSprite(b[0],x+dx,baseY+dy,bw,0,hNat*squash);
+ const topY=baseY+dy-h;
+ drawTowerFx(t,x+dx,baseY+dy,bw,h,tsec);
+ ctx.restore();
+ if(stage>=1){
+  /* mảnh ngọc bay quanh thân: Lv5 ba mảnh, Lv10 sáu mảnh */
+  const shards=stage===2?6:3;
+  for(let i=0;i<shards;i++){
+   const a=tsec*(stage===2?2.3:1.7)+i*(Math.PI*2/shards)+x*0.013;
+   drawStageDiamond(x+dx+Math.cos(a)*bw*0.60,
+    baseY-h*0.52+Math.sin(a)*h*0.30,stage===2?9:7,
+    i%2?"#ffd94d":stageColor,0.96);
+  }
+  if(stage===1){
+   /* ngọc nguyên tố lơ lửng trên đỉnh tháp Lv5 */
+   drawStageDiamond(x+dx,topY-16+Math.sin(tsec*3+x)*3,11,stageColor,0.98);
+  }else{
+   /* hào quang vàng + ba tia vương miện trên đỉnh tháp Lv10 */
+   const hy=topY-18+Math.sin(tsec*2.8+x)*3;
+   ctx.save();ctx.strokeStyle="#ffd94d";ctx.lineWidth=3.6;
+   ctx.shadowColor="rgba(255,201,60,.95)";ctx.shadowBlur=13;
+   ctx.beginPath();ctx.ellipse(x+dx,hy,bw*0.30,bw*0.085,0,0,7);ctx.stroke();
+   ctx.fillStyle="#ffd94d";
+   for(const off of[-0.20,0,0.20]){
+    ctx.beginPath();
+    ctx.moveTo(x+dx+off*bw-6,hy-4);ctx.lineTo(x+dx+off*bw,hy-(off?15:21));
+    ctx.lineTo(x+dx+off*bw+6,hy-4);ctx.closePath();ctx.fill();
+   }
+   ctx.restore();
+  }
+ }
+ for(let i=0;i<Math.min(10,t.level);i++){
+  ctx.fillStyle=stage===2?"#ffd94d":stage===1?stageColor:"#ffd94d";
+  ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=1;
+  ctx.fillRect(x-20+i*4,baseY+3,3,6);
+  ctx.strokeRect(x-20+i*4,baseY+3,3,6);
+ }
+ if(t.maxArmor&&t.armor<t.maxArmor)
+  hpBar(x,baseY+11,56,t.armor/t.maxArmor,"#7fb8d8");
+ if(t.maxHp&&t.hp<t.maxHp)hpBar(x,baseY+18,56,t.hp/t.maxHp,
+  t.hp/t.maxHp<0.3?"#e33f2e":"#57b52e");
+ if(t.shield>0)hpBar(x,baseY+25,56,Math.min(1,t.shield/(t.maxHp*0.3)),"#7dd3fc");
+ if(t.invulnT>0){ctx.strokeStyle="rgba(255,210,90,.95)";ctx.lineWidth=3.5;
+  ctx.beginPath();ctx.ellipse(x,baseY-4,bw*0.58,bw*0.58*0.22,0,0,7);ctx.stroke()}
+ if(t.def.behavior==="beam"&&t.beamTarget){
+  /* tia sáng từ tinh thể đỉnh cổng, lan tối đa 5 mục tiêu giảm dần */
+  const oy=topY+h*0.10;
+  const targets=t.beamTargets&&t.beamTargets.length?t.beamTargets:[t.beamTarget];
+  targets.forEach((m,i)=>{
+   if(!m||m.dead)return;
+   const a=Math.atan2(m.y-20-oy,m.x-x);
+   const ox=x+Math.cos(a)*bw*0.23,oyy=oy+Math.sin(a)*bw*0.23;
+   ctx.strokeStyle="rgba(255,240,150,"+(0.92-i*0.16)+")";
+   ctx.lineWidth=Math.max(1.6,4.4-i*0.7);
+   ctx.beginPath();ctx.moveTo(ox,oyy);ctx.lineTo(m.x,m.y-20);ctx.stroke();
+   ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.6;ctx.stroke();
+  });
+ }
+}
+/* ----- LÂU ĐÀI NHỎ, TO DẦN THEO NÂNG CẤP (0.1.15) -----
+   Model đơn giản một lâu đài + một tháp phụ nhỏ
+   (castle-small.webp), rộng 92 lúc chưa nâng cấp (cũ 178, che
+   slot tháp chéo). Mỗi cấp nâng cấp lâu đài vĩnh viễn (Xưởng:
+   máu/hồi/giáp lâu đài; Chơi Thua Vào Đây nhánh Lâu Đài: cung +
+   khiên) nhà to thêm 0,9px bề rộng, tối đa 128 ở 40 cấp —
+   vẫn không che slot tháp quanh (tâm slot cốt lõi cách tâm
+   khoảng 190 ở màn hình máy tính, đế tháp nằm ngoài lâu đài). */
+function castleUpgradeTotal(){
+ /* lâu đài to dần theo tổng cấp nhánh Lâu Đài 101-107 */
+ let total=0;
+ if(save&&save.skilltree)
+  ["n101","n102","n103","n104","n105","n106","n107"]
+   .forEach(id=>{total+=save.skilltree[id]||0});
+ return total;
+}
+function castleDrawSize(){
+ const up=castleUpgradeTotal();
+ const w=92+Math.min(36,up*0.9);
+ const h=w*1.45; /* tỉ lệ sprite lâu đài mới, nén dọc nhẹ */
+ /* tâm bệ đá tròn của sprite nằm ở 73,8% chiều cao khung;
+    neo sao cho tâm bệ trùng đúng tâm plaza (0.1.63, Ngài
+    chốt) thay vì lệch xuống dưới như neo cũ baseOff=50 */
+ const baseOff=Math.round(h*0.262);
+ return{up:up,w:w,h:h,baseOff:baseOff,topOff:baseOff-h};
+}
+function drawCastle(cx,cy,flash){
+ const s=castleDrawSize();
+ const h=drawTowerSprite("castle-small",cx,cy+s.baseOff,s.w,
+  flash||0,s.h);
+ return cy+s.baseOff-h;
+}
