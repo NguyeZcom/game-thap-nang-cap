@@ -142,17 +142,31 @@ function applyMouseEffects(){
  if(rolled.thienThu){
   const radius=G.mouseRadius*fxTree.thienThuSizeMul;
   const dmg=percentOfInt(baseDmg,fxTree.thienThuDmgPct);
+  /* Thiên Thủ: mẫu PVFX có sẵn ghép thành bàn tay thần giáng
+     xuống. Vòng cảnh báo đúng bán kính vùng, chưởng lớn ở tâm,
+     nện đất + sóng xung kích + hố va chạm ở mặt đất. Kích
+     thước mọi lớp theo bán kính thật của vòng chuột x size. */
+  fx("telegraphs/aoe-circle-warn",mouse.x,mouse.y,
+   {scale:radius*2/96,layer:1,alpha:0.85});
+  fx("melee/palm-strike-burst",mouse.x,mouse.y-radius*0.35,
+   {scale:radius*1.7/53,layer:3});
   fx("impacts/ground-slam",mouse.x,mouse.y,
-   {scale:1.4*fxTree.thienThuSizeMul,layer:3});
+   {scale:radius*2/128,layer:2});
   fx("impacts/shockwave-ring",mouse.x,mouse.y,
-   {scale:1.2*fxTree.thienThuSizeMul,layer:2});
+   {scale:radius*2/109,layer:2});
+  fx("impacts/crater-impact",mouse.x,mouse.y+radius*0.18,
+   {scale:radius*1.5/89,layer:1,alpha:0.9});
   sfx("boom");
+  let stunFx=0;
   G.monsters.slice().forEach(m=>{
    if(m.dead)return;
-   if(Math.hypot(m.x-mouse.x,m.y-mouse.y)<=radius)
+   if(Math.hypot(m.x-mouse.x,m.y-mouse.y)<=radius){
     damageMonster(m,dmg,"earth",
      {stun:fxTree.thienThuStunSec*(m.boss?0.5:1),
       source:"Hiệu ứng chuột Thiên Thủ",dmgType:"physical"});
+    if(!m.dead&&stunFx<12){stunFx++;
+     fx("status/stun-stars",m.x,m.y-34,{scale:0.9,layer:3})}
+   }
   });
   logEvent("mouse_effect",{detail:"Thiên Thủ kích hoạt: "+
    fxTree.thienThuDmgPct+"% sát thương chuột, choáng "+
@@ -162,16 +176,32 @@ function applyMouseEffects(){
   const radius=G.mouseRadius*fxTree.thienDinhSizeMul;
   const armHalf=radius/2;
   const dmg=percentOfInt(baseDmg,fxTree.thienDinhDmgPct);
-  fx("melee/x-slash",mouse.x,mouse.y-20,
-   {scale:1.8*fxTree.thienDinhSizeMul,layer:3});
-  fx("holy/divine-beam",mouse.x,mouse.y-40,
-   {scale:1.3*fxTree.thienDinhSizeMul,layer:3});
-  /* rạch ngang/dọc tới mép màn hình: rải fx dọc 2 đường */
+  /* Thiên định Kiếm: mẫu PVFX có sẵn ghép thành đại kiếm
+     thánh giáng xuống tâm chuột. Vòng chữ thập đúng vùng,
+     kiếm thánh rơi ở tâm, chém đại kiếm ngang + dọc (xoay
+     90 độ) phủ vùng tròn, vệt kiếm sáng dọc 2 rạch tới mép
+     màn hình. divine-beam có trong manifest nhưng khung hẹp
+     46px, không hợp đại kiếm nên không dùng nữa. */
+  fx("telegraphs/aoe-cross-warn",mouse.x,mouse.y,
+   {scale:radius*2/103,layer:1,alpha:0.85});
+  fx("holy/holy-sword-fall",mouse.x,mouse.y-radius*0.25,
+   {scale:radius*1.9/92,layer:3});
+  fx("melee/greatsword-sweep",mouse.x,mouse.y,
+   {scale:radius*2.2/87,layer:3});
+  fx("melee/greatsword-sweep",mouse.x,mouse.y,
+   {scale:radius*2.2/87,layer:3,rot:Math.PI/2});
+  fx("holy/radiant-burst",mouse.x,mouse.y,
+   {scale:radius*1.4/69,layer:2,alpha:0.9});
+  /* rạch ngang/dọc tới mép màn hình: vệt kiếm dọc 2 đường,
+     bề ngang vệt theo armHalf của rạch thật */
   const step=Math.max(90,radius);
+  const slashScale=Math.max(0.8,armHalf*2/54);
   for(let x=mouse.x%step;x<=W;x+=step)
-   fx("melee/spin-slash",x,mouse.y,{scale:0.9,layer:2});
+   fx("melee/blade-beam-slash",x,mouse.y,
+    {scale:slashScale,layer:2});
   for(let y=mouse.y%step;y<=H;y+=step)
-   fx("melee/spin-slash",mouse.x,y,{scale:0.9,layer:2});
+   fx("melee/blade-beam-slash",mouse.x,y,
+    {scale:slashScale,layer:2,rot:Math.PI/2});
   sfx("crit");
   G.monsters.slice().forEach(m=>{
    if(m.dead)return;

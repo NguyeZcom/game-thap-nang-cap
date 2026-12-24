@@ -5,7 +5,7 @@ const DPS_WINDOW=10;
 function initBalanceState(g){
  g.dmgStats={};g.dmgEvents=[];g.dpsUiT=0;g.unitKills={};
  g.damageTaken={castle:0,subTower:0,minion:0,shieldAbsorbed:0};
- g.economy={goldDropped:0,goldCollected:0,goldMissed:0,
+ g.economy={goldDropped:0,goldCollected:0,goldMissed:0,goldGroundTotal:0,goldGroundCredited:0,
   xpDropped:0,xpCollected:0,xpMissed:0};
  g.balanceLog={startedAt:new Date().toISOString(),events:[],waves:[],
   cards:[],chests:[],builds:[],minions:[],skills:{},
@@ -220,7 +220,8 @@ function balanceLogObject(){
   magnetSpeedPxPerSecond:typeof magnetSpeed==="function"
    ?Math.ceil(magnetSpeed()):0,
   slots:G.slots,minionCap:G.minionCap,
-  goldRun:Math.ceil(G.goldRun||0),goldBonus:Math.ceil(G.goldBonus||0),
+  goldRun:Math.ceil(G.goldRun||0),goldGroundTotal:Math.ceil(G.goldGroundTotal||0),
+  goldGroundCredited:Math.ceil(G.goldGroundCredited||0),goldBonus:Math.ceil(G.goldBonus||0),
   coinsEarned:Math.ceil(G.coinsEarned||0),
   gemsEarned:Math.ceil(G.gemsEarned||0),
   shardsEarned:Math.ceil(G.shardsEarned||0),
@@ -234,7 +235,8 @@ function balanceLogObject(){
    percent:Math.ceil(r.pct)})),
   damageTaken:intMap(G.damageTaken),
   economy:Object.assign(intMap(G.economy),{
-   onGroundGold:Math.ceil(dropsOnGround.filter(o=>o.kind==="gold")
+   onGroundGold:G.goldGroundTotal!=null?Math.ceil(G.goldGroundTotal||0)
+    :Math.ceil(dropsOnGround.filter(o=>o.kind==="gold")
     .reduce((a,o)=>a+o.val,0)),
    onGroundXp:Math.ceil(dropsOnGround.filter(o=>o.kind==="xp")
     .reduce((a,o)=>a+o.val,0)),
@@ -329,6 +331,7 @@ function logReportData(){
     fmtN(G?G.mapChestsMissed||0:0)],
    [tr("REPORT_END_REWARD"),"+"+tr("REPORT_END_REWARD_VALUE",
     {total:fmtN(o.coinsEarned),picked:fmtN(o.goldRun),
+     ground:fmtN(o.goldGroundCredited||0),
      bonus:fmtN(o.goldBonus)})],
    [tr("REPORT_GEMS_GOT"),
     tr("REPORT_GEMS_VALUE",{n:fmtN(G?G.gemsEarned||0:0)})],
@@ -407,7 +410,8 @@ function renderBalanceReport(){
    ["assets/icons/p_gold.svg",tr("REPORT_GOLD_GOT"),
     "+"+fmtBig(o.coinsEarned),
     tr("REPORT_GOLD_GOT_VALUE",
-     {picked:fmtBig(o.economy.goldCollected||0),
+     {picked:fmtBig(o.goldRun||0),
+      ground:fmtBig(o.goldGroundCredited||0),
       bonus:fmtBig(o.goldBonus||0)})],
    ["assets/icons/p_gem.svg",tr("REPORT_GEMS_GOT"),
     "+"+fmtBig(G.gemsEarned||0),

@@ -68,7 +68,7 @@ function continueStage(){
  G.encircleTimer=30;G.encircleCount=0;G.portalTimer=18;
  G.portal=null;G.portals=[];G.encircleQueue=null;G.giantTimer=rand(55,80);G.giantCount=0;
  G.boss=null;G.bossIntroDone=false;
- G.mapChest=null;G.mapChestTimer=rand(18,24);G.coinsEarned=0;G.goldBonus=0;
+ G.mapChest=null;G.mapChestTimer=rand(18,24);G.coinsEarned=0;G.goldBonus=0;G.goldGroundTotal=0;G.goldGroundCredited=0;
  G.gemsEarned=0;G.shardsEarned=0;G.logged=false;G.brokenTowers=[];G.restorePending=false;G.restoreOfferChest=null;G.restoreOfferedIds=[];
  G.bossStartTime=null;G.bossKillTime=null;
  G.hp=Math.min(G.maxHp,G.hp+percentOfInt(G.maxHp,110));
@@ -92,8 +92,26 @@ function awardRunGold(countRun){
  if(!G||G.awarded)return G?G.coinsEarned||0:0;
  G.awarded=true;
  if(countRun)save.runs=(save.runs||0)+1;
+ /* Ngài chốt 24/12/2026: vàng trên sân chưa nhặt tính 50%
+    cộng vào cuối trận. Vàng đang bay về lâu đài đã được tính
+    là đã nhặt ở gameOver nên không tính lại ở đây. */
+ G.goldGroundTotal=0;
+ for(const o of G.orbs||[]){
+  if(o.done||o.kind!=="gold")continue;
+  o.done=true;
+  if(o.state==="fly"){
+   if(G.economy)G.economy.goldCollected=(G.economy.goldCollected||0)+(Number(o.val)||0);
+   G.goldRun=(G.goldRun||0)+(Number(o.val)||0);
+  }else G.goldGroundTotal+=Number(o.val)||0;
+ }
+ G.goldGroundTotal=Math.ceil(G.goldGroundTotal);
+ G.goldGroundCredited=Math.ceil(G.goldGroundTotal*50/100);
+ if(G.economy){
+  G.economy.goldGroundTotal=G.goldGroundTotal;
+  G.economy.goldGroundCredited=G.goldGroundCredited;
+ }
  G.goldBonus=Math.ceil(G.wave*6+G.bossKills*180+(G.stage-1)*30);
- G.coinsEarned=Math.ceil(G.goldRun||0)+G.goldBonus;
+ G.coinsEarned=Math.ceil(G.goldRun||0)+G.goldGroundCredited+G.goldBonus;
  G.gemsEarned=Math.ceil(Math.min(10,G.wave)*3+G.bossKills*35);
  G.shardsEarned=G.victory?G.stage:0;
  save.coins+=G.coinsEarned;
@@ -120,7 +138,7 @@ function gameOver(victory){
  save.recordStage=Math.max(save.recordStage||0,G.stage);
  /* đồ đang bay về lâu đài (nhặt thủ công hoặc nam châm kéo)
     được cộng ngay khi trận kết thúc, không mất oan;
-    đồ còn nằm trên đất chưa nhặt thì vẫn mất như cũ */
+    đồ còn nằm trên đất chưa nhặt: vàng tính 50% ở awardRunGold */
  for(const o of G.orbs||[]){
   if(o.done||o.state!=="fly")continue;
   o.done=true;

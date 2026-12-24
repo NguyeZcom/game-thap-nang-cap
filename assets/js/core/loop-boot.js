@@ -85,7 +85,9 @@ function loop(now){labTick();
   }
  }
  updateFx(dt); /* hiệu ứng luôn hết hạn đúng giờ, kể cả lúc chọn thẻ/tạm dừng */
- render(dt);
+ /* cây kỹ năng mở thì không vẽ cảnh menu/trận phía sau nữa:
+    màn cây che kín, vẽ nền chỉ đốt máy làm cây lag (0.2.10) */
+ if($("upgrades").classList.contains("hidden"))render(dt);
 }
 /* ---------------- KHỞI ĐỘNG ---------------- */
 /* RESET TOÀN BỘ NGƯỜI CHƠI CŨ ĐÚNG MỘT LẦN (0.1.41, Ngài

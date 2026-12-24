@@ -615,8 +615,12 @@ function bindUI(){
    const steps=[1,2,5,10],i=steps.indexOf(G.gameSpeed||1);
    G.gameSpeed=steps[(i+1)%steps.length];
    if(typeof debugSyncPanel==="function")debugSyncPanel();
-  }else G.gameSpeed=G.gameSpeed>=2?1:2;
-  $("btnSpeed").textContent="x"+G.gameSpeed;sfx("click")};
+  }else{
+   const boost=1+((typeof treeFx==="function"?
+    treeFx().speedBoostPct:100)||100)/100;
+   G.gameSpeed=G.gameSpeed>1?1:boost;
+  }
+  $("btnSpeed").textContent="x"+(+G.gameSpeed.toFixed(2));sfx("click")};
  $("btnResume").onclick=()=>pauseGame(false);
  $("btnPauseSettings").onclick=()=>openSettings("pause");
  $("btnPauseMenu").onclick=()=>{show("pause",false);awardRunGold(false);toMenu()};

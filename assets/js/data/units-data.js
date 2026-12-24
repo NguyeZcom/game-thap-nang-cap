@@ -84,8 +84,12 @@ const MONSTERS=[
  {id:"wisp",name:"Ma Trơi",code:3017,hp:26,speed:88,dmg:7,xp:3,gold:5,scale:3.1,size:52,behavior:"ranged",fromWave:5,weight:3,goldChance:0.36},
  {id:"chestling",name:"Rương Quái",code:3018,hp:95,speed:66,dmg:6,xp:6,gold:16,scale:3.5,size:52,fromWave:5,weight:1.2,goldChance:0.95},
 ];
+/* Boss chỉ số CỐ ĐỊNH theo màn/độ khó (Ngài chốt vĩnh viễn
+   24/12/2026): pool = tổng sức bền cố định màn 1 bậc 1,
+   giáp 40% + máu 60%. Tuyệt đối không cân theo sức mạnh
+   hay DPS người chơi. */
 const BOSSES=[
- {id:"boss",name:"GIÃ GẠO VƯƠNG",hp:1,speed:40,dmg:20,xp:80,gold:130,scale:7.5},
+ {id:"boss",name:"GIÃ GẠO VƯƠNG",pool:120000,speed:40,dmg:20,xp:80,gold:130,scale:7.5},
 ];
 /* Thẻ sức mạnh: key = khóa áp dụng trong applyPowerCard().
    code = mã thẻ Sheet tab 4001 - Thẻ (4001-4032).

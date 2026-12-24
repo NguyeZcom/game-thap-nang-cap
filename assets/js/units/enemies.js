@@ -375,18 +375,6 @@ function updatePortal(dt){
  G.portals=G.portals.filter(p=>p.spawnLeft>0&&G.time<=p.until);
  G.portal=G.portals[0]||null;
 }
-function estimatePlayerDps(){
- let dps=G.mouseDmg/G.mouseRate*1.4;
- for(const id in G.towers){const t=G.towers[id];dps+=towerDmg(t)/Math.max(0.2,t.def.rate)*1.2}
- for(const id in G.minions){const m=G.minions[id];dps+=minionDmg(m)/Math.max(0.3,m.def.rate)}
- const bow=castleBowStats();dps+=bow.dmg/bow.rate;
- /* Thiên Kiếp sau khi giảm 25%: 0.1.77 Thần Thông đã
-    tắt nên không cộng vào DPS ước tính (Boss không bị
-    thổi sức bền vì kỹ năng không dùng được) */
- if(typeof SKILLS_1_5_ENABLED!=="undefined"&&SKILLS_1_5_ENABLED)
-  dps+=percentOfInt(26,G.skillDmgPercent);
- return Math.max(30,dps);
-}
 /* Giã Gạo Vương biến hình TO VƯỢT TRỘI sau mỗi 25% máu mất
    (0.1.31): kích thước giai đoạn 1/2/3/4 = 1 / 1,45 / 2 / 2,65
    lần: mỗi pha phình thêm khoảng 45% / 38% / 33% so với pha
@@ -474,18 +462,14 @@ function startBossIntro(def){
 }
 function spawnBoss(){
  const def=BOSSES[(G.stage-1)%BOSSES.length];
- /* Sức bền Giã Gạo Vương cân theo sức mạnh hiện tại của người
-    chơi (0.1.46 tăng độ khó): màn 1 khoảng 240 giây DPS ước
-    tính rồi nhân thêm 1,3 độ khó màn 1, màn sau 205 giây -
-    Boss sống đủ lâu để phá 2 tháp Lv10 bằng đòn % máu tháp,
-    không chết nhanh trước khi kịp phá tháp. Quái thường ra
-    liên tục trong pha boss nên tháp/Tướng chia lửa, sát
-    thương thật vào Boss thấp hơn DPS ước tính. Tổng sức bền
-    chia hai lớp: GIÁP 40% ngoài + MÁU 60% trong; phá hết giáp
-    mới vào máu. Giai đoạn tính theo tổng hai lớp còn lại. */
- const totalPool=Math.ceil(estimatePlayerDps()*
-  (G.stage===1?240:205)*tierHpMul(G.tier)*
-  stageDiffMul()); /* màn 1: sức bền Boss +30% nữa */
+ /* Sức bền Boss CỐ ĐỊNH theo màn/độ khó (Ngài chốt vĩnh
+    viễn 24/12/2026): pool gốc trong BOSSES, chỉ nhân hệ số
+    màn và bậc độ khó. Tuyệt đối không cân theo sức mạnh hay
+    DPS người chơi, nâng cấp mạnh thì giết Boss nhanh hơn.
+    Tổng sức bền chia hai lớp: GIÁP 40% ngoài + MÁU 60%
+    trong; phá hết giáp mới vào máu. */
+ const totalPool=Math.ceil(def.pool*
+  Math.pow(1.5,G.stage-1)*tierHpMul(G.tier));
  const maxArmor=Math.ceil(totalPool*0.40);
  const hp=totalPool-maxArmor;
  const side=irand(0,3);let x=CX,y=-70;
