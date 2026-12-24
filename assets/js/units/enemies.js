@@ -64,14 +64,85 @@ const MONSTER_SPEED_MUL=0.8;
    nhân 0,8). Boss giữ nguyên như các lần giảm trước. */
 const STAGE1_MONSTER_MUL=0.8;
 /* 0.2.27 (Ngài chốt): giảm độ khó ở giây 60 khoảng 15%,
-   giây 90 khoảng 10%. Hệ số áp vào máu + sát thương quái
-   thường sinh ra từ mốc đó (tinh anh/khổng lồ/portal suy
-   từ quái thường nên giảm theo; Boss chỉ số cố định, không
-   đổi). Giây 0-59: x1,00; giây 60-89: x0,85; từ giây 90:
-   x0,90. Số lượng quái, tốc độ, EXP, vàng giữ nguyên. */
+   giây 90 khoảng 10%. 0.2.28 (Ngài chốt căn chỉnh lại toàn
+   bộ từ đầu): hai mốc chuyển mượt trong 7,5 giây trước mốc,
+   vẫn đúng x0,85 tại giây 60 và x0,90 tại giây 90, không
+   còn nhảy bậc. Hệ số áp vào máu + sát thương quái thường
+   (tinh anh/khổng lồ/portal suy từ quái thường nên theo;
+   Boss chỉ số cố định, không đổi). */
+function smoothstep01(x){
+ x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);
+}
 function difficultyTimeMul(){
  const t=G?G.time||0:0;
- return t>=90?0.90:t>=60?0.85:1;
+ if(t<52.5)return 1;
+ if(t<60)return 1-0.15*smoothstep01((t-52.5)/7.5);
+ if(t<82.5)return 0.85;
+ if(t<90)return 0.85+0.05*smoothstep01((t-82.5)/7.5);
+ return 0.90;
+}
+/* CĂN CHỈNH TOÀN BỘ TỊNH TIẾN ĐỘ KHÓ 0.2.28 (Ngài chốt):
+   không sửa chỉ vài chỗ GAP. Toàn bộ đường độ khó wave
+   1-9 căn lại từ đầu theo wave hiệu dụng liên tục (wave +
+   tiến độ trong wave), thay cho nhảy bậc nguyên wave:
+   - Máu/sát thương quái nội suy theo bảng hệ số dưới đây,
+     đã căn cùng nhịp thả quái để tổng HP quái sinh/giây
+     tăng đều khoảng 37-43% mỗi 15 giây tới giây 105, rồi
+     28% và 16%; tổng DMG quái sinh/giây tăng 26-33%, rồi
+     23% và 13%. GAP wave 3 lên 5 và wave 6 lên 7 hết nhảy.
+   - Chủng quái mới vào dần: trọng số tăng mượt trong 3
+     wave quanh mốc mở (thấy thưa từ wave trước, đủ trọng
+     số sau 2 wave), không còn 4-5 chủng trâu ập vào cùng
+     lúc ở wave 4-5.
+   - Nhịp thả quái nội suy theo bảng quái/giây; đợt phụ
+     wave 4 và wave 7 tăng xác suất dần trong 2 wave thay
+     vì bật ngay 35% tại đúng wave đó.
+   - Bầy tinh anh 30 giây tăng đều 24/42/60/78 con thay
+     cho 21/51/102/102.
+   Bảng điểm neo theo wave hiệu dụng tại các mốc 15 giây
+   màn 1; màn khác dùng cùng wave hiệu dụng, hệ số màn và
+   bậc độ khó nhân riêng như cũ. Boss giữ chỉ số cố định. */
+const PROG_EFF_POINTS=[1,1.9,2.8,3.7,4.6,5.5,6.4,7.3,8.2,9];
+const PROG_HP_GROWTH=[1.0025,1.0229,1.1158,1.2074,1.5010,
+ 1.5634,1.6110,1.8873,2.1124,2.2411];
+const PROG_DMG_GROWTH=[1.0548,1.0909,1.1377,1.1626,1.3766,
+ 1.4195,1.4475,1.6043,1.7063,1.7800];
+const PROG_SPAWN_RATE=[3.21,3.60,4.15,4.80,5.55,6.40,7.35,
+ 8.45,9.70,10.60];
+function progInterp(eff,table){
+ if(eff<=PROG_EFF_POINTS[0])return table[0];
+ for(let i=1;i<PROG_EFF_POINTS.length;i++){
+  if(eff<=PROG_EFF_POINTS[i]){
+   const f=(eff-PROG_EFF_POINTS[i-1])/
+    (PROG_EFF_POINTS[i]-PROG_EFF_POINTS[i-1]);
+   return table[i-1]+(table[i]-table[i-1])*f;
+  }
+ }
+ const n=PROG_EFF_POINTS.length;
+ const slope=(table[n-1]-table[n-2])/
+  (PROG_EFF_POINTS[n-1]-PROG_EFF_POINTS[n-2]);
+ return table[n-1]+slope*Math.min(2,eff-PROG_EFF_POINTS[n-1]);
+}
+function effWaveForStats(){
+ if(!G)return 1;
+ if(G.wave>=10)return bossEffWave();
+ const dur=G.waveDur||15;
+ return Math.min(9,(G.wave||1)+
+  Math.max(0,Math.min(1,(G.waveTime||0)/dur)));
+}
+function monsterHpGrowth(eff){return progInterp(eff,PROG_HP_GROWTH)}
+function monsterDmgGrowth(eff){return progInterp(eff,PROG_DMG_GROWTH)}
+function monsterSpawnRate(eff){return progInterp(eff,PROG_SPAWN_RATE)}
+function monsterSpeciesWeight(def,eff){
+ return def.weight*smoothstep01((eff-def.fromWave+1)/3);
+}
+function monsterExtraBatchChance(eff){
+ return [0.35*smoothstep01((eff-3)/2),
+  0.35*smoothstep01((eff-6)/2)];
+}
+function monsterExpectedBatch(eff){
+ const p=monsterExtraBatchChance(eff);
+ return 3*(1+p[0]+p[1]);
 }
 function stageDiffMul(stage){
  const st=stage==null?(G?G.stage:1):stage;
@@ -109,12 +180,16 @@ function aliveMonsters(){
  return G.monsters.reduce((n,m)=>n+(m.dead?0:1),0);
 }
 function pickMonsterDef(pool){
- const list=pool&&pool.length?pool:
-  MONSTERS.filter(m=>G.wave>=m.fromWave);
- let tot=0;list.forEach(m=>tot+=m.weight);
+ const eff=effWaveForStats();
+ const list=(pool&&pool.length?pool:MONSTERS)
+  .filter(m=>monsterSpeciesWeight(m,eff)>0.001);
+ const usable=list.length?list:MONSTERS.slice(0,2);
+ let tot=0;usable.forEach(m=>tot+=monsterSpeciesWeight(m,eff));
  let r=Math.random()*tot;
- for(const m of list){r-=m.weight;if(r<=0)return m}
- return list[0];
+ for(const m of usable){
+  r-=monsterSpeciesWeight(m,eff);if(r<=0)return m;
+ }
+ return usable[0];
 }
 function spawnMonster(defId,atX,atY,opts){
  opts=opts||{};
@@ -127,15 +202,15 @@ function spawnMonster(defId,atX,atY,opts){
   else if(side===2){x=-m;y=rand(0,H)}else{x=W+m;y=rand(0,H)}
   if(Math.random()<0.12)fx("ambient/portal-idle",clamp(x,30,W-30),clamp(y,40,H-30),{scale:0.9,layer:0,alpha:0.85,life:1.6});
  }
- const effWave=G.wave>=10?bossEffWave():G.wave;
+ const effWave=effWaveForStats();
  const diff=stageDiffMul();
  const s1=G.stage===1?STAGE1_MONSTER_MUL:1;
  const dtMul=difficultyTimeMul();
- const hp=Math.max(1,Math.ceil(def.hp*2.3*(1+(effWave-1)*0.24)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*MONSTER_HP_MUL*HORDE_HP_MUL*s1*dtMul*rand(0.9,1.1)));
+ const hp=Math.max(1,Math.ceil(def.hp*2.3*monsterHpGrowth(effWave)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*MONSTER_HP_MUL*HORDE_HP_MUL*s1*dtMul*rand(0.9,1.1)));
  const mon={def,x,y,hp,maxHp:hp,armor:0,maxArmor:0,elite:false,
   eliteLight:false,captain:false,giant:false,atkRate:0.85,
   speed:def.speed*1.12*diff*MONSTER_SPEED_MUL*s1*rand(0.9,1.1)*Math.min(1.22,1+(effWave-1)*0.015),
-  dmg:Math.max(1,Math.ceil(def.dmg*3.9*(1+(effWave-1)*0.11)*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1)*diff*MONSTER_DMG_MUL*HORDE_DMG_MUL*s1*dtMul)),
+  dmg:Math.max(1,Math.ceil(def.dmg*3.9*monsterDmgGrowth(effWave)*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1)*diff*MONSTER_DMG_MUL*HORDE_DMG_MUL*s1*dtMul)),
   xp:def.xp*1.4*(1+(effWave-1)*0.15)*Math.pow(1.3,G.stage-1)*HORDE_XP_MUL,
   gold:def.gold*1.6*(1+(effWave-1)*0.12)*Math.pow(1.28,G.stage-1)*tierRewardMul(G.tier)*HORDE_GOLD_MUL,
   armorPercent:def.armorPercent?Math.min(85,Math.ceil(def.armorPercent*diff)):0,
@@ -219,7 +294,8 @@ function spawnMonster(defId,atX,atY,opts){
 function spawnGiantMonster(){
  if(!G||G.over||G.wave>=10)return null;
  if(G.monsters.some(m=>m.giant&&!m.dead))return null;
- const pool=MONSTERS.filter(m=>G.wave>=m.fromWave&&
+ const pool=MONSTERS.filter(m=>
+  monsterSpeciesWeight(m,effWaveForStats())>0.001&&
   m.behavior!=="explode");
  const def=pickMonsterDef(pool);
  const side=irand(0,3),m=70;
@@ -261,10 +337,12 @@ function portalDirectionName(a){
    51,2 làm tròn 51; 128 x 0,8 = 102,4 làm tròn 102.
    Đội trưởng theo công thức cũ floor(n/32): 1 / 1 / 3. */
 function swarmCountFor(waveNo){
- return waveNo<=1?21:waveNo===2?51:102;
+ /* 0.2.28: bầy 30 giây tăng đều +18 con mỗi đợt */
+ return Math.min(96,24+18*(Math.max(1,waveNo)-1));
 }
 function spawnSwarmMonster(x,y,isCaptain,fromPortal){
- const captainPool=MONSTERS.filter(m=>G.wave>=m.fromWave&&
+ const captainPool=MONSTERS.filter(m=>
+  monsterSpeciesWeight(m,effWaveForStats())>0.001&&
   m.id!=="ogre"&&m.id!=="stonegolem"&&m.behavior!=="explode");
  const mon=spawnMonster(
   isCaptain?pickMonsterDef(captainPool).id:null,x,y,
@@ -288,14 +366,25 @@ function spawnEncircleWave(){
      (bội số 45 độ) nên 4 cổng đúng 4 phương cách 90 độ,
      8 cổng đúng 8 phương cách 45 độ */
   const off=irand(0,7)*Math.PI/4;
-  const g=typeof trapGeom==="function"?trapGeom():{rx:250,ry:220};
-  const rx=Math.min(W/2-64,g.rx+200),ry=Math.min(H/2-92,g.ry+160);
+  /* 0.2.35 (Ngài chốt): cổng đặt xa Lâu Đài, ở 2/3 đường từ
+     Lâu Đài ra mép bản đồ theo đúng hướng của cổng. Mép bản
+     đồ tính theo mốc tầm nhìn Cân bằng (VIEW_REF) chứ không
+     theo VIEW hiện tại, nên chỉnh tầm nhìn Gần/Cân bằng/Xa
+     không làm cổng gần/xa Lâu Đài khác đi, độ khó giữ nguyên
+     ở mọi mức zoom. */
+  const ref=(typeof VIEW_REF==="number"&&VIEW_REF>0)?VIEW_REF:1;
+  const hw=window.innerWidth/ref/2,hh=window.innerHeight/ref/2;
   G.portals=[];
   let left=n;
   for(let i=0;i<gateN;i++){
    const a=off+i/gateN*Math.PI*2;
-   const x=clamp(CX+Math.cos(a)*rx,58,W-58);
-   const y=clamp(CY+Math.sin(a)*ry,92,H-66);
+   const ca=Math.cos(a),sa=Math.sin(a);
+   const tEdge=Math.min(
+    Math.abs(ca)>1e-6?hw/Math.abs(ca):Infinity,
+    Math.abs(sa)>1e-6?hh/Math.abs(sa):Infinity);
+   const dist=tEdge*2/3;
+   const x=CX+ca*dist;
+   const y=CY+sa*dist;
    const share=Math.ceil(left/(gateN-i));left-=share;
    const caps=Math.floor(captainN*(i+1)/gateN)-
     Math.floor(captainN*i/gateN);

@@ -36,10 +36,14 @@ function towerDamageFor(def,level,percent){
 function towerDmg(t){return towerDamageFor(t.def,t.level)}
 function towerRangeFor(def,level){
  /* phạm vi rộng ra mỗi cấp để tháp không phế so với Tướng;
-    Địa Chấn/Hố Đen Sử thi mở rộng nhanh hơn */
+    Địa Chấn/Hố Đen Sử thi mở rộng nhanh hơn.
+    0.2.35 (Ngài chốt): tầm đánh các tháp tăng 50% mặc định,
+    nhân 1,5 vào toàn bộ tầm ở mọi cấp. Tầm tính bằng đơn vị
+    thế giới cố định, không phụ thuộc VIEW nên chỉnh tầm nhìn
+    Gần/Cân bằng/Xa không làm khác biệt thông số tầm đánh. */
  const per=def.id==="quake"?16:def.tier==="epic"?12:10;
- return def.range+per*Math.max(0,(level||1)-1)+
-  ((level||1)>=TOWER_MAX_LEVEL?50:0);
+ return Math.ceil((def.range+per*Math.max(0,(level||1)-1)+
+  ((level||1)>=TOWER_MAX_LEVEL?50:0))*1.5);
 }
 function towerRange(t){return towerRangeFor(t.def,t.level)}
 /* lượng hồi máu nguyên theo cấp: cùng chuỗi biến hình, nhân 2
@@ -558,8 +562,8 @@ function updateTowers(dt){
    số (tooltip ghi cấp và giá trị trước/sau):
    - Sát thương: mỗi cấp hiệu lực +8 điểm % (castleBowDmg).
    - Tốc độ bắn: mỗi cấp hiệu lực +6 điểm % (castleBowRate).
-   - Số mũi tên: nút 101 mốc Lv4 +1, Lv6 +2, Lv8 +3, Lv10 +5
-     cộng dồn, trần tổng 11 mũi/lượt (0.1.50), mũi phụ ưu
+   - Số mũi tên: nút 101 mỗi cấp +1, Lv8 +2, Lv9 +3,
+     Lv10 +5, tổng 18 mũi/lượt ở Lv10 (0.2.31), mũi phụ ưu
      tiên quái khác gần nhất, thừa mũi dồn vào mục tiêu
      chính ở 60% sát thương.
    Thẻ Cung Lâu Đài trong trận chỉ cộng cấp tạm thời trong
@@ -573,18 +577,20 @@ function updateTowers(dt){
 function castleBowStats(level){
  level=Math.max(1,level||(G?G.castleBowLevel:1)||1);
  const fx=typeof treeFx==="function"?treeFx()
-  :{bowDmgPct:0,bowRatePct:0,bowArrowsExtra:0};
- /* nút 101 sát thương cung + mũi tên mốc Lv4/6/8/10
-    (+1/+2/+3/+5 cộng dồn, trần 11 mũi/lượt), nút 103 tốc
+  :{bowDmgPct:0,bowDmgFlat:0,bowRatePct:0,bowArrowsExtra:0};
+ /* nút 101 sát thương cung + mũi tên mỗi cấp +1,
+    Lv8 +2, Lv9 +3, Lv10 +5 (tổng 18 mũi/lượt), nút 103 tốc
     độ bắn cung; thẻ Cung Lâu Đài trong trận cộng cấp
     tạm thời như cũ */
+ /* 108 Bậc 2 cộng trực tiếp sau phần % nút 101, không nhân % */
  const dmg=percentOfInt(percentOfInt(60,100+35*(level-1)),
-  100+fx.bowDmgPct);
+  100+fx.bowDmgPct)+(fx.bowDmgFlat||0);
  const hitsPerSec=1.5*(100+8*(level-1)+fx.bowRatePct)/100;
  const rate=1/hitsPerSec;
  return{dmg,rate,hitsPerSec,range:300+12*(level-1),
   arrows:1+fx.bowArrowsExtra,level,
-  dmgPct:fx.bowDmgPct,ratePct:fx.bowRatePct};
+  dmgPct:fx.bowDmgPct,dmgFlat:fx.bowDmgFlat||0,
+  ratePct:fx.bowRatePct};
 }
 function castleBowUnlocked(){
  return typeof treeFx==="function"&&!!treeFx().centerOpen;

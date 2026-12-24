@@ -356,7 +356,7 @@
    1 trong 10 quái máu cao nhất) + thay toàn bộ 30 asset tháp
    bằng bộ Ngài tự cắt (towers_processed.zip), cân đối kích
    thước/neo đế theo bậc, WebP tối ưu. Không push GitHub. */
-const GAME_VERSION="0.2.27";
+const GAME_VERSION="0.2.35";
 /* 0.1.105 (Ngài chốt "12s" + "2s tối thiểu"): Tướng chết
    về Lâu Đài regen mặc định 12 giây (bỏ mức 20 giây); nút
    311 nhánh Tướng 5 cấp giá 149/499/2999/9999/36963 vàng,
@@ -679,9 +679,9 @@ function graphicsLevel(){return GRAPHICS_LEVELS[graphicsKey()]}
    150% kích cỡ cũ cho thanh trên, DPS, nút pause và mọi bảng
    trong trận; Cài đặt chọn 100/125/150/175/200% như tầm nhìn
    Gần/Cân bằng/Xa của mobile. Chỉ bản PC: layout mobile luôn
-   về 1 để HUD điện thoại giữ nguyên. Thẻ chọn nâng cấp, menu
-   Cài đặt và menu ngoài trận không nằm trong #hud nên không
-   bị phóng, giữ tỉ lệ cố định. */
+   về 1 để HUD điện thoại giữ nguyên. Màn chọn thẻ phóng cùng
+   --hud-zoom trong CSS (0.2.29) để chữ thẻ/bảng thông số
+   cùng tỉ lệ chữ HUD; menu ngoài trận không phóng. */
 const UI_SCALE_FACTOR={small:1,s125:1.25,default:1.5,s175:1.75,large:2};
 function uiScaleKey(){
  const k=save&&save.settings&&save.settings.uiScale;

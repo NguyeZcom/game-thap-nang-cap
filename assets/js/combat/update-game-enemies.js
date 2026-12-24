@@ -289,18 +289,20 @@ function updateGame(dt){
      còn 64% (0,8 x 0,8), từ giây 60 còn 80%. Đợt bầy
      30 giây cũng giảm 20% (26/64/128 -> 21/51/102 con,
      xem enemies.js). */
-  const earlySpawnMul=G.time<30?1/0.512:G.time<60?1/0.64:1/0.8;
-  const interval=Math.max(0.32,0.50-G.wave*0.022)*earlySpawnMul;
-  /* SỐ LƯỢNG QUÁI x3 (0.1.55): mỗi nhịp thả 3 con thay vì
-     1, các đợt phụ wave 4/7 cũng gấp 3; máu từng con đã
-     giảm còn 24% ở spawnMonster. Trần thả thường 230 con
-     sống, chừa chỗ cho bầy 30 giây xếp hàng tới trần 320. */
+  /* 0.2.28 căn chỉnh toàn bộ tịnh tiến: nhịp thả quái
+     theo bảng quái/giây nội suy liên tục, đợt phụ tăng
+     xác suất dần trong 2 wave, không nhảy bậc wave 4/7
+     và không nhảy lượng quái tại giây 30/60 như cũ. */
+  const effWave=effWaveForStats();
+  const interval=monsterExpectedBatch(effWave)/
+   monsterSpawnRate(effWave);
+  const extraChance=monsterExtraBatchChance(effWave);
   if(G.spawnTimer<=0&&aliveMonsters()<230){
    G.spawnTimer=interval*rand(0.8,1.2);
    for(let i=0;i<3;i++)spawnMonster();
-   if(G.wave>=4&&Math.random()<0.35)
+   if(Math.random()<extraChance[0])
     for(let i=0;i<3;i++)spawnMonster();
-   if(G.wave>=7&&Math.random()<0.35)
+   if(Math.random()<extraChance[1])
     for(let i=0;i<3;i++)spawnMonster();
   }
   if(G.waveTime>=G.waveDur){

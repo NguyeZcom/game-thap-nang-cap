@@ -62,7 +62,7 @@ const STATS=[
   val:eff=>eff,fmt:v=>fmtN(v)},
  {id:"castleHp",source:"tree",icon:"p_towerhp",color:"#4da3ff",name:"Máu Lâu Đài",
   val:eff=>percentOfInt(300,100+eff),fmt:v=>fmtBig(v)},
- /* Hồi máu nút 106: eff là % máu tối đa/giây (0,4 -> 2),
+ /* Hồi máu nút 106: eff là % máu tối đa/giây (0,5 -> 3),
     statValueAt đổi ra máu/giây theo máu tối đa hiện tại */
  {id:"regen",source:"tree",icon:"p_regen",color:"#57e389",name:"Hồi Máu Lâu Đài",
   val:eff=>eff,
@@ -70,7 +70,7 @@ const STATS=[
    :trSource("Chưa hồi")},
  /* Giáp lâu đài là LỚP RIÊNG trước Máu, KHÔNG có Giáp gốc
     (0.1.75, Ngài chốt): eff là số Giáp cố định nút 105 cộng
-    thẳng (0 -> 50 -> ... -> 4.400), chưa nâng nút 105 thì
+    thẳng (0 -> 150 -> ... -> 13.200), chưa nâng nút 105 thì
     không có lớp Giáp; ST Phép phá Giáp x1,5, ST Vật Lý vào
     Giáp x0,5 / vào Máu x1,25 / ST Phép vào Máu x0,8 */
  {id:"armor",source:"tree",icon:"p_shield",color:"#9adcff",name:"Giáp Lâu Đài",
@@ -105,7 +105,7 @@ const STATS=[
  {id:"shield",source:"tree",icon:"p_aegis",color:"#4dd8ff",name:"Khiên Lâu Đài",
   val:eff=>eff,fmt:v=>v>0?tr("STAT_FMT_SHIELD",{n:fmtN(v)})
    :trSource("Chưa mở khiên")},
- {id:"castleBowDmg",source:"tree",icon:"p_castlebow",color:"#ffd94d",name:"Sát thương Lâu Đài (Cung)",
+ {id:"castleBowDmg",source:"tree",icon:"p_castlebow",color:"#ffd94d",name:"Sát Thương Cung Lâu Đài Bậc 1",
   val:eff=>100+eff,fmt:fmtBaseTotal},
  {id:"castleBowRate",source:"tree",icon:"p_speed",color:"#ff9f2e",name:"Tốc Độ Bắn Cung",
   val:eff=>1.5*(100+eff)/100,

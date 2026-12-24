@@ -32,11 +32,19 @@ function mobileViewKey(){
  return MOBILE_VIEW_FACTOR[k]?k:"balanced";
 }
 let VIEW=1;
+/* VIEW_REF: hệ số tầm nhìn mốc Cân bằng của thiết bị hiện tại.
+   Vị trí cổng dịch chuyển đợt 30/60/90/120 giây tính theo mốc
+   này (0.2.35, Ngài chốt) nên chỉnh tầm nhìn Gần/Cân bằng/Xa
+   chỉ đổi phần bản đồ nhìn thấy, không đổi vị trí thật của
+   cổng so với Lâu Đài và không đổi độ khó. */
+let VIEW_REF=1;
 function resize(){
  const oldCX=CX,oldCY=CY,hadWorld=W>0&&H>0;
  DPR=Math.min(graphicsLevel().dprCap,window.devicePixelRatio||1)*DPR_SCALE;
  const vw=window.innerWidth,vh=window.innerHeight;
  const baseView=vw<=760?0.76:(vh<=500?0.82:1);
+ VIEW_REF=isMobileLayout(vw,vh)
+  ?baseView/MOBILE_VIEW_FACTOR.balanced:1;
  VIEW=isMobileLayout(vw,vh)
   ?baseView/MOBILE_VIEW_FACTOR[mobileViewKey()]
   :MOBILE_VIEW_FACTOR.balanced/MOBILE_VIEW_FACTOR[mobileViewKey()];

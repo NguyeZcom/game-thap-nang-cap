@@ -51,8 +51,8 @@ h1,h2,h3,h4,.baloo{font-family:var(--font-title)}
    tốc độ, rương chờ, thanh Boss, banner, thanh đặt tháp) lên
    150% so với trước; Cài đặt cho chọn 100% / 150% / 200%.
    zoom phóng cả chữ, icon, khoảng cách và vị trí neo nên tỉ
-   lệ trong từng bảng giữ nguyên. Thẻ chọn nâng cấp, menu Cài
-   đặt và menu ngoài trận KHÔNG phóng, giữ tỉ lệ cố định.
+   lệ trong từng bảng giữ nguyên. Màn chọn thẻ phóng cùng tỉ
+   lệ này (0.2.29); menu Cài đặt và menu ngoài trận không phóng.
    Điện thoại JS đặt --hud-zoom về 1, HUD mobile giữ nguyên. */
 :root{--hud-zoom:1.5}
 #topbar,#dpsBox,#btnPause,#hudbtns,#permBar,#skillbar,#btnSpeed,#rewardBtn,
@@ -2253,6 +2253,36 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
  #pickLayout{gap:18px}
  #baseStats{padding:10px 12px}
  #baseStats .bsrow{gap:12px;line-height:1.4;padding:4px 2px}
+}
+
+/* === 0.2.29 + 0.2.30: màn chọn thẻ phóng CÙNG tỉ lệ UI HUD ===
+   Trước đây HUD zoom 150% (chữ thanh trên 15px thành 22,5px)
+   nhưng thẻ/bảng thông số giữ nguyên 13,5px nên chữ chọn thẻ
+   nhỏ hơn chữ ngoài 1,67 lần. Nay cả panel chọn thẻ zoom theo
+   --hud-zoom như HUD.
+   0.2.30 (Ngài quở card 100% hay 150% không khác size): bề
+   rộng gốc panel phải chừa chỗ cho phần phóng, nếu gốc cố
+   định 1180px rồi chặn ở 98vw thì màn dưới ~1800px panel bị
+   trần 98vw nuốt, 100% và 150% rộng bằng nhau, thẻ còn hẹp
+   lại vì cột thông số phóng ăn chỗ. Nay bề rộng gốc là
+   min(1180px,65vw): màn rộng vẫn 1180px gốc (150% thành
+   1770px), màn hẹp gốc 65vw nên 100% panel chiếm 65vw còn
+   150% chiếm 97,5vw, thẻ to thật đúng tỉ lệ chọn. Chỉ áp
+   màn ngang; điện thoại dọc giữ bố cục riêng đã chốt. */
+@media (min-width:761px) and (orientation:landscape){
+ #levelup .panel{zoom:var(--hud-zoom,1);
+  width:min(1180px,65vw,calc(98vw/var(--hud-zoom,1)));
+  max-height:calc(96dvh/var(--hud-zoom,1))}
+ /* Thanh DPS cùng một hàng với nút tạm dừng: nút ở top 10,
+    right 12, rộng 46; DPS neo top 10, right 68 (12+46+10)
+    nên hai khối thẳng hàng, cách nhau 10px trước zoom. */
+ #dpsBox{top:10px;right:68px}
+}
+@media (min-width:761px) and (max-width:1899px){
+ /* Màn hẹp hơn: DPS xuống dưới nút tạm dừng, cách rõ 14px
+    (nút cao 46 từ top 10, đáy ở 56; DPS bắt đầu ở 70),
+    không dính nút, không đè cụm thông số thanh trên. */
+ #dpsBox{top:70px;right:12px}
 }
 </style>
 </head>

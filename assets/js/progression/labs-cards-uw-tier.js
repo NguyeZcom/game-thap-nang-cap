@@ -83,7 +83,7 @@ function statValueAt(def,effLv,opts){
     +(rc.castleHpFlat||0);break;
   case "regen":{
    /* nút 106: v là % máu tối đa/giây, đổi ra máu/giây theo
-      máu tối đa hiện tại (trần 6.900 -> 28..138/giây), thẻ
+      máu tối đa hiện tại (trần 20.100 -> 101..603/giây), thẻ
       Hồi Phục Lâu Đài trong trận vẫn cộng phẳng +4/giây */
    const maxHp=opts.castleMaxHp||(typeof G!=="undefined"&&G?G.maxHp:0);
    v=(v>0&&maxHp>0?Math.ceil(maxHp*v/100):0)+(rc.regen||0);break;}

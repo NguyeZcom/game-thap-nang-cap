@@ -1,5 +1,5 @@
 /* ============================================================
-   skilltree.js: Chơi Thua Vào Đây: cây kỹ năng 51 nút duy nhất
+   skilltree.js: Chơi Thua Vào Đây: cây kỹ năng 52 nút duy nhất
    Game Tháp Tháp Tháp · module classic script
    ============================================================ */
 "use strict";
@@ -43,15 +43,28 @@
    đúng tên nút (treeFx() là nguồn hiệu lực duy nhất).
    0.1.50 sửa 2 điểm Ngài chốt: nút 106 hồi theo % máu tối đa
    /giây (CASTLE_REGEN_PCT), không còn hồi phẳng 25->2200;
-   nút 101 các mốc +1/+2/+3/+5 cộng dồn, trần tổng 11 mũi tên. */
+   nút 101 mỗi cấp +1 mũi tên, Lv8 +2, Lv9 +3, Lv10 +5
+   (0.2.31, Ngài chốt), tổng 18 mũi tên ở Lv10. */
 const TREE_P=[25,41,68,111,183,301,495,813,1338,2200];
-/* Nút 106 Hồi Máu Lâu Đài (0.1.50): hồi theo % máu tối đa
-   mỗi giây, Lv1-10. Máu tối đa trần 6.900 (300 +2200% nút 104)
-   thì hồi 28 -> 138 máu/giây; trần 2%/giây = đầy máu trong
-   50 giây, ngang tốc độ hồi Giáp/Khiên nhưng vào thẳng Máu và
-   hồi cả khi đang bị đánh: thấy rõ, boss đánh theo % máu
-   (3-6%/đòn) vẫn vượt qua được, không bất tử. */
-const CASTLE_REGEN_PCT=[0.4,0.55,0.7,0.85,1,1.2,1.4,1.6,1.8,2];
+/* Nút 108 Sát Thương Cung Lâu Đài Bậc 2 (0.2.34, Ngài chốt):
+   cộng TRỰC TIẾP sát thương mỗi mũi tên, không theo %.
+   Cân bằng: bảng bằng một nửa thang % nút 101, cộng sau
+   phần % của nút 101. Cùng cấp 10, nút 101 cho 1.380/mũi
+   và 18 mũi, nút 108 cộng 1.100/mũi, chiếm 44% tổng
+   2.480/mũi, không lấn nút 101 là nút lõi. */
+const CASTLE_BOW_TIER2_FLAT=[13,21,34,56,92,151,248,407,669,1100];
+/* Khiên, Máu, Giáp Lâu Đài x3 ở mọi cấp nút (0.2.33,
+   Ngài chốt): chỉ nhân bảng chỉ số của nút 102/104/105,
+   không nhân máu gốc 300 và không đổi giá nâng cấp. */
+const CASTLE_SHIELD_MAX=
+ [16,29,51,92,164,293,524,938,1677,3000].map(v=>v*3);
+const CASTLE_HP_PCT=TREE_P.map(v=>v*3);
+const CASTLE_ARMOR_PCT=TREE_P.map(v=>v*3);
+/* Nút 106 Hồi Máu Lâu Đài (0.2.32, Ngài chốt): hồi theo
+   % máu tối đa mỗi giây, Lv1 0,5% -> Lv10 3%. Máu tối đa
+   trần 20.100 (300 +6600% nút 104 sau x3) thì hồi
+   101 -> 603 máu/giây. */
+const CASTLE_REGEN_PCT=[0.5,0.7,0.9,1.1,1.3,1.6,1.9,2.2,2.6,3];
 const TREE_PH=[13,21,34,56,92,151,248,407,669,1100];
 /* MÁU % · GIÁP SỐ CỐ ĐỊNH (0.1.52, Ngài chốt): Máu mỗi tháp /
    Tướng khác nhau nên nút Máu ghi % (0% -> 25%); Giáp cố định
@@ -70,8 +83,9 @@ const TREE_PH=[13,21,34,56,92,151,248,407,669,1100];
    - Nút Giáp theo phân cấp 204/207/210 bằng một nửa nút 201:
      50/100/150/250/400/650/1.050/1.700/2.750/4.450.
      Cộng cả hai nút trần Giáp cộng thêm = 13.350 mọi tháp.
-   - Nút 105 Giáp Lâu Đài: số cố định = % Sheet x2
-     (50/82/136/222/366/602/990/1.626/2.676/4.400) là TOÀN
+   - Nút 105 Giáp Lâu Đài: số cố định = % Sheet x2, rồi
+     x3 theo lệnh 0.2.33
+     (150/246/408/666/1.098/1.806/2.970/4.878/8.028/13.200) là TOÀN
      BỘ Giáp Lâu Đài (0.1.75 bỏ Giáp gốc 200): chưa nâng
      nút 105 thì Lâu Đài không có lớp Giáp.
    - Nút Tướng 301-310: Giáp cố định theo cấp nút, tổng tối
@@ -83,7 +97,7 @@ const TOWER_ARMOR_FLAT_ALL=
  [100,200,300,500,800,1300,2100,3400,5500,8900];
 const TOWER_ARMOR_FLAT_TIER=
  [50,100,150,250,400,650,1050,1700,2750,4450];
-const CASTLE_ARMOR_FLAT=TREE_P.map(v=>v*2);
+const CASTLE_ARMOR_FLAT=TREE_P.map(v=>v*2*3);
 /* Giáp cây Tướng (0.1.103): tổng tối đa 10 nút 301-310 =
    10.050, bằng 75,3% tổng Giáp cây tháp (201+phân cấp =
    13.350). Mỗi nút giáp tỉ lệ theo vals của nút đó. */
@@ -266,7 +280,7 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
   {vals:[0],kind:"waiting",max:1,costs:goldCosts([0]),
    effLabel:"099"});
  treeLink("003","099");
- /* --- Lâu Đài 101-107 (0.2.26, Ngài chốt: chỉ sửa nút xéo
+ /* --- Lâu Đài 101-108 (0.2.26, Ngài chốt: chỉ sửa nút xéo
      ngay phần ảnh Ngài chụp, không cấm đường xéo, không sửa
      toàn bộ cây): 101 trên phải nối ngang trái tới 102 rồi
      105; 102 xuống 104 nối ngang trái tới 106; từ 101 thẳng
@@ -275,21 +289,30 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
  treeNode("107","castle","Lâu Đài","towers/castle.webp",0,0,
   {vals:[1],kind:"centerOpen",center:true,important:true,max:1,
    costs:[{coins:50}],lines:["Khai mở cây kỹ năng","Lâu Đài bắt đầu bắn tên"]});
- treeNode("101","castle","Sát thương Lâu Đài (Cung)","icons/p_castlebow.svg",-480,480,
-  {vals:TREE_P,fmt:"bowDmg",effLabel:"Sát thương Lâu Đài (Cung)"});
+ treeNode("101","castle","Sát Thương Cung Lâu Đài Bậc 1","icons/p_castlebow.svg",-480,480,
+  {vals:TREE_P,fmt:"bowDmg",effLabel:"Sát Thương Cung Lâu Đài Bậc 1"});
+ /* 108 Cung Bậc 2 (0.2.34, Ngài chốt): chỉ mở khi 101 Cung
+    Bậc 1 đạt Lv2; nằm dưới 103 Tốc Độ Bắn Cung, đường nối
+    từ 101 hạ xuống rồi rẽ trái tương tự 103. Cộng trực tiếp
+    sát thương/mũi tên, giá x3 thang gốc. Mở xong tách biệt. */
+ treeNode("108","castle","Sát Thương Cung Lâu Đài Bậc 2",
+  "icons/tree/412-split-arrows.svg",-1440,1920,
+  {vals:CASTLE_BOW_TIER2_FLAT,fmt:"bowDmgFlat",important:true,
+   costs:TREE_COST_P.map(c=>({coins:c*3})),
+   effLabel:"Sát Thương Cung Lâu Đài Bậc 2"});
  treeNode("102","castle","Khiên Lâu Đài","icons/p_aegis.svg",-960,480,
-  {vals:[16,29,51,92,164,293,524,938,1677,3000],fmt:"shield",
+  {vals:CASTLE_SHIELD_MAX,fmt:"shield",
    effLabel:"Khiên lâu đài"});
  treeNode("103","castle","Tốc Độ Bắn Cung","icons/p_speed.svg",-1440,1440,
   {vals:TREE_P,effLabel:"Tốc độ bắn cung lâu đài"});
  treeNode("104","castle","Máu Lâu Đài","icons/p_towerhp.svg",-960,960,
-  {vals:TREE_P,effLabel:"Máu lâu đài"});
+  {vals:CASTLE_HP_PCT,effLabel:"Máu lâu đài"});
  treeNode("105","castle","Giáp Lâu Đài","icons/p_shield.svg",-1440,480,
-  {vals:TREE_P,armorFlat:CASTLE_ARMOR_FLAT,
+  {vals:CASTLE_ARMOR_PCT,armorFlat:CASTLE_ARMOR_FLAT,
    effLabel:"Giáp lâu đài (lớp riêng)"});
  treeNode("106","castle","Hồi Máu Lâu Đài","icons/p_regen.svg",-1440,960,
   {vals:CASTLE_REGEN_PCT,fmt:"regenPct",effLabel:"Hồi máu lâu đài"});
- treeLink("107","101");treeLink("101","102");treeLink("102","104");
+ treeLink("107","101");treeLink("101","108",[[-480,1920]]);treeLink("101","102");treeLink("102","104");
  treeLink("101","103",[[-480,1440]]);
  treeLink("102","105");
  treeLink("104","106");
@@ -416,12 +439,12 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
    important:true,fmt:"mouseDmg",effLabel:"Sát thương chuột"});
  treeLink("312","313");
  /* 0.2.27 (Ngài chốt): XÓA nhánh kỹ năng Thần Thông
-    401-415 khỏi cây. Cây còn 51 nút: Chung, Lâu Đài,
+    401-415 khỏi cây. Cây còn 52 nút: Chung, Lâu Đài,
     Tháp phụ, Tướng. */
 })();
 
 /* Icon nút cây (0.1.85, Ngài chốt): icon MỚI game-icons.net,
-   đủ 51 nút, MỖI NÚT MỘT ICON RIÊNG đúng nghĩa của nút đó,
+   đủ 52 nút, MỖI NÚT MỘT ICON RIÊNG đúng nghĩa của nút đó,
    không lặp icon khác nghĩa (bỏ cảnh p_speed/p_dmg/p_fortify
    dùng chung nhiều nút): EXP mũi tên lên cấp, vàng chồng xu,
    chuột Bậc 1-3 con trỏ -> click -> nắm đấm thép,
@@ -451,6 +474,7 @@ const TREE_NODE_ICONS={
  "099":"icons/p_skill.svg",
  "107":"icons/tree/107-castle.svg",
  "101":"icons/tree/101-bow-arrow.svg",
+ "108":"icons/tree/412-split-arrows.svg",
  "102":"icons/tree/102-cross-shield.svg",
  "103":"icons/tree/103-arrow-wings.svg",
  "104":"icons/tree/104-heart-plus.svg",
@@ -557,6 +581,7 @@ function skillUnlocked(id){
  const mn=treeNodeById(id);
  if(mn&&mn.mouseTier>1)return mouseTierGate(mn).met;
  if(id==="n003")return skillLv(id)>0||nhanPhamGateLv()>=1;
+ if(id==="n108")return skillLv("n101")>=2;
  const parents=skillParents(id);
  if(!parents.length)return true;
  return parents.some(pid=>{
@@ -577,6 +602,7 @@ function treeNodeVisible(node){
  if(node.mouseTier>1)return mouseTierGate(node).met;
  if(node.id==="n003")
   return NHAN_PHAM_CORNERS.every(id=>treeNodeVisible(treeNodeById(id)));
+ if(node.id==="n108")return skillLv("n101")>=2;
  return skillParents(node.id).some(pid=>{
   if(skillLv(pid)>=1)return true;
   const pn=treeNodeById(pid);
@@ -616,15 +642,14 @@ function skillCostText(node){
 }
 /* ----- HIỆU LỰC THẬT CỦA CÂY: nguồn duy nhất mọi chỉ số ----- */
 let treeBonusCache=null;
-/* Mũi tên cung lâu đài (0.1.50, Ngài chốt): các mốc
-   Lv4 +1, Lv6 +2, Lv8 +3, Lv10 +5 CỘNG DỒN với nhau
-   (1+2+3+5=11), trần tổng 11 mũi tên ở Lv10: không phải
-   lấy mốc cao nhất làm trần như bản 0.1.49 (tối đa 6 mũi).
-   Tổng mũi theo cấp: Lv0-3: 1, Lv4-5: 2, Lv6-7: 4,
-   Lv8-9: 7, Lv10: 11; hàm này trả số mũi cộng thêm trên
-   mũi tên gốc 1. */
+/* Mũi tên cung lâu đài (0.2.31, Ngài chốt): mỗi cấp nút
+   101 +1 mũi tên, riêng Lv8 +2, Lv9 +3, Lv10 +5.
+   Tổng mũi theo cấp nút: Lv0: 1, Lv1: 2, Lv2: 3, Lv3: 4,
+   Lv4: 5, Lv5: 6, Lv6: 7, Lv7: 8, Lv8: 10, Lv9: 13,
+   Lv10: 18; hàm này trả số mũi cộng thêm trên mũi gốc 1. */
+const BOW_ARROWS_EXTRA_BY_LV=[0,1,2,3,4,5,6,7,9,12,17];
 function bowArrowsExtra(lv){
- return lv>=10?10:lv>=8?6:lv>=6?3:lv>=4?1:0;
+ return BOW_ARROWS_EXTRA_BY_LV[Math.max(0,Math.min(10,lv||0))];
 }
 /* Giáp số cố định của một nút ở cấp hiện tại (0 nếu chưa nâng) */
 function nodeArmorFlat(code){
@@ -661,7 +686,8 @@ function treeFx(){
   /* Thay Lòng Đổi Dạ: mặc định 2 lượt/trận + cấp nút 012,
      tối đa 12 (0.1.75) */
   rerollMax:Math.min(12,2+lv("012")),
-  bowDmgPct:v("101"),bowArrowsExtra:bowArrowsExtra(lv("101")),
+  bowDmgPct:v("101"),bowDmgFlat:v("108"),
+  bowArrowsExtra:bowArrowsExtra(lv("101")),
   shieldMax:v("102"),bowRatePct:v("103"),
   castleHpPct:v("104"),castleArmorFlat:af("105"),
   castleRegenPct:v("106"),
@@ -703,6 +729,7 @@ function treeBonus(stat){
   minionDmg:fx.minionDmgPct,minionHp:fx.minionHpPct,
   cdr:fx.cdrLv,ultDur:fx.ultDurLv,magnet:fx.magnetLv,
   shield:fx.shieldMax,castleBowDmg:fx.bowDmgPct,
+  castleBowDmgFlat:fx.bowDmgFlat,
   castleBowRate:fx.bowRatePct,castleBowArrows:fx.bowArrowsExtra};
  return map[stat]||0;
 }
@@ -1594,6 +1621,7 @@ const numArrowHTML='<span class="num-arrow">→</span>';
 function treeFmtVal(n,v){
  switch(n.fmt){
   case "pct":case "bowDmg":return fmtN(100+v)+"%";
+  case "bowDmgFlat":return "+"+fmtN(v);
   case "abs":return fmtN(v);
   case "sec":return fmtN(v);
   case "mouseDmg":return fmtN(v);
@@ -1615,7 +1643,8 @@ function treeStatLabel(n){
   "313":"STAT_DAMAGE",
   "005":"STAT_ATTACK_SPEED","006":"STAT_CRIT",
   "007":"STAT_CRIT_DAMAGE","008":"STAT_RANGE",
-  "101":"STAT_DAMAGE","102":"STAT_SHIELD_MAX",
+  "101":"STAT_DAMAGE","108":"STAT_DAMAGE",
+  "102":"STAT_SHIELD_MAX",
   "103":"STAT_FIRE_RATE","104":"STAT_HP","105":"STAT_ARMOR",
   "106":"STAT_REGEN","410":"STAT_DURATION"};
  if(byCode[n.code])return tr(byCode[n.code]);
@@ -1773,7 +1802,8 @@ function treeNodeLines(n){
  }
  const suffix={mouseDmg:tr("UNIT_PER_HIT"),
   mouseSpeed:tr("UNIT_HITS_PER_SEC"),sec:tr("UNIT_SECONDS"),
-  regenPct:tr("UNIT_PER_SEC")}[n.fmt]||"";
+  regenPct:tr("UNIT_PER_SEC"),
+  bowDmgFlat:tr("UNIT_PER_ARROW")}[n.fmt]||"";
  const lines=[row(treeStatLabel(n),
   treeFmtVal(n,cur),treeFmtVal(n,next),suffix)];
  if(n.code==="106")
@@ -1787,7 +1817,7 @@ function treeNodeLines(n){
      (0.1.59, Ngài chốt: viết nhiều dòng, không dồn một hàng);
      ẩn thông tin mốc tương lai: đạt tới mốc nào mới hiện dòng
      mốc đó, cấp 0-3 không hiện dòng mốc nào */
-  [[4,"2"],[6,"4"],[8,"7"],[10,"11"]].forEach(m=>{
+  [[8,"10"],[9,"13"],[10,"18"]].forEach(m=>{
    if(lv>=m[0])lines.push({row:["Lv"+m[0],"",m[1],"",true]});
   });
  }
