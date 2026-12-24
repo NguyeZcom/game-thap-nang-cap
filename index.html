@@ -48,7 +48,7 @@ h1,h2,h3,h4,.baloo{font-family:var(--font-title)}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
 /* TỈ LỆ UI TRONG TRẬN (0.1.47, Ngài chốt): bản PC mặc định
    phóng mọi bảng trong trận (thanh trên, DPS, pause, skill,
-   tốc độ, rương chờ, thanh Boss, banner, thanh đặt tháp) lên
+   tốc độ, rương, thanh Boss, banner, thanh đặt tháp) lên
    150% so với trước; Cài đặt cho chọn 100% / 150% / 200%.
    zoom phóng cả chữ, icon, khoảng cách và vị trí neo nên tỉ
    lệ trong từng bảng giữ nguyên. Màn chọn thẻ phóng cùng tỉ
@@ -98,18 +98,21 @@ h1,h2,h3,h4,.baloo{font-family:var(--font-title)}
 #bosswrap .bar.armorbar>i{background:linear-gradient(180deg,#bfe6ff,#4a90c2)}
 #bosslayers{font-size:13px;font-weight:800;color:#d8f2ff;text-shadow:0 2px 3px rgba(0,0,0,.8)}
 #bossname{font-family:var(--font-title);font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.5);font-size:19.5px}
-/* ---------- GIỚI THIỆU BOSS (0.1.41, Ngài chốt) ----------
-   Boss xuất hiện thì DỪNG game, ảnh Boss chạy ra từ bên phải,
-   lộ đúng 3/4 thân (1/4 thân còn lại khuất ngoài mép phải),
+/* ---------- GIỚI THIỆU BOSS + ĐƠN VỊ LV10 (0.2.42, Ngài chốt) ----------
+   Boss xuất hiện thì DỪNG game 5 giây, ảnh Boss chạy ra từ
+   bên phải và hiện TOÀN THÂN trong khung, không cắt thân,
    chiều cao thân Boss bằng 1/2 chiều cao màn hình, kèm dòng
-   giới thiệu tên Boss; đúng 3 giây tự đóng và game chạy tiếp.
+   giới thiệu tên Boss; đúng 5 giây tự đóng và game chạy tiếp.
    Sprite Boss trong trận là khung 320x320, thân thật nằm ở
    x115-184, y48-198 (rộng 69, cao 150): khung cắt dưới đây
-   phóng thân thật lên đúng 50dvh, không phóng cả khung rỗng. */
+   phóng thân thật lên đúng 50dvh, không phóng cả khung rỗng.
+   Tháp/Tướng lần đầu lên Lv10 cũng dừng game 3,5 giây, chạy
+   ra từ bên trái hiện toàn thân kèm tên tiến hoá + tính năng;
+   nhiều đơn vị cùng lên Lv10 thì xếp hàng giới thiệu lần lượt. */
 #bossIntro{position:fixed;inset:0;z-index:26;overflow:hidden;pointer-events:auto;
  background:linear-gradient(90deg,rgba(10,6,18,.08) 0,rgba(10,6,18,.28) 52%,rgba(32,4,18,.72) 100%)}
 #bossIntro.hidden{display:none!important}
-#bossIntroArt{position:absolute;right:-5.75dvh;bottom:17dvh;
+#bossIntroArt{position:absolute;right:4dvh;bottom:15dvh;
  width:23dvh;height:50dvh;overflow:visible;pointer-events:none;
  filter:drop-shadow(-18px 14px 18px rgba(0,0,0,.55))}
 #bossIntroArt:before{content:"";position:absolute;left:50%;top:52%;
@@ -117,8 +120,8 @@ h1,h2,h3,h4,.baloo{font-family:var(--font-title)}
  background:radial-gradient(circle,rgba(255,64,64,.42) 0,rgba(139,47,201,.24) 42%,transparent 70%)}
 #bossIntroImg{position:absolute;left:-38.333dvh;top:-16dvh;
  width:1280dvh;height:106.667dvh;max-width:none;image-rendering:pixelated}
-#bossIntroText{position:absolute;right:calc(17.25dvh + 22px);top:35dvh;
- max-width:calc(100vw - 17.25dvh - 44px);text-align:right;color:#fff;pointer-events:none}
+#bossIntroText{position:absolute;right:calc(27dvh + 22px);top:35dvh;
+ max-width:calc(100vw - 27dvh - 44px);text-align:right;color:#fff;pointer-events:none}
 #bossIntroStage{font-family:var(--font-title);
  font-size:clamp(15px,2.4vw,24px);font-weight:800;letter-spacing:0;color:#ffb3a7;
  text-shadow:0 2px 0 #000,0 0 18px rgba(255,64,64,.8)}
@@ -127,24 +130,62 @@ h1,h2,h3,h4,.baloo{font-family:var(--font-title)}
  text-shadow:0 4px 0 #6b1400,0 0 30px rgba(255,90,40,.75);white-space:nowrap}
 #bossIntroLine{margin-top:8px;font-size:clamp(14px,2vw,21px);font-weight:700;
  color:#ffe9e4;text-shadow:0 2px 3px #000}
-#bossIntro.show #bossIntroArt{animation:bossIntroArt 3s cubic-bezier(.16,.84,.24,1) both}
-#bossIntro.show #bossIntroText{animation:bossIntroText 3s cubic-bezier(.16,.84,.24,1) both}
+#bossIntro.show #bossIntroArt{animation:bossIntroArt 5s cubic-bezier(.16,.84,.24,1) both}
+#bossIntro.show #bossIntroText{animation:bossIntroText 5s cubic-bezier(.16,.84,.24,1) both}
 @keyframes bossIntroArt{
- 0%{transform:translateX(135%);opacity:0}
- 18%,82%{transform:translateX(0);opacity:1}
- 100%{transform:translateX(24%);opacity:0}}
+ 0%{transform:translateX(150%);opacity:0}
+ 14%,88%{transform:translateX(0);opacity:1}
+ 100%{transform:translateX(18%);opacity:0}}
 @keyframes bossIntroText{
  0%{transform:translateX(72px);opacity:0}
- 22%,82%{transform:translateX(0);opacity:1}
+ 18%,88%{transform:translateX(0);opacity:1}
  100%{transform:translateX(28px);opacity:0}}
+#unitIntro{position:fixed;inset:0;z-index:26;overflow:hidden;pointer-events:auto;
+ background:linear-gradient(270deg,rgba(10,18,10,.08) 0,rgba(18,24,10,.28) 52%,rgba(42,32,4,.72) 100%)}
+#unitIntro.hidden{display:none!important}
+#unitIntroArt{position:absolute;left:4dvh;bottom:13dvh;
+ width:34dvh;height:54dvh;pointer-events:none;
+ filter:drop-shadow(18px 14px 18px rgba(0,0,0,.55))}
+#unitIntroArt:before{content:"";position:absolute;left:50%;top:52%;
+ width:38dvh;height:38dvh;transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(circle,rgba(255,217,77,.46) 0,rgba(87,227,137,.24) 42%,transparent 70%)}
+#unitIntroImg{position:absolute;inset:0;width:100%;height:100%;
+ object-fit:contain;object-position:50% 100%}
+#unitIntroText{position:absolute;left:calc(38dvh + 22px);top:33dvh;
+ max-width:calc(100vw - 38dvh - 44px);text-align:left;color:#fff;pointer-events:none}
+#unitIntroStage{font-family:var(--font-title);
+ font-size:clamp(15px,2.4vw,24px);font-weight:800;letter-spacing:0;color:#ffe9a8;
+ text-shadow:0 2px 0 #000,0 0 18px rgba(255,217,77,.8)}
+#unitIntroName{font-family:var(--font-title);
+ font-size:clamp(42px,8vw,92px);line-height:.98;font-weight:800;color:#ffd94d;
+ text-shadow:0 4px 0 #6b4a00,0 0 30px rgba(255,217,77,.75)}
+#unitIntroLine{margin-top:8px;font-size:clamp(14px,2vw,21px);font-weight:700;
+ color:#fff7dd;text-shadow:0 2px 3px #000}
+#unitIntro.show #unitIntroArt{animation:unitIntroArt 3.5s cubic-bezier(.16,.84,.24,1) both}
+#unitIntro.show #unitIntroText{animation:unitIntroText 3.5s cubic-bezier(.16,.84,.24,1) both}
+@keyframes unitIntroArt{
+ 0%{transform:translateX(-150%);opacity:0}
+ 16%,86%{transform:translateX(0);opacity:1}
+ 100%{transform:translateX(-18%);opacity:0}}
+@keyframes unitIntroText{
+ 0%{transform:translateX(-72px);opacity:0}
+ 20%,86%{transform:translateX(0);opacity:1}
+ 100%{transform:translateX(-28px);opacity:0}}
 @media (max-width:760px){
- #bossIntroArt{bottom:20dvh}
- #bossIntroText{top:31dvh;right:calc(17.25dvh + 12px);
-  max-width:calc(100vw - 17.25dvh - 24px)}
+ #bossIntroArt{right:2dvh;bottom:18dvh;width:19.32dvh;height:42dvh}
+ #bossIntroImg{left:-32.2dvh;top:-13.44dvh;width:1075.2dvh;height:89.6dvh}
+ #bossIntroText{top:29dvh;right:calc(21.32dvh + 12px);
+  max-width:calc(100vw - 21.32dvh - 24px)}
  #bossIntroName{font-size:clamp(34px,11vw,54px)}
- #bossIntroLine{font-size:14px;line-height:1.35}}
+ #bossIntroLine{font-size:14px;line-height:1.35}
+ #unitIntroArt{left:2dvh;bottom:16dvh;width:27dvh;height:44dvh}
+ #unitIntroText{top:27dvh;left:calc(29dvh + 12px);
+  max-width:calc(100vw - 29dvh - 24px)}
+ #unitIntroName{font-size:clamp(34px,11vw,54px)}
+ #unitIntroLine{font-size:14px;line-height:1.35}}
 @media (prefers-reduced-motion:reduce){
- #bossIntro.show #bossIntroArt,#bossIntro.show #bossIntroText{animation:none}}
+ #bossIntro.show #bossIntroArt,#bossIntro.show #bossIntroText,
+ #unitIntro.show #unitIntroArt,#unitIntro.show #unitIntroText{animation:none}}
 /* nút tạm dừng: góc trên bên phải mọi bản (PC 0.1.47 đưa từ
    góc trái dưới lên), hình TRÒN đúng nghĩa: rộng bằng cao,
    không đệm ngang làm dẹt như trước */
@@ -224,6 +265,7 @@ h1,h2,h3,h4,.baloo{font-family:var(--font-title)}
 #menupanel .pill .pic svg{filter:drop-shadow(0 3px 3px rgba(24,14,0,.40))}
 .pill .pic{display:inline-flex;width:21px;height:21px}.pill .pic svg{width:21px;height:21px}
 .cur .pic{display:inline-flex;width:26px;height:26px}.cur .pic svg{width:26px;height:26px}
+.pic .gemfx{height:100%;width:auto;margin:0 auto;image-rendering:pixelated;pointer-events:none}
 .booktab svg{width:17px;height:17px;vertical-align:-3px;margin-right:4px}
 #btnPause{display:inline-flex;align-items:center;justify-content:center}#btnPause svg{width:27px;height:27px}
 .cdt svg{width:19px;height:19px;vertical-align:middle}
@@ -249,6 +291,31 @@ h2 .ic{display:inline-flex;width:34px;height:34px;vertical-align:-8px;margin-rig
  color:#2b1a00;border:2px solid #ffe9a8;border-radius:999px;padding:4px 13px;
  font-family:var(--font-title);font-weight:800;font-size:15.5px;
  letter-spacing:0;box-shadow:0 2px 0 rgba(0,0,0,.35);white-space:nowrap}
+
+/* BẢN ĐỒ THẾ GIỚI ĐỘNG (0.2.45, Ngài chốt): ảnh Ngài duyệt phủ
+   kín khung 16:9, canvas hiệu ứng và mây nằm trên ảnh, điểm chạm
+   từng tháp trong suốt đúng vị trí tháp trong ảnh. */
+#worldMap{z-index:35;padding:0;background:#06283d;overflow:hidden}
+#worldMapStage{position:relative;width:min(100dvw,177.777dvh);height:min(100dvh,56.25dvw);aspect-ratio:16/9;overflow:hidden;background:#0a7ea8;box-shadow:0 0 0 1px rgba(140,220,255,.18)}
+#worldMapImg,#worldMapFx{position:absolute;inset:0;width:100%;height:100%;display:block}
+#worldMapImg{object-fit:cover;user-select:none;-webkit-user-drag:none}
+#worldMapFx{pointer-events:none}
+.world-hotspot{position:absolute;z-index:4;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation;transition:backdrop-filter .18s ease,background .18s ease}
+.world-hotspot:hover,.world-hotspot:focus-visible,.world-hotspot.selected{background:radial-gradient(ellipse 72% 72% at 50% 50%,rgba(255,244,190,.34),rgba(255,217,77,.10) 55%,transparent 100%);backdrop-filter:brightness(1.28) saturate(1.18);-webkit-backdrop-filter:brightness(1.28) saturate(1.18);-webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 55%,transparent 100%);outline:none}
+.world-hotspot.locked{cursor:default}
+#worldMapTip{position:absolute;z-index:6;width:min(330px,72vw);pointer-events:none;background:rgba(7,20,17,.96);border:2px solid #ffd94d;border-radius:15px;padding:13px 15px;box-shadow:0 14px 36px rgba(0,0,0,.55);color:#fff;font-family:var(--font-body);font-size:15px;line-height:1.45}
+.world-tip-title{font-family:var(--font-title);font-size:20px;font-weight:800;color:#ffd94d;line-height:1.2}
+.world-tip-line{height:1px;background:rgba(255,255,255,.28);margin:9px 0}
+.world-tip-row{padding:1px 0}
+#btnWorldMapBack .ic,#btnWorldMapBack .ic img{width:28px;height:28px}
+#btnWorldMapBack{position:absolute;z-index:7;left:max(12px,env(safe-area-inset-left,0px));top:max(12px,env(safe-area-inset-top,0px));width:auto;justify-content:center;padding:9px 16px;font-size:16px;background:rgba(7,20,17,.88)}
+.upfoot #btnUpWorldMap{flex:1.35}
+@media (max-width:760px){
+ #worldMapTip{font-size:13.5px;padding:10px 12px}
+ .world-tip-title{font-size:17px}
+ #btnWorldMapBack{padding:6px 10px;font-size:13.5px;gap:6px;transform:scale(.82);transform-origin:top left}
+ #btnWorldMapBack .ic,#btnWorldMapBack .ic img{width:22px;height:22px}
+}
 /* generic modal */
 .modal .panel{width:min(680px,96vw)}
 .modal h2{margin:0 0 12px;font-size:30px;color:#ffd94d}
@@ -571,6 +638,7 @@ kbd{background:#fff;color:#222;border-radius:5px;padding:0 7px;font-weight:800;f
    Thời gian mở giữ nguyên: 0,5 / 1,5 / 2,5 / 3,5 / 4,5 giây. */
 #rewardBtn{background:transparent;border:none;box-shadow:none;padding:0;overflow:visible}
 #rewardBtn:active{transform:translateX(-50%) translateY(2px) scale(.97)}
+#rewardBtn.unopened{animation:chestIdle1 2.3s ease-in-out infinite}
 #rewardBtn.tier1{animation:chestIdle1 2.3s ease-in-out infinite}
 #rewardBtn.tier2{animation:chestIdle2 1.7s ease-in-out infinite}
 #rewardBtn.tier3{animation:chestIdle3 2.5s ease-in-out infinite}
@@ -599,11 +667,14 @@ kbd{background:#fff;color:#222;border-radius:5px;padding:0 7px;font-weight:800;f
 .chest-svg .c-accent{fill:var(--chest-accent)}
 .chest-svg .treasure{fill:var(--chest-light);opacity:var(--chest-slit,0)}
 .chest-svg .orn,.chest-svg .crest,.chest-svg .lockg,.chest-svg .gemrow,.chest-svg .frontorn{display:none}
+.unopened .lock1{display:block}
 .tier1 .orn1,.tier1 .crest1,.tier1 .lock1{display:block}
 .tier2 .orn2,.tier2 .crest2,.tier2 .lock2,.tier2 .gemrow2,.tier2 .frontorn2{display:block}
 .tier3 .orn3,.tier3 .crest3,.tier3 .lock3,.tier3 .gemrow3,.tier3 .frontorn3{display:block}
 .tier4 .orn4,.tier4 .crest4,.tier4 .lock4,.tier4 .gemrow4,.tier4 .frontorn4{display:block}
 .tier5 .orn5,.tier5 .crest5,.tier5 .lock5,.tier5 .gemrow5,.tier5 .frontorn5{display:block}
+.unopened{--chest-size:.98;--chest-slit:0;--chest-light:#d9a45b;--chest-main:#8a5a2b;--chest-dark:#5b3418;--chest-trim:#c9973f;--chest-gem:#c9973f;--chest-accent:#ffe9c4;--chest-glow:rgba(217,164,91,.55)}
+#rewardBtn.unopened .lock1 rect{fill:#d9a45b}
 .tier1{--chest-size:.9;--chest-slit:0;--chest-light:#f2ecdd;--chest-main:#c9bfa8;--chest-dark:#8a7f68;--chest-trim:#6e7680;--chest-gem:#9aa3ad;--chest-accent:#7c6a4f;--chest-glow:rgba(255,255,255,.55)}
 .tier2{--chest-size:1;--chest-slit:.3;--chest-light:#8fe3a0;--chest-main:#2f8f46;--chest-dark:#14532d;--chest-trim:#b07d2b;--chest-gem:#19d67c;--chest-accent:#d9f99d;--chest-glow:rgba(60,255,130,.8)}
 .tier3{--chest-size:1.07;--chest-slit:.55;--chest-light:#e9c6ff;--chest-main:#7c3aed;--chest-dark:#3b1470;--chest-trim:#c4b5fd;--chest-gem:#d946ef;--chest-accent:#67e8f9;--chest-glow:rgba(190,90,255,.92)}
@@ -638,6 +709,7 @@ kbd{background:#fff;color:#222;border-radius:5px;padding:0 7px;font-weight:800;f
 /* nhãn cấp bậc rương: mỗi bậc một hiệu ứng riêng (0.1.36)
    Thường xám tĩnh · Hiếm xanh lá nhún nhẹ · Sử thi tím lơ lửng
    · Huyền thoại vàng nhún nhẹ · Thần thoại chữ 7 màu cố định */
+#rewardBtn.unopened .rtext{color:#ffe9c4;border-color:#c9973f;background:rgba(59,36,18,.86)}
 #rewardBtn.tier1 .rtext,#chestStage.tier1 #chestTierName{color:#e8e2d4}
 #rewardBtn.tier2 .rtext{color:#b6ffc4;border-color:#35c759;background:rgba(8,54,28,.78);animation:chestLabelBob 1.7s ease-in-out infinite}
 #rewardBtn.tier3 .rtext{color:#e9c6ff;border-color:#c084fc;background:rgba(59,20,112,.82);animation:chestLabelFloat 2.5s ease-in-out infinite}
@@ -772,6 +844,7 @@ kbd{background:#fff;color:#222;border-radius:5px;padding:0 7px;font-weight:800;f
 #treeTip .tipbadge svg{width:15px;height:15px;vertical-align:-2px}#treeTip .tipbadge{display:inline-block;font-family:var(--font-title);font-weight:800;font-size:12.5px;letter-spacing:0;color:#2b1a00;background:linear-gradient(180deg,#ffe27a,#f5a623);border-radius:999px;padding:2px 11px;margin-bottom:7px}
 #treeTip.hidden{display:none!important}
 #treeTip .tdname{font-size:23px}
+#treeTip .tdtier{font-family:var(--font-title);font-size:17px;color:#e8c87a;line-height:1.15;margin-top:1px}
 @media (prefers-reduced-motion:reduce){#treeTip{transition:none;transform:none}}
 /* báo cáo trận đấu: bảng tiếng Việt đọc ngay trong game */
 .loghead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 8px}
@@ -946,17 +1019,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  #menu{padding:0;overflow:hidden}
  #menupanel{width:100vw;height:100dvh;max-height:100dvh;border-right:none;
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
-  grid-template-rows:auto auto auto auto auto auto;
+  grid-template-rows:auto auto auto auto auto auto auto;
   column-gap:18px;row-gap:7px;align-content:start;
   padding:12px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  #menupanel h1{grid-column:1;grid-row:1;font-size:32px}
  #menupanel .menustats{grid-column:1;grid-row:2}
  #btnPlay{grid-column:2;grid-row:1}
- #btnUpgrades{grid-column:2;grid-row:2}
- #btnHelp{grid-column:2;grid-row:3}
- #btnSettings{grid-column:2;grid-row:4}
- #btnCredits{grid-column:2;grid-row:5}
- #btnExit{grid-column:2;grid-row:6}
+ #btnWorldMap{grid-column:2;grid-row:2}
+ #btnUpgrades{grid-column:2;grid-row:3}
+ #btnHelp{grid-column:2;grid-row:4}
+ #btnSettings{grid-column:2;grid-row:5}
+ #btnCredits{grid-column:2;grid-row:6}
+ #btnExit{grid-column:2;grid-row:7}
  #menupanel .mbtn{min-height:48px;padding:7px 12px;font-size:15.5px;margin:0}
  #menupanel .mbtn small{display:none}
  #menupanel .pill{font-size:12.5px;padding:5px 9px}
@@ -1195,22 +1269,22 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .bookcard .portrait{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;
  justify-content:center;background:rgba(107,68,35,.16);color:#8a6a35;
  font-family:var(--font-title);font-weight:800;font-size:26px}
-.bookcard b{font-family:var(--font-title);font-size:16.5px;line-height:1.25;color:#3a2a12}
-.bookcard small{font-size:12px;color:#8a6a35;font-weight:700}
+.bookcard b{font-family:var(--font-title);font-size:19px;line-height:1.25;color:#3a2a12}
+.bookcard small{font-size:13.5px;color:#8a6a35;font-weight:700}
 .bookcard small.rarity-common{color:#6b7280}.bookcard small.rarity-rare{color:#137333}.bookcard small.rarity-epic{color:#7c3aed}.bookcard small.rarity-legend{color:#b45309}
-/* sổ tay Tướng 0.1.43: 3 hình assets Lv1/5/10 cạnh nhau, ô
-   rộng hơn và hình to dần đúng mốc lột xác như ảnh đã duyệt */
-.bookgrid.bookgrid-tuong{grid-template-columns:repeat(auto-fill,minmax(min(248px,100%),1fr))}
-.bookhero{min-height:0}
+/* sổ tay Tướng: 2 hình assets Lv1/Lv10 cạnh nhau, ô rộng
+   hơn và hình Tiến hoá Lv10 to hơn dạng thường */
+.bookgrid.bookgrid-tuong,.bookgrid.bookgrid-thap{grid-template-columns:repeat(auto-fill,minmax(min(248px,100%),1fr))}
+.bookhero,.booktower{min-height:0;content-visibility:auto;contain-intrinsic-size:auto 190px}
 .evoforms{display:flex;align-items:flex-end;justify-content:center;gap:6px;width:100%}
 .evoform{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px}
-/* 0.1.98: ảnh Tướng sổ tay viền trắng cả 3 mốc Lv1/5/10 */
-.bookhero .evoform img{object-fit:contain;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(1.4px 1.4px 0 #fff) drop-shadow(-1.4px 1.4px 0 #fff) drop-shadow(1.4px -1.4px 0 #fff) drop-shadow(-1.4px -1.4px 0 #fff) drop-shadow(0 3px 3px rgba(0,0,0,.25))}
-.bookhero .evoform-1 img{width:46px;height:52px}
-.bookhero .evoform-5 img{width:62px;height:68px}
-.bookhero .evoform-10 img{width:88px;height:84px}
+/* ảnh Tướng sổ tay viền trắng cả 2 hình thái Lv1/Lv10 */
+.bookhero .evoform img,.booktower .evoform img{object-fit:contain}
+.bookhero .evoform-1 img{width:72px;height:80px}
+.booktower .evoform-1 img{width:92px;height:104px}
+.bookhero .evoform-10 img{width:118px;height:112px}
+.booktower .evoform-10 img{width:132px;height:132px}
 .bookhero .evoform img.evo-knight{transform:scale(1.22);transform-origin:50% 100%}
-.bookcard img.tower-img{width:72px;height:72px}
 .evoform figcaption{font-size:11px;font-weight:800;color:#7a5c2e;white-space:nowrap}
 .recordbanner{display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,rgba(255,217,77,.35),rgba(245,166,35,.22));border:2px solid rgba(146,96,16,.55);border-radius:14px;padding:12px 16px;margin-bottom:14px}
 .recordbanner .ric{flex:0 0 auto;width:46px;height:46px;display:inline-flex}
@@ -1223,10 +1297,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .achstat small{display:block;font-size:12px;font-weight:700;color:#8a6a35}
 .achstat b{font-size:21px;color:#5b3a16;overflow-wrap:anywhere}
 .achslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.achslot{border:2px dashed rgba(107,68,35,.5);border-radius:12px;min-height:86px;
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#a07c3f}
+.achslot{border:2px dashed rgba(107,68,35,.5);border-radius:12px;min-height:132px;padding:12px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#a07c3f;text-align:center}
+.achslot.unlocked{border-style:solid;border-color:#b7791f;background:rgba(255,217,77,.22);color:#5b3a16}
+.achslot.locked{opacity:.78}.achslot.locked .star{filter:grayscale(1);opacity:.55}
 .achslot .star{line-height:1}.achslot .star svg{width:30px;height:30px}
-.achslot small{font-size:12px}
+.achslot small{font-size:12px}.achname{font-size:16px;color:#5b3a16}
+.achdesc{line-height:1.35}.achmeta{font-weight:800;color:#7a4a12}
+.achprogress{width:100%;height:9px;border-radius:999px;background:rgba(107,68,35,.18);overflow:hidden}
+.achprogress i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#57b52e,#ffd23c)}
 .bookfoot{margin:14px 0 0;text-align:center;font-size:13.5px;color:#7a5c2e}
 @media(max-width:760px){
  #help .panel{padding:12px}
@@ -1337,7 +1416,7 @@ button,.mbtn,.card,.skill,.iconbtn{cursor:url(assets/ui/cursor-hand.png) 8 4,poi
  border:none;border-radius:0;image-rendering:pixelated}
 #btnSpeed{background:url(assets/ui/btn-square-blue.png) center/100% 100% no-repeat;
  border:none;border-radius:0;color:#fff;text-shadow:0 2px 2px rgba(0,40,60,.6)}
-/* ô rương chờ mở (0.1.72, Ngài chốt từ ảnh lỗi nền): nền
+/* ô rương chưa mở (0.1.72, Ngài chốt từ ảnh lỗi nền): nền
    TRONG SUỐT mọi bậc Thường/Hiếm/Sử thi/Huyền thoại/Thần
    thoại, không mảng đỏ đặc che sân cỏ; chỉ rương + nhãn +
    huy hiệu số nổi trên bản đồ */
@@ -1564,7 +1643,7 @@ h1,h2,h3,h4,.baloo,.mbtn,.logo-line,#menupanel .pill,.pill .lab,
    dùng nét Regular gốc, không tô đậm giả ở bất kỳ màn hình nào.
    Bỏ letter-spacing khỏi chữ tiếng Việt UI/tiêu đề, logo dòng 2
    thu giãn .34em xuống .14em. */
-#bossIntroStage,#bossIntroName,.skill .cdt,.logexport,.tipbadge{
+#bossIntroStage,#bossIntroName,#unitIntroStage,#unitIntroName,.skill .cdt,.logexport,.tipbadge{
  font-family:var(--font-title);font-weight:400;
  font-synthesis:none;font-synthesis-weight:none;letter-spacing:0}
 /* === 0.1.70: SỬA DỨT ĐIỂM FONT KHÔNG ĐỔI TRÊN MÁY NGÀI ===
@@ -1589,7 +1668,7 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
 #btnSpeed,.iconbtn,#btnPlaceCancel,#dpsToggle,.treezoom button,
 .logexport,.tipbadge,.version-badge,h1,h2,h3,h4,.baloo,
 .logo-line,.sname,.ccname,.tdname,#bossname,#wavebanner,
-#bossIntroStage,#bossIntroName,.skill .cdt,#pauseTip .ptname,
+#bossIntroStage,#bossIntroName,#unitIntroStage,#unitIntroName,.skill .cdt,#pauseTip .ptname,
 .bookcard b,.recordbanner b,#dpsHead b,.topdmgtitle{
  font-family:var(--font-title);font-weight:400;
  font-synthesis:none;font-synthesis-weight:none;letter-spacing:0}
@@ -1815,10 +1894,9 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
 .card .card-icon img{width:100%;height:100%;object-fit:contain;
  object-position:center}
 .card img.tower-img{width:100%;height:100%}
-/* ảnh tháp có khoảng trống trên/dưới không đều theo bậc:
+/* ảnh tháp có khoảng trống trên/dưới không đều theo hình thái:
    phóng bù để thân tháp lấp đúng khung icon như Tướng/icon */
 .card img.tower-t1{transform:scale(1.42);transform-origin:50% 90%}
-.card img.tower-t2{transform:scale(1.16);transform-origin:50% 82%}
 .card img.tower-t3{transform:scale(1.04);transform-origin:50% 60%}
 .card h3{font-size:30px;line-height:1.18;min-height:2.36em}
 .card p{font-size:18px;line-height:1.35;min-height:2.7em}
@@ -2273,17 +2351,63 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
  #levelup .panel{zoom:var(--hud-zoom,1);
   width:min(1180px,65vw,calc(98vw/var(--hud-zoom,1)));
   max-height:calc(96dvh/var(--hud-zoom,1))}
- /* Thanh DPS cùng một hàng với nút tạm dừng: nút ở top 10,
-    right 12, rộng 46; DPS neo top 10, right 68 (12+46+10)
-    nên hai khối thẳng hàng, cách nhau 10px trước zoom. */
- #dpsBox{top:10px;right:68px}
+ /* Thanh DPS cùng một hàng với nút tạm dừng, cách nút đúng
+    10px trên màn hình ở mọi tỉ lệ HUD: nút tạm dừng nằm trong
+    cụm zoom nên bề ngang thật là 46 nhân bình phương tỉ lệ,
+    công thức right dưới đây bù đúng phần đó. */
+ #dpsBox{top:10px;right:calc(12px + 46px*var(--hud-zoom,1) + 10px/var(--hud-zoom,1))}
 }
 @media (min-width:761px) and (max-width:1899px){
- /* Màn hẹp hơn: DPS xuống dưới nút tạm dừng, cách rõ 14px
-    (nút cao 46 từ top 10, đáy ở 56; DPS bắt đầu ở 70),
-    không dính nút, không đè cụm thông số thanh trên. */
- #dpsBox{top:70px;right:12px}
+ /* Màn hẹp hơn: DPS xuống dưới nút tạm dừng, cách đáy nút
+    đúng 14px trên màn hình ở mọi tỉ lệ HUD, không dính nút,
+    không đè cụm thông số thanh trên. */
+ #dpsBox{top:calc(10px + 46px*var(--hud-zoom,1) + 14px/var(--hud-zoom,1));right:12px}
 }
+/* DPS MỘT HÀNG (Ngài chốt 25/12/2026): toàn khu DPS xếp chung
+   đúng một hàng sát nhau: chữ DPS + số vật lý + số phép + nút
+   mở/thu, bề ngang và bề cao vừa đúng nội dung, không khoảng
+   trống giữa chữ và số, không bảng rỗng chiếm bản đồ.
+   Thu gọn là một hàng đó; bấm + mở chi tiết thì hàng đầu vẫn
+   nguyên một hàng, mỗi nguồn sát thương cũng đúng một hàng
+   (tên + thanh tỉ lệ + số), chưa gây sát thương thì không có
+   hàng rỗng nào hiện thêm. */
+#dpsBox{width:max-content;max-width:min(320px,calc(100vw - 24px));
+ border-width:10px;border-image-width:10px;padding:3px 4px 3px 10px}
+#dpsHead{display:flex;align-items:center;gap:8px;
+ flex-wrap:nowrap;white-space:nowrap}
+#dpsHead b{flex:none;font-size:16px;line-height:1}
+#dpsTotal{flex:none;white-space:nowrap;line-height:1}
+#dpsToggle{flex:none;width:28px;height:28px;min-width:28px;
+ min-height:28px;padding:0;border-width:6px;border-image-width:6px;
+ font-size:17px;line-height:1;display:flex;align-items:center;
+ justify-content:center}
+#dpsBox.collapsed{display:flex;align-items:center}
+#dpsBox:not(.collapsed){width:max-content;padding:5px 8px 7px 10px}
+#dpsRows{margin-top:6px;gap:4px}
+#dpsRows:has(.dpsempty){display:none}
+.dpsrow{grid-template-columns:minmax(0,1fr) 52px auto;
+ align-items:center;gap:8px;font-size:12.5px;line-height:1.3}
+.dpsrow .src{grid-column:1;grid-row:1;min-width:0}
+.dpsrow .num{grid-column:3;grid-row:1;white-space:nowrap}
+.dpsbar{grid-column:2;grid-row:1;height:6px}
+@media (max-width:760px),(max-height:500px) and (orientation:landscape){
+ /* điện thoại không phóng HUD: nút mở giữ đủ lớn để chạm */
+ #dpsToggle{width:34px;height:34px;min-width:34px;min-height:34px}
+ #dpsBox{max-width:calc(100vw - 16px)}
+}
+@media (min-width:1101px) and (orientation:landscape){
+ /* cùng hàng nút tạm dừng, cách nút 10px, không dính */
+ #dpsBox{top:10px;right:calc(12px + 46px*var(--hud-zoom,1) + 10px/var(--hud-zoom,1))}
+}
+@media (min-width:761px) and (max-width:1100px){
+ /* màn vừa: DPS một hàng dưới nút tạm dừng, cách đáy nút 14px */
+ #dpsBox{top:calc(10px + 46px*var(--hud-zoom,1) + 14px/var(--hud-zoom,1));right:12px}
+}
+/* Khôi phục hiển thị menu: bầy quái màn hình chờ nằm sau panel
+   menu, không phủ chữ nút và không nhận chạm; cảnh quái vẫn
+   hiện ở phần sân trống ngoài panel. */
+#menuSwarm{z-index:0;pointer-events:none}
+#menupanel{z-index:1}
 </style>
 </head>
 <body>
@@ -2333,7 +2457,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
   </div>
   <div id="bosswrap" class="hidden"><div id="bossname">Pha 1</div><div class="bar armorbar"><i id="bossarmorfill"></i></div><div class="bar"><i id="bossfill"></i></div><div id="bosslayers"></div></div>
   <button id="btnSpeed" class="hidden" data-i18n-aria-label="HUD_SPEED" aria-label="Tăng tốc game">x1</button>
-  <button id="rewardBtn" class="hidden tier1" data-i18n-aria-label="HUD_REWARD_CHEST" aria-label="Mở rương phần thưởng lên cấp">
+  <button id="rewardBtn" class="hidden unopened" data-i18n-aria-label="HUD_REWARD_CHEST" aria-label="Mở rương phần thưởng lên cấp">
     <span class="chest" aria-hidden="true"><svg class="chest-svg" viewBox="0 0 180 140" aria-hidden="true" focusable="false">
 <ellipse cx="90" cy="128" rx="60" ry="9" fill="rgba(0,0,0,.30)"/>
 <!-- trang trí phía sau theo bậc -->
@@ -2511,10 +2635,10 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
  <circle cx="90" cy="72" r="3.8" fill="#7c3aed"/><rect x="88" y="72" width="4" height="7" rx="2" fill="#7c3aed"/>
 </g>
 </svg></span>
-    <span class="rtext" id="rewardTierText">Rương Thường</span><span class="rcount" id="rewardCount">1</span>
+    <span class="rtext" id="rewardTierText">Rương</span><span class="rcount" id="rewardCount">1</span>
   </button>
-  <div id="dpsBox" class="hidden">
-    <div id="dpsHead"><b>DPS</b><span id="dpsTotal">0</span><button id="dpsToggle" data-i18n-aria-label="HUD_DPS_TOGGLE" aria-label="Thu gọn hoặc mở bảng DPS">–</button></div>
+  <div id="dpsBox" class="hidden collapsed">
+    <div id="dpsHead"><b>DPS</b><span id="dpsTotal">0</span><button id="dpsToggle" data-i18n-aria-label="HUD_DPS_TOGGLE" aria-label="Thu gọn hoặc mở bảng DPS">+</button></div>
     <div id="dpsRows"><div class="dpsempty" data-i18n="HUD_NO_DAMAGE">Chưa gây sát thương.</div></div>
   </div>
   <div id="placeBar" class="hidden">
@@ -2526,7 +2650,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 </div>
 
 <div id="chestOpen" class="hidden" aria-live="polite">
-  <div id="chestStage" class="tier1">
+  <div id="chestStage" class="unopened">
     <div class="rays"></div><div class="burst"></div>
     <div class="beam"></div><div class="vortex"></div><div class="ringwave rw1"></div><div class="ringwave rw2"></div><div class="chest bigchest" aria-hidden="true"><svg class="chest-svg" viewBox="0 0 180 140" aria-hidden="true" focusable="false">
 <ellipse cx="90" cy="128" rx="60" ry="9" fill="rgba(0,0,0,.30)"/>
@@ -2709,7 +2833,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
   </div>
 </div>
 
-<!-- GIỚI THIỆU BOSS: dừng game 3 giây, Boss chạy ra bên phải lộ 3/4 thân -->
+<!-- GIỚI THIỆU BOSS: dừng game 5 giây, Boss chạy ra bên phải hiện toàn thân -->
 <div id="bossIntro" class="hidden" role="status" aria-live="polite" data-i18n-aria-label="BOSS_INTRO_ARIA" aria-label="Boss xuất hiện">
   <div id="bossIntroText">
     <div id="bossIntroStage">BOSS MÀN 1</div>
@@ -2717,6 +2841,16 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
     <div id="bossIntroLine" data-i18n="BOSS_INTRO_LINE">Khóa tháp 10 giây · Dậm diện rộng · Biến hình 4 pha</div>
   </div>
   <div id="bossIntroArt" aria-hidden="true"><img id="bossIntroImg" alt=""></div>
+</div>
+
+<!-- GIỚI THIỆU ĐƠN VỊ LV10: dừng game 3,5 giây, đơn vị chạy ra bên trái hiện toàn thân -->
+<div id="unitIntro" class="hidden" role="status" aria-live="polite" data-i18n-aria-label="UNIT_INTRO_ARIA" aria-label="Đơn vị lên Lv10">
+  <div id="unitIntroArt" aria-hidden="true"><img id="unitIntroImg" alt=""></div>
+  <div id="unitIntroText">
+    <div id="unitIntroStage">THÁP LV10 · TIẾN HOÁ</div>
+    <div id="unitIntroName"></div>
+    <div id="unitIntroLine"></div>
+  </div>
 </div>
 
 <!-- MENU CHÍNH -->
@@ -2765,16 +2899,17 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
     </h1>
     <div class="menustats">
       <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="32" r="22" fill="#f5b921" /><circle cx="32" cy="32" r="14.96" fill="#ffd94d" /><polygon points="32.0,22.8 34.4,28.6 40.8,29.1 36.0,33.3 37.4,39.5 32.0,36.2 26.6,39.5 28.0,33.3 23.2,29.1 29.6,28.6" fill="#d98e04" /></g></svg></span><span class="lab" data-i18n="CURRENCY_GOLD">Vàng</span><span id="menuCoins">0</span></div>
-      <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="14.399999999999999,24.1 24.3,12 39.7,12 49.6,24.1 32,56" fill="#2ec4b6" /><polygon points="14.399999999999999,24.1 49.6,24.1 32,56" fill="#ffffff" opacity=".25" stroke="none"/><path d="M24.3 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M39.7 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><span class="lab" data-i18n="CURRENCY_GEMS">Linh Thạch</span><span id="menuGems">0</span></div>
+      <div class="pill"><span class="pic" aria-hidden="true"><canvas class="gemfx" width="32" height="40"></canvas></span><span class="lab" data-i18n="CURRENCY_GEMS">Linh Thạch</span><span id="menuGems">0</span></div>
       <div class="pill"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="32,12 44.1,28.5 39.7,56 25.4,50.5 18.8,27.4" fill="#ef5d5d" /><polygon points="32,12 44.1,28.5 32,38.4" fill="#ffffff" opacity=".35" stroke="none"/><path d="M32 12L32 38.4" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><span class="lab" data-i18n="CURRENCY_SHARDS">Mảnh Vỡ Tinh Thể</span><span id="menuShards">0</span></div>
       </div>
     <button class="mbtn primary" id="btnPlay"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span data-i18n="MENU_PLAY">Đốt Thời Gian</span></button>
+    <button class="mbtn hidden" id="btnWorldMap"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 14 L24 8 L40 14 L56 8 L56 50 L40 56 L24 50 L8 56Z" fill="#f6ecd7"/><path d="M24 8 L24 50 M40 14 L40 56" fill="none" stroke="#b09a72"/><path d="M13 38 C20 30 27 42 34 34 C40 27 46 34 52 28" fill="none" stroke="#58b368" stroke-width="4"/><circle cx="18" cy="24" r="5" fill="#4dd8ff"/><path d="M43 20 L48 12 L53 20Z" fill="#e05252"/><circle cx="34" cy="34" r="3.5" fill="#f5b921"/></g></svg></span><span data-i18n="MENU_WORLD_MAP">Bản Đồ</span></button>
     <button class="mbtn" id="btnUpgrades"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="23.0" y="20" width="30" height="38" rx="3" fill="#c9d2dc" /><rect x="23.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="35.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="47.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="23.0" y="20" width="30" height="7" rx="2" fill="#93a3b5" /><path d="M26.0 31.32L50.0 31.32" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M26.0 42.36L50.0 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M31.4 31.32L31.4 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.6 42.36L44.6 52.48" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="33.5" y="21.200000000000003" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M31 58 L31 43 A7 7 0 0 1 45 43 L45 58Z" fill="#6f4525" /><circle cx="41.4" cy="51" r="1.6" fill="#f5b921" stroke="none"/><path d="M38 13L38 2" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M38 2 L51 5.5 L38 9Z" fill="#e05252" /><polygon points="4,32 20,32 20,24 32,38 20,52 20,44 4,44" fill="#f5b921" /></g></svg></span><span data-i18n="MENU_UPGRADES">Chơi Thua Vào Đây</span></button>
     <button class="mbtn" id="btnHelp" data-i18n-aria-label="MENU_BOOK" aria-label="Chiến Tích"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 10 L46 10 L46 24 C46 34 40 40 32 40 C24 40 18 34 18 24Z" fill="#f5b921" /><path d="M18 14 C8 14 8 28 19 29" fill="none" stroke="#d98e04" stroke-width="4.4"/><path d="M46 14 C56 14 56 28 45 29" fill="none" stroke="#d98e04" stroke-width="4.4"/><polygon points="32.0,15.0 34.1,20.1 39.6,20.5 35.4,24.1 36.7,29.5 32.0,26.6 27.3,29.5 28.6,24.1 24.4,20.5 29.9,20.1" fill="#fff3c4" /><rect x="28" y="40" width="8" height="8" rx="2" fill="#d98e04" /><rect x="19" y="48" width="26" height="7" rx="3" fill="#9c6a3c" /></g></svg></span><span data-i18n="MENU_BOOK">Chiến Tích</span><span class="btntip" aria-hidden="true" data-i18n="MENU_BOOK_TIP">không ai quan tâm</span></button>
     <button class="mbtn" id="btnSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span data-i18n="MENU_SETTINGS">Cài Đặt</span></button>
     <button class="mbtn" id="btnCredits"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="12" width="32" height="40" rx="4" fill="#f6ecd7" /><circle cx="16" cy="14" r="5" fill="#9c6a3c" /><circle cx="48" cy="14" r="5" fill="#9c6a3c" /><circle cx="16" cy="50" r="5" fill="#9c6a3c" /><circle cx="48" cy="50" r="5" fill="#9c6a3c" /><path d="M23 24L41 24" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 32L41 32" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 40L35 40" fill="none" stroke="#b09a72" stroke-width="3"/></g></svg></span><span data-i18n="MENU_CREDITS">Credits</span></button>
     <button class="mbtn danger" id="btnExit"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span data-i18n="MENU_EXIT">Bạn Sợ À?</span></button>
-    <div class="versionline"><span class="version-badge" id="menuVersion">v0.2.26</span></div>
+    <div class="versionline"><span class="version-badge" id="menuVersion">v0.2.59</span></div>
   </div>
   <canvas id="menuSwarm" aria-hidden="true"></canvas>
 </div>
@@ -2794,13 +2929,32 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
   </div>
   <div class="currencies up-currencies">
         <div class="cur gold"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="32" r="22" fill="#f5b921" /><circle cx="32" cy="32" r="14.96" fill="#ffd94d" /><polygon points="32.0,22.8 34.4,28.6 40.8,29.1 36.0,33.3 37.4,39.5 32.0,36.2 26.6,39.5 28.0,33.3 23.2,29.1 29.6,28.6" fill="#d98e04" /></g></svg></span><small data-i18n="CURRENCY_GOLD_UPPER">VÀNG</small><b id="curCoins">0</b></div>
-        <div class="cur gem"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="14.399999999999999,24.1 24.3,12 39.7,12 49.6,24.1 32,56" fill="#2ec4b6" /><polygon points="14.399999999999999,24.1 49.6,24.1 32,56" fill="#ffffff" opacity=".25" stroke="none"/><path d="M24.3 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M39.7 12L32 56" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><small data-i18n="CURRENCY_GEMS_UPPER">LINH THẠCH</small><b id="curGems">0</b></div>
+        <div class="cur gem"><span class="pic" aria-hidden="true"><canvas class="gemfx" width="32" height="40"></canvas></span><small data-i18n="CURRENCY_GEMS_UPPER">LINH THẠCH</small><b id="curGems">0</b></div>
         <div class="cur shard"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="32,12 44.1,28.5 39.7,56 25.4,50.5 18.8,27.4" fill="#ef5d5d" /><polygon points="32,12 44.1,28.5 32,38.4" fill="#ffffff" opacity=".35" stroke="none"/><path d="M32 12L32 38.4" fill="none" stroke="#ffffff" stroke-width="2"/></g></svg></span><small data-i18n="CURRENCY_SHARDS_UPPER">MẢNH VỠ TINH THỂ</small><b id="curShards">0</b></div>
   </div>
   <h2 id="upTitle" class="tree-banner"><span class="banner-text" data-i18n="UPGRADES_TITLE">Chơi Thua Vào Đây</span></h2>
   <div class="upfoot">
       <button class="mbtn" id="btnUpMenu"><span class="ic" aria-hidden="true"><img src="assets/ui/icon-back.png" alt=""></span><span data-i18n="MENU_BACK_MAIN">Về Menu Chính</span></button>
+      <button class="mbtn hidden" id="btnUpWorldMap"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 14 L24 8 L40 14 L56 8 L56 50 L40 56 L24 50 L8 56Z" fill="#f6ecd7"/><path d="M24 8 L24 50 M40 14 L40 56" fill="none" stroke="#b09a72"/><path d="M13 38 C20 30 27 42 34 34 C40 27 46 34 52 28" fill="none" stroke="#58b368" stroke-width="4"/><circle cx="18" cy="24" r="5" fill="#4dd8ff"/><path d="M43 20 L48 12 L53 20Z" fill="#e05252"/><circle cx="34" cy="34" r="3.5" fill="#f5b921"/></g></svg></span><span data-i18n="MENU_WORLD_MAP">Bản Đồ</span></button>
       <button class="mbtn primary" id="btnUpPlay"><span class="ic" aria-hidden="true"><img src="assets/ui/icon-play.png" alt=""></span><span data-i18n="MENU_PLAY">Đốt Thời Gian</span></button>
+  </div>
+</div>
+
+
+<!-- BẢN ĐỒ THẾ GIỚI ĐỘNG (0.2.45): tạm 2 map Thảo Nguyên và Sa Mạc,
+     mây phủ các map còn lại, điểm chạm đúng 6 tòa tháp. -->
+<div id="worldMap" class="overlay hidden" role="dialog" aria-label="Bản Đồ">
+  <div id="worldMapStage">
+    <img id="worldMapImg" alt="">
+    <canvas id="worldMapFx" aria-hidden="true"></canvas>
+      <button class="world-hotspot" data-stage-id="1-1" style="left:9.6%;top:63%;width:7.2%;height:15%" aria-label="Tháp Thảo Nguyên 1-1 (Dễ)"></button>
+      <button class="world-hotspot" data-stage-id="1-2" style="left:21.1%;top:54.1%;width:6.8%;height:15%" aria-label="Tháp Thảo Nguyên 1-2 (Hơi Dễ)"></button>
+      <button class="world-hotspot" data-stage-id="1-3" style="left:20.3%;top:69.4%;width:7%;height:14.5%" aria-label="Tháp Thảo Nguyên 1-3 (Hơi Hơi Dễ)"></button>
+      <button class="world-hotspot" data-stage-id="2-1" style="left:35.9%;top:76.6%;width:7%;height:15%" aria-label="Tháp Sa Mạc 2-1 (Khá là Dễ)"></button>
+      <button class="world-hotspot" data-stage-id="2-2" style="left:47.7%;top:78%;width:7%;height:15%" aria-label="Tháp Sa Mạc 2-2 (Vẫn còn Dễ)"></button>
+      <button class="world-hotspot" data-stage-id="2-3" style="left:59.3%;top:78.2%;width:7%;height:15%" aria-label="Tháp Sa Mạc 2-3 (Sắp hết Dễ)"></button>
+    <div id="worldMapTip" class="hidden" role="status"></div>
+    <button class="mbtn" id="btnWorldMapBack"><span class="ic" aria-hidden="true"><img src="assets/ui/icon-back.png" alt=""></span><span data-i18n="WORLD_MAP_BACK">Về Menu Chính</span></button>
   </div>
 </div>
 
@@ -2844,7 +2998,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
   <div class="toggle giftrow"><span data-i18n="SETTINGS_GIFT_CODE">Gift Code</span><div class="giftctl"><input id="giftCodeInput" type="text" data-i18n-placeholder="SETTINGS_GIFT_PLACEHOLDER" placeholder="Nhập Gift Code" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-aria-label="SETTINGS_GIFT_CODE" aria-label="Gift Code"><button id="btnGiftCode" data-i18n="SETTINGS_GIFT_CLAIM">Nhận</button></div><div class="giftmsg hidden" id="giftCodeMsg" role="status" aria-live="polite"></div></div>
   <div class="toggle"><span data-i18n="SETTINGS_REPORT">Báo cáo trận đấu</span><button id="btnSettingsLogJson" data-i18n="SETTINGS_REPORT_EXPORT">Xuất (.json)</button></div>
   <div class="toggle"><span data-i18n="SETTINGS_RESET_RUN">Reset lần chơi</span><button id="btnResetRun" class="dangerbtn" data-i18n="SETTINGS_RESET_BTN">Reset…</button></div>
-  <div class="toggle"><span></span><span class="version-badge" id="settingsVersion">v0.2.26</span></div>
+  <div class="toggle"><span></span><span class="version-badge" id="settingsVersion">v0.2.59</span></div>
   <div class="rowbtns"><button class="mbtn primary" data-close="settings" data-i18n="COMMON_DONE">Xong</button></div>
 </div></div>
 
@@ -2854,7 +3008,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
   <p data-i18n="RESET_INTRO">Toàn bộ tiến trình sẽ bị xóa và chơi lại từ đầu:</p>
   <ul class="resetlist">
     <li data-i18n="RESET_ITEM_CURRENCY">Vàng về 49, Linh Thạch và Mảnh Vỡ Tinh Thể về 0</li>
-    <li data-i18n="RESET_ITEM_TREE">Cây kỹ năng Chơi Thua Vào Đây về ban đầu, ẩn hết chờ mở Lâu Đài 50 vàng</li>
+    <li data-i18n="RESET_ITEM_TREE">Cây kỹ năng Chơi Thua Vào Đây về ban đầu, chỉ hiện nút Lâu Đài, mở nút mới lộ nút con, Nhân Phẩm trở lại dấu hỏi</li>
     <li data-i18n="RESET_ITEM_RECORDS">Kỷ lục, số trận và lịch sử trận đấu bị xóa</li>
     <li data-i18n="RESET_ITEM_RUN">Trận đang chơi (nếu có) bị hủy, không nhận thưởng</li>
   </ul>
@@ -2990,31 +3144,33 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 /* 0.1.71: font Chim Bien da nhung base64 trong CSS (UVNChimBienNguyeZ0171), khong tai file ngoai. Chi kich hoat nap som de menu hien dung net ngay tu dau. */
 if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');}
 </script>
-<script src="assets/js/core/i18n.js?v=0.2.26"></script>
-<script src="assets/js/core/core-save.js?v=0.2.26"></script>
-<script src="assets/js/data/balance-workshop.js?v=0.2.26"></script>
-<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.26"></script>
-<script src="assets/js/effects/pvfx.js?v=0.2.26"></script>
-<script src="assets/js/audio/audio.js?v=0.2.26"></script>
-<script src="assets/js/render/graphics.js?v=0.2.26"></script>
-<script src="assets/js/data/units-data.js?v=0.2.26"></script>
-<script src="assets/js/data/registry.js?v=0.2.26"></script>
-<script src="assets/js/combat/state-combat.js?v=0.2.26"></script>
-<script src="assets/js/core/balance-log.js?v=0.2.26"></script>
-<script src="assets/js/units/enemies.js?v=0.2.26"></script>
-<script src="assets/js/skills/skills.js?v=0.2.26"></script>
-<script src="assets/js/cards/roguelite-cards.js?v=0.2.26"></script>
-<script src="assets/js/combat/update-game-enemies.js?v=0.2.26"></script>
-<script src="assets/js/units/towers.js?v=0.2.26"></script>
-<script src="assets/js/units/minions.js?v=0.2.26"></script>
-<script src="assets/js/combat/projectiles-zones.js?v=0.2.26"></script>
-<script src="assets/js/render/render.js?v=0.2.26"></script>
-<script src="assets/js/screens/hud-card-ui.js?v=0.2.26"></script>
-<script src="assets/js/screens/screens.js?v=0.2.26"></script>
-<script src="assets/js/progression/skilltree.js?v=0.2.26"></script>
-<script src="assets/js/progression/workshop-ui.js?v=0.2.26"></script>
-<script src="assets/js/screens/settings-events.js?v=0.2.26"></script>
-<script src="assets/js/core/story-debug.js?v=0.2.26"></script>
-<script src="assets/js/core/loop-boot.js?v=0.2.26"></script>
+<script src="assets/js/core/i18n.js?v=0.2.59"></script>
+<script src="assets/js/core/core-save.js?v=0.2.59"></script>
+<script src="assets/js/data/balance-workshop.js?v=0.2.59"></script>
+<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.59"></script>
+<script src="assets/js/effects/pvfx.js?v=0.2.59"></script>
+<script src="assets/js/audio/audio.js?v=0.2.59"></script>
+<script src="assets/js/render/graphics.js?v=0.2.59"></script>
+<script src="assets/js/data/units-data.js?v=0.2.59"></script>
+<script src="assets/js/data/registry.js?v=0.2.59"></script>
+<script src="assets/js/combat/state-combat.js?v=0.2.59"></script>
+<script src="assets/js/core/balance-log.js?v=0.2.59"></script>
+<script src="assets/js/units/enemies.js?v=0.2.59"></script>
+<script src="assets/js/skills/skills.js?v=0.2.59"></script>
+<script src="assets/js/cards/roguelite-cards.js?v=0.2.59"></script>
+<script src="assets/js/combat/update-game-enemies.js?v=0.2.59"></script>
+<script src="assets/js/units/towers.js?v=0.2.59"></script>
+<script src="assets/js/units/minions.js?v=0.2.59"></script>
+<script src="assets/js/combat/projectiles-zones.js?v=0.2.59"></script>
+<script src="assets/js/render/render.js?v=0.2.59"></script>
+<script src="assets/js/screens/hud-card-ui.js?v=0.2.59"></script>
+<script src="assets/js/screens/screens.js?v=0.2.59"></script>
+<script src="assets/js/screens/world-map.js?v=0.2.59"></script>
+<script src="assets/js/screens/world-map-fx.js?v=0.2.59"></script>
+<script src="assets/js/progression/skilltree.js?v=0.2.59"></script>
+<script src="assets/js/progression/workshop-ui.js?v=0.2.59"></script>
+<script src="assets/js/screens/settings-events.js?v=0.2.59"></script>
+<script src="assets/js/core/story-debug.js?v=0.2.59"></script>
+<script src="assets/js/core/loop-boot.js?v=0.2.59"></script>
 </body>
 </html>

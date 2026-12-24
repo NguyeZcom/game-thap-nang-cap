@@ -17,16 +17,38 @@ function nearestMonster(x,y,range){
  }
  return best;
 }
+/* ĐẠN ĐẠO TO HƠN (0.2.38, Ngài chốt): mọi đạn bay của Tháp,
+   Tướng và Cung Lâu Đài phóng to rõ rệt theo cấp nguồn bắn.
+   Tháp Lv1 x1,55 -> Lv10 x2,225; Tướng Lv1 x1,65 -> Lv5
+   x2,05 -> Lv10 x2,90 -> Lv11 x3,08, nên đạn Tướng Lv10 to
+   gấp 1,76 lần đạn Tướng Lv1 và gấp 2,90 lần kích thước cũ.
+   Chỉ đổi hình đạn/hiệu ứng trúng, không đổi sát thương. */
+function projectileVisualMultiplier(kind,level){
+ const lv=Math.max(1,Number(level)||1);
+ if(kind==="hero"){
+  if(lv<=5)return 1.65+0.10*(lv-1);
+  if(lv<=10)return 2.05+0.17*(lv-5);
+  return 3.08;
+ }
+ if(kind==="castle")return 1.60+0.06*(Math.min(15,lv)-1);
+ return 1.55+0.075*(Math.min(10,lv)-1);
+}
 function fireProjectile(fromX,fromY,target,opts){
+ const visualMul=projectileVisualMultiplier(
+  opts.projKind||"tower",opts.projLevel||1);
  const p={x:fromX,y:fromY,sx:fromX,sy:fromY,target,speed:opts.speed||430,dmg:opts.dmg,el:opts.el,
-  hitFx:opts.hitFx,splash:opts.splash||0,slow:opts.slow,poison:opts.poison,
+  visualMul:visualMul,hitVisualMul:Math.pow(visualMul,0.65),
+  hitFx:opts.hitFx,hitFx2:opts.hitFx2||null,splash:opts.splash||0,slow:opts.slow,poison:opts.poison,
   poisonDur:opts.poisonDur,poisonPct:opts.poisonPct,
   poisonSpread:opts.poisonSpread,poisonPierce:opts.poisonPierce,
   stunChance:opts.stunChance,stunDur:opts.stunDur,
   burn:opts.burn,pierceLeft:opts.pierceLeft||0,
+  ballistic:!!opts.ballistic,trail:[],
+  dist0:target?Math.hypot(target.x-fromX,(target.y-20)-fromY):0,
+  poisonPool:!!opts.poisonPool,poisonPoolR:opts.poisonPoolR||72,
   piercePercent:opts.piercePercent||80,
   source:opts.source||"Đạn",dmgType:opts.dmgType,dead:false,fxInst:null};
- if(opts.projFx)p.fxInst=fx(opts.projFx,fromX,fromY,{scale:opts.projScale||0.72,layer:2,loop:true,follow:p,life:3});
+ if(opts.projFx)p.fxInst=fx(opts.projFx,fromX,fromY,{scale:(opts.projScale||0.72)*visualMul,layer:2,loop:true,follow:p,life:3});
  G.projectiles.push(p);sfx("shoot");
  return p;
 }
@@ -34,7 +56,7 @@ function fireProjectile(fromX,fromY,target,opts){
    - "manual": người chơi rê chuột/chạm vòng chuột qua món đồ,
      nhặt thủ công, bay nhanh (MANUAL_PICKUP_SPEED).
    - "magnet": nam châm cấp 1-5 kéo bị động, thời gian bay cố
-     định theo cấp 8/6,5/5/3,5/2 giây. Tốc độ từng món bằng
+     định theo cấp 16/13/10/7/4 giây. Tốc độ từng món bằng
      khoảng cách chia thời gian của cấp, nên món gần cấp 1
      cũng không về trong 2 giây. Cấp 0 không vào cách này. */
 function startOrbFly(o,mode){
@@ -225,6 +247,12 @@ function applyMouseEffects(){
 function updateGame(dt){
  if(G.state!=="playing")return;
  G.time+=dt;if(G.dpsUiT>0)G.dpsUiT-=dt;
+ if(typeof addPlayerPlaySeconds==="function")addPlayerPlaySeconds(dt);
+ G.statsPersistT=(G.statsPersistT||0)+dt;
+ if(G.statsPersistT>=15){G.statsPersistT=0;
+  if(typeof refreshPlayerAchievements==="function")
+   refreshPlayerAchievements(true);
+  persist()}
  if(G.teamInvulnT>0)G.teamInvulnT=Math.max(0,G.teamInvulnT-dt);
  updateEarlyGoldAndComfort();
  for(const id in G.skillCd)if(G.skillCd[id]>0)G.skillCd[id]-=dt;
@@ -243,7 +271,7 @@ function updateGame(dt){
    const chest=queueRewardChest("timed");
    fxPool("card",CX,CY-92,{scale:1.15,layer:3});
    sfx("card");
-   logEvent("chest_queue",{detail:"rương "+chest.tierName+
+   logEvent("chest_queue",{detail:"rương phần thưởng chưa mở"+
     " tự động sau 30 giây, đang chờ "+G.rewardPicks+" rương"});
   }
  }
@@ -252,16 +280,17 @@ function updateGame(dt){
  /* ----- wave / thả quái ----- */
  if(G.wave<=9){
   /* portal quái theo hướng + đợt quái xen kẽ tinh anh đúng
-     mỗi 30 giây (30/60/90/120). Mốc 150 giây màn 1 là Boss
-     ra, không chồng thêm đợt tinh anh cùng lúc. */
+     mỗi 20 giây (20/40/60/80/100/120/140/160). Mốc 180 giây (phút
+     thứ 3) màn 1 là Boss ra, không chồng thêm đợt tinh
+     anh cùng lúc. */
   if(typeof updatePortal==="function")updatePortal(dt);
   if(typeof updateEncircleQueue==="function")updateEncircleQueue();
-  /* đợt bầy tinh anh đúng mỗi 30 giây: vòng vây hoặc cổng
+  /* đợt bầy tinh anh đúng mỗi 20 giây: vòng vây hoặc cổng
      dịch chuyển (spawnEncircleWave tự chọn ngẫu nhiên) */
   G.encircleTimer-=dt;
   if(G.encircleTimer<=0){
-   G.encircleTimer+=30;
-   const bossMoment=G.stage===1&&G.time>=149.9;
+   G.encircleTimer+=20;
+   const bossMoment=G.stage===1&&G.time>=(typeof worldStageConfig==="function"&&worldStageConfig()?worldStageConfig().bossTime:180)-0.1;
    if(!bossMoment&&typeof spawnEncircleWave==="function")
     spawnEncircleWave();
   }
@@ -318,31 +347,46 @@ function updateGame(dt){
     sfx("roar");
    }else{
     fxPool("ui",CX,CY-110,{scale:1.1,layer:3});
-    for(const id in G.minions){const m=G.minions[id];
-     if(m.alive&&Math.random()<0.5)fxPool("emotes",m.x,m.y-58,{scale:0.65,layer:3})}
    }
   }
  }else if(G.boss&&!G.boss.dead&&!G.over){
-  /* PHA BOSS (0.1.31): quái thường VẪN ra liên tục từ mép bản
-     đồ để người chơi tăng EXP chậm rãi trong trận boss dài,
-     nhịp thưa hơn wave thường nhiều (khoảng 1 con/giây, pha
-     boss càng cao ra càng dày một chút) và chỉ số tăng chậm
-     theo bossEffWave (+1 wave hiệu dụng mỗi 40 giây thay vì
-     15 giây). Portal/bao vây vẫn nghỉ trong pha boss; đàn boss
-     tự gọi vẫn giữ nguyên. Quái thường còn sống chạm trần 85
-     thì tạm ngừng thả thêm, dọn bớt mới ra tiếp. */
-  G.bossSpawnTimer=(G.bossSpawnTimer==null?1.2:G.bossSpawnTimer)-dt;
-  if(G.bossSpawnTimer<=0){
-   const phase=G.boss.phase||1;
-   /* 0.1.79: số lượng quái giảm 20% cả trong pha Boss -
-      khoảng thả quái thường kéo dài 1/0,8 lần */
-   G.bossSpawnTimer=Math.max(0.72,1.12-phase*0.10)/0.8*rand(0.85,1.15);
-   const alive=G.monsters.reduce((n,m)=>n+(!m.dead&&!m.boss?1:0),0);
-   /* pha Boss cũng bầy x3 (máu từng con 24% như thường) */
-   if(alive<170){
-    for(let i=0;i<3;i++){spawnMonster();G.bossTrickle=(G.bossTrickle||0)+1}
-    if(phase>=3&&Math.random()<0.25){
-     for(let i=0;i<3;i++){spawnMonster();G.bossTrickle++}
+  const cfgBoss=typeof worldStageConfig==="function"?worldStageConfig():null;
+  if(cfgBoss&&cfgBoss.bossNormalSpawn){
+   /* 1-2/1-3 (Ngài chốt): Boss xuất hiện quái vẫn spawn
+      như bình thường: nhịp thả, đợt bầy 20 giây, cổng/vòng
+      vây và tinh anh giữ nguyên như trước Boss. */
+   if(typeof updatePortal==="function")updatePortal(dt);
+   if(typeof updateEncircleQueue==="function")updateEncircleQueue();
+   G.encircleTimer-=dt;
+   if(G.encircleTimer<=0){
+    G.encircleTimer+=20;
+    if(typeof spawnEncircleWave==="function")spawnEncircleWave();
+   }
+   G.spawnTimer-=dt;
+   const effWave=effWaveForStats();
+   const interval=monsterExpectedBatch(effWave)/
+    monsterSpawnRate(effWave);
+   const extraChance=monsterExtraBatchChance(effWave);
+   if(G.spawnTimer<=0&&aliveMonsters()<230){
+    G.spawnTimer=interval*rand(0.8,1.2);
+    for(let i=0;i<3;i++)spawnMonster();
+    if(Math.random()<extraChance[0])
+     for(let i=0;i<3;i++)spawnMonster();
+    if(Math.random()<extraChance[1])
+     for(let i=0;i<3;i++)spawnMonster();
+   }
+  }else{
+   /* PHA BOSS 1-1: quái thường vẫn ra thưa liên tục. */
+   G.bossSpawnTimer=(G.bossSpawnTimer==null?1.2:G.bossSpawnTimer)-dt;
+   if(G.bossSpawnTimer<=0){
+    const phase=G.boss.phase||1;
+    G.bossSpawnTimer=Math.max(0.72,1.12-phase*0.10)/0.8*rand(0.85,1.15);
+    const alive=G.monsters.reduce((n,m)=>n+(!m.dead&&!m.boss?1:0),0);
+    if(alive<170){
+     for(let i=0;i<3;i++){spawnMonster();G.bossTrickle=(G.bossTrickle||0)+1}
+     if(phase>=3&&Math.random()<0.25){
+      for(let i=0;i<3;i++){spawnMonster();G.bossTrickle++}
+     }
     }
    }
   }
@@ -367,7 +411,7 @@ function updateGame(dt){
    fx("lightning/arc-discharge",mouse.x,mouse.y,{scale:0.85,layer:2});
    sfx("hit");
    targets.forEach(m=>damageMonster(m,G.mouseDmg,"lightning",
-    {burn:G.burn>0,freeze:(G.freezeChancePercent||0)/100,source:"Chiêu chuột",dmgType:"magic"}));
+    {burn:G.burn,freeze:(G.freezeChancePercent||0)/100,source:"Chiêu chuột",dmgType:"magic"}));
    if(chestInMouse&&!chestInMouse.dead)
     damageMonster(chestInMouse,G.mouseDmg,"lightning",{source:"Chiêu chuột",dmgType:"magic"});
    applyMouseEffects();
@@ -377,7 +421,7 @@ function updateGame(dt){
      .sort((a,b)=>dist2(a.x,a.y,mouse.x,mouse.y)-dist2(b.x,b.y,mouse.x,mouse.y))
      .slice(0,G.chainCount);
     chained.forEach(m=>{fx("lightning/chain-lightning",m.x,m.y-18,{scale:0.9,layer:2});
-     damageMonster(m,percentOfInt(G.mouseDmg,65),"lightning",{stun:0.15,burn:G.burn>0,source:"Chiêu chuột",dmgType:"magic"})});
+     damageMonster(m,percentOfInt(G.mouseDmg,65),"lightning",{stun:0.15,burn:G.burn,source:"Chiêu chuột",dmgType:"magic"})});
    }
    if(G.chainChancePercent>0&&Math.random()*100<G.chainChancePercent){
     const near=G.monsters.filter(m=>!m.dead&&Math.hypot(m.x-mouse.x,m.y-mouse.y)<=G.mouseRadius+130)
@@ -393,7 +437,7 @@ function updateGame(dt){
   if(G.novaTimer<=0){
    G.novaTimer=8;
    fx("impacts/shockwave-ring",CX,CY,{scale:2.6,layer:2});
-   fxPool("el_wind",CX,CY-30,{scale:1.6,layer:2});
+   fx("wind/wind-gust",CX,CY-30,{scale:1.6,layer:2});
    G.monsters.slice().forEach(m=>{
     if(!m.dead&&Math.hypot(m.x-CX,m.y-CY)<230)
      damageMonster(m,skillDamage(26,null)*G.nova,"wind",{knock:64,stun:0.5,source:"Sóng xung kích",dmgType:"physical"});
@@ -416,7 +460,7 @@ function updateGame(dt){
     rơi đang nảy; nhặt thủ công bay nhanh về lâu đài. Nam châm
     chỉ kéo bị động: cấp 0 không kéo, cấp 1-5 kéo toàn bộ đồ
     trên bản đồ về lâu đài, thời gian bay cố định theo cấp
-    8/6,5/5/3,5/2 giây. Đang bị nam
+    16/13/10/7/4 giây. Đang bị nam
     châm kéo mà vòng chuột chạm tới thì chuyển thành nhặt thủ
     công bay nhanh. Tới lâu đài mới cộng vàng/EXP. */
  for(const o of G.orbs){
@@ -424,7 +468,7 @@ function updateGame(dt){
   if(o.state==="drop"||o.state==="ground"){
    /* Để nguyên vòng chuột như cũ: vòng chuột chạm món đồ thì
       nhặt thủ công bay nhanh. Không chạm vòng chuột thì nam
-      châm kéo đúng thời gian của cấp, cấp 1 bay 8 giây. */
+      châm kéo đúng thời gian của cấp, cấp 1 bay 16 giây. */
    if(manualPickupTouch(o)){startOrbFly(o,"manual")}
    else if(magnetLevel()>0){startOrbFly(o,"magnet")}
    else if(o.state==="drop"){
@@ -496,18 +540,6 @@ function updateGame(dt){
   const pools=["ambient","ambient","nature","wind"];
   const pool=pools[G.weatherIdx++%pools.length];
   fxPool(pool,rand(50,W-50),rand(60,H-70),{scale:rand(0.75,1.25),layer:0,alpha:0.55,life:rand(2.5,4.5)});
- }
- G.emoteTimer-=dt;
- if(G.emoteTimer<=0){
-  G.emoteTimer=rand(4,7);
-  const actors=[...Object.values(G.minions).filter(m=>m.alive),...G.monsters.slice(0,14)];
-  if(actors.length){const a=pick(actors);fxPool("emotes",a.x,a.y-58,{scale:0.65,layer:3})}
- }
- G.craftTimer-=dt;
- if(G.craftTimer<=0){
-  G.craftTimer=rand(3,5);
-  const ts=Object.values(G.towers);
-  if(ts.length){const t=pick(ts);fxPool("crafting",t.x,t.y-26,{scale:0.75,layer:2})}
  }
  /* thẻ khởi đầu / trước boss hiện ngay; rương lên cấp chờ bấm nút,
     trừ khi Ngài bật tự mở rương khi lên cấp trong Cài đặt */
@@ -821,7 +853,7 @@ function updateMonsters(dt){
      G.eProjectiles.push({x:m.x,y:m.y-30,tx:tx,ty:ty-30,speed:255,dmg:percentOfInt(m.dmg,targetKind==="castle"?21:125),dead:false,
       targetKind:targetKind||"castle",targetRef:target,attacker:m,
       fxInst:fx("projectiles/shadow-bolt-flight",m.x,m.y-30,{scale:0.85,layer:2,loop:true,life:3})});
-     fxPool("el_shadow",m.x,m.y-34,{scale:0.8,layer:2});
+     fx("shadow/shadow-burst",m.x,m.y-34,{scale:0.8,layer:2});
     }
    }else if(m.boss){
     /* Boss đập mỗi 0,95 giây + bắn đạn mỗi 2,4 giây. Đòn đập
@@ -839,28 +871,35 @@ function updateMonsters(dt){
      const pctHit=!!m.atkFlip;m.atkFlip=!m.atkFlip;
      const phase=m.phase||1;
      fx("impacts/ground-slam",tx,ty,{scale:1.7*bs,layer:2});
-     fxPool(pctHit?"el_shadow":"melee",tx,ty-26,{scale:1.25*bs,layer:2});
+     fx(pctHit?"shadow/shadow-burst":"melee/heavy-cleave",tx,ty-26,{scale:1.25*bs,layer:2});
      G.shake=Math.max(G.shake,save.settings.shake?5:0);sfx("boom");
-     for(const id in G.minions){const mn=G.minions[id];
-      if(mn.alive&&Math.hypot(mn.x-tx,mn.y-ty)<=128)damageMinion(mn,percentOfInt(m.dmg,150),{dmgType:"physical",attacker:m})}
-     if(targetKind==="clone")damageAssassinClone(target,percentOfInt(m.dmg,150),m);
-     for(const id in G.towers){const t=G.towers[id];
-      if(Math.hypot(t.x-tx,t.y-ty)<=138){
-       if(pctHit){
-        const pct=bossTowerMeleePct(m),dmg=percentOfInt(t.maxHp,pct);
-        addText(t.x,t.y-84,"-"+fmtN(dmg)+" ("+pct+"% máu tháp)",
-         "#ff7ac4",14);
-        damageSubTower(t,dmg,{dmgType:"physical"});
-       }else damageSubTower(t,percentOfInt(m.dmg,
-        Math.round(210*bossTowerBasicMul())),{dmgType:"physical"});
-      }}
-     if(targetKind==="castle")
-      damageTower(pctHit?percentOfInt(G.maxHp,2+phase)
-       :percentOfInt(m.dmg,125),m.x,m.y,{dmgType:"physical"});
+     /* đập AOE bán kính 138 quanh điểm đập (v0.2.42): mọi
+        tháp/Tướng/bóng giả/Lâu Đài trong vùng đều trúng;
+        chỉ trúng đúng 1 mục tiêu thì đòn nhân 1,65 */
+     const aoe=bossAoeTargets(tx,ty,138,0);
+     for(const mn of aoe.minions)
+      damageMinion(mn,bossAoeAmount(percentOfInt(m.dmg,150),aoe.count),
+       {dmgType:"physical",attacker:m});
+     for(const c of aoe.clones)
+      damageAssassinClone(c,bossAoeAmount(percentOfInt(m.dmg,150),aoe.count),m);
+     for(const t of aoe.towers){
+      if(pctHit){
+       const pct=bossTowerMeleePct(m),
+        dmg=bossAoeAmount(percentOfInt(t.maxHp,pct),aoe.count);
+       addText(t.x,t.y-84,"-"+fmtN(dmg)+" ("+
+        (aoe.count===1?(pct*BOSS_AOE_SINGLE_MUL).toFixed(2).replace(/\.?0+$/,""):pct)+
+        "% máu tháp)","#ff7ac4",14);
+       damageSubTower(t,dmg,{dmgType:"physical"});
+      }else damageSubTower(t,bossAoeAmount(percentOfInt(m.dmg,
+       Math.round(210*bossTowerBasicMul())),aoe.count),{dmgType:"physical"});
+     }
+     if(aoe.castle)
+      damageTower(bossAoeAmount(pctHit?percentOfInt(G.maxHp,2+phase)
+       :percentOfInt(m.dmg,125),aoe.count),m.x,m.y,{dmgType:"physical"});
     }
    }else if(m.atkT<=0){
     m.atkT=m.atkRate||0.85;m.atkAnimT=0.43;
-    fxPool("melee",tx,ty-24,{scale:0.8,layer:2});
+    fx("melee/heavy-cleave",tx,ty-24,{scale:0.8,layer:2});
     if(targetKind==="clone")damageAssassinClone(target,m.dmg,m);
     else if(targetKind==="minion")damageMinion(target,m.dmg,{dmgType:"physical",attacker:m});
     else if(targetKind==="tower")damageSubTower(target,percentOfInt(m.dmg,115),{dmgType:"physical"});
@@ -875,7 +914,11 @@ function updateMonsters(dt){
   }
  }
 }
-/* Boss bắn đạn bóng tối vào tuyến phòng thủ: đạn chính mỗi
+/* Boss bắn đạn bóng tối AOE vào tuyến phòng thủ (v0.2.42):
+   đạn chính nổ bán kính 118, đạn phụ bán kính 96 tại điểm
+   chạm; mọi tháp/Tướng/bóng giả/Lâu Đài trong vùng đều
+   trúng, chỉ trúng đúng 1 mục tiêu thì đòn nhân 1,65.
+   Đạn chính mỗi
    2,4 giây, từ giai đoạn 2 thêm hai đạn phụ hai bên. Bắn cả
    khi đang lao đổi vị trí. Loạt đạn XEN KẼ như đòn đập:
    loạt cơ bản đạn chính 150% / phụ 115% sát thương gốc nhân
@@ -892,6 +935,7 @@ function bossShoot(m,dt,tx,ty,targetKind,target){
  const pctHit=!!m.shootFlip;m.shootFlip=!m.shootFlip;
  const phase=m.phase||1;
  G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx,ty:ty-30,speed:265,
+  bossAoeR:118,impactX:tx,impactY:ty,
   dmg:percentOfInt(m.dmg,150),
   towerDmg:percentOfInt(m.dmg,Math.round(150*bossTowerBasicMul())),
   pctMaxHp:pctHit?bossTowerShotPct(m,false):0,dead:false,
@@ -900,12 +944,13 @@ function bossShoot(m,dt,tx,ty,targetKind,target){
    {scale:(pctHit?1.2:0.95)*bs,layer:2,loop:true,life:3})});
  if(m.phase>=2)for(let i=-1;i<=1;i+=2)
   G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx+i*80,ty:ty-16,speed:255,
+   bossAoeR:96,impactX:tx+i*80,impactY:ty,
    dmg:percentOfInt(m.dmg,115),
    towerDmg:percentOfInt(m.dmg,Math.round(115*bossTowerBasicMul())),
    pctMaxHp:pctHit?bossTowerShotPct(m,true):0,dead:false,
    targetKind:targetKind||"castle",targetRef:target,attacker:m,
    fxInst:fx("projectiles/shadow-bolt-flight",m.x,m.y-44*bs,{scale:0.8*bs,layer:2,loop:true,life:3})});
- fxPool("el_shadow",m.x,m.y-48*bs,{scale:0.9*bs,layer:2});
+ fx("shadow/shadow-burst",m.x,m.y-48*bs,{scale:0.9*bs,layer:2});
 }
 /* Boss lao vòng quanh lâu đài sang góc tấn công khác (0.1.33):
    đi theo cung tròn quanh lâu đài nên không cắt xuyên qua thành,
@@ -946,7 +991,7 @@ function bossLockTowers(m){
  towers.forEach(t=>{
   t.lockT=10;t.beamTarget=null;t.beamTargets=null;
   fx("shadow/void-rift",t.x,t.y-40,{scale:1.1,layer:3});
-  fxPool("el_shadow",t.x,t.y-34,{scale:1.1,layer:3});
+  fx("shadow/shadow-burst",t.x,t.y-34,{scale:1.1,layer:3});
   addText(t.x,t.y-92,tr("FLOAT_TOWERS_LOCKED",{n:10}),"#ff7ac4",15);
  });
  banner(tr("BANNER_BOSS_LOCK_TOWERS"));
@@ -959,34 +1004,39 @@ function bossLockTowers(m){
    đỏ cảnh báo rồi dậm xuống: tháp phụ trong vòng mất
    10/11/13/15% máu tối đa theo pha (màn 1: 15/17/19/22%),
    Tướng trong vòng chịu
-   180% sát thương cơ bản và bị ĐẨY LÙI ra xa Boss. Không
-   còn tháp phụ thì lâu đài trong vòng mất 5% máu tối đa.
+   180% sát thương cơ bản và bị ĐẨY LÙI ra xa Boss. Lâu Đài
+   trong vòng mất 5% máu tối đa kể cả khi còn tháp phụ.
+   Chỉ trúng đúng 1 mục tiêu thì đòn nhân 1,65 (v0.2.42).
    Bán kính pha 1/2/3/4 = 235/260/285/310, hồi chiêu
    9/8/7/6 giây tính từ lúc dậm. */
 function bossStomp(m){
  const phase=m.phase||1,bs=m.phaseScale||1,r=m.stompR||235;
  fx("impacts/ground-slam",m.x,m.y+6,{scale:2.6*bs,layer:2});
  fx("impacts/shockwave-ring",m.x,m.y,{scale:2.2*bs,layer:2});
- fxPool("melee",m.x,m.y-20,{scale:1.8*bs,layer:2});
+ fx("melee/heavy-cleave",m.x,m.y-20,{scale:1.8*bs,layer:2});
  G.shake=Math.max(G.shake,save.settings.shake?10:0);sfx("boom");
+ /* dậm AOE (v0.2.42): Lâu Đài trong vòng cũng trúng kể cả
+    khi còn tháp phụ; tổng mục tiêu trúng đúng 1 thì đòn
+    nhân 1,65 như mọi đòn Boss */
+ const aoe=bossAoeTargets(m.x,m.y,r,0);
  let towersHit=0,heroesHit=0;
- for(const id in G.towers){const t=G.towers[id];
-  if(Math.hypot(t.x-m.x,t.y-m.y)<=r){
-   towersHit++;
-   const pct=bossTowerStompPct(m),dmg=percentOfInt(t.maxHp,pct);
-   addText(t.x,t.y-84,"-"+fmtN(dmg)+" ("+pct+"% máu tháp)",
-    "#ff9f2e",15);
-   damageSubTower(t,dmg);
-  }}
- if(!Object.keys(G.towers).length&&
-  Math.hypot(CX-m.x,CY-m.y)<=r)
-  damageTower(percentOfInt(G.maxHp,5),m.x,m.y);
- for(const id in G.minions){const mn=G.minions[id];
-  if(!mn.alive)continue;
+ for(const t of aoe.towers){
+  towersHit++;
+  const pct=bossTowerStompPct(m),
+   dmg=bossAoeAmount(percentOfInt(t.maxHp,pct),aoe.count);
+  addText(t.x,t.y-84,"-"+fmtN(dmg)+" ("+
+   (aoe.count===1?(pct*BOSS_AOE_SINGLE_MUL).toFixed(2).replace(/\.?0+$/,""):pct)+
+   "% máu tháp)","#ff9f2e",15);
+  damageSubTower(t,dmg);
+ }
+ if(aoe.castle)
+  damageTower(bossAoeAmount(percentOfInt(G.maxHp,5),aoe.count),m.x,m.y);
+ for(const c of aoe.clones)
+  damageAssassinClone(c,bossAoeAmount(percentOfInt(m.dmg,180),aoe.count),m);
+ for(const mn of aoe.minions){
   const dx=mn.x-m.x,dy=mn.y-m.y,d=Math.hypot(dx,dy);
-  if(d>r)continue;
   heroesHit++;
-  damageMinion(mn,percentOfInt(m.dmg,180),{attacker:m});
+  damageMinion(mn,bossAoeAmount(percentOfInt(m.dmg,180),aoe.count),{attacker:m});
   /* đẩy lùi: vận tốc văng ra xa Boss, tắt dần trong ~0,5
      giây; Rồng bay bị đẩy nhẹ hơn bằng độ lệch vị trí */
   const ux=d>1?dx/d:1,uy=d>1?dy/d:0;
@@ -997,10 +1047,12 @@ function bossStomp(m){
    mn.kbX=ux*440;mn.kbY=uy*440;mn.kbT=0.5;
    mn.timer=Math.max(mn.timer||0,0.4);
   }
-  fxPool("knock",mn.x,mn.y-16,{scale:0.9,layer:2});
+  fx("impacts/shockwave-ring",mn.x,mn.y-16,{scale:0.9,layer:2});
  }
  logEvent("boss_stomp",{detail:"Giã Gạo Vương dậm AOE bán kính "+
-  r+": trúng "+towersHit+" tháp, đẩy lùi "+heroesHit+" Tướng"});
+  r+": trúng "+towersHit+" tháp, đẩy lùi "+heroesHit+" Tướng"+
+  (aoe.castle?", trúng Lâu Đài":"")+
+  (aoe.count===1?", đơn mục tiêu x1,65":"")});
 }
 function updateBoss(m,dt){
  /* hoạt ảnh biến hình phình to khi qua mốc 25% máu: nở từ
@@ -1032,7 +1084,8 @@ function updateBoss(m,dt){
   m.phaseGrowDur=1.15;m.phaseGrowT=m.phaseGrowDur;
   const grow=m.phaseScaleTarget;
   fxPool("bossRoar",m.x,m.y-40*grow,{scale:1.65*grow,layer:3});
-  fxPool(newPhase>=4?"enrage":"el_shadow",m.x,m.y-30*grow,{scale:1.35*grow,layer:3});
+  if(newPhase>=4)fxPool("enrage",m.x,m.y-30*grow,{scale:1.35*grow,layer:3});
+  else fx("shadow/shadow-burst",m.x,m.y-30*grow,{scale:1.35*grow,layer:3});
   fx("status/power-up-aura",m.x,m.y-34*grow,{scale:1.25*grow,life:1.6,layer:3});
   fx("telegraphs/super-flash-ring",m.x,m.y-10,{scale:1.45*grow,layer:2});
   /* sóng xung kích biến hình quét quanh chân, to theo thân mới */
@@ -1073,7 +1126,7 @@ function updateBoss(m,dt){
    const mon=spawnMonster(null,
     clamp(nx+Math.cos(a)*rr,26,W-26),
     clamp(ny+Math.sin(a)*rr*0.8,40,H-26));
-   fxPool("summon",mon.x,mon.y-14,{scale:0.95,layer:2});
+   fx("shadow/necro-summon-circle",mon.x,mon.y-14,{scale:0.95,layer:2});
   }
  }
  m.summonT-=dt;
@@ -1084,7 +1137,7 @@ function updateBoss(m,dt){
   for(let i=0;i<n;i++){
    const a=rand(0,Math.PI*2);
    const mon=spawnMonster(null,m.x+Math.cos(a)*rand(70,150),m.y+Math.sin(a)*rand(50,115));
-   fxPool("summon",mon.x,mon.y-14,{scale:0.9,layer:2});
+   fx("shadow/necro-summon-circle",mon.x,mon.y-14,{scale:0.9,layer:2});
   }
  }
  m.hazardT-=dt;
@@ -1092,7 +1145,7 @@ function updateBoss(m,dt){
   m.hazardT=11;
   const a=rand(0,Math.PI*2),r=rand(150,240);
   const hx=clamp(CX+Math.cos(a)*r,50,W-50),hy=clamp(CY+Math.sin(a)*r,60,H-60);
-  fxPool("hazards",hx,hy,{scale:1.2,layer:0});
+  fx("hazards/cursed-floor-rune",hx,hy,{scale:1.2,layer:0});
   /* sát thương bẫy cũng tăng 25% mỗi giai đoạn như đòn của boss */
   G.zones.push({x:hx,y:hy,r:74,dps:0,until:G.time+5,el:"shadow",kind:"bossHazard",fxT:0,towerDps:bossTrapDmg(m)});
  }

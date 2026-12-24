@@ -530,7 +530,7 @@ function renderBalanceReport(){
    lặp -> giá trị JSON hợp lệ) và chuỗi xuất ra được JSON.parse
    kiểm chứng lại trước khi tải xuống. */
 const REPORT_SCHEMA="thap-thap-thap.battle-report";
-const REPORT_SCHEMA_VERSION=1;
+const REPORT_SCHEMA_VERSION=2;
 const REPORT_EVENT_LABELS_VI=Object.assign({},LOG_EVENT_LABELS,{
  kill:"Giết quái",pickup_missed:"Bỏ sót đồ rơi",
  chest_defer:"Ẩn rương chọn sau",elite_spawn:"Quái tinh anh xuất hiện",
@@ -689,8 +689,27 @@ function normalizeRunForJson(raw,options){
    .sort((a,b)=>b.count-a.count),
   waves:Array.isArray(raw.waves)?jsonSafeValue(raw.waves):[],
   cardsPickedDetail:Array.isArray(raw.cards)?jsonSafeValue(raw.cards):[],
-  chestsOpenedDetail:Array.isArray(raw.chests)
-   ?jsonSafeValue(raw.chests):[],
+  chestsOpenedDetail:(Array.isArray(raw.chests)?raw.chests:[])
+   .map(chest=>{
+    chest=chest&&typeof chest==="object"?chest:{};
+    return{timeSeconds:jsonInt(chest.t,null),
+     tier:jsonInt(chest.tier,null),
+     tierNameVi:typeof chest.tierName==="string"?chest.tierName:null,
+     source:typeof chest.source==="string"?chest.source:"unknown",
+     context:typeof chest.context==="string"?chest.context:null,
+     forcedTier:jsonInt(chest.forcedTier,null),
+     openingDurationSeconds:jsonNum(chest.duration,null),
+     options:(Array.isArray(chest.options)?chest.options:[])
+      .map(option=>{
+       if(typeof option==="string")
+        return{title:option,rarity:null,tier:null,gain:null,
+         kind:null,code:null};
+       option=option&&typeof option==="object"?option:{};
+       return{title:typeof option.title==="string"?option.title:"",
+        rarity:typeof option.rarity==="string"?option.rarity:null,
+        tier:jsonInt(option.tier,null),gain:jsonInt(option.gain,null),
+        kind:typeof option.kind==="string"?option.kind:null,
+        code:jsonInt(option.code,null)};})};}),
   buildsDetail:Array.isArray(raw.builds)?jsonSafeValue(raw.builds):[],
   minionEvents:Array.isArray(raw.minionEvents)
    ?jsonSafeValue(raw.minionEvents):[],
@@ -704,6 +723,47 @@ function normalizeRunForJson(raw,options){
     detailVi:typeof e.detail==="string"?e.detail:""}}),
  };
 }
+
+function playerStatisticsForJson(){
+ const stats=typeof playerStats==="function"?playerStats():{};
+ const earned=stats.resourcesEarned||{};
+ const achievements=typeof playerAchievementRows==="function"
+  ?playerAchievementRows():[];
+ return{
+  trackingSince:typeof stats.trackingSince==="string"
+   ?stats.trackingSince:null,
+  seededFromRunLogs:jsonInt(stats.seededFromRunLogs,0),
+  historyIsLowerBound:!!stats.historyIsLowerBound,
+  playTime:{totalSeconds:Math.floor(jsonNum(stats.playSeconds,0)),
+   totalMinutes:jsonRound2(jsonNum(stats.playSeconds,0)/60),
+   totalHours:jsonRound2(jsonNum(stats.playSeconds,0)/3600),
+   formattedVi:typeof formatPlayDuration==="function"
+    ?formatPlayDuration(stats.playSeconds||0):null},
+  runs:{started:jsonInt(stats.runsStarted,0),
+   finished:jsonInt(stats.runsFinished,0),
+   victories:jsonInt(stats.victories,0),
+   defeats:jsonInt(stats.defeats,0),
+   abandoned:jsonInt(stats.abandoned,0),
+   unknownOutcomes:jsonInt(stats.unknownOutcomes,0),
+   legacyRunsPlayed:jsonInt(save&&save.runs,0)},
+  records:{recordWave:jsonInt(save&&save.recordWave,0),
+   recordStage:jsonInt(save&&save.recordStage,0)},
+  combat:{totalKills:jsonInt(stats.kills,0),
+   totalBossKills:jsonInt(stats.bossKills,0)},
+  rewards:{totalChestsOpened:jsonInt(stats.chestsOpened,0),
+   totalCardsPicked:jsonInt(stats.cardsPicked,0),
+   totalMapChestsOpened:jsonInt(stats.mapChestsOpened,0)},
+  resourcesEarned:{gold:jsonInt(earned.gold,0),
+   gems:jsonInt(earned.gems,0),
+   crystalShards:jsonInt(earned.shards,0)},
+  resourcesHeld:{gold:jsonInt(save&&save.coins,0),
+   gems:jsonInt(save&&save.gems,0),
+   crystalShards:jsonInt(save&&save.shards,0)},
+  achievements:{
+   unlockedCount:achievements.filter(a=>a.unlocked).length,
+   totalCount:achievements.length,
+   items:achievements}};
+}
 function buildBalanceReportJson(source){
  const history=loadRunLogs().map((entry,i)=>
   normalizeRunForJson(entry,{historyIndex:i}));
@@ -714,6 +774,7 @@ function buildBalanceReportJson(source){
  const countBy=code=>history.filter(r=>r.result.code===code).length;
  const sumHistory=pick=>history.reduce(
   (a,r)=>a+(Number(pick(r))||0),0);
+ const playerStatistics=playerStatisticsForJson();
  const doc={
   schema:REPORT_SCHEMA,
   schemaVersion:REPORT_SCHEMA_VERSION,
@@ -741,7 +802,9 @@ function buildBalanceReportJson(source){
     "If currentRun.alreadyInRunHistory is true, currentRun duplicates the last runHistory entry.",
     "waveDisplay is capped at 10 for display; waveRaw is the recorded value.",
     "null means the value was not recorded (for example in logs from older game versions), not zero.",
-    "detailVi and name fields keep the original Vietnamese game text."]},
+    "detailVi and name fields keep the original Vietnamese game text.",
+    "playerStatistics is durable account progress; historySummary only covers run logs still stored.",
+    "historyIsLowerBound true means older play before detailed tracking could not be reconstructed exactly."]},
   historySummary:{
    runCount:history.length,
    victoryCount:countBy("victory"),
@@ -754,6 +817,11 @@ function buildBalanceReportJson(source){
    totalGemsEarned:sumHistory(r=>r.rewards.gems),
    totalCrystalShardsEarned:sumHistory(
     r=>r.rewards.crystalShards),
+   totalDurationSeconds:sumHistory(r=>r.timing.durationSeconds),
+   totalCardsPicked:sumHistory(r=>r.progress.cardsPicked),
+   totalChestsOpened:history.reduce(
+    (a,r)=>a+r.chestsOpenedDetail.length,0),
+   totalBossKills:sumHistory(r=>r.progress.bossKills),
    averageDurationSeconds:history.length
     ?jsonRound2(sumHistory(r=>r.timing.durationSeconds)
       /history.length):0,
@@ -761,13 +829,17 @@ function buildBalanceReportJson(source){
     ?jsonRound2(sumHistory(r=>r.combat.kills)/history.length):0},
   currentRun:currentRun,
   runHistory:history,
+  playerStatistics:playerStatistics,
+  achievements:playerStatistics.achievements,
   playerProgress:{
    coins:jsonInt(save&&save.coins,0),
    gems:jsonInt(save&&save.gems,0),
    crystalShards:jsonInt(save&&save.shards,0),
    recordWave:jsonInt(save&&save.recordWave,0),
    recordStage:jsonInt(save&&save.recordStage,0),
-   runsPlayed:jsonInt(save&&save.runs,0),
+   runsPlayed:jsonInt(save&&save.stats&&save.stats.runsFinished,
+    jsonInt(save&&save.runs,0)),
+   legacyRunsPlayed:jsonInt(save&&save.runs,0),
    tier:jsonInt(save&&save.tier,null),
    maxTier:jsonInt(save&&save.maxTier,null),
    settings:jsonSafeValue((save&&save.settings)||{}),

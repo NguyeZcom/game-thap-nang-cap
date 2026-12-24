@@ -154,19 +154,27 @@ function applyDerived(healDiff){
 }
 /* NAM CHÂM HÚT ĐỒ (nút 002): cấp 0 chưa kéo, cấp 1-5 kéo bị
    động TOÀN BỘ vàng/EXP về lâu đài. Thời gian bay cố định
-   theo cấp là 8/6,5/5/3,5/2 giây, không phụ thuộc khoảng
+   theo cấp là 16/13/10/7/4 giây, không phụ thuộc khoảng
    cách, để cấp 1 không về trong 2 giây chỉ vì món rơi gần.
    Cấp = nút 002 + thẻ nam châm trong trận, tối đa 5. Nhặt
    thủ công bằng vòng chuột vẫn bay nhanh như cũ. */
 function magnetLevel(){
  const tree=typeof treeFx==="function"?treeFx().magnetLv:0;
  const card=G&&G.cardMul?(G.cardMul.magnetXpPicks||0):0;
- return clamp(Math.floor(tree+card),0,5);
+ /* thẻ Nam Châm Cơ Bản cộng 0,5 cấp: giữ phần thập phân,
+    không làm tròn xuống 0 làm vàng/EXP đứng yên */
+ return clamp(tree+card,0,5);
 }
-const MAGNET_FLY_SECONDS=[0,8,6.5,5,3.5,2];
+const MAGNET_FLY_SECONDS=[0,16,13,10,7,4];
 function magnetFlySeconds(level){
- const lv=clamp(level==null?magnetLevel():Math.floor(level),0,5);
- return MAGNET_FLY_SECONDS[lv];
+ const lv=clamp(level==null?magnetLevel():level,0,5);
+ if(lv<=0)return 0;
+ /* nửa cấp đầu kéo chậm gấp đôi cấp 1, các nửa cấp sau
+    nội suy giữa hai mốc nguyên kề nhau */
+ if(lv<1)return MAGNET_FLY_SECONDS[1]/lv;
+ const lo=Math.floor(lv),hi=Math.min(5,lo+1);
+ return MAGNET_FLY_SECONDS[lo]+
+  (MAGNET_FLY_SECONDS[hi]-MAGNET_FLY_SECONDS[lo])*(lv-lo);
 }
 function magnetMaxDist(){
  const tx=CX,ty=CY-46;

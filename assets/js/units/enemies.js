@@ -4,8 +4,9 @@
    ============================================================ */
 "use strict";
 /* ---------------- THẢ QUÁI / WAVE / BOSS ----------------
-   Màn 1 (0.1.38): wave 1–9 kéo dài đều để đúng 2:30 (150
-   giây) Boss ra; chọn thẻ trước boss lúc đồng hồ đứng 2:30.
+   Màn 1 (0.2.36, Ngài chốt): wave 1–9 kéo dài đều để đúng
+   phút thứ 3 (180 giây) Boss ra; chọn thẻ trước boss lúc
+   đồng hồ đứng 3:00.
    Màn khác giữ wave 15 giây (~2 phút 15 giây). Wave 10: chọn
    thẻ trước, rồi boss trận dài 3–5 phút. Boss xuất hiện quái
    VẪN ra liên tục từ mép bản đồ (0.1.31) để người chơi vẫn
@@ -18,6 +19,39 @@
    là phần thưởng, không phải độ khó, không nhân ở đây
    (vàng còn giảm tỉ lệ rơi riêng, xem killMonster). */
 const STAGE1_DIFF_MUL=1.3;
+/* MÀN 1-2 / 1-3 (0.2.46, Ngài chốt 24/12/2026):
+   - 1-2: chỉ số quái toàn cục +25%, scale độ khó theo thời
+     gian cao hơn 15% tổng thể, Boss xuất hiện giây 210,
+     thêm 5 chủng quái 3019-3023 (tổng 23 chủng).
+   - 1-3: chỉ số quái toàn cục +50%, scale thời gian cao
+     hơn 25% tổng thể, Boss giây 245, thêm tiếp 7 chủng
+     3024-3030 (tổng 30 chủng), tỉ lệ tinh anh thật tăng
+     từ 5,2% lên 7,8% và trần tinh anh 12 -> 16.
+   - Cả hai màn: khi Boss xuất hiện quái VẪN spawn như bình
+     thường (nhịp thả, đợt bầy 20 giây, tinh anh) chứ không
+     thưa như pha Boss màn 1-1.
+   Chỉ số toàn cục áp vào máu/sát thương/giáp % của quái
+   thường (tinh anh/khổng lồ suy theo) và sức bền/sát thương
+   Boss tạm thời, trong lúc chờ Ngài chọn Boss riêng. */
+const WORLD_STAGE_CONFIG={
+ "1-1":{globalMul:1,timeScaleMul:1,bossTime:180,eliteRate:0.052,eliteCap:12,bossNormalSpawn:false},
+ "1-2":{globalMul:1.25,timeScaleMul:1.15,bossTime:210,eliteRate:0.052,eliteCap:12,bossNormalSpawn:true},
+ "1-3":{globalMul:1.50,timeScaleMul:1.25,bossTime:245,eliteRate:0.078,eliteCap:16,bossNormalSpawn:true},
+};
+function worldStageConfig(){
+ const id=G&&G.worldStageId;
+ return WORLD_STAGE_CONFIG[id]||null;
+}
+function worldStageOrder(id){
+ const m=/^(\d+)-(\d+)$/.exec(id||"");
+ return m?Number(m[1])*100+Number(m[2]):0;
+}
+function monsterAvailableInStage(def){
+ if(!def.worldFrom)return true;
+ const cur=G&&G.worldStageId?G.worldStageId:"1-1";
+ return worldStageOrder(cur)>=worldStageOrder(def.worldFrom);
+}
+
 /* QUÁI MẠNH HƠN (0.1.44, Ngài chốt): máu quái thường +30%,
    sát thương quái thường +25% ở MỌI màn/wave, áp tại
    spawnMonster nên quái tinh anh (sức bền/sát thương suy từ
@@ -81,6 +115,36 @@ function difficultyTimeMul(){
  if(t<90)return 0.85+0.05*smoothstep01((t-82.5)/7.5);
  return 0.90;
 }
+/* SCALE ĐỘ KHÓ THEO MỐC 15 GIÂY 0.2.36 (Ngài chốt): scale
+   hiện tại vẫn hơi dễ nên tăng thêm so với bản vừa rồi:
+   trước giây 30 +10%, giây 45 +15%, mỗi 15 giây tiếp theo
+   tăng thêm 5 điểm phần trăm. Bảng điểm neo dưới đây là
+   thông số chỉnh liên tục, đã ghi vào Sheet tab 3001 - Quái
+   để Ngài chỉnh; sửa số ở đây thì đồng bộ Sheet theo.
+   Giữa hai mốc nội suy thẳng để không nhảy bậc. Sau mốc
+   180 giây (Boss ra) vẫn tăng 5 điểm mỗi 15 giây, trần
+   x2,00. Hệ số nhân vào máu + sát thương quái thường
+   (tinh anh/khổng lồ/portal suy từ quái thường nên theo;
+   Boss chỉ số cố định, không đổi), chồng lên hệ số giảm
+   độ khó giây 60/90 ở trên. */
+const DIFFICULTY_SCALE_ANCHORS=[
+ [0,1.10],[30,1.10],[45,1.15],[60,1.20],[75,1.25],
+ [90,1.30],[105,1.35],[120,1.40],[135,1.45],[150,1.50],
+ [165,1.55],[180,1.60]];
+function difficultyScaleMul(t){
+ const cfgMul=(typeof worldStageConfig==="function"&&worldStageConfig())?worldStageConfig().timeScaleMul:1;
+ t=t==null?(G?G.time||0:0):t;
+ const A=DIFFICULTY_SCALE_ANCHORS;
+ if(t<=A[0][0])return A[0][1]*cfgMul;
+ for(let i=1;i<A.length;i++){
+  if(t<=A[i][0]){
+   const f=(t-A[i-1][0])/(A[i][0]-A[i-1][0]);
+   return (A[i-1][1]+(A[i][1]-A[i-1][1])*f)*cfgMul;
+  }
+ }
+ return Math.min(2,A[A.length-1][1]+
+  0.05*((t-A[A.length-1][0])/15))*cfgMul;
+}
 /* CĂN CHỈNH TOÀN BỘ TỊNH TIẾN ĐỘ KHÓ 0.2.28 (Ngài chốt):
    không sửa chỉ vài chỗ GAP. Toàn bộ đường độ khó wave
    1-9 căn lại từ đầu theo wave hiệu dụng liên tục (wave +
@@ -125,7 +189,14 @@ function progInterp(eff,table){
 }
 function effWaveForStats(){
  if(!G)return 1;
- if(G.wave>=10)return bossEffWave();
+ if(G.wave>=10){
+  const cfg=worldStageConfig();
+  if(cfg&&cfg.bossNormalSpawn){
+   const bt=G.bossStartTime!=null?Math.max(0,G.time-G.bossStartTime):0;
+   return Math.min(11,9+bt/(G.waveDur||20));
+  }
+  return bossEffWave();
+ }
  const dur=G.waveDur||15;
  return Math.min(9,(G.wave||1)+
   Math.max(0,Math.min(1,(G.waveTime||0)/dur)));
@@ -182,7 +253,7 @@ function aliveMonsters(){
 function pickMonsterDef(pool){
  const eff=effWaveForStats();
  const list=(pool&&pool.length?pool:MONSTERS)
-  .filter(m=>monsterSpeciesWeight(m,eff)>0.001);
+  .filter(m=>monsterAvailableInStage(m)&&monsterSpeciesWeight(m,eff)>0.001);
  const usable=list.length?list:MONSTERS.slice(0,2);
  let tot=0;usable.forEach(m=>tot+=monsterSpeciesWeight(m,eff));
  let r=Math.random()*tot;
@@ -205,15 +276,17 @@ function spawnMonster(defId,atX,atY,opts){
  const effWave=effWaveForStats();
  const diff=stageDiffMul();
  const s1=G.stage===1?STAGE1_MONSTER_MUL:1;
- const dtMul=difficultyTimeMul();
- const hp=Math.max(1,Math.ceil(def.hp*2.3*monsterHpGrowth(effWave)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*MONSTER_HP_MUL*HORDE_HP_MUL*s1*dtMul*rand(0.9,1.1)));
+ const dtMul=difficultyTimeMul()*difficultyScaleMul();
+ const cfgStage=worldStageConfig();
+ const globalMul=cfgStage?cfgStage.globalMul:1;
+ const hp=Math.max(1,Math.ceil(def.hp*2.3*monsterHpGrowth(effWave)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*MONSTER_HP_MUL*HORDE_HP_MUL*s1*dtMul*globalMul*rand(0.9,1.1)));
  const mon={def,x,y,hp,maxHp:hp,armor:0,maxArmor:0,elite:false,
   eliteLight:false,captain:false,giant:false,atkRate:0.85,
   speed:def.speed*1.12*diff*MONSTER_SPEED_MUL*s1*rand(0.9,1.1)*Math.min(1.22,1+(effWave-1)*0.015),
-  dmg:Math.max(1,Math.ceil(def.dmg*3.9*monsterDmgGrowth(effWave)*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1)*diff*MONSTER_DMG_MUL*HORDE_DMG_MUL*s1*dtMul)),
+  dmg:Math.max(1,Math.ceil(def.dmg*3.9*monsterDmgGrowth(effWave)*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1)*diff*MONSTER_DMG_MUL*HORDE_DMG_MUL*s1*dtMul*globalMul)),
   xp:def.xp*1.4*(1+(effWave-1)*0.15)*Math.pow(1.3,G.stage-1)*HORDE_XP_MUL,
   gold:def.gold*1.6*(1+(effWave-1)*0.12)*Math.pow(1.28,G.stage-1)*tierRewardMul(G.tier)*HORDE_GOLD_MUL,
-  armorPercent:def.armorPercent?Math.min(85,Math.ceil(def.armorPercent*diff)):0,
+  armorPercent:def.armorPercent?Math.min(85,Math.ceil(def.armorPercent*diff*globalMul)):0,
   flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,
   burnT:0,burnDps:0,frostT:0,frostDps:0,poisonT:0,poisonDps:0,atkT:0,shootT:rand(1,2),dead:false,
   /* buff của quái (portal/bao vây): bẫy Ánh Sáng xóa được */
@@ -232,10 +305,11 @@ function spawnMonster(defId,atX,atY,opts){
   mon.dmg=Math.ceil(mon.dmg*1.05);
   mon.speed*=1.05;
  }
- /* QUÁI TINH ANH THẬT: ngẫu nhiên 1,3% quái thường (số
-    quái x3 nên tỉ lệ chia 3 để tần suất như cũ, tối đa 3
-    con cùng lúc, không sinh trong wave boss), hoặc đội
-    trưởng của bầy 30 giây (opts.eliteWave). Sức bền gấp
+ /* QUÁI TINH ANH THẬT (0.2.38, Ngài chốt xuất hiện nhiều):
+    ngẫu nhiên 5,2% quái thường từ wave 2, gấp 4 lần mức
+    1,3% cũ, tối đa 12 con cùng lúc thay cho 3, không sinh
+    trong wave boss, hoặc đội trưởng của bầy 20 giây
+    (opts.eliteWave). Sức bền gấp
     6 (đội trưởng gấp 4) chia GIÁP 45% ngoài + MÁU 55%
     trong, sát thương x1,6 (đội trưởng x1,4), chậm hơn
     8%, vàng/EXP nhân theo hệ số sức bền, chắc chắn rơi
@@ -243,12 +317,14 @@ function spawnMonster(defId,atX,atY,opts){
  /* 0.1.94 hiệu năng: chỉ đếm tinh anh khi thật sự xét suất
     ngẫu nhiên; trước đây lọc toàn bộ quái (tới 320 con) ở
     MỌI lần spawn nên đợt bầy 102 con là 102 lượt quét */
+ const eliteCfg=worldStageConfig();
  const eliteRoll=!opts.eliteLight&&!opts.giant&&!opts.elite&&
-  G.wave>=3&&G.wave<10&&Math.random()<0.013;
+  G.wave>=2&&(G.wave<10||(eliteCfg&&eliteCfg.bossNormalSpawn))&&
+  Math.random()<(eliteCfg?eliteCfg.eliteRate:0.052);
  const eliteAlive=eliteRoll
   ?G.monsters.reduce((n,o)=>n+(o.elite&&!o.dead?1:0),0):0;
  if(!opts.eliteLight&&!opts.giant&&
-    (opts.elite||(eliteRoll&&eliteAlive<3))){
+    (opts.elite||(eliteRoll&&eliteAlive<12))){
   const waveElite=!!opts.eliteWave;
   const mul=waveElite?4:6;
   const total=hp*mul;
@@ -260,7 +336,7 @@ function spawnMonster(defId,atX,atY,opts){
   mon.xp*=mul;mon.gold*=mul;
   fxPool("warn",clamp(x,40,W-40),clamp(y,50,H-40),{scale:1.1,layer:3});
   logEvent("elite_spawn",{detail:def.name+" tinh anh"+
-   (waveElite?" đội trưởng đợt 30 giây":"")+": giáp "+
+   (waveElite?" đội trưởng đợt 20 giây":"")+": giáp "+
    fmtN(mon.maxArmor)+" + máu "+fmtN(mon.maxHp)});
  }
  /* QUÁI KHỔNG LỒ HÀO QUANG VÀNG (0.1.55): thi thoảng 1 con
@@ -289,12 +365,14 @@ function spawnMonster(defId,atX,atY,opts){
     lồ 5%, Boss 0% (không bao giờ bỏ qua tháp). */
  mon.towerBypassRate=(mon.elite||mon.giant)?0.05:0.02;
  mon.towerBypass=Math.random()<mon.towerBypassRate;
- G.monsters.push(mon);return mon;
+ G.monsters.push(mon);
+ if(typeof markBookOpened==="function")markBookOpened("monsters",def.id,1);
+ return mon;
 }
 function spawnGiantMonster(){
  if(!G||G.over||G.wave>=10)return null;
  if(G.monsters.some(m=>m.giant&&!m.dead))return null;
- const pool=MONSTERS.filter(m=>
+ const pool=MONSTERS.filter(m=>monsterAvailableInStage(m)&&
   monsterSpeciesWeight(m,effWaveForStats())>0.001&&
   m.behavior!=="explode");
  const def=pickMonsterDef(pool);
@@ -312,16 +390,17 @@ function spawnGiantMonster(){
  banner(tr("BANNER_GIANT_MONSTER"));
  return mon;
 }
-/* ----- ĐỢT BẦY TINH ANH MỖI 30 GIÂY (0.1.55, Ngài chốt) -----
-   Đúng các giây chia hết cho 30, chọn ngẫu nhiên 1 trong 2:
-   A. VÒNG VÂY: 21 / 51 / 102 quái tinh anh nhẹ xuất hiện
-      cùng lúc thành vòng tròn ngoài sân, đồng loạt bò vào.
+/* ----- ĐỢT BẦY TINH ANH MỖI 20 GIÂY (0.2.38, Ngài chốt
+   quái tinh anh xuất hiện nhiều) -----
+   Đúng các giây chia hết cho 20, chọn ngẫu nhiên 1 trong 2:
+   A. VÒNG VÂY: quái tinh anh nhẹ xuất hiện cùng lúc thành
+      vòng tròn ngoài sân, đồng loạt bò vào.
    B. CỔNG DỊCH CHUYỂN: mở 4-8 cổng chia đều các phương
       quanh Lâu Đài, cùng tổng số quái tràn ra trong khoảng
       7 giây rồi tiến vào.
-   Đợt 1 = 21, đợt 2 = 51, đợt 3 trở đi = 102
-   (0.1.79: giảm 20% từ 26 / 64 / 128). Trong bầy
-   có đội trưởng tinh anh thật xen đều (1 / 1 / 3 con).
+   Trước Boss phút 3 có 8 đợt ở giây 20/40/60/80/100/120/
+   140/160, số quái 16/28/40/52/64/76/88/96, đội trưởng
+   tinh anh thật 1/1/2/3/4/4/5/6 con.
    Trần quái sống 320: phần vượt trần xếp hàng ở cổng,
    không cắt mất số lượng đợt. Cả hai chỉ chạy wave 1-9. */
 function portalDirectionName(a){
@@ -337,11 +416,11 @@ function portalDirectionName(a){
    51,2 làm tròn 51; 128 x 0,8 = 102,4 làm tròn 102.
    Đội trưởng theo công thức cũ floor(n/32): 1 / 1 / 3. */
 function swarmCountFor(waveNo){
- /* 0.2.28: bầy 30 giây tăng đều +18 con mỗi đợt */
- return Math.min(96,24+18*(Math.max(1,waveNo)-1));
+ /* 0.2.38: bầy mỗi 20 giây, +12 con mỗi đợt, trần 96 */
+ return Math.min(96,16+12*(Math.max(1,waveNo)-1));
 }
 function spawnSwarmMonster(x,y,isCaptain,fromPortal){
- const captainPool=MONSTERS.filter(m=>
+ const captainPool=MONSTERS.filter(m=>monsterAvailableInStage(m)&&
   monsterSpeciesWeight(m,effWaveForStats())>0.001&&
   m.id!=="ogre"&&m.id!=="stonegolem"&&m.behavior!=="explode");
  const mon=spawnMonster(
@@ -354,7 +433,7 @@ function spawnSwarmMonster(x,y,isCaptain,fromPortal){
 function spawnEncircleWave(){
  const waveNo=(G.encircleCount||0)+1;
  const n=swarmCountFor(waveNo);
- const captainN=Math.max(1,Math.floor(n/32));
+ const captainN=Math.max(1,Math.floor(n/16));
  const captainIdx=new Set();
  for(let k=0;k<captainN;k++)
   captainIdx.add(Math.floor((k+0.5)*n/captainN));
@@ -392,7 +471,7 @@ function spawnEncircleWave(){
     spawnLeft:share,total:share,captainLeft:caps,spawned:0,
     spawnT:0.25+i*0.12,until:G.time+30});
    fx("arcane/portal-summon",x,y,{scale:1.8,layer:2});
-   fxPool("summon",x,y-16,{scale:1.3,layer:2});
+   fx("shadow/necro-summon-circle",x,y-16,{scale:1.3,layer:2});
   }
   G.portal=G.portals[0]||null;
   banner(gateN+" cổng dịch chuyển mở!");
@@ -434,7 +513,7 @@ function updateEncircleQueue(){
        aliveMonsters()<MONSTER_ALIVE_CAP){
   const q=G.encircleQueue.shift();
   const mon=spawnSwarmMonster(q.x,q.y,q.captain,false);
-  if(q.i%4===0)fxPool("summon",clamp(mon.x,30,W-30),
+  if(q.i%4===0)fx("shadow/necro-summon-circle",clamp(mon.x,30,W-30),
    clamp(mon.y,44,H-30),{scale:0.85,layer:2});
  }
  if(!G.encircleQueue.length)G.encircleQueue=null;
@@ -468,7 +547,7 @@ function updatePortal(dt){
     p.y+rand(-18,18),isCaptain,true);
    mon.buffArmor=Math.ceil(6*stageDiffMul());mon.buffT=10;
    if(p.spawned%3===0)
-    fxPool("summon",mon.x,mon.y-14,{scale:0.9,layer:2});
+    fx("shadow/necro-summon-circle",mon.x,mon.y-14,{scale:0.9,layer:2});
   }
   if(p.spawnT<-0.5)p.spawnT=0;
  }
@@ -514,12 +593,40 @@ function bossTowerStompPct(m){
  const p=clamp(Math.floor((m&&m.phase)||1),1,4);
  return (G&&G.stage===1?[15,17,19,22]:[10,11,13,15])[p-1];
 }
-/* GIỚI THIỆU BOSS 3 GIÂY (0.1.41): Boss vừa xuất hiện thì
+/* BOSS ĐÁNH AOE TOÀN BỘ ĐÒN (v0.2.42, Ngài chốt): đập cận
+   chiến, đạn chính/phụ, dậm và vùng bẫy Boss đều gây sát
+   thương mọi tháp phụ, Tướng, bóng giả Sát Thủ và Lâu Đài
+   nằm trong bán kính đòn. Nếu AOE chỉ trúng đúng 1 mục tiêu
+   thì mục tiêu đó chịu x1,65 sát thương của đòn (kể cả đòn
+   theo % máu tối đa tháp/Lâu Đài); trúng từ 2 mục tiêu trở
+   lên mỗi mục tiêu chịu mức gốc của đòn, không giảm theo số
+   mục tiêu. Khóa tháp không gây sát thương, vẫn khóa toàn bộ
+   tháp như cũ. */
+const BOSS_AOE_SINGLE_MUL=1.65;
+function bossAoeTargets(x,y,r,castlePad){
+ const towers=Object.values(G.towers||{})
+  .filter(t=>t&&t.hp>0&&Math.hypot(t.x-x,t.y-y)<=r);
+ const minions=Object.values(G.minions||{})
+  .filter(mn=>mn&&mn.alive&&Math.hypot(mn.x-x,mn.y-y)<=r);
+ const clones=(G.assassinClones||[])
+  .filter(c=>c&&c.alive&&Math.hypot(c.x-x,c.y-y)<=r);
+ const castle=Math.hypot(CX-x,CY-y)<=r+(castlePad||0);
+ return{towers,minions,clones,castle,
+  count:towers.length+minions.length+clones.length+(castle?1:0)};
+}
+function bossAoeMul(count){
+ return count===1?BOSS_AOE_SINGLE_MUL:1;
+}
+function bossAoeAmount(amount,count){
+ return Math.ceil(amount*bossAoeMul(count));
+}
+/* GIỚI THIỆU BOSS 5 GIÂY TOÀN THÂN (v0.2.42, Ngài chốt):
+   Boss vừa xuất hiện thì
    dừng game (state bossIntro, vòng lặp không cập nhật trận),
-   ảnh Boss chạy ra bên phải lộ 3/4 thân, cao 1/2 màn hình,
-   kèm tên Boss; đúng 3 giây tự đóng và game chạy tiếp.
+   ảnh Boss chạy ra bên phải hiện toàn thân, cao 1/2 màn hình,
+   kèm tên Boss; đúng 5 giây tự đóng và game chạy tiếp.
    Timer gắn với đúng trận + đúng Boss đó: thoát về menu hay
-   bắt đầu trận mới trong 3 giây thì timer cũ không kéo trận
+   bắt đầu trận mới trong 5 giây thì timer cũ không kéo trận
    mới chạy. */
 let bossIntroTimer=null;
 function hideBossIntro(){
@@ -555,9 +662,88 @@ function startBossIntro(def){
   if(typeof updateRewardBtn==="function")updateRewardBtn();
   if(typeof updateHud==="function")updateHud();
   if(typeof maybeAutoOpenChest==="function")maybeAutoOpenChest();
- },3000);
+ },5000);
  logEvent("boss_intro",{detail:"giới thiệu "+def.name+
-  " màn "+G.stage+": dừng game 3 giây, Boss lộ 3/4 thân bên phải"});
+  " màn "+G.stage+": dừng game 5 giây, Boss hiện toàn thân bên phải"});
+ return true;
+}
+/* GIỚI THIỆU THÁP/TƯỚNG LV10 (v0.2.42, Ngài chốt): lần đầu
+   một Tháp hoặc Tướng đạt Lv10 trong trận thì dừng game
+   3,5 giây, đơn vị chạy ra từ bên trái hiện toàn thân kèm
+   tên Tiến hoá và tính năng Lv10, như giới thiệu Boss.
+   Nhiều đơn vị cùng lên Lv10 (thẻ cộng cấp toàn đội, rương
+   cộng nhiều cấp) thì xếp hàng, giới thiệu lần lượt từng
+   đơn vị rồi mới chạy tiếp. Mỗi đơn vị chỉ giới thiệu một
+   lần mỗi trận: tháp Lv10 vỡ rồi khôi phục không giới thiệu
+   lại. Hàng chờ chỉ phát khi đóng màn chọn thẻ / bỏ tạm
+   dừng, không chồng lên màn chọn thẻ hay giới thiệu Boss. */
+const UNIT_INTRO_MS=3500;
+let unitIntroTimer=null,unitIntroDone=null;
+function queueUnitIntro(kind,def){
+ if(!G||G.over||!def)return false;
+ if(!G.unitIntroQueue)G.unitIntroQueue=[];
+ if(!G.unitIntroShown)G.unitIntroShown={};
+ const key=kind+":"+def.id;
+ if(G.unitIntroShown[key])return false;
+ G.unitIntroShown[key]=true;
+ G.unitIntroQueue.push({kind:kind,id:def.id,
+  baseName:def.name,
+  name:def.evo?def.evo.name:def.name,
+  desc:def.evo?def.evo.desc:(def.desc||""),
+  img:kind==="tower"
+   ?"assets/towers/tower-"+def.id+"-lv10.webp"
+   :"assets/chars/evo/"+def.id+"-lv10.webp"});
+ return true;
+}
+function hideUnitIntro(){
+ const o=$("unitIntro");
+ if(o){o.classList.add("hidden");o.classList.remove("show")}
+}
+function cancelUnitIntro(){
+ if(unitIntroTimer){clearTimeout(unitIntroTimer);unitIntroTimer=null}
+ unitIntroDone=null;hideUnitIntro();
+ if(G)G.unitIntroQueue=[];
+}
+function startUnitIntroQueue(onDone){
+ if(!G||G.over||G.pausedFlag)return false;
+ if(!G.unitIntroQueue||!G.unitIntroQueue.length)return false;
+ const overlay=$("unitIntro");
+ if(!overlay)return false;
+ if(unitIntroTimer)return true; /* đang giới thiệu, hàng chờ tự nối tiếp */
+ unitIntroDone=typeof onDone==="function"?onDone:null;
+ const run=G;
+ const next=()=>{
+  if(G!==run||!G||G.over){unitIntroDone=null;return}
+  const item=G.unitIntroQueue.shift();
+  if(!item){
+   hideUnitIntro();
+   const done=unitIntroDone;unitIntroDone=null;
+   if(done)done();
+   return;
+  }
+  G.state="unitIntro";
+  const img=$("unitIntroImg");
+  if(img)img.src=assetURL(item.img);
+  const stageEl=$("unitIntroStage"),nameEl=$("unitIntroName"),
+   lineEl=$("unitIntroLine");
+  if(stageEl)stageEl.textContent=tr(item.kind==="tower"
+   ?"UNIT_INTRO_TOWER":"UNIT_INTRO_HERO");
+  if(nameEl)nameEl.textContent=item.name;
+  if(lineEl)lineEl.textContent=item.baseName+" — "+item.desc;
+  if(typeof syncPlacingCursor==="function")syncPlacingCursor();
+  if(typeof updateRewardBtn==="function")updateRewardBtn();
+  overlay.classList.remove("hidden","show");
+  void overlay.offsetWidth; /* chạy lại hoạt ảnh từ đầu */
+  overlay.classList.add("show");
+  sfx("level");
+  logEvent("unit_intro",{detail:"giới thiệu "+item.baseName+
+   " Tiến hoá Lv10 thành "+item.name+
+   ": dừng game 3,5 giây, hiện toàn thân bên trái"});
+  unitIntroTimer=setTimeout(()=>{
+   unitIntroTimer=null;next();
+  },UNIT_INTRO_MS);
+ };
+ next();
  return true;
 }
 function spawnBoss(){
@@ -568,8 +754,10 @@ function spawnBoss(){
     DPS người chơi, nâng cấp mạnh thì giết Boss nhanh hơn.
     Tổng sức bền chia hai lớp: GIÁP 40% ngoài + MÁU 60%
     trong; phá hết giáp mới vào máu. */
+ const bossCfg=worldStageConfig();
  const totalPool=Math.ceil(def.pool*
-  Math.pow(1.5,G.stage-1)*tierHpMul(G.tier));
+  Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*
+  (bossCfg?bossCfg.globalMul:1));
  const maxArmor=Math.ceil(totalPool*0.40);
  const hp=totalPool-maxArmor;
  const side=irand(0,3);let x=CX,y=-70;
@@ -582,7 +770,8 @@ function spawnBoss(){
     trí liên tục, không đứng yên ăn đạn. */
  const diff=stageDiffMul();
  const baseDmg=Math.ceil(def.dmg*Math.pow(1.25,G.stage-1)*
-  Math.pow(1.3,G.tier-1)*diff*(G.stage===1?1.3:1));
+  Math.pow(1.3,G.tier-1)*diff*(G.stage===1?1.3:1)*
+  (bossCfg?bossCfg.globalMul:1));
  const boss={def,x,y,hp,maxHp:hp,armor:maxArmor,maxArmor,elite:false,
   speed:def.speed*diff,dmg:baseDmg,baseDmg,
   trapBaseDmg:Math.ceil(16*Math.pow(1.25,G.stage-1)*diff*
@@ -598,6 +787,7 @@ function spawnBoss(){
   atkFlip:false,shootFlip:false,lockT:9,stompT:6.5,
   stompWindup:0,stompR:0,towerBypass:false,towerBypassRate:0};
  G.monsters.push(boss);G.boss=boss;G.bossStartTime=G.time;
+ if(typeof markBookOpened==="function")markBookOpened("bosses",def.id,1);
  /* quái thường vẫn ra liên tục trong pha boss: đợt đầu sau
     1,2 giây, đếm riêng để báo cáo trận đấu */
  G.bossSpawnTimer=1.2;G.bossTrickle=0;
@@ -612,13 +802,14 @@ function spawnBoss(){
  fx("shadow/void-rift",clamp(x,60,W-60),clamp(y,60,H-60),{scale:1.6,layer:1});
  sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?8:0);
  /* Boss xuất hiện trong trận đang chạy: dừng game giới thiệu
-    3 giây rồi tự chạy tiếp (0.1.41) */
+    5 giây toàn thân rồi tự chạy tiếp (v0.2.42) */
  if(typeof screen!=="undefined"&&screen==="game"&&G.state==="playing")
   startBossIntro(def);
 }
 function onBossKilled(m){
  G.bossKills++;G.bossKillTime=G.time;
- fxPool("explosions",m.x,m.y-30,{scale:2.4,layer:3});
+ if(typeof addPlayerStat==="function")addPlayerStat("bossKills",1);
+ fx("explosions/shrapnel-blast",m.x,m.y-30,{scale:2.4,layer:3});
  fx("explosions/big-explosion",m.x,m.y-30,{scale:2.2,layer:3});
  fxPool("ui",m.x,m.y-60,{scale:1.6,layer:3});
  G.shake=Math.max(G.shake,save.settings.shake?12:0);
@@ -629,7 +820,8 @@ function onBossKilled(m){
  const bossRun=G;
  setTimeout(()=>{if(G===bossRun&&!G.over)gameOver(true)},1600);
 }
-function banner(txt){
+function banner(txt,ms){
  const b=$("wavebanner");b.textContent=txt;b.style.opacity=1;
- clearTimeout(banner._t);banner._t=setTimeout(()=>b.style.opacity=0,2100);
+ clearTimeout(banner._t);
+ banner._t=setTimeout(()=>b.style.opacity=0,ms||2100);
 }

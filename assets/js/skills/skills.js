@@ -92,7 +92,7 @@ function ultTickFx(def,first){
    fx("ambient/snowfall",rand(40,W-40),rand(30,H*0.6),
     {scale:2.4,layer:3,life:1.6,alpha:0.9});
   fx("ice/blizzard",CX,CY,{scale:2.6,layer:3,life:1.4,alpha:0.8});
-  fxPool("el_wind",CX,CY-40,{scale:2.2,layer:3});
+  fx("wind/whirlwind",CX,CY-40,{scale:2.2,layer:3});
   sfx("freeze");
  }else if(def.id==="meteor"){
   for(let i=0;i<n;i++){

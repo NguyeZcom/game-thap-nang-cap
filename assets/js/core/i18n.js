@@ -35,6 +35,12 @@
      en 1,000 / 0.5 (fmtN/fmtBig/fmtDecimal).
    ============================================================ */
 "use strict";
+/* Đọc biến const/let khai báo ở file nạp sau mà không sập:
+   typeof trực tiếp sẽ ném lỗi vùng chưa khởi tạo khi bản
+   đóng gói gộp mọi script thành một khối (bản Muse), trong
+   khi nạp rời từng file thì typeof trả undefined. Bọc trong
+   hàm rồi bắt lỗi để cả hai cách nạp đều chạy. */
+function declaredValue(thunk){try{return thunk()}catch(e){return undefined}}
 const TRANSLATION_LOCALES=["vi","en"];
 /* [keys, vi, en]: đúng 3 cột CSV dịch của Godot.
    Thiếu bản dịch cột nào thì tự rơi về tiếng Việt. */
@@ -42,6 +48,33 @@ const TRANSLATION_ROWS=[
  /* ---------- tên game / menu chính ---------- */
  ["GAME_TITLE","Tháp Tháp Tháp","Tower Tower Tower"],
  ["MENU_PLAY","Đốt Thời Gian","Burn Time"],
+ ["MENU_WORLD_MAP","Bản Đồ","World Map"],
+ ["WORLD_MAP_TITLE","Bản Đồ","World Map"],
+ ["WORLD_MAP_BACK","Về Menu Chính","Back to Main Menu"],
+ ["WORLD_MAP_1","Thảo Nguyên","Meadow"],
+ ["WORLD_MAP_2","Sa Mạc","Desert"],
+ ["RUN_START_STAGE","{map} · {tower} {id} ({diff})","{map} · {tower} {id} ({diff})"],
+ ["RUN_START_STAGE_FALLBACK","Màn {n}","Stage {n}"],
+ ["WORLD_STAGE_1_1","Tháp Thảo Nguyên","Meadow Tower"],
+ ["WORLD_STAGE_1_2","Tháp Thảo Nguyên","Meadow Tower"],
+ ["WORLD_STAGE_1_3","Tháp Thảo Nguyên","Meadow Tower"],
+ ["WORLD_STAGE_2_1","Tháp Sa Mạc","Desert Tower"],
+ ["WORLD_STAGE_2_2","Tháp Sa Mạc","Desert Tower"],
+ ["WORLD_STAGE_2_3","Tháp Sa Mạc","Desert Tower"],
+ ["WORLD_DIFF_1_1","Dễ","Easy"],
+ ["WORLD_DIFF_1_2","Hơi Dễ","Slightly Easy"],
+ ["WORLD_DIFF_1_3","Hơi Hơi Dễ","Slightly Slightly Easy"],
+ ["WORLD_DIFF_2_1","Khá là Dễ","Quite Easy"],
+ ["WORLD_DIFF_2_2","Vẫn còn Dễ","Still Easy"],
+ ["WORLD_DIFF_2_3","Sắp hết Dễ","Almost Not Easy"],
+ ["WORLD_COMPLETED_AFTER","Hoàn thành sau {n} giây","Completed in {n} seconds"],
+ ["WORLD_COMPLETED","Đã hoàn thành","Completed"],
+ ["WORLD_TOTAL_GOLD","Tổng vàng kiếm được: {n}","Total gold earned: {n}"],
+ ["WORLD_TOTAL_GEMS","Tổng Linh Thạch kiếm được: {n}","Total Spirit Stones earned: {n}"],
+ ["WORLD_TOTAL_SHARDS","Tổng Mảnh Vỡ Tinh Thể kiếm được: {n}","Total Crystal Shards earned: {n}"],
+ ["WORLD_BOSS_DEFEATED","Đã hạ gục {name}","Defeated {name}"],
+ ["WORLD_NOT_COMPLETED","Chưa hoàn thành","Not completed yet"],
+ ["WORLD_NOT_OPEN","Chưa mở","Locked"],
  ["MENU_UPGRADES","Chơi Thua Vào Đây","Lost? Come Here"],
  ["MENU_BOOK","Chiến Tích","War Records"],
  ["MENU_BOOK_TIP","không ai quan tâm","nobody cares"],
@@ -87,8 +120,14 @@ const TRANSLATION_ROWS=[
  ["BOSS_PHASE","Pha {n}","Phase {n}"],
  ["BOSS_INTRO_ARIA","Boss xuất hiện","Boss appears"],
  ["BOSS_INTRO_STAGE","BOSS MÀN {n}","STAGE {n} BOSS"],
- ["BOSS_INTRO_LINE","Khóa tháp 10 giây · Dậm diện rộng · Biến hình 4 pha","Locks towers 10s · Area stomp · 4-phase transformation"],
+ ["BOSS_INTRO_LINE","Mọi đòn diện rộng · Đơn mục tiêu mạnh hơn · Khóa tháp 10 giây","All attacks are area-wide · Stronger vs a single target · Locks towers 10s"],
+ ["UNIT_INTRO_ARIA","Đơn vị lên Lv10","Unit reached Lv10"],
+ ["UNIT_INTRO_TOWER","THÁP LV10 · TIẾN HOÁ","LV10 TOWER · EVOLUTION"],
+ ["UNIT_INTRO_HERO","TƯỚNG LV10 · TIẾN HOÁ","LV10 HERO · EVOLUTION"],
  ["CHEST_TIER_NAME","Rương {tier}","{tier} Chest"],
+ ["CHEST_NAME","Rương","Chest"],
+ ["REWARD_BTN_ARIA_UNOPENED","Mở rương, đang có {n} rương","Open chest, {n} chests available"],
+ ["BANNER_GIANT_CHEST","Rương từ quái khổng lồ!","Chest from the giant monster!"],
  /* ---------- cây kỹ năng Chơi Thua Vào Đây ---------- */
  ["UPGRADES_TITLE","Chơi Thua Vào Đây","Lost? Come Here"],
  ["TREE_ZOOM_IN","Phóng to cây kỹ năng","Zoom in skill tree"],
@@ -180,19 +219,35 @@ const TRANSLATION_ROWS=[
  ["BOOK_TAB_BOSS","Boss","Boss"],
  ["BOOK_TAB_UPGRADES","Nâng Cấp","Upgrades"],
  ["COMMON_CLOSE","Đóng Lại","Close"],
- ["BOOK_HINT_HEROES","10 Tướng · Lv1 dạng thường · Lv5 Lột xác I · Lv10 Lột xác II.","10 heroes · Lv1 normal form · Lv5 Metamorphosis I · Lv10 Metamorphosis II."],
- ["BOOK_HINT_TOWERS","Các loại tháp đã ghi vào sách.","Tower types recorded in the book."],
- ["BOOK_HINT_MONSTERS","18 chủng quái màn 1 · mở dần wave 1-5.","18 stage-1 monster species · unlock over waves 1-5."],
- ["BOOK_HINT_BOSS","Boss đã ghi vào sách.","Bosses recorded in the book."],
- ["BOOK_HINT_UPGRADES","Các hệ nâng cấp đã ghi vào sách.","Upgrade systems recorded in the book."],
+ ["BOOK_HINT_HEROES","Chỉ hiện Tướng đã mở.","Only heroes you have unlocked are shown."],
+ ["BOOK_HINT_TOWERS","Chỉ hiện tháp đã mở.","Only towers you have unlocked are shown."],
+ ["BOOK_HINT_MONSTERS","Chỉ hiện quái đã gặp.","Only monsters you have encountered are shown."],
+ ["BOOK_HINT_BOSS","Chỉ hiện Boss đã gặp.","Only bosses you have encountered are shown."],
+ ["BOOK_HINT_UPGRADES","Chỉ hiện hệ nâng cấp đã mở.","Only upgrade systems you have unlocked are shown."],
+ ["BOOK_HINT_ACHIEVEMENTS","Chỉ hiện thành tựu đã mở.","Only unlocked achievements are shown."],
+ ["BOOK_EMPTY","Chưa mở mục nào.","Nothing unlocked yet."],
  ["BOOK_RECORD","Kỷ lục","Record"],
  ["BOOK_RECORD_VALUE","Màn {stage} · Wave {wave}","Stage {stage} · Wave {wave}"],
  ["BOOK_NO_RECORD","Chưa có","None yet"],
  ["BOOK_RUNS_PLAYED","Số trận đã chơi","Battles played"],
  ["BOOK_LUCK","May Mắn","Luck"],
  ["BOOK_ACH_SLOT","Ô thành tựu","Achievement slot"],
- ["BOOK_EVO_1"," · Lột xác I"," · Metamorphosis I"],
- ["BOOK_EVO_2"," · Lột xác II"," · Metamorphosis II"],
+ ["BOOK_PLAY_TIME","Thời gian chơi","Play time"],
+ ["BOOK_RUNS_STARTED","Số trận đã bắt đầu","Battles started"],
+ ["BOOK_VICTORIES","Số trận thắng","Victories"],
+ ["BOOK_DEFEATS","Số trận thua","Defeats"],
+ ["BOOK_ABANDONED","Số trận thoát","Abandoned battles"],
+ ["BOOK_TOTAL_GOLD_EARNED","Tổng vàng đã kiếm","Total gold earned"],
+ ["BOOK_TOTAL_GEMS_EARNED","Tổng Linh Thạch đã kiếm","Total Spirit Stones earned"],
+ ["BOOK_TOTAL_SHARDS_EARNED","Tổng Mảnh đã kiếm","Total Crystal Shards earned"],
+ ["BOOK_TOTAL_KILLS","Tổng quái đã hạ","Total monsters defeated"],
+ ["BOOK_TOTAL_BOSS_KILLS","Tổng Boss đã hạ","Total bosses defeated"],
+ ["BOOK_TOTAL_CHESTS","Tổng rương đã mở","Total chests opened"],
+ ["BOOK_TOTAL_CARDS","Tổng thẻ đã chọn","Total cards picked"],
+ ["BOOK_ACH_UNLOCKED","Đã mở","Unlocked"],
+ ["BOOK_ACH_LOCKED","Chưa mở","Locked"],
+ ["BOOK_ACH_PROGRESS","{current} / {target}","{current} / {target}"],
+ ["BOOK_EVO_2"," · Tiến hoá"," · Evolution"],
  /* ---------- Cài đặt ---------- */
  ["SETTINGS_TITLE","Cài Đặt","Settings"],
  ["SETTINGS_LANGUAGE","Ngôn ngữ","Language"],
@@ -223,11 +278,12 @@ const TRANSLATION_ROWS=[
  ["GIFT_WRONG","Gift Code không đúng.","Invalid Gift Code."],
  ["GIFT_CLAIMED","Gift Code này đã được nhận rồi.","This Gift Code was already claimed."],
  ["GIFT_REWARD","Đã nhận +{coins} Vàng · +{gems} Linh Thạch · +{shards} Mảnh Vỡ Tinh Thể","Claimed +{coins} Gold · +{gems} Spirit Stones · +{shards} Crystal Shards"],
+ ["GIFT_REWARD_STAGE","Đã xong Boss {stage} · +{coins} Vàng · +{gems} Linh Thạch · +{shards} Mảnh Vỡ Tinh Thể","Stage {stage} Boss cleared · +{coins} Gold · +{gems} Spirit Stones · +{shards} Crystal Shards"],
  /* ---------- Reset lần chơi ---------- */
  ["RESET_TITLE","Reset lần chơi?","Reset playthrough?"],
  ["RESET_INTRO","Toàn bộ tiến trình sẽ bị xóa và chơi lại từ đầu:","All progress will be erased and you start over:"],
  ["RESET_ITEM_CURRENCY","Vàng về 49, Linh Thạch và Mảnh Vỡ Tinh Thể về 0","Gold back to 49, Spirit Stones and Crystal Shards back to 0"],
- ["RESET_ITEM_TREE","Cây kỹ năng Chơi Thua Vào Đây về ban đầu, ẩn hết chờ mở Lâu Đài 50 vàng","The Lost? Come Here skill tree resets, fully hidden until the Castle is unlocked for 50 gold"],
+ ["RESET_ITEM_TREE","Cây kỹ năng Chơi Thua Vào Đây về ban đầu, chỉ hiện nút Lâu Đài, mở nút mới lộ nút con, Nhân Phẩm trở lại dấu hỏi","The Lost? Come Here skill tree resets, only the Castle node shows, opening a node reveals its children, Luck returns to a question mark"],
  ["RESET_ITEM_RECORDS","Kỷ lục, số trận và lịch sử trận đấu bị xóa","Records, battle count and battle history are erased"],
  ["RESET_ITEM_RUN","Trận đang chơi (nếu có) bị hủy, không nhận thưởng","The current battle (if any) is cancelled with no rewards"],
  ["RESET_KEEP_SETTINGS_HTML","Cài đặt nhạc, tiếng, rung và đồ họa được giữ nguyên. Việc này <b>không thể hoàn lại</b>.","Music, sound, shake and graphics settings are kept. This <b>cannot be undone</b>."],
@@ -485,11 +541,11 @@ TRANSLATION_ROWS.push(
  ["Hỏa Diệm Tháp","Hỏa Diệm Tháp","Blaze Tower"],
  ["Vòng lửa cho thêm 1 tháp ngẫu nhiên, thiêu đốt cực mạnh","Vòng lửa cho thêm 1 tháp ngẫu nhiên, thiêu đốt cực mạnh","Fire ring for 1 extra random tower, extreme burn"],
  ["Tháp Địa Chấn","Tháp Địa Chấn","Quake Tower"],
- ["Đẩy lùi, choáng quái","Đẩy lùi, choáng quái","Knocks back and stuns monsters"],
- ["gom quái vào tháp, tháp bất tử 3 giây rồi đẩy văng xa, 15% choáng 3 giây","gom quái vào tháp, tháp bất tử 3 giây rồi đẩy văng xa, 15% choáng 3 giây","pulls monsters in, tower invulnerable 3 sec then blasts them away, 15% stun for 3 sec"],
- ["Lv10: gom quái, bất tử 5 giây, đẩy văng xa hơn, 30% choáng 5 giây","Lv10: gom quái, bất tử 5 giây, đẩy văng xa hơn, 30% choáng 5 giây","Lv10: pulls monsters in, invulnerable 5 sec, bigger blast, 30% stun for 5 sec"],
+ ["Chấn động diện rộng quanh tháp","Chấn động diện rộng quanh tháp","Wide shockwave around the tower"],
+ ["mỗi 15 giây đẩy văng quái quanh tháp một lần, 15% choáng 3 giây","mỗi 15 giây đẩy văng quái quanh tháp một lần, 15% choáng 3 giây","every 15 sec blasts monsters around the tower away once, 15% stun for 3 sec"],
+ ["Lv10: mỗi 15 giây đẩy văng quái quanh tháp xa hơn một lần, 30% choáng 5 giây","Lv10: mỗi 15 giây đẩy văng quái quanh tháp xa hơn một lần, 30% choáng 5 giây","Lv10: every 15 sec blasts monsters around the tower farther away once, 30% stun for 5 sec"],
  ["Địa Chấn Thiên Tháp","Địa Chấn Thiên Tháp","Heavenly Quake Tower"],
- ["Gom quái bất tử 5 giây rồi đẩy văng, 30% choáng 5 giây","Gom quái bất tử 5 giây rồi đẩy văng, 30% choáng 5 giây","Pulls monsters in, invulnerable 5 sec, then blasts them away, 30% stun for 5 sec"],
+ ["Mỗi 15 giây đẩy văng quái quanh tháp xa hơn một lần, 30% choáng 5 giây","Mỗi 15 giây đẩy văng quái quanh tháp xa hơn một lần, 30% choáng 5 giây","Every 15 sec blasts monsters around the tower farther away once, 30% stun for 5 sec"],
  ["Tháp Hố Đen","Tháp Hố Đen","Void Tower"],
  ["Hút gom quái về một điểm","Hút gom quái về một điểm","Pulls monsters into one point"],
  ["ném bóng trọng lực tạo 1 hố đen siêu to, sau 5 giây vỡ thành hố nhỏ","ném bóng trọng lực tạo 1 hố đen siêu to, sau 5 giây vỡ thành hố nhỏ","gravity orb creates 1 huge black hole, splits into small holes after 5 sec"],
@@ -563,11 +619,11 @@ TRANSLATION_ROWS.push(
  ["Golem Titan","Golem Titan","Titan Golem"],
  ["Giảm 40% sát thương nhận, đập đất diện rộng hơn","Giảm 40% sát thương nhận, đập đất diện rộng hơn","40% damage reduction, wider ground slam"],
  ["Rồng Con","Rồng Con","Baby Dragon"],
- ["Bay phun lửa hình quạt","Bay phun lửa hình quạt","Flies and breathes cone fire"],
- ["Phun Lửa Hình Quạt","Phun Lửa Hình Quạt","Cone Fire Breath"],
- ["Phun lửa hình quạt thiêu quái phía trước","Phun lửa hình quạt thiêu quái phía trước","Breathes cone fire at monsters ahead"],
+ ["Thiên thạch rơi ngay chân mục tiêu, nổ nhỏ sát thương cao","Thiên thạch rơi ngay chân mục tiêu, nổ nhỏ sát thương cao","Meteor falls at the target's feet, small blast, high damage"],
+ ["Thiên Thạch Giáng Thế","Thiên Thạch Giáng Thế","Meteor Descent"],
+ ["Lv5 gọi 3 thiên thạch rơi ngay chân mục tiêu; Lv10 gọi 5 thiên thạch sát thương cao hơn","Lv5 gọi 3 thiên thạch rơi ngay chân mục tiêu; Lv10 gọi 5 thiên thạch sát thương cao hơn","Lv5 calls 3 meteors onto the target's feet; Lv10 calls 5 stronger meteors"],
  ["Cổ Long","Cổ Long","Ancient Dragon"],
- ["Phun lửa hình quạt rộng và xa hơn, thiêu đốt mạnh","Phun lửa hình quạt rộng và xa hơn, thiêu đốt mạnh","Wider, longer cone fire, heavy burn"],
+ ["Gọi 5 thiên thạch rơi ngay chân mục tiêu, nổ nhỏ sát thương cao","Gọi 5 thiên thạch rơi ngay chân mục tiêu, nổ nhỏ sát thương cao","Calls 5 meteors onto the target's feet, small blast, high damage"],
  /* quái + Boss */
  ["Slime","Slime","Slime"],
  ["Yêu Tinh","Yêu Tinh","Goblin"],
@@ -708,8 +764,6 @@ TRANSLATION_ROWS.push(
  ["Hồi máu","Hồi máu","Heal"],
  ["Hồi chiêu skill","Hồi chiêu skill","Skill cooldown"],
  ["Tiến hoá","Tiến hoá","Evolution"],
- ["Lột xác","Lột xác","Metamorphosis"],
- ["Tiến hoá cuối","Tiến hoá cuối","Final evolution"],
  ["Rất nhanh","Rất nhanh","Very fast"],
  ["Nhanh","Nhanh","Fast"],
  ["Vừa","Vừa","Medium"],
@@ -809,7 +863,7 @@ TRANSLATION_ROWS.push(
  ["Bẫy sét: giật chuỗi, đốt điện","Bẫy sét: giật chuỗi, đốt điện","Lightning trap: chain zap, electrocute"],
  ["Bẫy ánh sáng: xóa buff","Bẫy ánh sáng: xóa buff","Light trap: strips buffs"],
  ["Hồi máu Tướng + lâu đài","Hồi máu Tướng + lâu đài","Heal heroes + castle"],
- ["Phun lửa hình quạt","Phun lửa hình quạt","Cone fire breath"],
+ ["Thiên thạch nổ nhỏ, sát thương cao","Thiên thạch nổ nhỏ, sát thương cao","Small meteor blast, high damage"],
  ["Dậm đất choáng diện rộng","Dậm đất choáng diện rộng","Ground slam stuns wide"],
  ["Tăng sức mạnh","Tăng sức mạnh","Power up"],
  /* mô tả hiệu ứng bẫy (tooltip tạm dừng) */
@@ -877,20 +931,20 @@ TRANSLATION_ROWS.push(
  ["STAT_FMT_SHIELD","khiên tối đa {n}","max shield {n}"],
  ["STAT_FMT_ARROWS","{n} mũi tên","{n} arrows"],
  /* thẻ roguelite: tiêu đề / nhãn / mô tả mẫu */
- ["CARD_TOWER_EVO_TITLE","Lột Xác Lv{lv} {name} Lv{cur} → Lv{next}","Metamorphosis Lv{lv} {name} Lv{cur} → Lv{next}"],
+ ["CARD_TOWER_EVO_TITLE","Tiến Hoá Lv{lv} {name} Lv{cur} → Lv{next}","Evolution Lv{lv} {name} Lv{cur} → Lv{next}"],
  ["CARD_TOWER_UP_TITLE","{name} Lv{cur} → Lv{next}","{name} Lv{cur} → Lv{next}"],
  ["CARD_TOWER_NEW_TITLE","{name} Lv1","{name} Lv1"],
- ["CARD_TAG_TOWER_EVO","Tháp phụ · lột xác Lv{lv} · {tier}","Tower · metamorphosis Lv{lv} · {tier}"],
+ ["CARD_TAG_TOWER_EVO","Tháp phụ · tiến hoá Lv{lv} · {tier}","Tower · evolution Lv{lv} · {tier}"],
  ["CARD_TAG_TOWER_UP","Tháp phụ · nâng cấp · {tier}","Tower · upgrade · {tier}"],
  ["CARD_TAG_TOWER_NEW","Tháp phụ · {tier}","Tower · {tier}"],
- ["CARD_DESC_EVO10",". Lột xác Lv10 thành {name}: {desc}",". Metamorphosis Lv10 into {name}: {desc}"],
+ ["CARD_DESC_EVO10",". Tiến hoá Lv10 thành {name}: {desc}",". Evolves at Lv10 into {name}: {desc}"],
  ["CARD_HERO_EVO_TITLE","Tiến Hóa {name} Lv{cur} → Lv{next}","Evolution {name} Lv{cur} → Lv{next}"],
  ["CARD_HERO_CALL_TITLE","Gọi {name} Lv1","Summon {name} Lv1"],
  ["CARD_TAG_HERO_EVO","Tướng · tiến hoá · {tier}","Hero · evolution · {tier}"],
- ["CARD_TAG_HERO_METAMORPH","Tướng · lột xác Lv{lv} · {tier}","Hero · metamorphosis Lv{lv} · {tier}"],
+ ["CARD_TAG_HERO_EVOLUTION","Tướng · tiến hoá Lv{lv} · {tier}","Hero · evolution Lv{lv} · {tier}"],
  ["CARD_TAG_HERO_UP","Tướng · nâng cấp · {tier}","Hero · upgrade · {tier}"],
  ["CARD_TAG_HERO_NEW","Tướng · {tier}","Hero · {tier}"],
- ["CARD_DESC_HERO_EVO",". Lột xác Lv{lv}: hình thái to hơn, hào quang và trang trí nguyên tố riêng.",". Metamorphosis Lv{lv}: bigger form, own elemental aura and ornaments."],
+ ["CARD_DESC_HERO_EVO",". Tiến hoá Lv{lv}: hình thái to hơn, hào quang và trang trí nguyên tố riêng.",". Evolution Lv{lv}: bigger form, own elemental aura and ornaments."],
  ["CARD_RESTORE_TITLE","Khôi Phục {name}","Restore {name}"],
  ["CARD_TAG_RESTORE","Tháp phụ · khôi phục · {tier}","Tower · restore · {tier}"],
  ["CARD_RESTORE_ALL_TITLE","Khôi Phục Toàn Bộ Tháp","Restore All Towers"],
@@ -981,8 +1035,8 @@ TRANSLATION_ROWS.push(
  ["CARD_GAIN_LVTEXT","Cấp {a} → {b}","Level {a} → {b}"],
  ["CARD_PLACE_NEW_LV","Đặt mới cấp {n}","Place new at level {n}"],
  ["CARD_CALL_NEW_LV","Gọi mới cấp {n}","Summon new at level {n}"],
- ["CARD_EVO_REACH10"," Đạt cấp 10 lột xác thành {name}: {desc}."," Reach level 10 to metamorphose into {name}: {desc}."],
- ["FLOAT_METAMORPH","LỘT XÁC Lv{lv} · {name}","METAMORPHOSIS Lv{lv} · {name}"],
+ ["CARD_EVO_REACH10"," Đạt cấp 10 tiến hoá thành {name}: {desc}."," Reach level 10 to evolve into {name}: {desc}."],
+ ["FLOAT_EVOLUTION","TIẾN HOÁ Lv{lv} · {name}","EVOLUTION Lv{lv} · {name}"],
  ["BANNER_GIANT_MONSTER","Quái khổng lồ xuất hiện!","A giant monster appears!"],
  ["BANNER_ELITE_PACK","Bầy tinh anh bao vây!","An elite pack surrounds you!"],
  ["BANNER_BOSS_LOCK_TOWERS","Giã Gạo Vương khóa tháp 10 giây!","Rice-Pounding King locks your towers for 10 seconds!"],
@@ -991,19 +1045,18 @@ TRANSLATION_ROWS.push(
  ["Tháp","Tháp","Towers"],
  ["Quái","Quái","Monsters"],
  ["Nâng Cấp","Nâng Cấp","Upgrades"],
- ["10 Tướng · Lv1 dạng thường · Lv5 Lột xác I · Lv10 Lột xác II.","10 Tướng · Lv1 dạng thường · Lv5 Lột xác I · Lv10 Lột xác II.","10 heroes · Lv1 normal form · Lv5 Metamorphosis I · Lv10 Metamorphosis II."],
+ ["10 Tướng · Lv1-9 dạng thường · Lv10 Tiến hoá.","10 Tướng · Lv1-9 dạng thường · Lv10 Tiến hoá.","10 heroes · Lv1-9 normal form · Lv10 Evolution."],
  ["Các loại tháp đã ghi vào sách.","Các loại tháp đã ghi vào sách.","Tower types recorded in the book."],
  ["18 chủng quái màn 1 · mở dần wave 1-5.","18 chủng quái màn 1 · mở dần wave 1-5.","18 stage-1 monster species · unlock over waves 1-5."],
  ["Boss đã ghi vào sách.","Boss đã ghi vào sách.","Bosses recorded in the book."],
  ["Các hệ nâng cấp đã ghi vào sách.","Các hệ nâng cấp đã ghi vào sách.","Upgrade systems recorded in the book."],
- ["Lột xác Lv10","Lột xác Lv10","Metamorphosis Lv10"],
- ["Lột xác Lv5","Lột xác Lv5","Metamorphosis Lv5"],
- ["Chưa lột xác","Chưa lột xác","Not metamorphosed"],
+ ["Tiến hoá Lv10","Tiến hoá Lv10","Evolution Lv10"],
+ ["Chưa tiến hoá","Chưa tiến hoá","Not evolved"],
 );
 TRANSLATION_ROWS.push(
  ["FLOAT_RESTORED","Hồi phục {name}","{name} restored"],
- ["CARD_METAMORPH_NAME","Lột Xác Lv{lv} {name}","Metamorphosis Lv{lv} {name}"],
- ["CARD_METAMORPH_BADGE","LỘT XÁC Lv{lv}","METAMORPHOSIS Lv{lv}"],
+ ["CARD_EVOLUTION_NAME","Tiến Hoá Lv{lv} {name}","Evolution Lv{lv} {name}"],
+ ["CARD_EVOLUTION_BADGE","TIẾN HOÁ Lv{lv}","EVOLUTION Lv{lv}"],
  ["CARD_EVO_BADGE","TIẾN HÓA","EVOLUTION"],
  ["CARD_EVO_NAME","Tiến Hóa {name}","Evolve {name}"],
 );
@@ -1132,24 +1185,24 @@ function localizeCatalogs(){
  /* bảng dữ liệu khai báo bằng const nên không nằm trên
     window: tham chiếu thẳng tên, typeof chặn file chưa nạp */
  const lists=[
-  typeof SKILLS!=="undefined"?SKILLS:null,
-  typeof TOWERS!=="undefined"?TOWERS:null,
-  typeof MINIONS!=="undefined"?MINIONS:null,
-  typeof MONSTERS!=="undefined"?MONSTERS:null,
-  typeof BOSSES!=="undefined"?BOSSES:null,
-  typeof POWER_CARDS!=="undefined"?POWER_CARDS:null,
-  typeof TRAP_TYPES!=="undefined"?TRAP_TYPES:null,
-  typeof STATS!=="undefined"?STATS:null,
-  typeof SKILL_NODES!=="undefined"?SKILL_NODES:null];
+  declaredValue(()=>SKILLS)||null,
+  declaredValue(()=>TOWERS)||null,
+  declaredValue(()=>MINIONS)||null,
+  declaredValue(()=>MONSTERS)||null,
+  declaredValue(()=>BOSSES)||null,
+  declaredValue(()=>POWER_CARDS)||null,
+  declaredValue(()=>TRAP_TYPES)||null,
+  declaredValue(()=>STATS)||null,
+  declaredValue(()=>SKILL_NODES)||null];
  lists.forEach(list=>{
   if(Array.isArray(list))list.forEach(localizeObjectText);
  });
  const dicts=[
-  typeof UNIT_TIER!=="undefined"?UNIT_TIER:null,
-  typeof CURRENCIES!=="undefined"?CURRENCIES:null,
-  typeof GRAPHICS_LEVELS!=="undefined"?GRAPHICS_LEVELS:null,
-  typeof TREE_BRANCHES!=="undefined"?TREE_BRANCHES:null,
-  typeof BOOK_PAGES!=="undefined"?BOOK_PAGES:null];
+  declaredValue(()=>UNIT_TIER)||null,
+  declaredValue(()=>CURRENCIES)||null,
+  declaredValue(()=>GRAPHICS_LEVELS)||null,
+  declaredValue(()=>TREE_BRANCHES)||null,
+  declaredValue(()=>BOOK_PAGES)||null];
  dicts.forEach(dict=>{
   if(dict&&typeof dict==="object")
    Object.values(dict).forEach(v=>{
@@ -1158,9 +1211,9 @@ function localizeCatalogs(){
    });
  });
  /* dict chuỗi thuần: phân cấp, bậc rương, mô tả bẫy */
- [typeof RARITY_VN!=="undefined"?RARITY_VN:null,
-  typeof CHEST_TIERS!=="undefined"?CHEST_TIERS:null,
-  typeof TRAP_EFFECT_TEXT!=="undefined"?TRAP_EFFECT_TEXT:null
+ [declaredValue(()=>RARITY_VN)||null,
+  declaredValue(()=>CHEST_TIERS)||null,
+  declaredValue(()=>TRAP_EFFECT_TEXT)||null
  ].forEach(dict=>{
   if(!dict||typeof dict!=="object")return;
   let src=catalogSourceText.get(dict);
@@ -1171,7 +1224,7 @@ function localizeCatalogs(){
   });
  });
  /* LUCK_TITLES: mảng chuỗi thuần */
- if(typeof LUCK_TITLES!=="undefined"&&Array.isArray(LUCK_TITLES)){
+ if(Array.isArray(declaredValue(()=>LUCK_TITLES))){
   let src=catalogSourceText.get(LUCK_TITLES);
   if(!src){src={items:LUCK_TITLES.slice()};
    catalogSourceText.set(LUCK_TITLES,src)}
@@ -1179,12 +1232,12 @@ function localizeCatalogs(){
  }
  /* cây kỹ năng riêng từng Tướng: tên nhánh ghép từ tên
     Tướng nên dịch theo mẫu câu, không khớp khóa gốc */
- if(typeof MINION_SKILL_TREES!=="undefined"&&MINION_SKILL_TREES){
+ if(declaredValue(()=>MINION_SKILL_TREES)){
   Object.values(MINION_SKILL_TREES).forEach(tree=>{
    (tree.branches||[]).forEach(branch=>{
     localizeObjectText(branch);
     if(branch.id==="custom"){
-     const def=(typeof MINIONS!=="undefined"?MINIONS:[])
+     const def=(declaredValue(()=>MINIONS)||[])
       .find(m=>m.id===tree.minionId);
      if(def)branch.name=tr("MINION_CUSTOM_BRANCH",
       {name:def.name});
@@ -1200,9 +1253,9 @@ function setLocale(locale){
  currentLocale=locale;
  if(typeof document!=="undefined")
   document.documentElement.lang=locale;
- if(typeof save!=="undefined"&&save&&save.settings){
+ if(declaredValue(()=>save)&&save.settings){
   save.settings.language=locale;
-  if(typeof persist==="function")persist();
+  if(declaredValue(()=>persist))persist();
  }
  applyTranslations();
  localizeCatalogs();
@@ -1211,11 +1264,11 @@ function setLocale(locale){
  if(typeof menuStats==="function")menuStats();
  if(typeof currencyPills==="function")currencyPills();
  if(typeof buildSkillBar==="function")buildSkillBar();
- if(typeof updateHud==="function"&&typeof G!=="undefined"&&G)
+ if(declaredValue(()=>updateHud)&&declaredValue(()=>G))
   updateHud();
  if(typeof updateRerollBtn==="function")updateRerollBtn();
- if(typeof renderBook==="function"&&
-    typeof bookTab!=="undefined"&&
+ if(declaredValue(()=>renderBook)&&
+    declaredValue(()=>bookTab)!==undefined&&
     !$("help").classList.contains("hidden"))
   renderBook(bookTab);
  if(typeof drawSkillTree==="function"&&
@@ -1230,7 +1283,7 @@ const TranslationServer={
  translate:key=>tr(key),
 };
 function initLocaleFromSave(){
- const saved=(typeof save!=="undefined"&&save&&save.settings)
+ const saved=(declaredValue(()=>save)&&save.settings)
   ?save.settings.language:null;
  setLocale(TRANSLATION_LOCALES.includes(saved)?saved:"vi");
 }

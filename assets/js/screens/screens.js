@@ -16,25 +16,38 @@ function menuStats(){
  if($("menuShards"))$("menuShards").textContent=fmtBig(save.shards||0);
  if($("menuLuck"))$("menuLuck").textContent=chestLuckLevel();
  currencyPills();
+ if(typeof syncWorldMapButtons==="function")syncWorldMapButtons();
 }
 function toMenu(){
  if(typeof cancelBossIntro==="function")cancelBossIntro();
+ if(typeof cancelUnitIntro==="function")cancelUnitIntro();
  screen="menu";G=null;fxInstances=[];ringFx=null;
  show("menu",true);show("hud",false);show("upgrades",false);show("summary",false);
- show("pause",false);show("levelup",false);show("permBar",false);show("permTip",false);document.body.classList.remove("paused");show("bosswrap",false);show("exitScreen",false);show("dpsBox",false);show("chestOpen",false);show("creditsScreen",false);
+ show("pause",false);show("levelup",false);show("permBar",false);show("permTip",false);document.body.classList.remove("paused");show("bosswrap",false);show("exitScreen",false);show("dpsBox",false);show("chestOpen",false);show("creditsScreen",false);show("worldMap",false);
+ if(window.__worldMapFx)window.__worldMapFx.stop();
  document.body.classList.remove("playing","placing","place-hover");
  menuStats();
 }
-function startRun(stage){
+function startRun(stage,worldStageId){
  if(typeof cancelBossIntro==="function")cancelBossIntro();
+ if(typeof cancelUnitIntro==="function")cancelUnitIntro();
  audioInit();
- G=newRun(stage||1);
+ const wsId=worldStageId||((stage||1)===1?"1-1":null);
+ /* Màn 1-1/1-2/1-3 cùng nền chỉ số màn 1, độ khó riêng
+    theo WORLD_STAGE_CONFIG (0.2.46), không nhân lũy thừa
+    theo số thứ tự tháp trên bản đồ. */
+ G=newRun(wsId&&wsId.indexOf("1-")===0?1:(stage||1));
+ G.worldStageId=wsId;
+ G.stageIntroPending=true;
+ if(typeof WORLD_STAGE_CONFIG!=="undefined"&&WORLD_STAGE_CONFIG[wsId])
+  G.waveDur=WORLD_STAGE_CONFIG[wsId].bossTime/9;
+ if(typeof recordPlayerRunStarted==="function")recordPlayerRunStarted();
  /* 0.1.83: mỗi trận random 1 trong 10 ảnh nền, chỉ tải ảnh đó */
  G.mapBg=pickRandomMapBg()+1;
  /* vẽ lại nền để vòng đá ôm đúng số slot tháp đã mở */
  rebuildFields();
  screen="game";fxInstances=[];ringFx=null;
- show("menu",false);show("upgrades",false);show("summary",false);show("pause",false);
+ show("menu",false);show("upgrades",false);show("summary",false);show("pause",false);show("worldMap",false);
  show("exitScreen",false);show("hud",true);show("bosswrap",false);
  document.body.classList.remove("placing","place-hover");
  document.body.classList.add("playing");
@@ -49,12 +62,10 @@ function startRun(stage){
   if(archerDef)buildTower(archerDef,null,Math.min(3,startArcherLv));
  }
  buildSkillBar();
- /* điện thoại: bảng DPS thu gọn sẵn để không che bản đồ */
+ /* DPS một hàng mọi màn: thu gọn sẵn, bấm + mới mở chi tiết */
  const dpsBox=$("dpsBox");
- if(window.innerWidth<=760||window.innerHeight<=500){dpsBox.classList.add("collapsed");
-  $("dpsToggle").textContent="+"}
- else{dpsBox.classList.remove("collapsed");
-  $("dpsToggle").textContent="–"}
+ dpsBox.classList.add("collapsed");
+ $("dpsToggle").textContent="+" 
  updateHud();renderDpsPanel(true);if(typeof renderPermBar==="function")renderPermBar();
  logEvent("run_start",{detail:"bắt đầu màn "+G.stage+" · nền "+G.mapBg+"/10"});
  $("btnSpeed").classList.toggle("hidden",!labDone("lab_speed")&&!(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE));
@@ -63,8 +74,10 @@ function startRun(stage){
 }
 function continueStage(){
  if(typeof cancelBossIntro==="function")cancelBossIntro();
+ if(typeof cancelUnitIntro==="function")cancelUnitIntro();
+ if(typeof recordPlayerRunStarted==="function")recordPlayerRunStarted();
  /* thắng boss: đánh tiếp màn khó hơn, giữ tháp/tướng/cấp, chọn thẻ đầu màn */
- G.stage++;G.wave=1;G.waveTime=0;G.waveDur=15;
+ G.stage++;G.worldStageId=(typeof WORLD_MAP_STAGES!=="undefined"?(WORLD_MAP_STAGES.find(x=>x.stage===G.stage)||{}).id:null)||null;G.stageIntroPending=true;G.wave=1;G.waveTime=0;G.waveDur=15;
  G.encircleTimer=30;G.encircleCount=0;G.portalTimer=18;
  G.portal=null;G.portals=[];G.encircleQueue=null;G.giantTimer=rand(55,80);G.giantCount=0;
  G.boss=null;G.bossIntroDone=false;
@@ -110,7 +123,11 @@ function awardRunGold(countRun){
   G.economy.goldGroundTotal=G.goldGroundTotal;
   G.economy.goldGroundCredited=G.goldGroundCredited;
  }
- G.goldBonus=Math.ceil(G.wave*6+G.bossKills*180+(G.stage-1)*30);
+ /* thưởng cuối trận v0.2.42 giảm cùng tối ưu vàng: wave x4
+    (trước x6), hạ Boss +110 (trước +180); thắng màn 1 nhận
+    150 thay cho 240, phần giảm chính nằm ở vàng rơi sau
+    giây 90 trong killMonster */
+ G.goldBonus=Math.ceil(G.wave*4+G.bossKills*110+(G.stage-1)*30);
  G.coinsEarned=Math.ceil(G.goldRun||0)+G.goldGroundCredited+G.goldBonus;
  G.gemsEarned=Math.ceil(Math.min(10,G.wave)*3+G.bossKills*35);
  G.shardsEarned=G.victory?G.stage:0;
@@ -118,6 +135,12 @@ function awardRunGold(countRun){
  addLifetimeGold(G.coinsEarned); /* tổng tích lũy, tiêu không giảm */
  save.gems=(save.gems||0)+G.gemsEarned;
  save.shards=(save.shards||0)+G.shardsEarned;
+ if(typeof addEarnedResources==="function")
+  addEarnedResources({gems:G.gemsEarned,shards:G.shardsEarned});
+ if(typeof recordPlayerRunFinished==="function")
+  recordPlayerRunFinished(G.victory?"victory":
+   G.over?"defeat":"abandoned");
+ if(typeof recordWorldMapRun==="function")recordWorldMapRun(G);
  persist();
  if(typeof appendRunLog==="function")appendRunLog();
  return G.coinsEarned;
@@ -125,6 +148,7 @@ function awardRunGold(countRun){
 function gameOver(victory){
  if(!G||G.over)return;
  if(typeof cancelBossIntro==="function")cancelBossIntro();
+ if(typeof cancelUnitIntro==="function")cancelUnitIntro();
  G.over=true;G.victory=victory;G.state=victory?"victory":"over";
  /* thắng trận: khe jingle riêng, hết jingle tự về nhạc menu */
  if(victory&&typeof onVictoryMusic==="function")onVictoryMusic();
@@ -157,7 +181,7 @@ function gameOver(victory){
  }
  if(!victory){
   fx("explosions/big-explosion",CX,CY-30,{scale:2.4,layer:3});
-  fxPool("explosions",CX,CY-30,{scale:2,layer:3});
+  fx("explosions/shrapnel-blast",CX,CY-30,{scale:2,layer:3});
   G.shake=Math.max(G.shake,save.settings.shake?14:0);
   sfx("boom");
  }

@@ -71,11 +71,16 @@ function openSettings(from){
 /* GIFT CODE (Ngài chốt 22/12/2026): nhập trong Cài đặt,
    không phân biệt hoa thường, mỗi mã nhận 1 lần cho mỗi
    lần chơi (Reset lần chơi thì nhận lại được).
-   Tạm có 1 mã NguyeZ: +10.000 vàng, +1.000 Linh Thạch,
-   +10 Mảnh Vỡ Tinh Thể. Thêm mã mới chỉ thêm 1 dòng vào
-   bảng dưới, khóa ghi thường (lowercase). */
+   Mã NguyeZ: +10.000 vàng, +1.000 Linh Thạch,
+   +10 Mảnh Vỡ Tinh Thể.
+   Mã nguyez11 (Ngài chốt 24/12/2026): xong Boss 1-1,
+   mở Bản Đồ, +15.000 vàng, +1.000 Linh Thạch,
+   +10 Mảnh Vỡ Tinh Thể (đá đỏ).
+   Thêm mã mới chỉ thêm 1 dòng vào bảng dưới, khóa ghi
+   thường (lowercase). */
 const GIFT_CODES={
- nguyez:{coins:10000,gems:1000,shards:10}};
+ nguyez:{coins:10000,gems:1000,shards:10},
+ nguyez11:{coins:15000,gems:1000,shards:10,completeStage:"1-1"}};
 function giftCodeMsg(text,ok){
  const msg=$("giftCodeMsg");if(!msg)return;
  msg.textContent=text;
@@ -98,11 +103,35 @@ function redeemGiftCode(){
  addLifetimeGold(reward.coins); /* vàng Gift Code cũng là vàng đã nhận */
  save.gems=(save.gems||0)+reward.gems;
  save.shards=(save.shards||0)+reward.shards;
+ if(typeof addEarnedResources==="function")
+  addEarnedResources({gems:reward.gems,shards:reward.shards});
+ /* nguyez11: ghi xong Boss 1-1 và mở Bản Đồ ngay, không bịa
+    thời gian hoàn thành; tổng tài nguyên của tháp chỉ cộng
+    phần quà này khi đây là lần xong đầu tiên, đã xong thật
+    trước đó thì giữ nguyên tổng của các trận thật. */
+ if(reward.completeStage&&typeof worldMapProgress==="function"){
+  const wm=worldMapProgress();
+  if(!wm.stages||typeof wm.stages!=="object")wm.stages={};
+  const rec=wm.stages[reward.completeStage]||
+   {completed:false,completions:0,bestSeconds:null,gold:0,
+    gems:0,shards:0,boss:"Giã Gạo Vương",seeded:false};
+  if(!rec.completed){
+   rec.completed=true;
+   rec.completions=Math.max(1,Math.floor(Number(rec.completions)||0));
+   rec.gold=Math.floor(Number(rec.gold)||0)+reward.coins;
+   rec.gems=Math.floor(Number(rec.gems)||0)+reward.gems;
+   rec.shards=Math.floor(Number(rec.shards)||0)+reward.shards;
+  }
+  if(!rec.boss)rec.boss="Giã Gạo Vương";
+  wm.stages[reward.completeStage]=rec;
+  if(reward.completeStage==="1-1")wm.unlocked=true;
+ }
  save.giftCodes[code]=true;
  persist();menuStats();
  inp.value="";
- giftCodeMsg(tr("GIFT_REWARD",{coins:fmtN(reward.coins),
-  gems:fmtN(reward.gems),shards:fmtN(reward.shards)}),true);
+ giftCodeMsg(tr(reward.completeStage?"GIFT_REWARD_STAGE":"GIFT_REWARD",
+  {coins:fmtN(reward.coins),gems:fmtN(reward.gems),
+   shards:fmtN(reward.shards),stage:reward.completeStage||""}),true);
  sfx("coin");
 }
 /* RESET LẦN CHƠI (0.1.38): xóa toàn bộ tiến trình vĩnh viễn
@@ -119,16 +148,20 @@ function redeemGiftCode(){
 function wipePlayerProgress(){
  const settings=save.settings;
  Object.assign(save,{version:SAVE_VERSION,coins:49,starterGold49:true,starterGold50:true,lifetimeGoldEarned:0,gems:0,
-  shards:0,recordWave:0,recordStage:0,runs:0,meta:{},tree:{},
+  shards:0,recordWave:0,recordStage:0,runs:0,
+  stats:typeof defaultPlayerStats==="function"?defaultPlayerStats():null,
+  meta:{},tree:{},
   workshop:{},labs:{done:{},queue:null},
   cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},
   tier:1,maxTier:1,skilltree:{},tree58:true,giftCodes:{},
+  book:typeof defaultBookProgress==="function"?defaultBookProgress():null,
+  worldMap:typeof defaultWorldMapProgress==="function"?defaultWorldMapProgress():null,
   goldReset0138:true,fullReset0138:true,fullReset0141:true,
   moneyReset092:true,moneyReset094:true,fullReset095:true,
   settings});
  delete save.stones;
  if(typeof treeBonusCache!=="undefined")treeBonusCache=null;
- /* cây về ẩn hết, chỉ còn nút Lâu Đài chờ mở 50 vàng */
+ /* cây về ban đầu, chỉ hiện nút 107, mở nút mới lộ nút con */
  if(typeof resetTreeRevealState==="function")resetTreeRevealState();
  try{localStorage.removeItem(RUN_LOG_KEY)}catch(e){}
  persist();
@@ -174,7 +207,7 @@ function pauseGame(on){
   G.pausedFlag=true;G.state="paused";show("pause",true);
   document.body.classList.add("paused");
   if(typeof renderPermBar==="function")renderPermBar();
-  /* ẩn nút rương chờ ngay khi pause, không cho mở rương lúc
+  /* ẩn nút rương ngay khi pause, không cho mở rương lúc
      pause (nguyên nhân game tự chạy lại sau khi chọn rương) */
   updateRewardBtn();sfx("click");
  }else if(!on&&G.state==="paused"){
@@ -183,6 +216,10 @@ function pauseGame(on){
   if(typeof hidePermTip==="function")hidePermTip();
   if(typeof renderPermBar==="function")renderPermBar();
   if(G.pendingPicks>0){openLevelUp();return}
+  /* đơn vị lên Lv10 trong lúc tạm dừng: bỏ tạm dừng thì giới
+     thiệu Lv10 chạy trước, xong mới vào trận (v0.2.42) */
+  if(G.unitIntroQueue&&G.unitIntroQueue.length&&
+     typeof resumeAfterPick==="function"){resumeAfterPick();return}
   G.state="playing";updateRewardBtn();
   /* resume xong rương lên cấp chờ tự mở phải mở thật */
   maybeAutoOpenChest();
@@ -254,8 +291,8 @@ function pauseTipDataAt(x,y){
    return{ring:mn.alive?{kind:"minion",id:mn.def.id,x:mn.x,y:mn.y,
      r:minionRange(mn)}:null,
     title:mn.def.name+" · Lv"+mn.level+
-     (isEvolvedMinion(mn)&&mn.def.evo?" · "+mn.def.evo.name:""),
-    rows:[[trSource("Lột xác"),isEvolvedMinion(mn)?trSource("Tiến hoá cuối"):unitStageLabel(mn.level)],
+     (mn.level>=10&&mn.def.evo?" · "+mn.def.evo.name:""),
+    rows:[[trSource("Tiến hoá"),unitStageLabel(mn.level)],
      [trSource("Máu"),fmtN(Math.ceil(mn.hp))+" / "+fmtN(mn.maxHp)],
      [trSource("Giáp"),fmtN(Math.ceil(mn.armor||0))+" / "+fmtN(mn.maxArmor||0)],
      [trSource("Sát thương"),mn.def.dmg
@@ -286,7 +323,7 @@ function pauseTipDataAt(x,y){
    return{ring:{kind:"tower",id:t.def.id,x:t.x,y:t.y,r:towerRange(t)},
     title:t.def.name+" · Lv"+t.level+
      (isEvolvedTower(t)&&t.def.evo?" · "+t.def.evo.name:""),
-    rows:[[trSource("Lột xác"),unitStageLabel(t.level)],
+    rows:[[trSource("Tiến hoá"),unitStageLabel(t.level)],
      [trSource("Máu"),fmtN(Math.ceil(t.hp))+" / "+fmtN(t.maxHp)],
      [trSource("Giáp"),fmtN(Math.ceil(t.armor||0))+" / "+fmtN(t.maxArmor||0)],
      [trSource("Sát thương"),t.def.dmg
@@ -410,17 +447,16 @@ function showPauseTipAt(clientX,clientY){
 let bookTab="thanh-tuu";
 const BOOK_PAGES={
  "thanh-tuu":{title:"Thành Tựu",hint:""},
- "tuong":{title:"Tướng",hint:"10 Tướng · Lv1 dạng thường · Lv5 Lột xác I · Lv10 Lột xác II."},
- "thap":{title:"Tháp",hint:"Các loại tháp đã ghi vào sách."},
- "quai":{title:"Quái",hint:"18 chủng quái màn 1 · mở dần wave 1-5."},
- "boss":{title:"Boss",hint:"Boss đã ghi vào sách."},
- "nang-cap":{title:"Nâng Cấp",hint:"Các hệ nâng cấp đã ghi vào sách."}};
+ "tuong":{title:"Tướng",hint:"Chỉ hiện Tướng đã mở."},
+ "thap":{title:"Tháp",hint:"Chỉ hiện tháp đã mở."},
+ "quai":{title:"Quái",hint:"Chỉ hiện quái đã gặp."},
+ "boss":{title:"Boss",hint:"Chỉ hiện Boss đã gặp."},
+ "nang-cap":{title:"Nâng Cấp",hint:"Chỉ hiện hệ nâng cấp đã mở."}};
 function bookCard(icon,name,sub,subClass){
  const card=document.createElement("div");card.className="bookcard";
  if(icon){
   const img=document.createElement("img");
-  img.src=assetURL(icon);img.alt="";
-  if(/^assets\/towers\//.test(icon))img.className="tower-img";
+  img.loading="lazy";img.decoding="async";img.src=assetURL(icon);img.alt="";
   card.appendChild(img);
  }else{
   const p=document.createElement("div");p.className="portrait";
@@ -430,35 +466,56 @@ function bookCard(icon,name,sub,subClass){
  if(sub){const sm=document.createElement("small");sm.innerHTML=kwHTML(sub);if(subClass)sm.className=subClass;card.appendChild(sm)}
  return card;
 }
-/* thẻ Tướng trong sổ tay (0.1.43): đủ 3 hình assets Lv1/5/10
-   cạnh nhau, to dần đúng mốc như 3 ảnh đã duyệt, ghi tên tiến
-   hoá Lv10 dưới tên Tướng */
-function bookHeroCard(m){
+/* thẻ Tướng/Tháp trong Chiến Tích (0.2.44, Ngài chốt):
+   hai phần trình bày cùng một khung thẻ lớn, chữ rõ như
+   nhau. Chỉ hiện đơn vị người chơi đã mở; hình Tiến hoá
+   Lv10 và tên Tiến hoá chỉ hiện khi đơn vị đó đã đạt
+   Lv10, chưa đạt thì chỉ dạng thường, không lộ trước. */
+function bookUnitCard(kind,def){
+ const openedLv=typeof bookOpenedLevel==="function"
+  ?bookOpenedLevel(kind,def.id):0;
+ if(openedLv<1)return null;
  const card=document.createElement("div");
- card.className="bookcard bookhero";
+ card.className="bookcard "+(kind==="heroes"?"bookhero":"booktower");
  const forms=document.createElement("div");forms.className="evoforms";
- [1,5,10].forEach(lv=>{
+ const levels=openedLv>=10?[1,10]:[1];
+ levels.forEach(lv=>{
   const fig=document.createElement("figure");
   fig.className="evoform evoform-"+lv;
   const img=document.createElement("img");
-  img.src=assetURL(minionEvoAsset(m.id,lv));
-  if(m.id==="knight")img.className="evo-knight";
-  img.alt=m.name+" Lv"+lv;
+  img.loading="lazy";img.decoding="async";
+  img.src=assetURL(kind==="heroes"
+   ?minionEvoAsset(def.id,lv):towerAssetPath(def.id,lv));
+  if(kind==="heroes"&&def.id==="knight")img.className="evo-knight";
+  img.alt=def.name+" Lv"+lv;
   const cap=document.createElement("figcaption");
-  cap.textContent="Lv"+lv+(lv===5?tr("BOOK_EVO_1"):
-   lv===10?tr("BOOK_EVO_2"):"");
+  cap.textContent="Lv"+lv+(lv===10?tr("BOOK_EVO_2"):"");
   fig.appendChild(img);fig.appendChild(cap);
   forms.appendChild(fig);
  });
  card.appendChild(forms);
- const b=document.createElement("b");b.textContent=m.name;
+ const b=document.createElement("b");b.textContent=def.name;
  card.appendChild(b);
  const sm=document.createElement("small");
- sm.className="rarity-"+unitTierKey(m);
- sm.textContent=unitTier(m).name+
-  (m.evo?" · Lv10 "+m.evo.name:"");
+ sm.className="rarity-"+unitTierKey(def);
+ sm.textContent=unitTier(def).name+
+  (openedLv>=10&&def.evo?" · Lv10 "+def.evo.name:"");
  card.appendChild(sm);
+ if(def.desc){
+  const d=document.createElement("small");
+  d.className="bookdesc";d.textContent=def.desc;
+  card.appendChild(d);
+ }
  return card;
+}
+function bookHeroCard(m){return bookUnitCard("heroes",m)}
+function bookTowerCard(t){return bookUnitCard("towers",t)}
+function bookEmptyNote(){
+ const d=document.createElement("div");
+ d.className="bookcard bookempty";
+ const b=document.createElement("b");
+ b.textContent=tr("BOOK_EMPTY");d.appendChild(b);
+ return d;
 }
 function renderBook(tab){
  bookTab=BOOK_PAGES[tab]?tab:"thanh-tuu";
@@ -468,8 +525,15 @@ function renderBook(tab){
   b.setAttribute("aria-selected",on?"true":"false");
  });
  const page=BOOK_PAGES[bookTab];
+ if(typeof seedBookProgressFromLogs==="function")
+  seedBookProgressFromLogs();
  $("bookTitle").textContent=page.title;
- $("bookHint").textContent=page.hint;
+ $("bookHint").textContent=tr(
+  bookTab==="tuong"?"BOOK_HINT_HEROES":
+  bookTab==="thap"?"BOOK_HINT_TOWERS":
+  bookTab==="quai"?"BOOK_HINT_MONSTERS":
+  bookTab==="boss"?"BOOK_HINT_BOSS":
+  bookTab==="nang-cap"?"BOOK_HINT_UPGRADES":"BOOK_HINT_ACHIEVEMENTS");
  const body=$("bookBody");body.innerHTML="";
  if(bookTab==="thanh-tuu"){
   /* Ky luc chi hien trong Chien Tich (0.1.60, Ngai chot):
@@ -487,8 +551,22 @@ function renderBook(tab){
   const rval=document.createElement("b");rval.textContent=recTxt;
   rtxt.appendChild(rlab);rtxt.appendChild(rval);banner.appendChild(rtxt);
   body.appendChild(banner);
+  const pStats=typeof playerStats==="function"?playerStats():{};
+  const earned=pStats.resourcesEarned||{};
   const stats=document.createElement("div");stats.className="achstats";
-  [[tr("BOOK_RUNS_PLAYED"),fmtN(save.runs||0)],
+  [[tr("BOOK_PLAY_TIME"),formatPlayDuration(pStats.playSeconds||0)],
+   [tr("BOOK_RUNS_PLAYED"),fmtN(pStats.runsFinished||0)],
+   [tr("BOOK_RUNS_STARTED"),fmtN(pStats.runsStarted||0)],
+   [tr("BOOK_VICTORIES"),fmtN(pStats.victories||0)],
+   [tr("BOOK_DEFEATS"),fmtN(pStats.defeats||0)],
+   [tr("BOOK_ABANDONED"),fmtN(pStats.abandoned||0)],
+   [tr("BOOK_TOTAL_GOLD_EARNED"),fmtN(earned.gold||0)],
+   [tr("BOOK_TOTAL_GEMS_EARNED"),fmtN(earned.gems||0)],
+   [tr("BOOK_TOTAL_SHARDS_EARNED"),fmtN(earned.shards||0)],
+   [tr("BOOK_TOTAL_KILLS"),fmtN(pStats.kills||0)],
+   [tr("BOOK_TOTAL_BOSS_KILLS"),fmtN(pStats.bossKills||0)],
+   [tr("BOOK_TOTAL_CHESTS"),fmtN(pStats.chestsOpened||0)],
+   [tr("BOOK_TOTAL_CARDS"),fmtN(pStats.cardsPicked||0)],
    [tr("CURRENCY_GOLD"),fmtN(save.coins||0)],
    [tr("CURRENCY_GEMS"),fmtN(save.gems||0)],
    [tr("CURRENCY_SHARDS"),fmtN(save.shards||0)],
@@ -500,37 +578,68 @@ function renderBook(tab){
   });
   body.appendChild(stats);
   const slots=document.createElement("div");slots.className="achslots";
-  for(let i=0;i<8;i++){
-   const d=document.createElement("div");d.className="achslot";
+  const achievementRows=typeof playerAchievementRows==="function"
+   ?playerAchievementRows():[];
+  achievementRows.filter(row=>row.unlocked).forEach(row=>{
+   const d=document.createElement("div");
+   d.className="achslot"+(row.unlocked?" unlocked":" locked");
    const star=document.createElement("span");star.className="star";star.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="32.0,8.0 38.3,23.3 54.8,24.6 42.3,35.3 46.1,51.4 32.0,42.8 17.9,51.4 21.7,35.3 9.2,24.6 25.7,23.3" fill="#ffd23c" /></g></svg>';
-   const sm=document.createElement("small");
-   sm.textContent=tr("BOOK_ACH_SLOT");
-   d.appendChild(star);d.appendChild(sm);slots.appendChild(d);
-  }
+   const name=document.createElement("b");name.className="achname";
+   name.textContent=row.name;
+   const desc=document.createElement("small");desc.className="achdesc";
+   desc.textContent=row.description;
+   const progress=document.createElement("div");
+   progress.className="achprogress";
+   const bar=document.createElement("i");
+   bar.style.width=Math.min(100,row.progressPercent)+"%";
+   progress.appendChild(bar);
+   const meta=document.createElement("small");meta.className="achmeta";
+   const currentText=row.metric==="playSeconds"
+    ?formatPlayDuration(row.current):fmtN(row.current);
+   const targetText=row.metric==="playSeconds"
+    ?formatPlayDuration(row.target):fmtN(row.target);
+   meta.textContent=tr(row.unlocked?"BOOK_ACH_UNLOCKED":"BOOK_ACH_LOCKED")+
+    " · "+tr("BOOK_ACH_PROGRESS",{current:currentText,target:targetText});
+   d.appendChild(star);d.appendChild(name);d.appendChild(desc);
+   d.appendChild(progress);d.appendChild(meta);slots.appendChild(d);
+  });
+  if(!slots.children.length)slots.appendChild(bookEmptyNote());
   body.appendChild(slots);
   return;
  }
  const grid=document.createElement("div");
- grid.className="bookgrid"+(bookTab==="tuong"?" bookgrid-tuong":"");
+ grid.className="bookgrid"+
+  (bookTab==="tuong"?" bookgrid-tuong":
+   bookTab==="thap"?" bookgrid-thap":"");
  if(bookTab==="tuong")
-  MINIONS.forEach(m=>grid.appendChild(bookHeroCard(m)));
+  MINIONS.forEach(m=>{const c=bookHeroCard(m);if(c)grid.appendChild(c)});
  else if(bookTab==="thap")
-  TOWERS.forEach(t=>grid.appendChild(bookCard(
-   towerAssetPath(t.id,1),t.name,unitTier(t).name,"rarity-"+unitTierKey(t))));
+  TOWERS.forEach(t=>{const c=bookTowerCard(t);if(c)grid.appendChild(c)});
  else if(bookTab==="quai")
-  MONSTERS.forEach(m=>grid.appendChild(bookCard(
-   "assets/chars/pg/"+m.id+"-portrait.png",m.name,
-   (m.code?m.code+" · ":"")+"Wave "+m.fromWave)));
+  MONSTERS.filter(m=>bookOpenedLevel("monsters",m.id)>=1)
+   .forEach(m=>grid.appendChild(bookCard(
+    "assets/chars/pg/"+(m.sprite||m.id)+"-portrait.png",m.name,
+    (m.code?m.code+" · ":"")+"Wave "+m.fromWave)));
  else if(bookTab==="boss")
-  BOSSES.forEach(b=>grid.appendChild(bookCard(null,b.name,"Boss")));
- else
-  [["assets/icons/p_xp.svg",trSource("Chung")],
-   ["assets/icons/p_castlebow.svg",trSource("Lâu Đài")],
-   ["assets/icons/p_towerdmg.svg",trSource("Tháp Phụ")],
-   ["assets/icons/p_miniondmg.svg",trSource("Tướng")],
-   ["assets/icons/p_storm.svg",trSource("Thần Thông")],
-   ["assets/icons/p_fate.svg",trSource("Nhân Phẩm")]].forEach(([icon,name])=>
-   grid.appendChild(bookCard(icon,name,"")));
+  BOSSES.filter(b=>bookOpenedLevel("bosses",b.id)>=1)
+   .forEach(b=>grid.appendChild(bookCard(null,b.name,"Boss")));
+ else{
+  /* Nâng Cấp: chỉ hệ nào đã có ít nhất một nút được nâng
+     mới hiện; Nhân Phẩm chỉ hiện khi nút 003 đã mở.
+     Nhánh Thần Thông đã xóa khỏi cây nên không còn thẻ. */
+  const openedBranch=branch=>typeof SKILL_NODES!=="undefined"&&
+   SKILL_NODES.some(n=>n.branch===branch&&
+    ((save.skilltree||{})[n.id]||0)>=1);
+  [["assets/icons/p_xp.svg",trSource("Chung"),openedBranch("chung")],
+   ["assets/icons/p_castlebow.svg",trSource("Lâu Đài"),openedBranch("castle")],
+   ["assets/icons/p_towerdmg.svg",trSource("Tháp Phụ"),openedBranch("towers")],
+   ["assets/icons/p_miniondmg.svg",trSource("Tướng"),openedBranch("minions")],
+   ["assets/icons/p_fate.svg",trSource("Nhân Phẩm"),
+    ((save.skilltree||{}).n003||0)>=1]]
+   .filter(row=>row[2])
+   .forEach(([icon,name])=>grid.appendChild(bookCard(icon,name,"")));
+ }
+ if(!grid.children.length)grid.appendChild(bookEmptyNote());
  body.appendChild(grid);
 }
 function openBook(){
@@ -546,17 +655,19 @@ function doExit(){
 }
 /* ---------------- SỰ KIỆN ---------------- */
 function bindUI(){
- $("btnPlay").onclick=()=>{audioInit();sfx("click");startRun(1)};
+ $("btnPlay").onclick=()=>{audioInit();sfx("click");startNextIncompleteRun()};
  $("btnUpgrades").onclick=()=>{audioInit();sfx("click");openUpgrades()};
+ if($("btnWorldMap"))$("btnWorldMap").onclick=()=>{audioInit();sfx("click");openWorldMap("menu")};
+ if($("btnUpWorldMap"))$("btnUpWorldMap").onclick=()=>{audioInit();sfx("click");openWorldMap("upgrades")};
  $("btnHelp").onclick=()=>{audioInit();sfx("click");openBook()};
  document.querySelectorAll("[data-book-tab]").forEach(b=>b.onclick=()=>{sfx("click");renderBook(b.dataset.bookTab)});
  $("btnSettings").onclick=()=>{audioInit();sfx("click");openSettings("menu")};
  $("btnCredits").onclick=()=>{audioInit();sfx("click");show("creditsScreen",true)};
  $("btnExit").onclick=()=>{audioInit();sfx("click");askExit()};
- $("btnUpPlay").onclick=()=>{sfx("click");startRun(1)};
+ $("btnUpPlay").onclick=()=>{sfx("click");startNextIncompleteRun()};
  $("btnUpMenu").onclick=()=>{sfx("click");toMenu()};
  $("btnSumUp").onclick=()=>{sfx("click");openUpgrades()};
- $("btnSumPlay").onclick=()=>{sfx("click");startRun(1)};
+ $("btnSumPlay").onclick=()=>{sfx("click");startNextIncompleteRun()};
  $("btnSumMenu").onclick=()=>{sfx("click");toMenu()};
  $("btnSumContinue").onclick=()=>{sfx("click");continueStage()};
  $("btnPause").onclick=onPauseButton;

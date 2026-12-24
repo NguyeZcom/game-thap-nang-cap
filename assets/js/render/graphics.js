@@ -51,8 +51,8 @@ TS_LANCERS.forEach(id=>{tsImg(id+"-idle");tsImg(id+"-run");
    towers_processed.zip): 30 tháp PNG 512x512 Ngài tự cắt,
    nền trong suốt, đế căn sẵn cùng tâm/đáy, thay TOÀN BỘ asset
    tháp cũ ở trận/màn hình chờ/menu/thẻ/sổ tay/báo cáo, xuất
-   WebP tối ưu giữ nguyên chi tiết. Bậc 1 Lv1-4, bậc 2 Lv5-9,
-   bậc 3 Lv10, bậc cao to cao hơn rõ rệt. */
+   WebP tối ưu giữ nguyên chi tiết. Lv1-9 dạng thường,
+   Lv10 Tiến hoá to cao hơn rõ rệt. */
 const TOWER_IMG={};
 /* 5 HÌNH THÁI LÂU ĐÀI (0.1.98 Ngài chốt luật, 0.1.99 Ngài gửi
    ảnh): cắt tách đúng 5 lâu đài từ bảng ảnh Ngài vẽ (2172x724,
@@ -64,9 +64,7 @@ const CASTLE_FORM_SPRITES=["castle-form1","castle-form2",
  "castle-form3","castle-form4","castle-form5"];
 ["castle","castle-small","tower-archer","tower-cannon","tower-frost","tower-tesla",
  "tower-venom","tower-flame","tower-quake","tower-void","tower-light",
- "tower-heal","tower-archer-lv5","tower-cannon-lv5","tower-frost-lv5",
- "tower-tesla-lv5","tower-venom-lv5","tower-flame-lv5","tower-quake-lv5",
- "tower-void-lv5","tower-light-lv5","tower-heal-lv5",
+ "tower-heal",
  "tower-archer-lv10","tower-cannon-lv10","tower-frost-lv10",
  "tower-tesla-lv10","tower-venom-lv10","tower-flame-lv10","tower-quake-lv10",
  "tower-void-lv10","tower-light-lv10","tower-heal-lv10"]
@@ -107,8 +105,24 @@ const PG_MONSTERS={
  wyvern:{fw:73,fh:67,frames:24,cols:6,ax:36.0,ay:63,bodyH:59},
  wisp:{fw:66,fh:67,frames:24,cols:6,ax:32.5,ay:63,bodyH:59},
  chestling:{fw:66,fh:66,frames:24,cols:6,ax:32.5,ay:62,bodyH:58},
+ /* 0.2.46: 12 chủng mới 1-2/1-3 tạm dùng sprite chủng gần
+    nhất (alias) trong lúc chờ xuất sprite riêng từ kho. */
+ kobold:{alias:"goblin"},lizardman:{alias:"orc"},
+ troll:{alias:"ogre"},imp:{alias:"bomber"},
+ ghoul:{alias:"zombie"},skeletonarcher:{alias:"skeleton"},
+ orcwarrior:{alias:"orc"},hellhound:{alias:"wolf"},
+ carnivorousplant:{alias:"treant"},fireslime:{alias:"slime"},
+ iceslime:{alias:"slime"},poisonslime:{alias:"slime"},
 };
 Object.keys(PG_MONSTERS).forEach(id=>{
+ const alias=PG_MONSTERS[id].alias;
+ if(alias){
+  Object.assign(PG_MONSTERS[id],PG_MONSTERS[alias],{alias:alias});
+  IMG["pg_"+id]=IMG["pg_"+alias];
+  IMG["pg_"+id+"_elite"]=IMG["pg_"+alias+"_elite"];
+  IMG["pg_"+id+"_giant"]=IMG["pg_"+alias+"_giant"];
+  return;
+ }
  IMG["pg_"+id]=loadImg("assets/chars/pg/"+id+".png");
  IMG["pg_"+id+"_elite"]=loadImg("assets/chars/pg/"+id+"-elite.png");
  IMG["pg_"+id+"_giant"]=loadImg("assets/chars/pg/"+id+"-giant.png");
@@ -124,7 +138,7 @@ function pgScale(def,mul){
    theo phẩm chất quanh thân; phân bậc CHỈ bằng vòng tròn
    dưới chân theo màu độ hiếm: Thường trắng bạc, Hiếm xanh
    lá, Sử thi tím, Huyền thoại vàng, Thần thoại xoay 7 màu.
-   Hào quang bậc 3 giữ nhẹ phía sau, không đổi màu viền thân. */
+   Hào quang Tiến hoá Lv10 giữ nhẹ phía sau, không đổi màu viền thân. */
 const HERO_OUTLINE="#ffffff";
 const RARITY_AURA={common:"#f1f5f9",rare:"#22c55e",epic:"#a855f7",
  legend:"#f5b921",mythic:"#ff4fd8"};
@@ -144,11 +158,11 @@ function rarityAuraColor(def,tsec){
    assets/chars/*-new.png khung 192, hàng 0 idle/chạy 4 khung
    nhún nhịp, hàng 1 đánh 4 khung lấy đà -> lao/niệm -> giữ ->
    thu về. Chạy chỉ tăng nhịp khung so với idle. */
-/* 0.1.92 (Ngài chốt): 10 Tướng 3 bậc cắt từ đúng 3 bảng ảnh
-   Ngài duyệt: bậc 1 Lv1-4 đơn giản, bậc 2 Lv5-9, bậc 3
-   Lv10+ có hào quang rõ trong ảnh + hào quang lột xác.
-   Mỗi bậc một sprite sheet animation đầy đủ
-   assets/chars/hero/<id>-lv<1|5|10>.webp khung 256, hàng 0
+/* 10 Tướng 2 hình thái cắt từ bảng ảnh Ngài duyệt:
+   Lv1-9 dạng thường, Lv10+ Tiến hoá có hào quang rõ trong
+   ảnh + hào quang tiến hoá. Mỗi hình thái một sprite sheet
+   animation đầy đủ assets/chars/hero/<id>-lv<1|10>.webp
+   khung 256, hàng 0
    idle/chạy 4 khung nhún nhịp, hàng 1 đánh 4 khung lấy đà ->
    lao/niệm -> trúng -> thu về; trúng đòn nghiêng người,
    chết ngã theo drawChar. Tâm chân từng khung đã căn đúng
@@ -163,15 +177,14 @@ const NEW_CHARS={};
    anchorX dịch sprite sang trái đúng 13px trong khung để
    thân Mục Sư về đúng tâm thực thể; vẽ trong hệ tọa độ đã
    lật nên khi quay mặt trái độ dịch tự đảo chiều. */
-Object.keys(NEW_CHARS).forEach(id=>{[1,5,10].forEach(lv=>{
+Object.keys(NEW_CHARS).forEach(id=>{[1,10].forEach(lv=>{
  IMG["hero_"+id+"_lv"+lv]=loadImg("assets/chars/hero/"+id+"-lv"+lv+".webp")})});
 preloadDecode([].concat(Object.values(TOWER_IMG),
  Object.keys(PG_MONSTERS).flatMap(id=>
   [IMG["pg_"+id],IMG["pg_"+id+"_elite"],
    IMG["pg_"+id+"_giant"]]),
  Object.keys(NEW_CHARS).flatMap(id=>
-  [IMG["hero_"+id+"_lv1"],IMG["hero_"+id+"_lv5"],
-   IMG["hero_"+id+"_lv10"]])));
+  [IMG["hero_"+id+"_lv1"],IMG["hero_"+id+"_lv10"]])));
 const CHAR_FILTER={};
 /* ----- CHU KỲ ÁNH SÁNG MỘT NGÀY TRONG TRẬN -----
    Đầu trận sáng sớm: mặt trời hướng Đông (bên phải), bóng đổ
@@ -345,7 +358,7 @@ function drawChar(id,x,y,o){
    c.drawImage(img,sx,sy,cfg.fw,cfg.fh,-cfg.ax*s*pulse,-cfg.ay*s*pulse,dw,dh);
   }
  }else if(NEW_CHARS[id]){
-  const stageLv=(o.level||1)>=10?10:(o.level||1)>=5?5:1;
+  const stageLv=(o.level||1)>=10?10:1;
   const img=IMG["hero_"+id+"_lv"+stageLv],fs=256,cfg=NEW_CHARS[id];
   if(img&&img.complete&&img.naturalWidth){
    let row,f;
@@ -846,52 +859,50 @@ function drawClouds(t,cx){
   ctx.restore();
  }
 }
-/* 0.1.90: mỗi tháp [ảnh bậc 1, bậc 2 cấp 5, bậc 3 cấp 10,
-   đỉnh thật 3 bậc]: đỉnh thật đo từ kênh alpha để ngọc/hào
-   quang lột xác neo đúng ngọn tháp. Cả 10 tháp cùng tỉ lệ cắt
-   nên vẽ cùng bề rộng theo mốc: bậc 1 rộng 104, bậc 2 rộng
-   124, bậc 3 rộng 136 và khung cao hơn hẳn. Lâu đài giữ nguyên. */
+/* Mỗi tháp [ảnh dạng thường Lv1-9, ảnh Tiến hoá Lv10,
+   đỉnh thật 2 hình thái]: đỉnh thật đo từ kênh alpha để
+   ngọc/hào quang tiến hoá neo đúng ngọn tháp. */
 const TOWER_BUILDING={
- archer:["tower-archer","tower-archer-lv5","tower-archer-lv10",0.173,0.182,0.134],
- cannon:["tower-cannon","tower-cannon-lv5","tower-cannon-lv10",0.272,0.294,0.171],
- frost:["tower-frost","tower-frost-lv5","tower-frost-lv10",0.118,0.119,0.095],
- tesla:["tower-tesla","tower-tesla-lv5","tower-tesla-lv10",0.154,0.121,0.005],
- venom:["tower-venom","tower-venom-lv5","tower-venom-lv10",0.141,0.138,0.148],
- flame:["tower-flame","tower-flame-lv5","tower-flame-lv10",0.154,0.100,0.030],
- quake:["tower-quake","tower-quake-lv5","tower-quake-lv10",0.202,0.218,0.046],
- void:["tower-void","tower-void-lv5","tower-void-lv10",0.126,0.100,0.093],
- light:["tower-light","tower-light-lv5","tower-light-lv10",0.065,0.053,0.012],
- heal:["tower-heal","tower-heal-lv5","tower-heal-lv10",0.212,0.083,0.081]};
-/* 0.1.94 CHUẨN HOÁ KÍCH THƯỚC/ĐẾ THÁP (giữ nguyên 30 ảnh
+ archer:["tower-archer","tower-archer-lv10",0.173,0.134],
+ cannon:["tower-cannon","tower-cannon-lv10",0.272,0.171],
+ frost:["tower-frost","tower-frost-lv10",0.118,0.095],
+ tesla:["tower-tesla","tower-tesla-lv10",0.154,0.005],
+ venom:["tower-venom","tower-venom-lv10",0.141,0.148],
+ flame:["tower-flame","tower-flame-lv10",0.154,0.030],
+ quake:["tower-quake","tower-quake-lv10",0.202,0.046],
+ void:["tower-void","tower-void-lv10",0.126,0.093],
+ light:["tower-light","tower-light-lv10",0.065,0.012],
+ heal:["tower-heal","tower-heal-lv10",0.212,0.081]};
+/* CHUẨN HOÁ KÍCH THƯỚC/ĐẾ THÁP (giữ nguyên ảnh
    Ngài duyệt, chỉ đổi tỉ lệ vẽ + điểm neo): trước đây mọi tháp
    vẽ cùng bề rộng khung nên tháp thân thấp (Pháo/Địa Chấn)
-   bé hẳn, tháp thân cao (Ánh Sáng/Sét) cao vọt, bậc 3 cao
-   gấp ~1,65 lần bậc 1 vì khung ảnh cao hơn. Nay đo thật từ
+   bé hẳn, tháp thân cao (Ánh Sáng/Sét) cao vọt, ảnh Tiến hoá
+   cao hơn dạng thường vì khung ảnh cao hơn. Nay đo thật từ
    kênh alpha từng ảnh: contentH = chiều cao thân, baseW = bề
    rộng đế, bottom = hàng pixel cuối của đế. Hệ số vẽ là trung
    bình nhân của (chiều cao đích/contentH) và (đế đích/baseW)
-   nên cả chiều cao lẫn đế đều đồng đều trong cùng bậc, tỉ lệ
-   ảnh không bị bóp méo. Đích: bậc 1 cao ~108/đế ~76, bậc 2
-   cao ~128/đế ~88, bậc 3 cao ~150/đế ~100. */
+   nên cả chiều cao lẫn đế đều đồng đều trong cùng hình thái,
+   tỉ lệ ảnh không bị bóp méo. Đích: dạng thường cao ~108/đế
+   ~76, Tiến hoá Lv10 cao ~150/đế ~100. */
 const TOWER_METRICS={
- "tower-archer":[353,226,496],"tower-archer-lv5":[423,257,497],"tower-archer-lv10":[475,284,496],
- "tower-cannon":[337,224,496],"tower-cannon-lv5":[415,246,497],"tower-cannon-lv10":[466,277,496],
- "tower-flame":[377,224,497],"tower-flame-lv5":[426,246,497],"tower-flame-lv10":[488,272,496],
- "tower-frost":[370,226,497],"tower-frost-lv5":[448,246,497],"tower-frost-lv10":[483,277,496],
- "tower-heal":[353,224,496],"tower-heal-lv5":[428,246,496],"tower-heal-lv10":[488,273,496],
- "tower-light":[369,224,497],"tower-light-lv5":[433,247,498],"tower-light-lv10":[488,277,496],
- "tower-quake":[353,224,497],"tower-quake-lv5":[414,246,497],"tower-quake-lv10":[469,277,496],
- "tower-tesla":[375,227,497],"tower-tesla-lv5":[419,250,498],"tower-tesla-lv10":[466,277,496],
- "tower-venom":[382,224,497],"tower-venom-lv5":[445,247,497],"tower-venom-lv10":[488,277,496],
- "tower-void":[379,245,497],"tower-void-lv5":[427,266,497],"tower-void-lv10":[478,277,496],
+ "tower-archer":[353,226,496],"tower-archer-lv10":[475,284,496],
+ "tower-cannon":[337,224,496],"tower-cannon-lv10":[466,277,496],
+ "tower-flame":[377,224,497],"tower-flame-lv10":[488,272,496],
+ "tower-frost":[370,226,497],"tower-frost-lv10":[483,277,496],
+ "tower-heal":[353,224,496],"tower-heal-lv10":[488,273,496],
+ "tower-light":[369,224,497],"tower-light-lv10":[488,277,496],
+ "tower-quake":[353,224,497],"tower-quake-lv10":[469,277,496],
+ "tower-tesla":[375,227,497],"tower-tesla-lv10":[466,277,496],
+ "tower-venom":[382,224,497],"tower-venom-lv10":[488,277,496],
+ "tower-void":[379,245,497],"tower-void-lv10":[478,277,496],
  /* 5 hình thái Lâu Đài (0.1.99): [cao thân, rộng đế, hàng
     cuối đế] đo từ alpha ảnh Ngài vẽ, cùng chuẩn neo đế tháp */
  "castle-form1":[313,310,327],"castle-form2":[377,330,391],
  "castle-form3":[506,380,520],"castle-form4":[602,408,616],
  "castle-form5":[674,449,688]};
-const TOWER_STAGE_TARGET=[[108,76],[128,88],[150,100]];
+const TOWER_STAGE_TARGET=[[108,76],[150,100]];
 function towerStageOfSprite(name){
- return /-lv10$/.test(name)?2:/-lv5$/.test(name)?1:0;
+ return /-lv10$/.test(name)?1:0;
 }
 function towerDrawScale(name){
  const m=TOWER_METRICS[name];
@@ -899,7 +910,7 @@ function towerDrawScale(name){
  const t=TOWER_STAGE_TARGET[towerStageOfSprite(name)];
  return Math.sqrt((t[0]/m[0])*(t[1]/m[1]));
 }
-/* bề rộng vẽ của tháp theo bậc (dùng cho hào quang/vòng/tinh
+/* bề rộng vẽ của tháp theo hình thái (dùng cho hào quang/vòng/tinh
    thể quanh thân trong drawTower) */
 function towerDrawWidth(name){
  const img=towerImg(name);
@@ -1080,47 +1091,40 @@ function drawTowerFx(t,x,baseY,w,h,tsec){
  ctx.restore();
 }
 
-/* ----- LỘT XÁC Lv5 / Lv10 TOÀN BỘ TƯỚNG + THÁP (0.1.36) -----
-   Mốc cố định: Lv1-4 dạng thường · Lv5-9 lột xác I (to hơn,
-   hào quang + vòng nguyên tố xoay, tinh thể hai bên, ngọc bay
-   quanh) · Lv10 lột xác II (to vượt trội, vòng kép vàng, hào
-   quang/cánh/phân thân theo loại, mảnh vỡ bay quanh, cột sáng).
-   Tướng tiến hoá cuối (Lv11, hoặc sớm hơn nhờ Tiến Hoá Sớm)
-   giữ hình lột xác II ở kích thước siêu to. Màu theo nguyên tố/
-   màu biến hình riêng từng loại nên mỗi đơn vị lột xác một vẻ. */
+/* ----- TIẾN HOÁ Lv10 TOÀN BỘ TƯỚNG + THÁP -----
+   Ngài chốt 24/12/2026: bỏ mốc đổi hình ở Lv5. Mốc cố định:
+   Lv1-9 dạng thường, không đổi hình/hào quang ở Lv5;
+   Lv10 Tiến hoá (to vượt trội, vòng kép vàng, hào quang/
+   cánh/phân thân theo loại, mảnh vỡ bay quanh, cột sáng).
+   Tướng Lv11 giữ hình Tiến hoá ở kích thước siêu to. Skill
+   Lv5/Lv10 giữ nguyên, chỉ bỏ mốc đổi hình Lv5. */
 const ELEMENT_COLORS={nature:"#57e389",fire:"#ff7a3c",ice:"#6fd3ff",
  lightning:"#c77dff",shadow:"#b45cff",holy:"#ffe27a",wind:"#7dd3fc",
  arcane:"#f0abfc",physical:"#ffd94d"};
-function unitStage(level){return (level||1)>=10?2:(level||1)>=5?1:0}
+function unitStage(level){return (level||1)>=10?2:0}
 function unitStageLabel(level){
- const s=unitStage(level);
- return s===2?trSource("Lột xác Lv10")
-  :s===1?trSource("Lột xác Lv5"):trSource("Chưa lột xác");
+ return unitStage(level)===2?trSource("Tiến hoá Lv10")
+  :trSource("Chưa tiến hoá");
 }
-/* Assets Tướng 3 mốc Lv1/Lv5/Lv10 (0.1.43, Ngài duyệt đúng 3
-   ảnh tuong-lv1/5/10): 30 ảnh nền trong suốt trong
-   assets/chars/evo/, xuất bằng đúng drawChar +
-   drawMinionStageFx + minionScale trong trận nên hình trên
-   thẻ chọn Tướng, sổ tay và báo cáo khớp hệt hình trong trận
-   từng mốc: Lv1-4 dạng thường, Lv5-9 lột xác I (hào quang +
-   vòng đứt + tinh thể), Lv10+ lột xác II (cánh/phân thân/gai
-   đá + hào quang vàng + vòng kép). Nạp sẵn cả 30 ảnh ngay khi
-   mở game để thẻ lột xác không chớp icon cũ. */
+/* Assets Tướng 2 mốc Lv1/Lv10: ảnh nền trong suốt trong
+   assets/chars/evo/, khớp hình trong trận: Lv1-9 dạng
+   thường, Lv10+ Tiến hoá. Nạp sẵn cả 20 ảnh ngay khi mở
+   game để thẻ Tiến hoá không chớp icon cũ. */
 const MINION_EVO_ASSETS=[
- "assets/chars/evo/swordsman-lv1.webp","assets/chars/evo/swordsman-lv5.webp","assets/chars/evo/swordsman-lv10.webp",
- "assets/chars/evo/shieldbearer-lv1.webp","assets/chars/evo/shieldbearer-lv5.webp","assets/chars/evo/shieldbearer-lv10.webp",
- "assets/chars/evo/archer-lv1.webp","assets/chars/evo/archer-lv5.webp","assets/chars/evo/archer-lv10.webp",
- "assets/chars/evo/pyromancer-lv1.webp","assets/chars/evo/pyromancer-lv5.webp","assets/chars/evo/pyromancer-lv10.webp",
- "assets/chars/evo/cryomancer-lv1.webp","assets/chars/evo/cryomancer-lv5.webp","assets/chars/evo/cryomancer-lv10.webp",
- "assets/chars/evo/assassin-lv1.webp","assets/chars/evo/assassin-lv5.webp","assets/chars/evo/assassin-lv10.webp",
- "assets/chars/evo/knight-lv1.webp","assets/chars/evo/knight-lv5.webp","assets/chars/evo/knight-lv10.webp",
- "assets/chars/evo/priest-lv1.webp","assets/chars/evo/priest-lv5.webp","assets/chars/evo/priest-lv10.webp",
- "assets/chars/evo/golem-lv1.webp","assets/chars/evo/golem-lv5.webp","assets/chars/evo/golem-lv10.webp",
- "assets/chars/evo/dragon-lv1.webp","assets/chars/evo/dragon-lv5.webp","assets/chars/evo/dragon-lv10.webp"];
+ "assets/chars/evo/swordsman-lv1.webp","assets/chars/evo/swordsman-lv10.webp",
+ "assets/chars/evo/shieldbearer-lv1.webp","assets/chars/evo/shieldbearer-lv10.webp",
+ "assets/chars/evo/archer-lv1.webp","assets/chars/evo/archer-lv10.webp",
+ "assets/chars/evo/pyromancer-lv1.webp","assets/chars/evo/pyromancer-lv10.webp",
+ "assets/chars/evo/cryomancer-lv1.webp","assets/chars/evo/cryomancer-lv10.webp",
+ "assets/chars/evo/assassin-lv1.webp","assets/chars/evo/assassin-lv10.webp",
+ "assets/chars/evo/knight-lv1.webp","assets/chars/evo/knight-lv10.webp",
+ "assets/chars/evo/priest-lv1.webp","assets/chars/evo/priest-lv10.webp",
+ "assets/chars/evo/golem-lv1.webp","assets/chars/evo/golem-lv10.webp",
+ "assets/chars/evo/dragon-lv1.webp","assets/chars/evo/dragon-lv10.webp"];
 MINION_EVO_ASSETS.forEach(p=>{IMG["evo_"+p]=loadImg(p)});
 function minionEvoAsset(id,level){
  return "assets/chars/evo/"+id+"-lv"+
-  ((level||1)>=10?10:(level||1)>=5?5:1)+".webp";
+  ((level||1)>=10?10:1)+".webp";
 }
 function unitElementColor(def){
  return (def&&def.evo&&def.evo.color)||
@@ -1151,32 +1155,26 @@ function drawStageRing(x,y,rx,color,tsec,stage){
  }
  ctx.restore();
 }
-/* trang trí lột xác của Tướng, vẽ TRƯỚC sprite (sau lưng) */
+/* trang trí Tiến hoá Lv10 của Tướng, vẽ TRƯỚC sprite (sau lưng) */
 function drawMinionStageFx(mn,x,y,s,tsec,anim){
  const evolved=typeof isEvolvedMinion==="function"&&isEvolvedMinion(mn);
  const stage=evolved?2:unitStage(mn.level);
  if(!stage)return;
  const def=mn.def,color=unitElementColor(def);
- const auraR=(stage===2?104:76)*Math.max(0.72,s/0.62)+Math.sin(tsec*4+x)*7;
- /* 0.1.98: hào quang lột xác giữ NHẸ phía sau thân, viền
-    thân vẫn trắng, không nhuộm màu quanh người */
- drawGlow(x,y-58*s,auraR,auraR,stage===2?
-  [color+"8c",color+"40",color+"00"]:
-  [color+"66",color+"26",color+"00"]);
- if(stage===2){ /* cột sáng sau lưng */
+ const auraR=104*Math.max(0.72,s/0.62)+Math.sin(tsec*4+x)*7;
+ /* hào quang Tiến hoá giữ NHẸ phía sau thân, viền thân
+    vẫn trắng, không nhuộm màu quanh người */
+ drawGlow(x,y-58*s,auraR,auraR,
+  [color+"8c",color+"40",color+"00"]);
+ { /* cột sáng sau lưng */
   const g=ctx.createLinearGradient(0,y-215*s,0,y);
   g.addColorStop(0,"rgba(255,240,170,0)");
   g.addColorStop(0.75,"rgba(255,240,170,.20)");
   g.addColorStop(1,"rgba(255,240,170,0)");
   ctx.fillStyle=g;ctx.fillRect(x-34*s,y-215*s,68*s,215*s);
  }
- drawStageRing(x,y+4,58*s*(stage===2?1.25:1),color,tsec,stage);
- if(stage===1){
-  /* tinh thể vai hai bên */
-  for(const dir of[-1,1])
-   drawStageDiamond(x+dir*46*s,y-92*s+Math.sin(tsec*3+dir)*4*s,
-    13*s,color,0.95);
- }else if(def.id==="assassin"){
+ drawStageRing(x,y+4,58*s*1.25,color,tsec,stage);
+ if(def.id==="assassin"){
   /* phân thân bóng hai bên */
   for(const dir of[-1,1])
    drawChar(def.id,x+dir*44*s,y,{scale:s,anim:"idle",alpha:0.30,level:10,
@@ -1214,15 +1212,15 @@ function drawMinionStageFx(mn,x,y,s,tsec,anim){
    ctx.restore();
   }
  }
- /* ngọc nguyên tố bay quanh thân: Lv5 hai viên, Lv10 bốn viên */
- const orbs=stage===2?4:2;
+ /* ngọc nguyên tố bay quanh thân Tiến hoá: bốn viên */
+ const orbs=4;
  for(let i=0;i<orbs;i++){
-  const a=tsec*(stage===2?2.5:1.9)+i*(Math.PI*2/orbs)+x*0.01;
+  const a=tsec*2.5+i*(Math.PI*2/orbs)+x*0.01;
   drawStageDiamond(x+Math.cos(a)*56*s,
-   y-92*s+Math.sin(a)*34*s,(stage===2?10:8.5)*s,
+   y-92*s+Math.sin(a)*34*s,10*s,
    i%2?"#ffd94d":color,0.96);
  }
- if(stage===2){
+ {
   /* hào quang vàng trên đầu */
   const hy=y-162*s+Math.sin(tsec*2.8+x)*3*s;
   ctx.save();ctx.strokeStyle="#ffd94d";ctx.lineWidth=3.4;
@@ -1233,14 +1231,14 @@ function drawMinionStageFx(mn,x,y,s,tsec,anim){
 }
 /* HẠT NGUYÊN TỐ THEO NHỊP ĐÁNH (0.1.91, Ngài chốt): mỗi loại
    tháp một dấu hiệu tấn công riêng, vẽ theo tiến trình đòn
-   pr (0 -> 1) và bao hình êm e, màu nguyên tố của tháp, bậc
-   2/3 thêm hạt. Mọi độ sáng/độ mờ biến thiên liên tục theo
+   pr (0 -> 1) và bao hình êm e, màu nguyên tố của tháp,
+   Tiến hoá Lv10 thêm hạt. Mọi độ sáng/độ mờ biến thiên liên tục theo
    pr: tuyệt đối không nhấp nháy trắng, không chớp tắt/bật. */
 function drawTowerAttackFx(t,x,baseY,w,h,stage,pr,e,tsec,color){
  if(e<=0.02)return;
  const id=t.def.id,topY=baseY-h;
  const adx=t.atkDx||0,ady=t.atkDy==null?-1:t.atkDy;
- const extra=stage*2; /* bậc 2 thêm 2 hạt, bậc 3 thêm 4 */
+ const extra=stage*2; /* Tiến hoá Lv10 thêm 4 hạt */
  ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
  if(id==="archer"){
   /* vệt gió lao theo hướng bắn */
@@ -1377,11 +1375,11 @@ function drawTowerAttackFx(t,x,baseY,w,h,stage,pr,e,tsec,color){
 }
 function drawTower(t,x,y,tsec){
  const b=TOWER_BUILDING[t.def.id]||TOWER_BUILDING.cannon;
- /* bậc 1 cấp 1-4 · bậc 2 cấp 5-9 · bậc 3 cấp 10: ảnh riêng
-    từng bậc, cao to dần, bậc 3 thêm hào quang lột xác */
+ /* Lv1-9 dạng thường · Lv10 Tiến hoá: ảnh riêng từng hình
+    thái, Tiến hoá cao to hơn và thêm hào quang */
  const stage=unitStage(t.level),evolved=stage===2;
- const sprite=b[stage];
- const topFrac=b[3+stage];
+ const sprite=b[evolved?1:0];
+ const topFrac=b[evolved?3:2];
  const stageColor=unitElementColor(t.def);
  const bw0=towerDrawWidth(sprite),baseY=y+40;
  /* ANIMATION THÁP ĐÁNH (0.1.47, Ngài chốt): idle thở nhẹ theo
@@ -1397,9 +1395,9 @@ function drawTower(t,x,y,tsec){
  let atkPr=0,atkE=0;
  const adx=t.atkDx||0,ady=t.atkDy==null?-1:t.atkDy;
  const atk=t.atkT||0;
- /* biên độ animation theo bậc: bậc 1 rõ, bậc 2 mạnh hơn,
-    bậc 3 mạnh nhất: cùng một nhịp êm, không chớp trắng */
- const amp=[1,1.3,1.6][stage];
+ /* biên độ animation: dạng thường rõ, Tiến hoá Lv10 mạnh
+    nhất: cùng một nhịp êm, không chớp trắng */
+ const amp=evolved?1.6:1;
  if(t.def.behavior==="beam"&&t.beamTarget){
   /* ÁNH SÁNG: nghiêng êm liên tục về mục tiêu, thân phồng
      theo nhịp tia, cầu sáng tỏa tia nắng (drawTowerAttackFx) */
@@ -1468,11 +1466,11 @@ function drawTower(t,x,y,tsec){
   dx+=Math.sin((1-hp2)*Math.PI*3)*3.2*hp2;
   squash-=0.03*hp2;
  }
- if(stage>=1){
-  const auraR=(stage===2?104:78)+Math.sin(tsec*4+x)*8;
+ if(evolved){
+  const auraR=104+Math.sin(tsec*4+x)*8;
   drawGlow(x,y-36,auraR,auraR,
    [stageColor+"99",stageColor+"44",stageColor+"00"]);
-  if(stage===2){ /* cột sáng sau tháp lột xác Lv10 */
+  { /* cột sáng sau tháp Tiến hoá Lv10 */
    const g=ctx.createLinearGradient(0,baseY-230,0,baseY);
    g.addColorStop(0,"rgba(255,240,170,0)");
    g.addColorStop(0.78,"rgba(255,240,170,.18)");
@@ -1480,11 +1478,11 @@ function drawTower(t,x,y,tsec){
    ctx.fillStyle=g;ctx.fillRect(x-bw*0.34,baseY-230,bw*0.68,230);
   }
   drawStageRing(x,baseY-4,bw*0.54,stageColor,tsec,stage);
-  /* tinh thể nguyên tố hai bên đế, Lv10 to và lơ lửng cao hơn */
+  /* tinh thể nguyên tố hai bên đế Tiến hoá Lv10 */
   for(const dir of[-1,1])
    drawStageDiamond(x+dir*bw*0.56,
-    baseY-(stage===2?34:22)+Math.sin(tsec*2.8+dir+x*0.01)*4,
-    stage===2?19:13,stageColor,0.97);
+    baseY-34+Math.sin(tsec*2.8+dir+x*0.01)*4,
+    19,stageColor,0.97);
  }
  const img0=towerImg(sprite);
  /* chiều cao thân thật (không phải chiều cao khung ảnh) để
@@ -1506,19 +1504,16 @@ function drawTower(t,x,y,tsec){
  drawTowerFx(t,x+dx,baseY+dy,bw,h,tsec);
  ctx.restore();
  drawTowerAttackFx(t,x+dx,baseY+dy,bw,h,stage,atkPr,atkE,tsec,stageColor);
- if(stage>=1){
-  /* mảnh ngọc bay quanh thân: Lv5 ba mảnh, Lv10 sáu mảnh */
-  const shards=stage===2?6:3;
+ if(evolved){
+  /* mảnh ngọc bay quanh thân Tiến hoá Lv10: sáu mảnh */
+  const shards=6;
   for(let i=0;i<shards;i++){
-   const a=tsec*(stage===2?2.3:1.7)+i*(Math.PI*2/shards)+x*0.013;
+   const a=tsec*2.3+i*(Math.PI*2/shards)+x*0.013;
    drawStageDiamond(x+dx+Math.cos(a)*bw*0.60,
-    baseY-h*0.48+Math.sin(a)*h*0.26,stage===2?9:7,
+    baseY-h*0.48+Math.sin(a)*h*0.26,9,
     i%2?"#ffd94d":stageColor,0.96);
   }
-  if(stage===1){
-   /* ngọc nguyên tố lơ lửng trên đỉnh tháp Lv5 */
-   drawStageDiamond(x+dx,topY-16+Math.sin(tsec*3+x)*3,11,stageColor,0.98);
-  }else{
+  {
    /* hào quang vàng + ba tia vương miện trên đỉnh tháp Lv10 */
    const hy=topY-18+Math.sin(tsec*2.8+x)*3;
    ctx.save();ctx.strokeStyle="#ffd94d";ctx.lineWidth=3.6;
@@ -1534,7 +1529,7 @@ function drawTower(t,x,y,tsec){
   }
  }
  for(let i=0;!t.menuScene&&i<Math.min(10,t.level);i++){
-  ctx.fillStyle=stage===2?"#ffd94d":stage===1?stageColor:"#ffd94d";
+  ctx.fillStyle="#ffd94d";
   ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=1;
   ctx.fillRect(x-20+i*4,baseY+3,3,6);
   ctx.strokeRect(x-20+i*4,baseY+3,3,6);
@@ -1547,17 +1542,19 @@ function drawTower(t,x,y,tsec){
  if(t.invulnT>0){ctx.strokeStyle="rgba(255,210,90,.95)";ctx.lineWidth=3.5;
   ctx.beginPath();ctx.ellipse(x,baseY-4,bw*0.58,bw*0.58*0.22,0,0,7);ctx.stroke()}
  if(t.def.behavior==="beam"&&t.beamTarget){
-  /* tia sáng từ tinh thể đỉnh cổng, lan tối đa 5 mục tiêu giảm dần */
+  /* Tháp Ánh Sáng (Ngài chốt 25/12/2026): laser-beam kéo dài
+     đúng từ tinh thể đỉnh tháp tới từng mục tiêu, dùng chung
+     trong trận và màn hình chờ (tháp chờ cũng qua drawTower) */
   const oy=topY+h*0.20;
   const targets=t.beamTargets&&t.beamTargets.length?t.beamTargets:[t.beamTarget];
+  const beamMul=typeof projectileVisualMultiplier==="function"
+   ?projectileVisualMultiplier("tower",t.level):1;
   targets.forEach((m,i)=>{
    if(!m||m.dead)return;
    const a=Math.atan2(m.y-20-oy,m.x-x);
    const ox=x+Math.cos(a)*bw*0.23,oyy=oy+Math.sin(a)*bw*0.23;
-   ctx.strokeStyle="rgba(255,240,150,"+(0.92-i*0.16)+")";
-   ctx.lineWidth=Math.max(1.6,4.4-i*0.7);
-   ctx.beginPath();ctx.moveTo(ox,oyy);ctx.lineTo(m.x,m.y-20);ctx.stroke();
-   ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.6;ctx.stroke();
+   drawFxBeam(ctx,ox,oyy,m.x,m.y-20,performance.now()/1000,
+    (1.55-i*0.22)*beamMul,0.98-i*0.15);
   });
  }
 }

@@ -70,7 +70,7 @@ function minionRangeFor(def,level){
   ((level||1)>=minionMaxLevel()?(melee?25:37.5):0));
 }
 function minionRange(mn){return minionRangeFor(mn.def,mn.level)}
-/* 0.1.100 (Ngài chốt): Tướng đạt Lv10 chắc chắn lột xác bậc 3
+/* 0.1.100 (Ngài chốt): Tướng đạt Lv10 chắc chắn Tiến hoá
    (unitStage/minionEvoAsset cố định theo cấp, không may rủi)
    và có nội tại ẩn x2 vàng + x2 EXP rơi ra khi chính Tướng đó
    kết liễu quái. Nội tại KHÔNG hiển thị ở bất kỳ đâu trong
@@ -284,7 +284,7 @@ function clearAssassinClones(mn,fxOn){
  if(!G.assassinClones)return;
  G.assassinClones.forEach(c=>{
   if(c.owner===mn&&c.alive){c.alive=false;
-   if(fxOn)fxPool("smoke",c.x,c.y-14,{scale:0.7,layer:2})}});
+   if(fxOn)fx("shadow/shadow-step",c.x,c.y-14,{scale:0.7,layer:2})}});
  G.assassinClones=G.assassinClones.filter(c=>c.alive);
 }
 /* bóng giả bị đánh: đỡ đúng 2 đòn rồi biến mất */
@@ -292,10 +292,9 @@ function damageAssassinClone(clone,amount,attacker){
  if(!clone||!clone.alive)return;
  clone.hitsLeft--;clone.flash=0.09;
  clone.hitsTaken=(clone.hitsTaken||0)+1;
- fxPool("hit",clone.x,clone.y-18,{scale:0.8,layer:2});
  fx("shadow/shadow-step",clone.x,clone.y-14,{scale:0.8,layer:2});
  if(clone.hitsLeft<=0){clone.alive=false;
-  fxPool("smoke",clone.x,clone.y-14,{scale:0.95,layer:2});
+  fx("shadow/shadow-step",clone.x,clone.y-14,{scale:0.95,layer:2});
   if(G.assassinClones)
    G.assassinClones=G.assassinClones.filter(c=>c.alive);
  }
@@ -338,7 +337,7 @@ function assassinEngage(mn,target){
   mkClone(ux*44,uy*44+6); /* bóng giả trước mặt địch */
  }
  /* ảnh thật phía sau địch */
- fxPool("dash",mn.x,mn.y-18,{scale:0.9,layer:2});
+ fx("shadow/shadow-step",mn.x,mn.y-18,{scale:0.9,layer:2});
  mn.x=target.x-ux*44;mn.y=target.y-uy*44+6;
  mn.face=target.x>=mn.x?1:-1;mn.stealthT=0.6;
  fx("shadow/shadow-step",mn.x,mn.y-16,{scale:1.15,layer:2});
@@ -351,6 +350,36 @@ function assassinEngage(mn,target){
  sfx("crit");
  if(target.dead){mn.assassinTarget=null;clearAssassinClones(mn,true)}
 }
+/* Rồng Con (v0.2.59, Ngài chốt): thiên thạch meteor-strike rơi
+   ngay chân mục tiêu, nổ diện rộng nhỏ bán kính 48 nhưng sát
+   thương cao (gốc 96, nhịp 1,6 giây). Sprite chạm đất ở khung
+   7 (0,36 giây) nên sát thương nổ đúng lúc chạm đất. Viên có
+   delay (skill) ngắm lại chân mục tiêu lúc bắt đầu rơi; mục
+   tiêu chết trước thì chuyển sang quái gần điểm rơi nhất. */
+const DRAGON_METEOR_R=48,DRAGON_METEOR_IMPACT_T=0.36;
+function spawnDragonMeteor(q){
+ let target=q.target;
+ if(!target||target.dead)target=nearestMonster(q.x,q.y,280)||target;
+ const ix=target&&!target.dead?target.x:q.x;
+ const iy=target&&!target.dead?target.y:q.y;
+ fx("fire/meteor-strike",ix,iy,{scale:q.scale,layer:2});
+ if(!G.heroFxQueue)G.heroFxQueue=[];
+ G.heroFxQueue.push({kind:"dragonMeteorImpact",
+  t:DRAGON_METEOR_IMPACT_T,x:ix,y:iy,r:q.r,dmg:q.dmg,
+  burn:q.burn,source:q.source});
+}
+function castDragonMeteor(target,amount,opts){
+ opts=opts||{};
+ if(!target)return;
+ const q={kind:"dragonMeteor",t:opts.delay||0,target:target,
+  x:target.x,y:target.y,r:opts.r||DRAGON_METEOR_R,dmg:amount,
+  burn:!!opts.burn,scale:opts.scale||1.15,
+  source:opts.source||"Tướng · Rồng Con"};
+ if(q.t>0){
+  if(!G.heroFxQueue)G.heroFxQueue=[];
+  G.heroFxQueue.push(q);
+ }else spawnDragonMeteor(q);
+}
 /* cập nhật bóng Sát Thủ + hàng chờ hiệu ứng skill + buff phụ */
 function updateHeroSkillState(dt,list){
  if(G.heroFxQueue&&G.heroFxQueue.length){
@@ -360,10 +389,21 @@ function updateHeroSkillState(dt,list){
   ready.forEach(q=>{
    if(q.kind==="meteor"){
     fx("fire/meteor-strike",q.x,q.y,{scale:1.25,layer:2});
-    fx("explosions/big-explosion",q.x,q.y-14,{scale:1.1,layer:2});
+    fx("fire/fire-pillar",q.x,q.y-14,{scale:1.1,layer:2});
     monstersNear(q.x,q.y,q.r,false).slice().forEach(m=>
      damageMonster(m,q.dmg,"fire",{burn:true,source:q.source,
       dmgType:"magic"}));
+    sfx("boom");
+   }else if(q.kind==="dragonMeteor"){
+    spawnDragonMeteor(q);
+   }else if(q.kind==="dragonMeteorImpact"){
+    monstersNear(q.x,q.y,q.r,false).slice().forEach(m=>
+     damageMonster(m,q.dmg,"fire",{burn:q.burn,
+      source:q.source,dmgType:"magic"}));
+    if(G.mapChest&&
+       Math.hypot(G.mapChest.x-q.x,G.mapChest.y-q.y)<=q.r)
+     damageMonster(G.mapChest,q.dmg,"fire",{burn:q.burn,
+      source:q.source,dmgType:"magic"});
     sfx("boom");
    }
   });
@@ -378,7 +418,7 @@ function updateHeroSkillState(dt,list){
    c.flash=Math.max(0,(c.flash||0)-dt);
    if(!c.owner.alive||c.target.dead||heroSkillTier(c.owner)<1){
     c.alive=false;
-    fxPool("smoke",c.x,c.y-14,{scale:0.7,layer:2});
+    fx("shadow/shadow-step",c.x,c.y-14,{scale:0.7,layer:2});
     continue;
    }
    c.x=c.target.x+c.ox;c.y=c.target.y+c.oy;
@@ -386,7 +426,7 @@ function updateHeroSkillState(dt,list){
    c.atkT-=dt;
    if(c.atkT<=0){
     c.atkT=c.owner.def.rate;
-    fx("melee/dagger-slash",c.target.x,c.target.y-18,
+    fx("melee/x-slash",c.target.x,c.target.y-18,
      {scale:0.95,layer:2,flip:c.face<0});
     damageMonster(c.target,
      percentOfInt(minionDmg(c.owner),c.dmgPercent),"shadow",
@@ -426,7 +466,7 @@ function castMinionSkill(mn,list,guard){
  if(id==="swordsman"){
   if(monstersNear(mn.x,mn.y,tier>=2?198:120,false).length<2)return false;
   fx("melee/spin-slash",mn.x,mn.y-20,{scale:tier>=2?2:1.5,layer:2});
-  fxPool("melee",mn.x,mn.y-18,{scale:1.4,layer:2});
+  if(tier>=2)fx("melee/whirlwind-cyclone-slash",mn.x,mn.y-20,{scale:1.8,layer:2});
   if(!G.slashFx)G.slashFx=[];
   G.slashFx.push({kind:"ring",x:mn.x,y:mn.y,r:tier>=2?132:110,
    t:0,dur:0.42,color:"#f0abfc"});
@@ -448,7 +488,7 @@ function castMinionSkill(mn,list,guard){
   mn.reflectPercent=tier>=2?60:35;
   mn.shieldStun=tier>=2?0.7:0;
   fx("holy/aegis-ward",mn.x,mn.y-26,{scale:tier>=2?1.7:1.3,layer:2});
-  fxPool("shield",mn.x,mn.y-26,{scale:1.2,layer:2});
+  fx("holy/shield-bubble",mn.x,mn.y-26,{scale:1.2,layer:2});
   monstersNear(mn.x,mn.y,tier>=2?420:280,false).forEach(m=>{
    m.tauntT=tier>=2?5:3.6;m.tauntTarget=mn});
   sfx("build");return done();
@@ -475,8 +515,8 @@ function castMinionSkill(mn,list,guard){
      dps:percentOfInt(minionDmg(mn),65),until:G.time+6,
      el:"fire",fxT:0,source:"Tướng · "+def.name,dmgType:"magic"});
    }else{
-    fx("explosions/big-explosion",best.x,best.y-20,{scale:1.5,layer:2});
-    fxPool("explosions",best.x,best.y-18,{scale:1.3,layer:2});
+    fx("explosions/fire-nova",best.x,best.y-20,{scale:1.5,layer:2});
+    fx("fire/fire-pillar",best.x,best.y-18,{scale:1.3,layer:2});
     monstersNear(best.x,best.y,112,false).slice().forEach(m=>
      damageMonster(m,percentOfInt(dmg,240),"fire",
       {burn:true,knock:24,source:"Tướng · "+def.name,
@@ -489,7 +529,7 @@ function castMinionSkill(mn,list,guard){
    }
   }else{
    fx("ice/frost-nova",best.x,best.y,{scale:tier>=2?2.1:1.7,layer:2});
-   fxPool("el_water",best.x,best.y-18,{scale:1.2,layer:2});
+   fx("ice/glacial-lance-burst",best.x,best.y-18,{scale:1.2,layer:2});
    if(!G.slashFx)G.slashFx=[];
    G.slashFx.push({kind:"ring",x:best.x,y:best.y,
     r:tier>=2?168:126,t:0,dur:0.5,color:"#6fd3ff"});
@@ -525,7 +565,8 @@ function castMinionSkill(mn,list,guard){
   if(tier>=2)mn.bannerT=3.2; /* cờ trận tăng tốc đánh đồng minh gần đường lao */
   const a=Math.atan2(target.y-mn.y,target.x-mn.x);
   mn.dashDx=Math.cos(a)*620;mn.dashDy=Math.sin(a)*620;mn.face=mn.dashDx>=0?1:-1;
-  fxPool("dash",mn.x,mn.y-16,{scale:1.3,layer:2});
+  fx("movement/speed-lines",mn.x,mn.y-16,{scale:1.3,layer:2});
+  fx("wind/wind-slash-wave",mn.x,mn.y-18,{scale:1.2,layer:2,flip:mn.face<0});
   sfx("arrow");return done();
  }
  if(id==="priest"){
@@ -536,7 +577,7 @@ function castMinionSkill(mn,list,guard){
    Math.hypot(t.x-mn.x,t.y-mn.y)<=radius+80);
   if(!hurtHeroes.length&&!hurtTowers.length&&
      G.hp>G.maxHp*0.85)return false;
-  fx("holy/healing-rain",mn.x,mn.y-30,{scale:1.8,layer:2});
+  priestHealFx(mn.x,mn.y-14,1.5,2);
   if(!G.slashFx)G.slashFx=[];
   G.slashFx.push({kind:"ring",x:mn.x,y:mn.y,r:radius,
    t:0,dur:0.6,color:"#7dffb0"});
@@ -546,12 +587,12 @@ function castMinionSkill(mn,list,guard){
     percentOfInt(o.maxHp,tier>=2?50:40));
    if(tier>=2)o.shield=Math.max(o.shield||0,
     percentOfInt(o.maxHp,35));
-   fxPool("heal",o.x,o.y-30,{scale:0.95,layer:2});
+   priestHealFx(o.x,o.y-18,0.95,2);
   });
   hurtTowers.forEach(t=>{
    t.hp=Math.min(t.maxHp,t.hp+minionHealAmount(75,mn.level)/
     MINION_POWER_MUL*(tier>=2?2:1));
-   fxPool("heal",t.x,t.y-40,{scale:0.9,layer:2});
+   priestHealFx(t.x,t.y-24,0.95,2);
   });
   if(tier>=2){
    /* hồi đầy mục tiêu yếu nhất quanh mình (Tướng hoặc tháp) */
@@ -575,7 +616,8 @@ function castMinionSkill(mn,list,guard){
  if(id==="golem"){
   if(monstersNear(mn.x,mn.y,tier>=2?205:150,false).length<2)return false;
   fx("impacts/ground-slam",mn.x,mn.y,{scale:tier>=2?2.3:1.9,layer:2});
-  fxPool("el_wind",mn.x,mn.y-16,{scale:1.4,layer:2});
+  fx("impacts/crater-impact",mn.x,mn.y,{scale:1.6,layer:1});
+  fx("nature/fissure",mn.x,mn.y,{scale:1.5,layer:0});
   if(!G.slashFx)G.slashFx=[];
   G.slashFx.push({kind:"ring",x:mn.x,y:mn.y,r:tier>=2?205:150,
    t:0,dur:0.5,color:"#ffb52e"});
@@ -598,31 +640,16 @@ function castMinionSkill(mn,list,guard){
    Math.hypot(chosen.target.x-mn.x,chosen.target.y-mn.y)<=minionRange(mn)+110
    ?chosen.target:nearestMonster(mn.x,mn.y,minionRange(mn)+110);
   if(!target)return false;
-  if(tier>=2){
-   /* vòng lửa quanh Rồng Con, đốt mạnh dần khi quái đứng trong vòng */
-   G.zones=G.zones.filter(z=>z.kind!=="dragonRing");
-   G.zones.push({kind:"dragonRing",x:mn.x,y:mn.y,r:188,
-    dps:percentOfInt(minionDmg(mn),55),until:G.time+5,
-    el:"fire",fxT:0,host:mn,source:"Tướng · "+def.name,
-    dmgType:"magic"});
-   fx("fire/flame-ring",mn.x,mn.y-14,{scale:2,layer:2});
-   sfx("boom");return done();
-  }
-  const baseA=Math.atan2(target.y-mn.y,target.x-mn.x);
-  fx("fire/fire-breath",mn.x+Math.cos(baseA)*70,mn.y+Math.sin(baseA)*70-14,
-   {scale:1.7,layer:2,flip:Math.cos(baseA)<0});
-  if(G.mapChest&&Math.hypot(G.mapChest.x-mn.x,G.mapChest.y-mn.y)<=285)
-   damageMonster(G.mapChest,percentOfInt(dmg,220),"fire",
-    {burn:true,source:"Tướng · "+def.name,dmgType:def.dmgType});
-  G.monsters.slice().forEach(m=>{
-   if(m.dead)return;
-   const d=Math.hypot(m.x-mn.x,m.y-mn.y);if(d>285)return;
-   let da=Math.atan2(m.y-mn.y,m.x-mn.x)-baseA;
-   while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;
-   if(Math.abs(da)<0.62)damageMonster(m,percentOfInt(dmg,220),"fire",
-    {burn:true,source:"Tướng · "+def.name,dmgType:def.dmgType});
-  });
-  sfx("boom");return done();
+  /* Lv5 gọi 3 thiên thạch, Lv10 gọi 5 viên, từng viên rơi
+     ngay chân mục tiêu, nổ nhỏ bán kính 52/56, sát thương
+     mỗi viên 160%/200% sát thương gốc trước buff x2 */
+  const count=tier>=2?5:3;
+  for(let i=0;i<count;i++)
+   castDragonMeteor(target,
+    percentOfInt(dmg,tier>=2?200:160),
+    {delay:i*0.26,r:tier>=2?56:52,burn:true,
+     scale:tier>=2?1.3:1.2,source:"Tướng · "+def.name});
+  return done();
  }
  return false;
 }
@@ -653,12 +680,12 @@ function updateMinions(dt){
    if(mn.regenX!=null){mn.x=mn.regenX;mn.y=mn.regenY}
    mn.regenFxT=(mn.regenFxT||0)-dt;
    if(mn.regenFxT<=0){mn.regenFxT=0.45;
-    fxPool("heal",mn.x+rand(-14,14),mn.y-18,
+    fx("holy/light-orb-heal",mn.x+rand(-14,14),mn.y-18,
      {scale:0.7,layer:2,alpha:0.9})}
    if(mn.respawnT<=0){
     mn.alive=true;mn.hp=mn.maxHp;mn.armor=mn.maxArmor||0;mn.retreat=false;
     fx("holy/revive-pillar",mn.x,mn.y,{scale:1.2,layer:2});
-    fxPool("summon",mn.x,mn.y-16,{scale:1,layer:2});
+    fx("arcane/magic-circle",mn.x,mn.y,{scale:1,layer:0});
     if(G.balanceLog)G.balanceLog.minions.push({t:Math.ceil(G.time),
      name:mn.def.name,action:"hồi sinh"});
     logEvent("minion_respawn",{detail:mn.def.name+
@@ -689,14 +716,14 @@ function updateMinions(dt){
   mn.buffT-=dt;
   if(mn.buffT<=0){mn.buffT=rand(5,9);
    if(monstersNear(mn.x,mn.y,260).length)
-    fxPool("status",mn.x,mn.y-26,{scale:0.7,layer:2,alpha:0.9,life:1.1})}
+    fx("status/power-up-aura",mn.x,mn.y-26,{scale:0.7,layer:2,alpha:0.9,life:1.1})}
   /* Đại Giáo Chủ: hào quang hồi máu cho mọi Tướng mỗi 2 giây */
   if(mn.def.id==="priest"&&heroSkillTier(mn)>=2){
    mn.auraT=(mn.auraT||0)-dt;
    if(mn.auraT<=0){mn.auraT=2;
     list.forEach(o=>{if(o.alive&&o.hp<o.maxHp){
      o.hp=Math.min(o.maxHp,o.hp+percentOfInt(o.maxHp,10));
-     if(Math.random()<0.5)fxPool("heal",o.x,o.y-34,{scale:0.7,layer:2})}});}
+     if(Math.random()<0.5)priestHealFx(o.x,o.y-20,0.7,2)}});}
   }
   const def=mn.def,dmg=minionDmg(mn);
   const guard=minionGuardPoint(mn,idx,list.length);
@@ -737,12 +764,10 @@ function updateMinions(dt){
      ?chosen.target:nearestMonster(mn.x,mn.y,minionRange(mn)+70);
     if(target){
      mn.timer=def.rate;
-     fx("fire/fire-breath",target.x,target.y-14,{scale:1.05,layer:2,flip:target.x<mn.x});
-     G.monsters.slice().forEach(m=>{
-      if(!m.dead&&Math.hypot(m.x-target.x,m.y-target.y)<=74)
-       damageMonster(m,dmg,"fire",{burn:heroSkillTier(mn)>=1,source:"Tướng · "+def.name,dmgType:def.dmgType});
-     });
-     sfx("boom");
+     mn.face=target.x>=mn.x?1:-1;
+     castDragonMeteor(target,dmg,
+      {burn:heroSkillTier(mn)>=1,
+       source:"Tướng · "+def.name});
     }else mn.timer=0.2;
    }
    return;
@@ -752,7 +777,6 @@ function updateMinions(dt){
   const retreatAt=def.retreatAt||0.35;
   if(!mn.retreat&&mn.hp<mn.maxHp*retreatAt){
    mn.retreat=true;
-   fxPool("emotes",mn.x,mn.y-58,{scale:0.8,layer:3});
   }
   if(mn.retreat){
    const rallyA=guard.angle;
@@ -764,7 +788,7 @@ function updateMinions(dt){
     const whole=Math.floor(mn.retreatHealAcc);
     if(whole>0){mn.retreatHealAcc-=whole;
      mn.hp=Math.min(mn.maxHp,mn.hp+whole)}
-    if(Math.random()<dt*1.6)fxPool("heal",mn.x,mn.y-30,{scale:0.7,layer:2});
+    if(Math.random()<dt*1.6)fx("holy/holy-heal",mn.x,mn.y-30,{scale:0.7,layer:2});
    }else mn.retreatHealAcc=0;
    if(mn.hp>=mn.maxHp*0.78){mn.retreat=false;
     }
@@ -790,13 +814,13 @@ function updateMinions(dt){
    if(mn.timer<=0){
     mn.timer=def.rate;
     if(hurt){hurt.hp=Math.min(hurt.maxHp,hurt.hp+minionHealAmount(55,mn.level)*(heroSkillTier(mn)>=2?2:1));
-     fxPool("heal",hurt.x,hurt.y-30,{scale:0.9,layer:2});sfx("heal")}
+     priestHealFx(hurt.x,hurt.y-18,0.95,2);sfx("heal")}
     else if(G.hp<G.maxHp||Object.values(G.towers).some(t=>t.hp<t.maxHp)){healTower(minionHealAmount(14,mn.level)*(heroSkillTier(mn)>=2?2:1));
      const hurtT=Object.values(G.towers).filter(t=>t.hp<t.maxHp)
       .sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
      if(hurtT){hurtT.hp=Math.min(hurtT.maxHp,hurtT.hp+minionHealAmount(40,mn.level)*(heroSkillTier(mn)>=2?2:1));
-      fxPool("crafting",hurtT.x,hurtT.y-34,{scale:0.8,layer:2})}
-     if(Math.random()<0.5)fxPool("el_water",CX,CY-50,{scale:0.8,layer:2})}
+      priestHealFx(hurtT.x,hurtT.y-22,0.85,2)}
+     if(Math.random()<0.5)priestHealFx(CX,CY-30,0.85,2)}
    }
    return;
   }
@@ -847,7 +871,7 @@ function updateMinions(dt){
     mn.aiTarget=target;
     if(target){
      mn.timer=def.rate;
-     fxPool("dash",mn.x,mn.y-18,{scale:0.9,layer:2});
+     fx("shadow/shadow-step",mn.x,mn.y-18,{scale:0.9,layer:2});
      mn.x=target.x+(target.x<CX?-30:30);mn.y=target.y+8;
      fx("shadow/shadow-step",mn.x,mn.y-16,{scale:1,layer:2});
      fx(def.fx,target.x,target.y-20,{scale:1.15,layer:2});
@@ -863,10 +887,14 @@ function updateMinions(dt){
    if(mn.dashT>0){
     mn.dashT-=dt;
     mn.x+=mn.dashDx*dt;mn.y+=mn.dashDy*dt;
-    if(Math.random()<dt*16)fxPool("movement",mn.x,mn.y-8,{scale:0.65,layer:1,alpha:0.85});
+    if(Math.random()<dt*16)fx("movement/speed-lines",mn.x,mn.y-8,{scale:0.65,layer:1,alpha:0.85});
+    if((mn.dashPercent||100)>100&&Math.random()<dt*8)
+     fx("wind/wind-slash-wave",mn.x,mn.y-18,{scale:0.9,layer:2,flip:mn.face<0});
     if(G.mapChest&&!mn.dashHit.has(G.mapChest)&&
      Math.hypot(G.mapChest.x-mn.x,G.mapChest.y-mn.y)<52){
      mn.dashHit.add(G.mapChest);
+     fx("melee/heavy-cleave",G.mapChest.x,G.mapChest.y-18,
+      {scale:1.15,layer:2,flip:mn.face<0});
      damageMonster(G.mapChest,percentOfInt(dmg,mn.dashPercent||100),"wind",
       {source:"Tướng · "+def.name,dmgType:def.dmgType});
     }
@@ -879,7 +907,7 @@ function updateMinions(dt){
     G.monsters.slice().forEach(m=>{
      if(!m.dead&&Math.hypot(m.x-mn.x,m.y-mn.y)<52&&!mn.dashHit.has(m)){
       mn.dashHit.add(m);
-      fx(def.fx,m.x,m.y-18,{scale:1,layer:2});
+      fx("melee/heavy-cleave",m.x,m.y-18,{scale:1.15,layer:2,flip:mn.face<0});
       /* hất quái sang hai bên đường lao (Lv5+) */
       const dl=Math.hypot(mn.dashDx,mn.dashDy)||1;
       const px=-mn.dashDy/dl,py=mn.dashDx/dl;
@@ -901,7 +929,7 @@ function updateMinions(dt){
     mn.timer=def.rate;mn.dashT=0.55;mn.dashPercent=100;mn.dashHit=new Set();
     const a=Math.atan2(target.y-mn.y,target.x-mn.x);
     mn.dashDx=Math.cos(a)*560;mn.dashDy=Math.sin(a)*560;mn.face=mn.dashDx>=0?1:-1;
-    fxPool("dash",mn.x,mn.y-16,{scale:1,layer:2});
+    fx("movement/speed-lines",mn.x,mn.y-16,{scale:1,layer:2});
     sfx("arrow");
     return;
    }
@@ -933,10 +961,11 @@ function updateMinions(dt){
   if(mn.timer>0)return;
   mn.timer=def.rate;
   if(def.behavior==="melee"||def.behavior==="tank"||def.behavior==="golem"){
-   const fxId=Math.random()<0.4?fxPick("melee"):def.fx;
-   fx(fxId,target.x,target.y-18,{scale:def.behavior==="golem"?1.45:1,layer:2,flip:mn.face<0});
+   fx(def.fx,target.x,target.y-18,
+    {scale:def.behavior==="golem"?1.45:
+     def.behavior==="tank"?1.25:1.15,layer:2,flip:mn.face<0});
    if(def.behavior==="golem"){
-    fx("impacts/ground-slam",mn.x,mn.y,{scale:1.35,layer:1});
+    fx("impacts/rock-shatter",target.x,target.y,{scale:1.2,layer:1});
     G.monsters.slice().forEach(m=>{
      if(!m.dead&&Math.hypot(m.x-mn.x,m.y-mn.y)<=minionRange(mn)+(heroSkillTier(mn)>=2?72:26))
       damageMonster(m,dmg,"nature",{knock:30,stun:0.7,source:"Tướng · "+def.name,dmgType:def.dmgType});
@@ -953,13 +982,15 @@ function updateMinions(dt){
     sfx("hit");
    }
   }else if(def.behavior==="aoe"){
+   fx("fire/fire-cast",mn.x,mn.y-36,{scale:0.9,layer:2});
    fireProjectile(mn.x,mn.y-36,target,{dmg,el:"fire",splash:def.splash+(heroSkillTier(mn)>=2?42:0),
     burn:heroSkillTier(mn)>=2,pierceLeft:heroPierceCount(mn),
-    projFx:def.proj,hitFx:def.hit,source:"Tướng · "+def.name,dmgType:def.dmgType});
+    projFx:def.proj,hitFx:def.hit,projKind:"hero",projLevel:mn.level,source:"Tướng · "+def.name,dmgType:def.dmgType});
   }else if(def.behavior==="slowShot"){
+   fx("ice/ice-cast",mn.x,mn.y-36,{scale:0.9,layer:2});
    fireProjectile(mn.x,mn.y-36,target,{dmg,el:"ice",splash:def.splash+(heroSkillTier(mn)>=2?36:0),
     slow:heroSkillTier(mn)>=2?0.38:0.55,pierceLeft:heroPierceCount(mn),
-    projFx:def.proj,hitFx:def.hit,source:"Tướng · "+def.name,dmgType:def.dmgType});
+    projFx:def.proj,hitFx:def.hit,projKind:"hero",projLevel:mn.level,source:"Tướng · "+def.name,dmgType:def.dmgType});
   }else{ /* Cung Thủ: Lv5 bắn 3 mũi (mũi phụ 60%), Lv10 bắn 5
      mũi (mũi phụ 70%); đạn xuyên thấu theo heroPierceCount */
    const tier=heroSkillTier(mn);
@@ -977,7 +1008,8 @@ function updateMinions(dt){
     fireProjectile(mn.x+(i-(arrows-1)/2)*13,
      mn.y-36-Math.abs(i-(arrows-1)/2)*4,t,
      {dmg:main?dmg:percentOfInt(dmg,sidePct),el:def.el,
-      projFx:def.proj,hitFx:def.hit,
+      projFx:def.proj,hitFx:def.hit,ballistic:true,
+      projKind:"hero",projLevel:mn.level,
       pierceLeft:heroPierceCount(mn),
       source:"Tướng · "+def.name,dmgType:def.dmgType});
    }

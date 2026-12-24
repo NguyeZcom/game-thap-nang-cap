@@ -103,10 +103,11 @@ let screen="menu"; /* menu | game */
 let G=null;
 function newRun(stage){
  const g={
-  /* màn 1 đúng 2:30 Boss ra (0.1.38): 9 wave chia đều 150
-     giây; màn khác giữ 15 giây/wave */
+  /* màn 1 đúng phút thứ 3 Boss ra (0.2.36, Ngài chốt):
+     9 wave chia đều 180 giây, mỗi wave 20 giây; màn khác
+     giữ 15 giây/wave */
   stage:stage||1,tier:1,wave:1,waveTime:0,
-  waveDur:(stage||1)===1?150/9:15,time:0,state:"pick",
+  waveDur:(stage||1)===1?180/9:15,time:0,state:"pick",
   hp:300,maxHp:300,shield:0,shieldBonusMax:0,towerShieldBonusMax:0,towerShieldPercent:0,teamInvulnT:0,powerCardPicks:{},permCards:{},shieldRegenDelay:0,armor:0,regen:0,regenPct:0,
   level:1,xp:0,xpNext:xpNextFor(1),pendingPicks:1,rewardPicks:0,pickContext:"start",picksDone:0,pausedFlag:false,
   goldRun:0,goldBonus:0,kills:0,coinsEarned:0,gemsEarned:0,shardsEarned:0,bossKills:0,
@@ -136,14 +137,14 @@ function newRun(stage){
   /* bẫy 4 đoạn cung giữa hai đường: mỗi ô null hoặc {type,level};
      đầu trận không có bẫy nào, chỉ đặt khi chọn thẻ bẫy */
   trapSectors:[null,null,null,null],trapFxT:0,
-  portal:null,portals:[],portalTimer:18,encircleTimer:30,encircleCount:0,encircleQueue:null,
+  portal:null,portals:[],portalTimer:18,encircleTimer:20,encircleCount:0,encircleQueue:null,
   giantTimer:rand(55,80),giantCount:0,
   slots:2,towers:{},minions:{},traps:[],
   monsters:[],projectiles:[],eProjectiles:[],zones:[],orbs:[],texts:[],corpses:[],
   assassinClones:[],slashFx:[],heroFxQueue:[],
   /* 0,5 = 0,4/0,8: nhịp đầu cũng thuộc khoảng giảm 20%
      quái trước giây 30 (0.1.73) */
-  spawnTimer:0.5,boss:null,bossIntroDone:false,shake:0,hitStop:0,
+  spawnTimer:0.5,boss:null,bossIntroDone:false,unitIntroQueue:[],unitIntroShown:{},shake:0,hitStop:0,
   skillCd:{},ambientTimer:1,emoteTimer:5,craftTimer:4,weatherIdx:0,
   startMinion:false,over:false,victory:false,bot:false,speedMul:1,gameSpeed:1,
   stageStartTime:0,bossStartTime:null,bossKillTime:null,levelTimes:[],
@@ -306,7 +307,7 @@ function applyLayerDamage(m,amount,type,pierce){
    remain-=m.armor/mult.armor;dealt+=m.armor;m.armor=0;
    if(m.armorBrokenFx!==true){m.armorBrokenFx=true;
     if(typeof m.x==="number")
-     fxPool("impacts",m.x,m.y-24,{scale:1,layer:2});sfx("boom")}
+     fx("impacts/clash-sparks",m.x,m.y-24,{scale:1,layer:2});sfx("boom")}
   }
  }
  if(remain>0){
@@ -402,7 +403,7 @@ function damageMonster(m,amount,el,opts){
    const a=Math.atan2(m.y-CY,m.x-CX);
    m.x+=Math.cos(a)*opts.knock;m.y+=Math.sin(a)*opts.knock;
   }
-  if(Math.random()<0.4)fxPool("knock",m.x,m.y,{scale:0.8,layer:1});
+  if(Math.random()<0.4)fx("impacts/shockwave-ring",m.x,m.y,{scale:0.8,layer:1});
  }
  if(opts.slow){m.slowT=Math.max(m.slowT,opts.slowDur||1.2);m.slowF=Math.min(m.slowF||1,opts.slow)}
  if(opts.atkSlowF){m.atkSlowT=Math.max(m.atkSlowT||0,opts.atkSlowDur||2.4);
@@ -410,8 +411,10 @@ function damageMonster(m,amount,el,opts){
  if(opts.vulnAmp){m.vulnT=Math.max(m.vulnT||0,opts.vulnDur||3);
   m.vulnAmp=Math.max(m.vulnAmp||0,opts.vulnAmp)}
  if(opts.freeze&&Math.random()<opts.freeze){m.freezeT=Math.max(m.freezeT,opts.freezeDur||1);fx("status/frozen-chill",m.x,m.y-14,{scale:0.8,life:1,layer:2})}
- if(opts.burn){m.burnT=Math.max(m.burnT,3);
-  m.burnDps=Math.max(m.burnDps,percentOfInt(baseAmount,35));
+ if(opts.burn){const burnPower=opts.burn===true?1:
+   Math.min(1,Math.max(0,Number(opts.burn)||0));
+  m.burnT=Math.max(m.burnT,3);
+  m.burnDps=Math.max(m.burnDps,percentOfInt(baseAmount,35*burnPower));
   m.burnSource=opts.source||m.burnSource}
  if(opts.poison){m.poisonT=Math.max(m.poisonT,opts.poisonDur||5);
   m.poisonDps=Math.max(m.poisonDps,
@@ -423,23 +426,59 @@ function damageMonster(m,amount,el,opts){
  if(!m.lastHitFx||now-m.lastHitFx>0.16){
   m.lastHitFx=now;
   if(crit){fxPool("crit",m.x,m.y-18,{scale:0.9,layer:2});sfx("crit")}
-  else if(el&&FX_POOLS["el_"+el]&&Math.random()<0.35)fxPool("el_"+el,m.x,m.y-16,{scale:0.48,layer:2,alpha:0.85});
-  else if(Math.random()<0.3)fxPool("impacts",m.x,m.y-16,{scale:0.7,layer:2});
+  else if(Math.random()<0.35)fx("impacts/hit-spark",m.x,m.y-16,{scale:0.55,layer:2,alpha:0.85});
   else fxPool("hit",m.x,m.y-16,{scale:0.75,layer:2});
  }
  if(crit||dealt>=40)addText(m.x+rand(-8,8),m.y-44,fmtN(dealt),
   dmgType==="physical"?"#5ea8ff":dmgType==="mixed"?"#c77dff":"#ff9a3d",crit?20:15);
  if(m.hp<=0)killMonster(m);
 }
-/* Hệ số rơi theo thời gian trận (0.2.1): mỗi mốc 30 giây
-   cộng dồn thêm một nấc, áp vào tỉ lệ rơi vàng và lượng EXP
-   rơi. Chỉ tính ngầm trong killMonster, không hiện ở thẻ,
-   sổ tay, tooltip hay HUD. */
+/* Hệ số rơi theo thời gian trận: EXP giữ nguyên luật cũ
+   (0.2.1, mỗi 30 giây +10%, không trần) để không chậm tiến
+   trình cấp. Vàng tối ưu lại v0.2.42 (Ngài chốt trận tối đa
+   khoảng 8.000-10.000 vàng, trận trước hơn 14.000; phút đầu
+   tạm ổn, sau giây 90 vàng tăng quá nhanh):
+   - Giá trị mỗi lần rơi vàng giữ nguyên tới giây 60, rồi
+     giảm mượt: giây 90 x0,90, giây 150 x0,74, từ giây 180
+     (pha Boss) x0,68. Áp mọi nguồn rơi từ quái thường, tinh
+     anh, đội trưởng, khổng lồ và Boss; không áp An Ủi, bù
+     vàng đầu trận hay +40 vàng tức thì của thẻ Săn Vàng.
+   - Hệ số ẩn nhân TỈ LỆ rơi vàng trần x1,30 (trước giây 180
+     đã x1,60 và còn tăng), EXP không bị trần này.
+   - Nội tại vàng Tướng Lv10 x2 tới giây 60, giảm mượt còn
+     x1,65 từ giây 90; EXP Lv10 vẫn x2.
+   Ba lớp này chồng nhau cho tổng vàng trận dài còn khoảng
+   57-63% bản cũ theo mô hình kỳ vọng từ nhịp spawn/bầy/
+   tinh anh thật, đủ đưa trận 14.000-16.000 về khoảng
+   8.000-10.000 mà không cắt phút đầu. */
 function hiddenDropMul(){
  return 1+0.10*Math.floor(Math.max(0,G?G.time:0)/30);
 }
+function hiddenGoldChanceMul(){
+ return Math.min(1.30,hiddenDropMul());
+}
+const GOLD_TIME_VALUE_ANCHORS=[[0,1],[60,1],[90,0.90],[150,0.74],[180,0.68]];
+function goldTimeValueMul(t){
+ const time=Math.max(0,t==null?(G?G.time:0):t);
+ const A=GOLD_TIME_VALUE_ANCHORS;
+ if(time<=A[0][0])return A[0][1];
+ for(let i=1;i<A.length;i++){
+  if(time<=A[i][0]){
+   const f=(time-A[i-1][0])/(A[i][0]-A[i-1][0]);
+   return A[i-1][1]+(A[i][1]-A[i-1][1])*f;
+  }
+ }
+ return A[A.length-1][1];
+}
+function lv10GoldMul(t){
+ const time=Math.max(0,t==null?(G?G.time:0):t);
+ if(time<=60)return 2;
+ if(time>=90)return 1.65;
+ return 2-(time-60)/30*0.35;
+}
 function killMonster(m){
  if(m.dead)return;m.dead=true;G.kills++;
+ if(typeof addPlayerStat==="function")addPlayerStat("kills",1);
  /* số kill theo từng nguồn (tháp/Tướng/bẫy/lâu đài) cho tooltip
     thống kê khi tạm dừng: tính theo đòn kết liễu */
  if(m.lastHitSource){
@@ -452,7 +491,7 @@ function killMonster(m){
   level:m.level||1,t0:performance.now(),flip:(m.face||1)<0});
  const big=m.boss||m.giant||m.def.id==="ogre"||m.def.id==="stonegolem";
  if(m.def.id==="slime")fx("impacts/slime-splat",m.x,m.y-10,{scale:1,layer:1});
- else if(Math.random()<0.35)fxPool("explosions",m.x,m.y-16,{scale:big?1.7:0.85,layer:2});
+ else if(big)fx("explosions/big-explosion",m.x,m.y-16,{scale:1.7,layer:2});
  else fxPool("death",m.x,m.y-14,{scale:big?1.8:0.95,layer:2});
  if(Math.random()<0.5)fxPool("smoke",m.x,m.y-8,{scale:0.8,layer:1,alpha:0.85});
  if(m.def.behavior==="explode"&&!m.exploded)explodeBomber(m);
@@ -463,8 +502,10 @@ function killMonster(m){
  /* Nội tại ẩn Tướng Lv10 (0.1.100): chỉ tính khi đòn kết liễu
     là của Tướng Lv10+ (lastHitSource phủ đòn thường, đạn, kỹ
     năng lẫn đốt/độc do Tướng gây ra); không hiển thị trong game */
- const lv10Mul=(typeof isLv10KillerSource==="function"&&
-  isLv10KillerSource(m.lastHitSource))?2:1;
+ const lv10Killer=(typeof isLv10KillerSource==="function"&&
+  isLv10KillerSource(m.lastHitSource));
+ const lv10Mul=lv10Killer?2:1;
+ const lv10Gold=lv10Killer?lv10GoldMul():1;
  /* EXP hạt lẻ (0.1.55): quái x3 nên EXP từng con thường
     dưới 1; hạt EXP mang giá trị lẻ thật, không làm tròn
     lên 1 từng con kẻo tổng EXP phình gấp rưỡi. Hạt gần
@@ -486,10 +527,11 @@ function killMonster(m){
   Math.min(1,Math.max(G.stage===1?0.25:0,
    clamp((m.def.goldChance==null?0.27:m.def.goldChance)*
     (typeof HORDE_GOLD_CHANCE_MUL!=="undefined"?
-     HORDE_GOLD_CHANCE_MUL:1),0,1))*hiddenDropMul());
+     HORDE_GOLD_CHANCE_MUL:1),0,1))*hiddenGoldChanceMul());
  const goldDrops=Math.random()<goldChance;
  const goldVal=goldDrops?Math.max(1,Math.ceil(
-  m.gold*sizeGoldMul*Number(G.goldPercent)/100))*lv10Mul:0;
+  m.gold*sizeGoldMul*Number(G.goldPercent)/100*
+  goldTimeValueMul()*lv10Gold)):0;
  if(m.giant){
   /* khổng lồ chết: vàng + EXP tung thành nhiều hạt quanh
      xác cho đã tay, cộng 1 rương Hiếm trở lên chắc chắn
@@ -501,20 +543,18 @@ function killMonster(m){
   for(let i=0;i<goldParts;i++)
    spawnPickup("gold",Math.max(1,Math.ceil(goldVal/goldParts)),
     m.x+rand(-52,52),m.y-4+rand(-20,20));
-  const roll=Math.random();
-  const tier=roll<0.70?2:roll<0.95?3:4;
-  if(typeof queueRewardChest==="function"&&
-     typeof makeCardOptions==="function"){
+  if(typeof queueRewardChest==="function"){
+   /* Không chốt bậc lúc quái khổng lồ chết. Bảo đảm nguồn
+      Hiếm trở lên chỉ xét lúc mở rương, thẻ quy định bậc. */
    const chest=queueRewardChest("giant",
-    {options:makeCardOptions("normal",tier),tier:tier,
-     context:"normal"},true);
+    {context:"normal"},true);
    fxPool("card",m.x,m.y-70,{scale:1.6,layer:3});
    fxPool("coin",m.x,m.y-44,{scale:1.5,layer:3});
    sfx("card");
    if(typeof banner==="function")
-    banner(tr("BANNER_GIANT_CHEST",{tier:chest.tierName}));
+    banner(tr("BANNER_GIANT_CHEST"));
    logEvent("giant_chest",{detail:m.def.name+
-    " khổng lồ rơi rương "+chest.tierName+" + "+goldVal+
+    " khổng lồ rơi rương phần thưởng chưa mở + "+goldVal+
     " vàng + "+fmtN(xpVal)+" EXP"});
   }
  }else{
@@ -590,7 +630,7 @@ function damageTower(amount,srcX,srcY,opts){
   G.armorLastHit=G.time}
  if(G.shield>0){const absorbed=Math.min(G.shield,amount);G.shield-=absorbed;amount-=absorbed;
   if(G.damageTaken)G.damageTaken.shieldAbsorbed+=absorbed;
-  fxPool("shield",CX,CY-40,{scale:1.1,layer:2,alpha:0.9});}
+  fx("holy/aegis-ward",CX,CY-40,{scale:1.1,layer:2,alpha:0.9});}
  if(amount>0){
   /* Giáp là lớp riêng trước Máu: ST Phép phá Giáp x1,5,
      ST Vật Lý vào Giáp x0,5 rồi vào Máu x1,25, ST Phép
@@ -628,12 +668,12 @@ function healTower(amount){
  amount=Math.ceil(amount);
  if(G.hp>=G.maxHp||amount<=0)return;
  G.hp=Math.min(G.maxHp,G.hp+amount);
- if(Math.random()<0.5)fxPool("heal",CX+rand(-20,20),CY-60,{scale:0.85,layer:2});
+ if(Math.random()<0.5)fx("holy/holy-heal",CX+rand(-20,20),CY-60,{scale:0.85,layer:2});
 }
 function explodeBomber(m){
  m.exploded=true;
  fx("explosions/small-explosion",m.x,m.y-14,{scale:1.25,layer:2});
- fxPool("explosions",m.x,m.y-14,{scale:1,layer:2});
+ fx("explosions/shrapnel-blast",m.x,m.y-14,{scale:1,layer:2});
  sfx("boom");G.shake=Math.max(G.shake,save.settings.shake?5:0);
  const d=Math.hypot(m.x-CX,m.y-CY);
  /* quái nổ sát tường Lâu Đài thì Lâu Đài chịu nổ thật kể cả
@@ -660,7 +700,6 @@ function damageMinion(mn,amount,opts){
     Math.random()<0.25){
   mn.dodgeCount=(mn.dodgeCount||0)+1;
   fx("shadow/shadow-step",mn.x,mn.y-16,{scale:0.9,layer:2});
-  fxPool("dash",mn.x,mn.y-14,{scale:0.7,layer:2});
   return;
  }
  /* Khiên Binh Lv5+: quái đánh vào khiên bị phản một phần sát
@@ -673,7 +712,7 @@ function damageMinion(mn,amount,opts){
   if(reflect>0)damageMonster(opts.attacker,reflect,"holy",
    {stun:mn.shieldStun||0,source:"Tướng · Khiên Binh",
     dmgType:"physical",noCrit:true});
-  fxPool("shield",mn.x,mn.y-26,{scale:0.85,layer:2});
+  fx("holy/shield-bubble",mn.x,mn.y-26,{scale:0.85,layer:2});
  }
  if(mn.shield>0){const ab=Math.min(mn.shield,amount);
   mn.shield-=ab;amount-=ab;if(amount<=0)return}
@@ -711,7 +750,6 @@ function damageMinion(mn,amount,opts){
   mn.x=mn.regenX;mn.y=mn.regenY;
   if(G.corpses.length<26)G.corpses.push({id:mn.def.id,x:mn.x,y:mn.y,minion:true,level:mn.level,t0:performance.now(),flip:(mn.face||1)<0});
   fxPool("death",mn.x,mn.y-14,{scale:0.9,layer:2});
-  fx("emotes/heart-break",mn.x,mn.y-52,{scale:0.7,layer:3});
   if(G.balanceLog)G.balanceLog.minions.push({t:Math.ceil(G.time),
    name:mn.def.name,action:"ngã",respawnSeconds:Math.ceil(mn.respawnT)});
   logEvent("minion_down",{detail:mn.def.name+" chết, về Lâu Đài regen "+

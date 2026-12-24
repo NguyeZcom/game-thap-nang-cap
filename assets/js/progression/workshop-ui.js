@@ -30,6 +30,8 @@ function openUpgrades(){
  /* nền giả giấy full khung (pickTreeBackground giữ để sau này
     thêm ảnh nền vào danh sách là random như cũ) */
  pickTreeBackground();
- show("menu",false);show("summary",false);show("upgrades",true);
+ show("menu",false);show("summary",false);show("worldMap",false);show("upgrades",true);
+ if(window.__worldMapFx)window.__worldMapFx.stop();
+ if(typeof syncWorldMapButtons==="function")syncWorldMapButtons();
  renderWorkshop();
 }

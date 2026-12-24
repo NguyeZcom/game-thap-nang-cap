@@ -87,7 +87,12 @@ function loop(now){labTick();
  updateFx(dt); /* hiệu ứng luôn hết hạn đúng giờ, kể cả lúc chọn thẻ/tạm dừng */
  /* cây kỹ năng mở thì không vẽ cảnh menu/trận phía sau nữa:
     màn cây che kín, vẽ nền chỉ đốt máy làm cây lag (0.2.10) */
- if($("upgrades").classList.contains("hidden"))render(dt);
+ /* Chiến Tích mở cũng dừng vẽ cảnh menu phía sau như cây
+    kỹ năng: cảnh chờ đông quái + thẻ Tướng nhiều ảnh là
+    nguyên nhân mở phần Tướng cực kỳ lag (0.2.44) */
+ if($("upgrades").classList.contains("hidden")&&
+    $("help").classList.contains("hidden")&&
+    $("worldMap").classList.contains("hidden"))render(dt);
 }
 /* ---------------- KHỞI ĐỘNG ---------------- */
 /* RESET TOÀN BỘ NGƯỜI CHƠI CŨ ĐÚNG MỘT LẦN (0.1.41, Ngài
@@ -107,12 +112,13 @@ bindUI();
 buildSkillBar();
 syncSettings();
 menuStats();
+if(typeof syncWorldMapButtons==="function")syncWorldMapButtons();
 loadPVFX();
 requestAnimationFrame(loop);
 /* móc kiểm chứng kỹ thuật (không hiện trong giao diện) */
 window.__game={
  get G(){return G},get save(){return save},PV,FX_POOLS,FX_POOL_USE,
- start:startRun,cast:castSkill,menu:toMenu,
+ start:startRun,cast:castSkill,menu:toMenu,openWorldMap:typeof openWorldMap==="function"?openWorldMap:null,worldMapProgress:typeof worldMapProgress==="function"?worldMapProgress:null,worldStageAvailable:typeof worldStageAvailable==="function"?worldStageAvailable:null,worldMapStages:typeof WORLD_MAP_STAGES!=="undefined"?WORLD_MAP_STAGES:null,
  mapBg:()=>({index:mapBgIndex,path:mapBgIndex>=0?MAP_BG_PATHS[mapBgIndex]:null,
   loaded:!!(mapBgImg&&mapBgImg.complete&&mapBgImg.naturalWidth)}),
  resetPlaythrough:resetPlaythrough,
@@ -137,6 +143,12 @@ window.__game={
  castleShieldUnlocked:castleShieldUnlocked,dpsRows:dpsRows,
  pauseTipDataAt:pauseTipDataAt,applyPowerCard:applyPowerCard,
  placeTrap:placeTrap,buildTower:buildTower,summonMinion:summonMinion,
+ bossAoeTargets:typeof bossAoeTargets==="function"?bossAoeTargets:null,
+ bossAoeAmount:typeof bossAoeAmount==="function"?bossAoeAmount:null,
+ goldTimeValueMul:typeof goldTimeValueMul==="function"?goldTimeValueMul:null,
+ hiddenGoldChanceMul:typeof hiddenGoldChanceMul==="function"?hiddenGoldChanceMul:null,
+ lv10GoldMul:typeof lv10GoldMul==="function"?lv10GoldMul:null,
+ queueUnitIntro:typeof queueUnitIntro==="function"?queueUnitIntro:null,
  setBot:(on,speed)=>{if(G){G.bot=!!on;G.speedMul=speed||1}},
  viewInfo:()=>({view:VIEW,w:W,h:H,cx:CX,cy:CY,
   mobile:isMobileLayout(),key:mobileViewKey(),

@@ -292,7 +292,7 @@
    nâng cấp không đếm lại; Reset lần chơi đưa tổng về 0.
    0.1.92 (Ngài chốt): đưa 10 Tướng 3 bậc vào game: bậc 1
    Lv1-4 đơn giản, bậc 2 Lv5-9, bậc 3 Lv10+ hào quang rõ
-   trong ảnh + hào quang lột xác trong trận; mỗi bậc sprite
+   trong ảnh + hào quang Tiến hoá trong trận; mỗi bậc sprite
    sheet animation đầy đủ idle/chạy/đánh/trúng đòn/chết ngã,
    kích thước tăng theo cấp đúng minionScale. RESET TIỀN CŨ:
    save cũ nạp bản này bị xóa sạch vàng, Linh Thạch, Mảnh Vỡ
@@ -347,7 +347,7 @@
    thân đồng đều 86-96px, Kỵ Sĩ không bé. Credits dọn thừa:
    chỉ assets GitHub thật dùng (Pixel Grove), thêm tester
    Nguyễn Vũ Lam / Tạ Anh Kiệt hơn 100 giờ chơi.
-   0.1.100 (Ngài chốt): Tướng Lv10 chắc chắn lột xác bậc 3 +
+   0.1.100 (Ngài chốt): Tướng Lv10 chắc chắn Tiến hoá +
    nội tại ẩn x2 vàng/EXP khi kết liễu quái, không hiển thị
    trong game; tính theo đòn kết liễu, dưới Lv10 không có.
    0.1.101 (Ngài chốt): bộ skill Tướng Lv5/Lv10 đủ 10 Tướng
@@ -356,7 +356,26 @@
    1 trong 10 quái máu cao nhất) + thay toàn bộ 30 asset tháp
    bằng bộ Ngài tự cắt (towers_processed.zip), cân đối kích
    thước/neo đế theo bậc, WebP tối ưu. Không push GitHub. */
-const GAME_VERSION="0.2.35";
+/* v0.2.42 (Ngài chốt 24/12/2026): bỏ mốc đổi hình Tướng/tháp ở Lv5;
+   Lv1-9 dạng thường, Lv10 là Tiến hoá. Skill Lv5 giữ nguyên. */
+/* v0.2.58 (Ngài chốt 25/12/2026): VFX đúng từng loại trong trận
+   và màn hình chờ: Kiếm greatsword-sweep, Kỵ Sĩ heavy-cleave,
+   Sát Thủ x-slash, Mục Sư ngẫu nhiên healing-circle/heal-plus/
+   hp-restore-flash, Khiên Binh plasma-impact, Pháp Sư Băng đạn
+   water-bolt-flight, Pháp Sư Lửa fireball-flight, Rồng
+   fire-breath + vệt cháy fire-wall, Tháp Độc toxic-explosion +
+   bãi độc fire-nova xanh, Tháp Lửa fire-nova, Hố Đen
+   gravity-well khi đánh + shadow-cast/void-implosion khi nổ
+   kết thúc, Ánh Sáng laser-beam kéo dài đúng tới mục tiêu,
+   Cung arrow-impact theo đường đạn đạo + holy-lance-impact
+   khi va chạm. */
+/* v0.2.59 (Ngài chốt 25/12/2026): đổi chiêu Rồng Con thành
+   thiên thạch fire/meteor-strike rơi ngay chân mục tiêu, nổ
+   diện rộng nhỏ bán kính 48, sát thương gốc 32 lên 96, nhịp
+   0,55 lên 1,6 giây; skill Lv5 gọi 3 viên, Lv10 gọi 5 viên.
+   Áp dụng cả trong trận và màn hình chờ, bỏ phun lửa hình
+   quạt, vệt cháy fire-wall và vòng lửa Lv10. */
+const GAME_VERSION="0.2.59";
 /* 0.1.105 (Ngài chốt "12s" + "2s tối thiểu"): Tướng chết
    về Lâu Đài regen mặc định 12 giây (bỏ mức 20 giây); nút
    311 nhánh Tướng 5 cấp giá 149/499/2999/9999/36963 vàng,
@@ -391,11 +410,11 @@ function assetURL(path){
   return path+(path.indexOf("?")>=0?"&":"?")+"v="+GAME_VERSION;
  return path;
 }
-/* đường dẫn đúng 30 ảnh tháp mới Ngài duyệt theo bậc cấp:
-   Lv1-4 bậc 1, Lv5-9 bậc 2, Lv10+ bậc 3. Mọi thẻ/sổ tay/báo
-   cáo dùng chung hàm này, không icon tháp cũ. */
+/* đường dẫn ảnh tháp Ngài duyệt theo hình thái:
+   Lv1-9 dạng thường, Lv10 Tiến hoá. Mọi thẻ/sổ tay/báo cáo
+   dùng chung hàm này, không icon tháp cũ. */
 function towerAssetPath(id,level){
- const lv=(level||1)>=10?"-lv10":(level||1)>=5?"-lv5":"";
+ const lv=(level||1)>=10?"-lv10":"";
  return "assets/towers/tower-"+id+lv+".webp";
 }
 /* =====================================================================
@@ -485,10 +504,10 @@ const DEBUG_MODE=typeof location!=="undefined"&&
  new URLSearchParams(location.search).get("debug")==="1";
 const SAVE_KEY=DEBUG_MODE?"thap-nang-cap-save-debug"
  :"thap-nang-cap-save", SAVE_VERSION=9;
-let save={version:SAVE_VERSION,coins:0,lifetimeGoldEarned:0,gems:0,shards:0,recordWave:0,recordStage:0,runs:0,
+let save={version:SAVE_VERSION,coins:0,lifetimeGoldEarned:0,gems:0,shards:0,recordWave:0,recordStage:0,runs:0,stats:null,
  meta:{},tree:{},workshop:{},labs:{done:{},queue:null},
  cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},tier:1,maxTier:1,skilltree:{},
- giftCodes:{},
+ giftCodes:{},worldMap:null,
  settings:{music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,
   mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,
   uiScale:"default",language:"vi"}};
@@ -568,7 +587,7 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
     save.cards={owned:{},equipped:[]};
     save.uw={unlocked:{},levels:{}};
     save.skilltree={};save.tier=1;save.maxTier=1;
-    save.recordWave=0;save.recordStage=0;save.runs=0;
+    save.recordWave=0;save.recordStage=0;save.runs=0;save.stats=null;save.worldMap=null;save.book=null;
     save.tree58=true;
     save.moneyReset092=true;save.moneyReset094=true;
     save.fullReset0141=true;save.fullReset095=true;
@@ -622,6 +641,8 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
     }catch(e2){}
     if(save.giftCodes&&save.giftCodes.nguyez)
      seed=Math.max(seed,10000);
+    if(save.giftCodes&&save.giftCodes.nguyez11)
+     seed=Math.max(seed,15000);
    }
    const before=save.lifetimeGoldEarned;
    save.lifetimeGoldEarned=justReset?0:Math.max(
@@ -654,11 +675,319 @@ function addLifetimeGold(amount){
  const n=Math.max(0,Math.ceil(Number(amount)||0));
  save.lifetimeGoldEarned=Math.max(0,
   Math.ceil(Number(save.lifetimeGoldEarned)||0))+n;
+ if(save.stats&&save.stats.resourcesEarned){
+  save.stats.resourcesEarned.gold=Math.max(
+   Math.floor(cleanStatNum(save.stats.resourcesEarned.gold))+n,
+   save.lifetimeGoldEarned);
+  refreshPlayerAchievements(true);
+ }
  return save.lifetimeGoldEarned;
 }
 function lifetimeGoldTotal(){
  return Math.max(0,Math.ceil(Number(save.lifetimeGoldEarned)||0));
 }
+/* ----- THỐNG KÊ BỀN + THÀNH TỰU (0.2.38, Ngài chốt) -----
+   Save cũ chưa có save.stats: gieo số tối thiểu từ nhật ký
+   trận còn lưu, kỷ lục, số trận và tổng vàng tích lũy. Phần
+   quá khứ không còn dữ liệu được ghi rõ là số tối thiểu,
+   không bịa thành số chính xác. Từ bản này thời gian chơi,
+   số trận, thắng/thua/thoát, quái/Boss đã hạ, rương/thẻ và
+   tổng tài nguyên kiếm được cộng bền đúng một lần theo sự
+   kiện thật. Thành tựu dùng cùng dữ liệu này ở Chiến Tích
+   và JSON xuất ra. */
+function defaultPlayerStats(){
+ return{trackingSince:new Date().toISOString(),
+  seededFromRunLogs:0,historyIsLowerBound:false,
+  playSeconds:0,runsStarted:0,runsFinished:0,
+  victories:0,defeats:0,abandoned:0,unknownOutcomes:0,
+  kills:0,bossKills:0,chestsOpened:0,cardsPicked:0,
+  mapChestsOpened:0,
+  resourcesEarned:{gold:0,gems:0,shards:0},
+  achievements:{}};
+}
+function cleanStatNum(v){return Math.max(0,Number(v)||0)}
+function normalizePlayerStats(raw){
+ const base=defaultPlayerStats();
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+ const out=Object.assign(base,raw);
+ out.trackingSince=typeof raw.trackingSince==="string"
+  ?raw.trackingSince:base.trackingSince;
+ out.seededFromRunLogs=Math.floor(cleanStatNum(raw.seededFromRunLogs));
+ out.historyIsLowerBound=!!raw.historyIsLowerBound;
+ ["playSeconds","runsStarted","runsFinished","victories",
+  "defeats","abandoned","unknownOutcomes","kills","bossKills",
+  "chestsOpened","cardsPicked","mapChestsOpened"].forEach(k=>{
+   out[k]=k==="playSeconds"?cleanStatNum(raw[k])
+    :Math.floor(cleanStatNum(raw[k]));});
+ const res=raw.resourcesEarned&&typeof raw.resourcesEarned==="object"
+  ?raw.resourcesEarned:{};
+ out.resourcesEarned={gold:Math.floor(cleanStatNum(res.gold)),
+  gems:Math.floor(cleanStatNum(res.gems)),
+  shards:Math.floor(cleanStatNum(res.shards))};
+ out.achievements=raw.achievements&&typeof raw.achievements==="object"&&
+  !Array.isArray(raw.achievements)?raw.achievements:{};
+ return out;
+}
+function ensurePlayerStats(forceFresh){
+ const existing=forceFresh?null:normalizePlayerStats(save.stats);
+ if(existing){
+  save.stats=existing;
+  existing.resourcesEarned.gold=Math.max(
+   existing.resourcesEarned.gold,lifetimeGoldTotal());
+  refreshPlayerAchievements(false);
+  return existing;
+ }
+ const stats=defaultPlayerStats();
+ let logs=[];
+ if(!forceFresh){
+  try{const parsed=JSON.parse(localStorage.getItem(
+   DEBUG_MODE?"thap-nang-cap-run-logs-debug"
+    :"thap-nang-cap-run-logs")||"[]");
+   if(Array.isArray(parsed))logs=parsed;}catch(e){}
+ }
+ const sum=pick=>logs.reduce((a,l)=>a+cleanStatNum(pick(l||{})),0);
+ stats.seededFromRunLogs=logs.length;
+ stats.playSeconds=sum(l=>l.timeSeconds);
+ stats.victories=logs.filter(l=>l&&l.result==="thắng boss").length;
+ stats.defeats=logs.filter(l=>l&&(l.result==="lâu đài sụp đổ"||
+  l.result==="tháp sụp đổ")).length;
+ stats.abandoned=logs.filter(l=>l&&l.result==="thoát giữa trận").length;
+ const knownOutcomes=stats.victories+stats.defeats+stats.abandoned;
+ stats.runsFinished=Math.max(Math.floor(cleanStatNum(save.runs)),
+  knownOutcomes);
+ stats.unknownOutcomes=Math.max(0,stats.runsFinished-knownOutcomes);
+ stats.runsStarted=stats.runsFinished;
+ stats.kills=Math.floor(sum(l=>l.kills));
+ stats.bossKills=Math.floor(sum(l=>l.bossKills));
+ stats.cardsPicked=Math.floor(sum(l=>l.picksDone));
+ stats.chestsOpened=logs.reduce((a,l)=>a+
+  (l&&Array.isArray(l.chests)?l.chests.length:0),0);
+ stats.mapChestsOpened=Math.floor(sum(l=>l.mapChestsOpened));
+ const giftGems=((save.giftCodes&&save.giftCodes.nguyez)?1000:0)+
+  ((save.giftCodes&&save.giftCodes.nguyez11)?1000:0);
+ const giftShards=((save.giftCodes&&save.giftCodes.nguyez)?10:0)+
+  ((save.giftCodes&&save.giftCodes.nguyez11)?10:0);
+ stats.resourcesEarned={
+  gold:forceFresh?0:lifetimeGoldTotal(),
+  gems:forceFresh?0:Math.max(Math.floor(cleanStatNum(save.gems)),
+   Math.floor(sum(l=>l.gemsEarned))+giftGems),
+  shards:forceFresh?0:Math.max(Math.floor(cleanStatNum(save.shards)),
+   Math.floor(sum(l=>l.shardsEarned))+giftShards)};
+ stats.historyIsLowerBound=!forceFresh&&(
+  stats.runsFinished>logs.length||
+  stats.resourcesEarned.gold>sum(l=>l.coinsEarned));
+ save.stats=stats;saveMigrated=true;
+ refreshPlayerAchievements(false);
+ return stats;
+}
+function playerStats(){
+ return save.stats&&typeof save.stats==="object"
+  ?save.stats:ensurePlayerStats(false);
+}
+const PLAYER_ACHIEVEMENTS=[
+ {id:"first_battle",name:"Trận Đầu Tiên",desc:"Hoàn thành 1 trận",metric:"runsFinished",target:1,unit:"trận"},
+ {id:"play_10_minutes",name:"Khởi Động",desc:"Chơi tổng cộng 10 phút",metric:"playSeconds",target:600,unit:"giây"},
+ {id:"play_1_hour",name:"Thủ Thành Bền Bỉ",desc:"Chơi tổng cộng 1 giờ",metric:"playSeconds",target:3600,unit:"giây"},
+ {id:"play_10_hours",name:"Cột Mốc Lâu Đài",desc:"Chơi tổng cộng 10 giờ",metric:"playSeconds",target:36000,unit:"giây"},
+ {id:"battles_10",name:"Mười Trận Máu Lửa",desc:"Hoàn thành 10 trận",metric:"runsFinished",target:10,unit:"trận"},
+ {id:"battles_50",name:"Năm Mươi Trận",desc:"Hoàn thành 50 trận",metric:"runsFinished",target:50,unit:"trận"},
+ {id:"first_victory",name:"Hạ Boss Đầu Tiên",desc:"Thắng 1 trận",metric:"victories",target:1,unit:"trận thắng"},
+ {id:"victories_5",name:"Khắc Tinh Của Boss",desc:"Thắng 5 trận",metric:"victories",target:5,unit:"trận thắng"},
+ {id:"boss_10",name:"Săn Boss",desc:"Hạ 10 Boss",metric:"bossKills",target:10,unit:"Boss"},
+ {id:"kills_1000",name:"Ngàn Quái",desc:"Hạ 1.000 quái",metric:"kills",target:1000,unit:"quái"},
+ {id:"kills_10000",name:"Vạn Quái",desc:"Hạ 10.000 quái",metric:"kills",target:10000,unit:"quái"},
+ {id:"kills_100000",name:"Biển Quái Không Qua",desc:"Hạ 100.000 quái",metric:"kills",target:100000,unit:"quái"},
+ {id:"gold_10000",name:"Kho Vàng Đầu Tiên",desc:"Kiếm tổng cộng 10.000 vàng",metric:"goldEarned",target:10000,unit:"vàng"},
+ {id:"gold_100000",name:"Phú Hộ Lâu Đài",desc:"Kiếm tổng cộng 100.000 vàng",metric:"goldEarned",target:100000,unit:"vàng"},
+ {id:"gold_1000000",name:"Kho Báu Vương Quốc",desc:"Kiếm tổng cộng 1.000.000 vàng",metric:"goldEarned",target:1000000,unit:"vàng"},
+ {id:"gems_1000",name:"Ngàn Linh Thạch",desc:"Kiếm tổng cộng 1.000 Linh Thạch",metric:"gemsEarned",target:1000,unit:"Linh Thạch"},
+ {id:"shards_10",name:"Mảnh Vỡ Đầu Tiên",desc:"Kiếm tổng cộng 10 Mảnh Vỡ Tinh Thể",metric:"shardsEarned",target:10,unit:"Mảnh"},
+ {id:"chests_50",name:"Năm Mươi Rương",desc:"Mở 50 rương phần thưởng",metric:"chestsOpened",target:50,unit:"rương"},
+ {id:"cards_100",name:"Trăm Thẻ",desc:"Chọn 100 thẻ",metric:"cardsPicked",target:100,unit:"thẻ"},
+ {id:"stage_2",name:"Tiến Vào Màn 2",desc:"Đạt màn 2",metric:"recordStage",target:2,unit:"màn"},
+];
+function playerMetricValue(metric){
+ const stats=playerStats();
+ if(metric==="goldEarned")return Math.max(
+  stats.resourcesEarned.gold,lifetimeGoldTotal());
+ if(metric==="gemsEarned")return stats.resourcesEarned.gems;
+ if(metric==="shardsEarned")return stats.resourcesEarned.shards;
+ if(metric==="recordStage")return Math.floor(cleanStatNum(save.recordStage));
+ if(metric==="recordWave")return Math.floor(cleanStatNum(save.recordWave));
+ return cleanStatNum(stats[metric]);
+}
+function refreshPlayerAchievements(markNew){
+ const stats=playerStats();
+ if(!stats.achievements||typeof stats.achievements!=="object")
+  stats.achievements={};
+ PLAYER_ACHIEVEMENTS.forEach(def=>{
+  const current=playerMetricValue(def.metric);
+  if(current>=def.target&&!stats.achievements[def.id]){
+   stats.achievements[def.id]=markNew
+    ?{unlockedAt:new Date().toISOString(),seeded:false}
+    :{unlockedAt:null,seeded:true};
+  }
+ });
+ return stats.achievements;
+}
+function playerAchievementRows(){
+ const stats=playerStats();
+ refreshPlayerAchievements(true);
+ return PLAYER_ACHIEVEMENTS.map(def=>{
+  const current=playerMetricValue(def.metric);
+  const saved=stats.achievements[def.id]||null;
+  const unlocked=current>=def.target||!!saved;
+  return{id:def.id,name:def.name,description:def.desc,
+   metric:def.metric,unit:def.unit,
+   current:def.metric==="playSeconds"
+    ?Math.floor(current):Math.floor(current),
+   target:def.target,
+   progressPercent:Math.min(100,Math.round(
+    current/def.target*10000)/100),
+   unlocked:unlocked,
+   unlockedAt:saved&&saved.unlockedAt?saved.unlockedAt:null,
+   unlockedAtKnown:!!(saved&&saved.unlockedAt),
+   seeded:!!(saved&&saved.seeded)};
+ });
+}
+function addPlayerStat(key,amount){
+ const stats=playerStats();
+ if(!(key in stats)||key==="resourcesEarned"||
+  key==="achievements")return stats;
+ stats[key]=cleanStatNum(stats[key])+cleanStatNum(amount);
+ refreshPlayerAchievements(true);
+ return stats;
+}
+function addPlayerPlaySeconds(seconds){
+ const stats=playerStats();
+ stats.playSeconds=cleanStatNum(stats.playSeconds)+
+  cleanStatNum(seconds);
+ return stats.playSeconds;
+}
+function recordPlayerRunStarted(){
+ const stats=playerStats();
+ stats.runsStarted=Math.floor(cleanStatNum(stats.runsStarted))+1;
+ refreshPlayerAchievements(true);
+ persist();
+ return stats;
+}
+function recordPlayerRunFinished(outcome){
+ const stats=playerStats();
+ stats.runsFinished=Math.floor(cleanStatNum(stats.runsFinished))+1;
+ if(outcome==="victory")stats.victories++;
+ else if(outcome==="defeat")stats.defeats++;
+ else stats.abandoned++;
+ refreshPlayerAchievements(true);
+ return stats;
+}
+function addEarnedResources(resources){
+ const stats=playerStats();
+ resources=resources||{};
+ stats.resourcesEarned.gems+=Math.floor(cleanStatNum(resources.gems));
+ stats.resourcesEarned.shards+=Math.floor(cleanStatNum(resources.shards));
+ refreshPlayerAchievements(true);
+ return stats.resourcesEarned;
+}
+function formatPlayDuration(seconds){
+ let total=Math.max(0,Math.floor(Number(seconds)||0));
+ const hours=Math.floor(total/3600);
+ const minutes=Math.floor(total%3600/60);
+ const secs=total%60;
+ if(hours>0)return hours+" giờ "+minutes+" phút "+secs+" giây";
+ if(minutes>0)return minutes+" phút "+secs+" giây";
+ return secs+" giây";
+}
+
+/* CHIẾN TÍCH CHỈ HIỆN MỤC ĐÃ MỞ (0.2.44, Ngài chốt):
+   save.book ghi cấp cao nhất từng đạt của Tướng/Tháp và
+   quái/Boss từng gặp trong trận thật. Chưa mở thì Chiến
+   Tích không hiện tên, hình hay ô trống của mục đó; hình
+   Tiến hoá Lv10 chỉ hiện khi đơn vị đó đã đạt Lv10.
+   Save cũ gieo từ nhật ký trận còn lưu (tháp/Tướng cuối
+   trận, nguồn sát thương, Boss đã hạ, wave cao nhất);
+   phần quá khứ không còn dữ liệu không bịa thêm. */
+function defaultBookProgress(){
+ return{heroes:{},towers:{},monsters:{},bosses:{},seeded:false};
+}
+function normalizeBookProgress(raw){
+ const out=defaultBookProgress();
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))return out;
+ ["heroes","towers","monsters","bosses"].forEach(k=>{
+  const src=raw[k]&&typeof raw[k]==="object"&&!Array.isArray(raw[k])
+   ?raw[k]:{};
+  Object.keys(src).forEach(id=>{
+   const lv=Math.floor(cleanStatNum(src[id]));
+   if(id&&lv>0)out[k][id]=lv;
+  });
+ });
+ out.seeded=!!raw.seeded;
+ return out;
+}
+function bookProgress(){
+ if(!save.book||typeof save.book!=="object")
+  save.book=normalizeBookProgress(save.book);
+ return save.book;
+}
+function markBookOpened(kind,id,level){
+ if(!id||!["heroes","towers","monsters","bosses"].includes(kind))
+  return false;
+ const book=bookProgress();
+ const lv=Math.max(1,Math.floor(Number(level)||1));
+ if((book[kind][id]||0)>=lv)return false;
+ book[kind][id]=lv;persist();return true;
+}
+function bookOpenedLevel(kind,id){
+ const book=bookProgress();
+ return Math.floor(cleanStatNum(book[kind]&&book[kind][id]));
+}
+function seedBookProgressFromLogs(){
+ const book=bookProgress();
+ if(book.seeded)return book;
+ let logs=[];
+ try{const parsed=JSON.parse(localStorage.getItem(
+   DEBUG_MODE?"thap-nang-cap-run-logs-debug"
+    :"thap-nang-cap-run-logs")||"[]");
+  if(Array.isArray(parsed))logs=parsed;}catch(e){}
+ const put=(kind,id,level)=>{
+  if(!id)return;
+  const lv=Math.max(1,Math.floor(Number(level)||1));
+  if((book[kind][id]||0)<lv)book[kind][id]=lv;
+ };
+ logs.forEach(l=>{
+  if(!l||typeof l!=="object")return;
+  (Array.isArray(l.towers)?l.towers:[]).forEach(t=>put("towers",t&&t.id,t&&t.level));
+  (Array.isArray(l.minions)?l.minions:[]).forEach(m=>put("heroes",m&&m.id,m&&m.level));
+  (Array.isArray(l.builds)?l.builds:[]).forEach(b=>{
+   /* builds chỉ ghi tên tháp: đối chiếu tên thật trong TOWERS
+      nếu bảng đã nạp; core-save nạp trước units-data nên
+      phần này chỉ chạy khi hàm được gọi lại sau khởi động */
+   if(declaredValue(()=>TOWERS)&&b&&b.name){
+    const def=TOWERS.find(t=>t.name===b.name);
+    if(def)put("towers",def.id,b.level);
+   }
+  });
+  if((Number(l.bossKills)||0)>0||(Number(l.wave)||0)>=10)
+   put("bosses","boss",1);
+ });
+ if((save.stats&&save.stats.bossKills>0)||(save.recordWave||0)>=10)
+  put("bosses","boss",1);
+ /* quái mở dần theo wave: chủng có fromWave không vượt
+    wave cao nhất từng tới trong nhật ký/kỷ lục thì đã mở.
+    Bảng MONSTERS nạp sau core-save nên lần gọi đầu chưa
+    chốt seeded, mở Chiến Tích sẽ gieo nốt phần này. */
+ if(!declaredValue(()=>MONSTERS))return book;
+ let maxWave=Math.floor(cleanStatNum(save.recordWave))%10;
+ if((save.recordWave||0)>=10)maxWave=10;
+ logs.forEach(l=>{maxWave=Math.max(maxWave,
+  Math.min(10,Math.floor(Number(l&&l.wave)||0)))});
+ MONSTERS.forEach(m=>{if(m.fromWave<=maxWave)put("monsters",m.id,1)});
+ book.seeded=true;saveMigrated=true;
+ return book;
+}
+ensurePlayerStats(moneyJustReset);
+seedBookProgressFromLogs();
+if(saveMigrated)persist();
+
 /* Đồ họa 3 cấp (0.1.26): Củ Khoai Tây nhẹ nhất (DPR trần 1,
    ít hiệu ứng, không rung màn hình) · Máy tính RAM 8Gb cân bằng
    như cũ (DPR trần 2, tự hạ khi FPS thấp) · Siêu Máy Tính Nasa

@@ -41,7 +41,7 @@ function fmtBig(n){
    Ngài chốt): gốc 100%, nâng lên 125%: không ghi "+0%",
    không ghi "điểm %". Dùng chung cho bảng chỉ số và các
    dòng phần trăm trong tooltip thẻ trong trận. */
-const fmtBaseTotal=v=>fmtN(v)+"%";
+const fmtBaseTotal=v=>fmtDecimal(v)+"%";
 function fmtDmgVal(v){return tr("STAT_FMT_PER_HIT",{n:fmtN(v)})}
 /* val(eff): eff = tổng hiệu lực cây cho chỉ số đó
    (điểm % cộng thêm, hoặc giá trị tuyệt đối ghi rõ từng dòng) */
@@ -70,7 +70,7 @@ const STATS=[
    :trSource("Chưa hồi")},
  /* Giáp lâu đài là LỚP RIÊNG trước Máu, KHÔNG có Giáp gốc
     (0.1.75, Ngài chốt): eff là số Giáp cố định nút 105 cộng
-    thẳng (0 -> 150 -> ... -> 13.200), chưa nâng nút 105 thì
+    thẳng (0 -> 20 -> ... -> 13.200), chưa nâng nút 105 thì
     không có lớp Giáp; ST Phép phá Giáp x1,5, ST Vật Lý vào
     Giáp x0,5 / vào Máu x1,25 / ST Phép vào Máu x0,8 */
  {id:"armor",source:"tree",icon:"p_shield",color:"#9adcff",name:"Giáp Lâu Đài",
@@ -99,7 +99,7 @@ const STATS=[
   val:eff=>5+clamp(Math.floor(eff||0),0,5),
   fmt:v=>tr("STAT_FMT_SECONDS",{n:fmtN(v)})},
  {id:"magnet",source:"tree",icon:"p_magnet",color:"#4dd8ff",name:"Nam Châm Hút Đồ",
-  val:eff=>eff<=0?0:[0,8,6.5,5,3.5,2][clamp(Math.floor(eff),1,5)],
+  val:eff=>eff<=0?0:[0,16,13,10,7,4][clamp(Math.floor(eff),1,5)],
   fmt:v=>v<=0?trSource("Chưa hút")
    :tr("STAT_FMT_MAGNET",{n:fmtN(v)})},
  {id:"shield",source:"tree",icon:"p_aegis",color:"#4dd8ff",name:"Khiên Lâu Đài",
