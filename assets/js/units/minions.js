@@ -1,4 +1,4 @@
-/* units/minions.js — tướng/lính: vòng đời, máu, hồi sinh, AI thông minh, skill riêng
+/* units/minions.js: tướng/lính: vòng đời, máu, hồi sinh, AI thông minh, skill riêng
    AI: yếu máu chạy về gần tháp nhử quái vào tầm tháp + hồi máu rồi ra đánh tiếp;
    không đi quá bán kính hoạt động; không đứng yên lâu (tuần tra quanh hướng canh);
    mỗi loại tướng có skill riêng tự kích hoạt theo cooldown (khai trong units-data). */
@@ -266,7 +266,7 @@ function heroSkillTier(mn){
    xuyên thêm mục tiêu phía sau: Lv3 xuyên +1, mỗi cấp từ
    Lv3 xuyên thêm +1 nữa (Lv4 +2, Lv5 +3, ... Lv11 +9).
    Sát thương giảm dần 10% mỗi mục tiêu xuyên thấu
-   (100/90/80/...), tối thiểu còn 30% sát thương gốc —
+   (100/90/80/...), tối thiểu còn 30% sát thương gốc -
    phần chuỗi xuyên nằm ở updateProjectiles. */
 function heroPierceCount(mn){
  const lv=mn.level||1;

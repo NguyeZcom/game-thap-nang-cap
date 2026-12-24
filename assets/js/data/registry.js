@@ -1,5 +1,5 @@
 /* ============================================================
-   data/registry.js — Đăng ký đơn vị qua registry chung
+   data/registry.js: Đăng ký đơn vị qua registry chung
    QUY TẮC THÊM ĐƠN VỊ MỚI: chỉ thêm MỘT mục dữ liệu vào bảng
    tương ứng trong data/units-data.js (hoặc gọi registerUnit ở
    cuối file đó) gồm tên, chỉ số, sprite/icon, hiệu ứng, giá.

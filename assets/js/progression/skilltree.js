@@ -1,5 +1,5 @@
 /* ============================================================
-   skilltree.js — Chơi Thua Vào Đây: cây kỹ năng 66 nút duy nhất
+   skilltree.js: Chơi Thua Vào Đây: cây kỹ năng 66 nút duy nhất
    Game Tháp Tháp Tháp · module classic script
    ============================================================ */
 "use strict";
@@ -46,7 +46,7 @@ const TREE_P=[25,41,68,111,183,301,495,813,1338,2200];
    mỗi giây, Lv1-10. Máu tối đa trần 6.900 (300 +2200% nút 104)
    thì hồi 28 -> 138 máu/giây; trần 2%/giây = đầy máu trong
    50 giây, ngang tốc độ hồi Giáp/Khiên nhưng vào thẳng Máu và
-   hồi cả khi đang bị đánh — thấy rõ, boss đánh theo % máu
+   hồi cả khi đang bị đánh: thấy rõ, boss đánh theo % máu
    (3-6%/đòn) vẫn vượt qua được, không bất tử. */
 const CASTLE_REGEN_PCT=[0.4,0.55,0.7,0.85,1,1.2,1.4,1.6,1.8,2];
 const TREE_PH=[13,21,34,56,92,151,248,407,669,1100];
@@ -96,7 +96,7 @@ const TREE_COST_P=[333,1053,3332,10538,33333,53561,86066,138296,222222,333333];
    - Bậc 1 dùng đúng số Ngài vừa sửa ở tab Chung của Sheet
      (vals 29/31/37/53/71/91/119/151/181/222, giá riêng
      333/1.053/3.332/10.533/33.333/53.535/88.686/138.296/
-     222.222/333.333) — KHÁC bảng Bậc 1 ở tab "Sát thương
+     222.222/333.333): KHÁC bảng Bậc 1 ở tab "Sát thương
      chuột" (30/30/31/33/37/42/47/53/62/72); Ngài nói dựa
      004 vừa chỉnh sửa nên lấy tab Chung.
    - Bậc 2 giữ nguyên bảng cũ, giá x3 thang gốc TREE_COST_P,
@@ -402,10 +402,10 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
  const ultNodes=[
   ["401","Mở Ô Mưa Tên","icons/skill-arrows.svg",
    {kind:"ultUnlock",ultSkill:"arrows",vals:[1],max:1,important:true,
-    costs:shardCosts([1]),lines:["Thần Thông Mưa Tên, phím 2 — tạm khóa"]}],
+    costs:shardCosts([1]),lines:["Thần Thông Mưa Tên, phím 2: tạm khóa"]}],
   ["402","Mở Ô Bão Tuyết","icons/skill-blizzard.svg",
    {kind:"ultUnlock",ultSkill:"blizzard",vals:[1],max:1,important:true,
-    costs:shardCosts([2]),lines:["Thần Thông Bão Tuyết, phím 3 — tạm khóa"]}],
+    costs:shardCosts([2]),lines:["Thần Thông Bão Tuyết, phím 3: tạm khóa"]}],
   ["403","Hồi Chiêu Thần Thông","icons/p_cdr.svg",
    {kind:"cdr",vals:[1],max:1,costs:goldCosts([900]),
     lines:["Giảm hồi chiêu Thần Thông"]}],
@@ -414,14 +414,14 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
     lines:["Giảm hồi chiêu Thần Thông"]}],
   ["405","Mở Ô Thiên Thạch","icons/skill-meteor.svg",
    {kind:"ultUnlock",ultSkill:"meteor",vals:[1],max:1,important:true,
-    costs:shardCosts([3]),lines:["Thần Thông Thiên Thạch, phím 4 — tạm khóa"]}],
+    costs:shardCosts([3]),lines:["Thần Thông Thiên Thạch, phím 4: tạm khóa"]}],
   ["406","Sét Giật Chuỗi","icons/p_chain.svg",
    {kind:"chain",vals:[0,0,0,0,1],max:5,
     costs:goldCosts([1200,1855,2834,4290,6442]),
     lines:["Chiêu chuột sét lan thêm quái"]}],
   ["407","Mở Ô Thiên Lôi","icons/skill-thunder.svg",
    {kind:"ultUnlock",ultSkill:"thunder",vals:[1],max:1,important:true,
-    costs:shardCosts([5]),lines:["Thần Thông Thiên Lôi, phím 5 — tạm khóa"]}],
+    costs:shardCosts([5]),lines:["Thần Thông Thiên Lôi, phím 5: tạm khóa"]}],
   ["408","Hồi Chiêu Thần Thông","icons/p_cdr.svg",
    {kind:"cdr",vals:[1,2],max:2,costs:goldCosts([4500,6956]),
     lines:["Giảm hồi chiêu Thần Thông"]}],
@@ -643,7 +643,7 @@ function skillCostText(node){
 let treeBonusCache=null;
 /* Mũi tên cung lâu đài (0.1.50, Ngài chốt): các mốc
    Lv4 +1, Lv6 +2, Lv8 +3, Lv10 +5 CỘNG DỒN với nhau
-   (1+2+3+5=11), trần tổng 11 mũi tên ở Lv10 — không phải
+   (1+2+3+5=11), trần tổng 11 mũi tên ở Lv10: không phải
    lấy mốc cao nhất làm trần như bản 0.1.49 (tối đa 6 mũi).
    Tổng mũi theo cấp: Lv0-3: 1, Lv4-5: 2, Lv6-7: 4,
    Lv8-9: 7, Lv10: 11; hàm này trả số mũi cộng thêm trên
@@ -1669,7 +1669,7 @@ function treeNodeLines(n){
   maxed||b==null?null:b,suffix||""]});
  if(n.kind==="ultUnlock"){
   const sk=SKILLS.find(x=>x.id===n.ultSkill);
-  return[row(tr("TREE_KEY"),sk?sk.key:"—",null),
+  return[row(tr("TREE_KEY"),sk?sk.key:"-",null),
    row(tr("TREE_FULLSCREEN"),
     (typeof ultDuration==="function"?ultDuration():5),null,
     tr("UNIT_SECONDS")),

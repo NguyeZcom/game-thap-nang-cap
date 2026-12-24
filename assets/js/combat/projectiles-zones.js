@@ -1,4 +1,4 @@
-/* combat/projectiles-zones.js — đạn bay, vùng hiệu ứng, bẫy 4 đoạn cung giữa hai đường */
+/* combat/projectiles-zones.js: đạn bay, vùng hiệu ứng, bẫy 4 đoạn cung giữa hai đường */
 "use strict";
 function updateProjectiles(dt){
  for(const p of G.projectiles){
@@ -246,7 +246,7 @@ function updateZonesTraps(dt){
    người chơi bấm hướng muốn đặt như đặt tháp. Tối đa 4 bẫy một
    trận; thẻ bẫy sau đó chỉ nâng cấp/thay thế. */
 /* Độ dày dải bẫy theo cấp (0.1.30): cấp 1 dày 15px, mỗi cấp
-   dày thêm khoảng 4px, cấp 5 dày 32px — nâng cấp nhìn rõ
+   dày thêm khoảng 4px, cấp 5 dày 32px: nâng cấp nhìn rõ
    bẫy to/dày hơn hẳn, hiệu ứng cũng mạnh/dày theo. */
 function trapBandFor(level){
  return [15,19,23,27,32][clamp(Math.floor(level||1),1,5)-1];
@@ -258,7 +258,7 @@ function trapGeom(){
  /* Mép NGOÀI của bẫy vừa đúng mép sân đá cốt lõi (coreR),
     không tràn ra cỏ. Dải bẫy nằm trọn trong mép gạch, tâm dải
     ở coreR - độ dày/2 tùy cấp. Theo coreR chứ không theo bán
-    kính sân đã nở ôm slot lớp ngoài — mở slot 9-12 không đẩy
+    kính sân đã nở ôm slot lớp ngoài: mở slot 9-12 không đẩy
     vòng bẫy ra xa. roadW là bề rộng đường chữ thập thật của
     sân, dùng để cắt đoạn bẫy dừng trước mép đường. */
  const plaza=(typeof plazaGeom==="function")?plazaGeom():null;
@@ -333,8 +333,8 @@ function placedTrapSectors(type){
  return out;
 }
 function trapMul(level){return 1+0.38*(Math.min(5,Math.max(1,level||1))-1)}
-/* THỜI GIAN ẢNH HƯỞNG BẪY 4028-4032 (0.2.4, Ngài chốt): mặc
-   định 3 giây ở cấp 1, mỗi cấp bẫy +1 giây — cấp 1/2/3/4/5
+/* THỜI GIAN ẢNH HƯỞNG BẪY 4028-4032 (0.2.5, Ngài chốt): mặc
+   định 3 giây ở cấp 1, mỗi cấp bẫy +1 giây: cấp 1/2/3/4/5
    = 3/4/5/6/7 giây cho mọi hiệu ứng của bẫy (rút máu, đốt,
    độc, đốt điện, chậm băng). */
 function trapEffectDuration(level){
@@ -424,7 +424,7 @@ function updateTraps(dt){
    /* Bẫy Băng (0.1.78, Ngài chốt lại thiết kế bẫy): bẫy gây
       sát thương lâu dài khi quái ĐI QUA, tuyệt đối không giữ
       quái kẹt tại bẫy. Chỉ chậm nhẹ 20% (+2%/cấp, tối đa
-      28%, boss một nửa) trong đúng 1 giây — quái vẫn đi
+      28%, boss một nửa) trong đúng 1 giây: quái vẫn đi
       xuyên qua dải bẫy, ra khỏi bẫy tối đa 1 giây là hết
       chậm; không chậm tốc độ đánh. Phần chính là rút máu
       băng theo thời gian ảnh hưởng bẫy còn chạy tiếp sau khi quái đã qua bẫy. */
@@ -454,7 +454,7 @@ function updateTraps(dt){
     m.armorCut=Math.min(cap,(m.armorCut||0)+4*mul);
    }
   }else if(trap.type==="lightning"){
-   /* Bẫy Sét (0.1.78): BỎ HẲN choáng — lỗi cũ choáng 0,5 giây
+   /* Bẫy Sét (0.1.78): BỎ HẲN choáng: lỗi cũ choáng 0,5 giây
       mỗi nhịp bẫy 0,5 giây khiến quái đứng kẹt vĩnh viễn
       trong dải bẫy. Nay chỉ giật chuỗi + đốt điện lâu dài
       theo thời gian ảnh hưởng bẫy sau khi quái đi qua, quái không bị giữ lại. */

@@ -1,5 +1,5 @@
 /* ============================================================
-   workshop-ui.js — Giao diện Chơi Thua Vào Đây (cây 66 nút)
+   workshop-ui.js: Giao diện Chơi Thua Vào Đây (cây 66 nút)
    Game Tháp Tháp Tháp · module classic script
    ============================================================ */
 "use strict";

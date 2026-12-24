@@ -1,5 +1,5 @@
 /* ============================================================
-   14-render.js — Vẽ scene màn chơi: nền, thực thể sort chiều sâu, HUD canvas, banner
+   14-render.js: Vẽ scene màn chơi: nền, thực thể sort chiều sâu, HUD canvas, banner
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
@@ -10,7 +10,7 @@ function hpBar(x,y,w,frac,color){
  ctx.fillStyle=color;ctx.fillRect(x-w/2+1,y+1,(w-2)*clamp(frac,0,1),4);
 }
 /* VÒNG TRÒN DƯỚI CHÂN THEO ĐỘ HIẾM (0.1.55, chốt lại
-   0.1.98): đây là dấu phân bậc DUY NHẤT của Tướng — thân
+   0.1.98): đây là dấu phân bậc DUY NHẤT của Tướng: thân
    Tướng luôn viền trắng, vòng chân màu phân cấp (Thường
    trắng bạc, Hiếm xanh lá, Sử thi tím, Huyền thoại vàng,
    Thần thoại xoay màu); quái tinh anh vòng xanh lá, khổng
@@ -67,7 +67,7 @@ function drawCorpse(c,now){
  return true;
 }
 /* Rương bản đồ 5 cấp bậc (0.1.30, tên cấp bậc 0.1.36): cùng
-   ngôn ngữ hình với rương phần thưởng — Thường gỗ bạc đai sắt,
+   ngôn ngữ hình với rương phần thưởng: Thường gỗ bạc đai sắt,
    Hiếm dây leo lá mầm, Sử thi pha lê vòng rune, Huyền thoại
    vương miện đôi cánh, Thần thoại hào quang mảnh vỡ cầu vồng. Bậc càng cao rương càng to, hào
    quang càng mạnh, chuyển động càng rõ. Thanh máu trên đầu,
@@ -1072,7 +1072,7 @@ function drawEvoGallery(tsec){
      hai vạch mép đường, chừa khoảng trống rõ ở hai đầu */
   ctx.fillStyle="#ffe9a8";
   ctx.font="800 34px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
-  ctx.fillText("Bẫy giữa hai đường — hình dạng theo cấp",W/2,46);
+  ctx.fillText("Bẫy giữa hai đường: hình dạng theo cấp",W/2,46);
   ctx.font="700 19px 'Libertinus Sans',sans-serif";
   ctx.fillStyle="#cfe8d4";
   ctx.fillText("Hai đầu cung dừng trước mép đường, chừa khoảng trống",W/2,78);
@@ -1117,7 +1117,7 @@ function drawEvoGallery(tsec){
  if(EVO_GALLERY==="ruong"){
   ctx.fillStyle="#ffe9a8";
   ctx.font="800 40px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
-  ctx.fillText("Rương ghi cấp bậc — hiệu ứng riêng từng bậc",W/2,58);
+  ctx.fillText("Rương ghi cấp bậc: hiệu ứng riêng từng bậc",W/2,58);
   const names=["Thường","Hiếm","Sử thi","Huyền thoại","Thần thoại"];
   names.forEach((name,i)=>{
    const cx=W*(i+0.5)/5,cy=H*0.52;
@@ -1130,7 +1130,7 @@ function drawEvoGallery(tsec){
   return;
  }
  /* 3 ảnh riêng từng mốc Tướng (0.1.40): ?lotxac=tuong1 ·
-    tuong5 · tuong10 — đủ 10 Tướng một ảnh, lưới 5x2, vẽ bằng
+    tuong5 · tuong10: đủ 10 Tướng một ảnh, lưới 5x2, vẽ bằng
     đúng drawChar + drawMinionStageFx trong trận, kích thước
     theo đúng minionScale từng cấp (Lv1 nhỏ, Lv5 lột xác I to
     hơn, Lv10 lột xác II to vượt trội), tên từng Tướng dưới
@@ -1141,7 +1141,7 @@ function drawEvoGallery(tsec){
   ctx.fillStyle=soloLv===10?"#ffd94d":soloLv===5?"#7dffb0":"#ffe9a8";
   ctx.font="800 54px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
   ctx.fillText("10 Tướng · Lv"+soloLv+
-   (soloLv===5?" — Lột xác I":soloLv===10?" — Lột xác II":""),W/2,58);
+   (soloLv===5?": Lột xác I":soloLv===10?": Lột xác II":""),W/2,58);
   const top=100,cellW=W/5,cellH=(H-top-10)/2;
   MINIONS.forEach((def,i)=>{
    const cx=cellW*((i%5)+0.5),row=Math.floor(i/5);
@@ -1173,8 +1173,8 @@ function drawEvoGallery(tsec){
  const defs=isTower?TOWERS:MINIONS;
  ctx.fillStyle="#ffe9a8";
  ctx.font="800 38px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
- ctx.fillText(isTower?"Tháp lột xác Lv5 / Lv10 — trước và sau"
-  :"Tướng lột xác Lv5 / Lv10 — trước và sau",W/2,44);
+ ctx.fillText(isTower?"Tháp lột xác Lv5 / Lv10: trước và sau"
+  :"Tướng lột xác Lv5 / Lv10: trước và sau",W/2,44);
  const nameW=Math.min(300,W*0.19),cellW=(W-nameW-30)/3;
  const top=124,rowH=(H-top-16)/defs.length;
  const cols=[["Lv4 · trước",4],["Lv5 · LỘT XÁC",5],["Lv10 · LỘT XÁC",10]];
@@ -2142,7 +2142,7 @@ function render(dt){
     ctx.strokeText(gTxt,m.x,barY+14);
     ctx.fillStyle="#fff3c4";ctx.fillText(gTxt,m.x,barY+14);
    }else if(m.elite){
-    /* tinh anh: KHÔNG số máu/giáp, chỉ một ống duy nhất —
+    /* tinh anh: KHÔNG số máu/giáp, chỉ một ống duy nhất -
        còn giáp hiện ống giáp xanh thép, phá hết giáp ống
        chuyển thành ống máu đỏ */
     if(m.armor>0)hpBar(m.x,m.y-bodyH-14+bob,62,m.maxArmor?m.armor/m.maxArmor:0,"#7fb8d8");

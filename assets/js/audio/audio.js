@@ -1,5 +1,5 @@
 /* ============================================================
-   05-audio.js — SFX + nhạc nền synth theo chủ đề lâu đài/phép thuật
+   05-audio.js: SFX + nhạc nền synth theo chủ đề lâu đài/phép thuật
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
@@ -261,7 +261,7 @@ function sfx(name){
    và thanh âm lượng nhạc 0-10 (mặc định 5) trong Cài đặt.
    Nhạc chỉ phát sau tương tác đầu tiên (audioInit). */
 /* 0.1.68 (Ngài chốt "nhạc quá căng làm nhẹ thôi"): hạ gain
-   mọi khúc khoảng 5 dB so với 0.1.67 — ở thanh nhạc mặc
+   mọi khúc khoảng 5 dB so với 0.1.67: ở thanh nhạc mặc
    định 5 nhạc nghe thư giãn, không át SFX. Kéo thanh lên
    10 vẫn gấp đôi nếu Ngài muốn to hơn. 0.1.69 giữ mức nhẹ
    đó: menu 0,30 / đầu trận 0,36 / trận chính 0,40. */

@@ -1,5 +1,5 @@
 /* ============================================================
-   19-settings-events.js — Cài đặt, tạm dừng, thoát game, sự kiện chuột/phím/nút
+   19-settings-events.js: Cài đặt, tạm dừng, thoát game, sự kiện chuột/phím/nút
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
@@ -7,8 +7,7 @@
 let settingsReturn=null;
 function syncSettings(){
  const map=[["setMusic","music"],["setSfx","sfx"],["setShake","shake"],
-  ["setChestInstant","chestInstant"],["setChestAuto","chestAuto"],
-  ["setReplayIntro","replayIntro"]];
+  ["setChestInstant","chestInstant"],["setChestAuto","chestAuto"]];
  map.forEach(([id,key])=>{
   const b=$(id);if(!b)return;
   b.textContent=save.settings[key]?tr("COMMON_ON"):tr("COMMON_OFF");
@@ -107,7 +106,7 @@ function redeemGiftCode(){
  sfx("coin");
 }
 /* RESET LẦN CHƠI (0.1.38): xóa toàn bộ tiến trình vĩnh viễn
-   về ban đầu — vàng/Linh Thạch/Mảnh về 0, Xưởng/Chơi Thua Vào Đây/
+   về ban đầu: vàng/Linh Thạch/Mảnh về 0, Xưởng/Chơi Thua Vào Đây/
    Nghiên Cứu/Thần Thông về 0, kỷ lục + lịch sử trận bị xóa,
    trận đang chơi bị hủy không nhận thưởng. Chỉ giữ cài đặt
    nhạc/tiếng/rung/đồ họa/tầm nhìn. Xác thực bằng giữ nút
@@ -259,7 +258,7 @@ function pauseTipDataAt(x,y){
       ?tr("CARD_PER_HIT",{n:fmtN(dmg)}):trSource("Hồi máu"),
       mn.def.dmg?(mn.def.dmgType==="physical"?"dmg-phys":mn.def.dmgType==="mixed"?"dmg-mixed":"dmg-magic"):""],
      [trSource("DPS lý thuyết"),mn.def.dmg
-      ?tr("CARD_PER_SEC",{n:fmtN(dmg/mn.def.rate)}):"—"],
+      ?tr("CARD_PER_SEC",{n:fmtN(dmg/mn.def.rate)}):"-"],
      [trSource("DPS thực 10 giây"),
       tr("CARD_PER_SEC",{n:fmtN(st.dps)})],
      [trSource("Tổng sát thương"),fmtN(st.total)],
@@ -268,7 +267,7 @@ function pauseTipDataAt(x,y){
      [trSource("Tầm đánh"),fmtN(minionRange(mn))],
      ["Skill",mn.def.skill?mn.def.skill.name+" · "+
        ((mn.skillCdT||0)>0?Math.ceil(mn.skillCdT)+"s"
-        :trSource("sẵn sàng")):"—"]],
+        :trSource("sẵn sàng")):"-"]],
     desc:""};
   }
  }
@@ -291,7 +290,7 @@ function pauseTipDataAt(x,y){
       ?tr("CARD_PER_HIT",{n:fmtN(dmg)}):trSource("Hỗ trợ"),
       t.def.dmg?(t.def.dmgType==="physical"?"dmg-phys":t.def.dmgType==="mixed"?"dmg-mixed":"dmg-magic"):""],
      [trSource("DPS lý thuyết"),t.def.dmg
-      ?tr("CARD_PER_SEC",{n:fmtN(theo)}):"—"],
+      ?tr("CARD_PER_SEC",{n:fmtN(theo)}):"-"],
      [trSource("DPS thực 10 giây"),
       tr("CARD_PER_SEC",{n:fmtN(st.dps)})],
      [trSource("Tổng sát thương"),fmtN(st.total)],
@@ -342,7 +341,7 @@ function castlePauseTip(){
   return{ring:{kind:"castle",id:"castle",x:CX,y:CY,r:bow.range},
    title:tr("CARD_CASTLE_LEVEL",{n:G.level}),
    rows:[[trSource("Máu"),fmtN(Math.ceil(G.hp))+" / "+fmtN(G.maxHp)],
-    [trSource("Khiên"),shieldMax>0?fmtN(Math.ceil(G.shield))+" / "+fmtN(shieldMax):"—"],
+    [trSource("Khiên"),shieldMax>0?fmtN(Math.ceil(G.shield))+" / "+fmtN(shieldMax):"-"],
     [trSource("Giáp"),fmtN(Math.ceil(G.armor||0))+" / "+fmtN(G.maxArmor||0)],
     [trSource("Hồi máu"),
      tr("CARD_PER_SEC",{n:fmtN(G.regen||0)})+
@@ -629,8 +628,7 @@ function bindUI(){
   b.onclick=()=>{show(b.dataset.close,false);sfx("click")};
  });
  [["setMusic","music"],["setSfx","sfx"],["setShake","shake"],
-  ["setChestInstant","chestInstant"],["setChestAuto","chestAuto"],
-  ["setReplayIntro","replayIntro"]].forEach(([id,key])=>{
+  ["setChestInstant","chestInstant"],["setChestAuto","chestAuto"]].forEach(([id,key])=>{
   $(id).onclick=()=>{
    audioInit();save.settings[key]=!save.settings[key];persist();syncSettings();sfx("click");
    /* vừa bật tự mở rương: rương lên cấp đang chờ mở ngay */

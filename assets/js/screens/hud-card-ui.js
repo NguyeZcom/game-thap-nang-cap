@@ -1,5 +1,5 @@
 /* ============================================================
-   15-hud-card-ui.js — HUD, thanh skill, nút chọn phần thưởng, màn hình chọn thẻ nhiều dòng
+   15-hud-card-ui.js: HUD, thanh skill, nút chọn phần thưởng, màn hình chọn thẻ nhiều dòng
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
@@ -193,7 +193,7 @@ function cardStatLines(card){
     speedLabel(Math.min(5,
      (G.mouseHitsPerSec||1.25)*(100+15*gain)/100))]);break}
   case "crit":
-   /* 4004: +6%/lần, trần 36% từ thẻ (0.2.4) */
+   /* 4004: +6%/lần, trần 36% từ thẻ (0.2.5) */
    lines.push([trSource("Tỉ lệ chí mạng"),fmtN(G.critChancePercent)+"% → "+
     fmtN(Math.min(85,G.critChancePercent+
      Math.min(6*gain,Math.max(0,36-(G.cardMul.crit||0)))))+"%"]);
@@ -209,7 +209,7 @@ function cardStatLines(card){
    });
    break}
   case "towerHp": {
-   /* 4006: máu Lâu Đài + tháp +15%/cấp thẻ (0.2.4) */
+   /* 4006: máu Lâu Đài + tháp +15%/cấp thẻ (0.2.5) */
    const nextRc=Object.assign({},G.cardMul,
     {castleHpPercent:(G.cardMul.castleHpPercent||0)+15*gain});
    const nextCastleHp=statValueAt(statDef("castleHp"),statLv("castleHp"),
@@ -224,7 +224,7 @@ function cardStatLines(card){
    lines.push([trSource("Hồi máu lâu đài"),fmtN(G.regen)+" → "+
     tr("CARD_PER_SEC_SHORT",{n:fmtN(G.regen+4*gain)})]);break;
   case "shield": {
-   /* 4008: khiên = 20% máu tối đa/cấp thẻ (0.2.4) */
+   /* 4008: khiên = 20% máu tối đa/cấp thẻ (0.2.5) */
    const castleAmt=percentOfInt(G.maxHp,20*gain);
    lines.push([trSource("Trạng thái khiên"),castleShieldUnlocked()
     ?trSource("Đã mở"):trSource("Mở mới")]);
@@ -921,8 +921,8 @@ function shortCardDesc(card){
 let lastCardOptions=null,lastCardContext=null;
 function renderCardOptions(options,context){
  /* KIỂM TRA THẺ CŨ NGAY TRƯỚC KHI HIỆN (0.1.93): mọi đường
-    hiện thẻ đều qua đây — mở rương, reroll, hủy đặt tháp
-    hiện lại bộ thẻ cũ — nên thẻ tháp đang vỡ xây mới Lv1-2,
+    hiện thẻ đều qua đây: mở rương, reroll, hủy đặt tháp
+    hiện lại bộ thẻ cũ: nên thẻ tháp đang vỡ xây mới Lv1-2,
     thẻ khôi phục chết/sai lần vỡ/hết ô đều bị thay trước
     khi người chơi nhìn thấy, và thẻ khôi phục đúng bậc
     rương được gắn lại đúng luật. */
@@ -939,11 +939,11 @@ function renderCardOptions(options,context){
  const wrap=$("cards");wrap.innerHTML="";
  options.forEach(card=>{
   const b=document.createElement("button");
-  /* viền + nhãn góc theo phẩm chất THẬT của thẻ (0.1.103),
-     không theo bậc rương và không theo phân cấp đơn vị mới:
-     Gọi Sát Thủ Lv1/Tháp Cung Lv1 trong rương Hiếm đều
-     Thường không nhãn, chỉ Khiên Năng Lượng/bẫy mới Hiếm
-     (0.1.104, Ngài chốt) */
+  /* viền + nhãn góc theo phẩm chất thẻ (Ngài chốt lại
+     24/12/2026): thẻ đơn vị theo bậc rương: Gọi Pháp Sư
+     Băng/Kỵ Sĩ trong rương Sử thi là thẻ Sử Thi viền tím
+     nhãn Sử Thi, trong rương Thường là Thường không nhãn;
+     thẻ sức mạnh/bẫy giữ phẩm chất riêng */
   const rarityKey=cardRarityKey(card);
   b.className="card r-"+rarityKey;
   /* 0.1.102 (Ngài chốt): viền màu phẩm chất + nhãn phẩm chất
@@ -977,11 +977,12 @@ function renderCardOptions(options,context){
   });
   /* thẻ Tướng hiện đúng hình assets mốc cấp ĐÍCH (0.1.43):
      gọi mới/nâng tới Lv4 dạng thường, tới Lv5-9 lột xác I,
-     tới Lv10+ lột xác II — đúng 3 ảnh Lv1/5/10 đã duyệt */
+     tới Lv10+ lột xác II: đúng 3 ảnh Lv1/5/10 đã duyệt */
   const cardImg=b.querySelector("img");
   if(card.kind==="minion"){
    cardImg.className="evo-img";
-   cardImg.src=assetURL(minionEvoAsset(card.def.id,(card.level||0)+1));
+   cardImg.src=assetURL(minionEvoAsset(card.def.id,
+    (card.level||0)+(card.gain||1)));
   }else if(card.kind==="tower"||card.kind==="restore"||
    card.kind==="restoreAll"){
    /* thẻ tháp/khôi phục hiện đúng ảnh tháp mới theo cấp đích,

@@ -1,5 +1,5 @@
 /* ============================================================
-   08-state-combat.js — Trạng thái trận, sát thương, giết quái, EXP, máu lâu đài/tướng
+   08-state-combat.js: Trạng thái trận, sát thương, giết quái, EXP, máu lâu đài/tướng
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
@@ -10,7 +10,7 @@ let W=0,H=0,CX=0,CY=0,DPR=1,DPR_SCALE=1; /* DPR_SCALE: tự hạ độ phân gi�
    76% (ngang 82%) để thấy nhiều bản đồ hơn, HUD DOM giữ nguyên
    kích thước dễ bấm. W/H/CX/CY là tọa độ THẾ GIỚI (lớn hơn màn
    hình vật lý trên mobile); chuột quy đổi qua toWorld().
-   0.1.15 — tầm nhìn mobile 3 mốc trong Cài đặt, không ghi số:
+   0.1.15: tầm nhìn mobile 3 mốc trong Cài đặt, không ghi số:
    Gần = góc nhìn cũ trước bản này; Cân bằng = thấy rộng hơn
    Gần 25% mỗi chiều và là mặc định; Xa = rộng hơn Cân bằng
    thêm 25% nữa. Rộng hơn 25% nghĩa là bề rộng/bề cao thế giới
@@ -177,7 +177,7 @@ function xpNextFor(level){return Math.ceil((3*Math.pow(1.38,level-1)+(level-1)*3
    vòng đều là hình tròn thật quanh lâu đài (0.1.34):
    2 slot: 12h · 6h
    3 slot: 12h · 4h30 · 7h30 (không phải 12-3-6)
-   4 slot: 1h30 · 4h30 · 7h30 · 10h30 — bốn góc hình vuông
+   4 slot: 1h30 · 4h30 · 7h30 · 10h30: bốn góc hình vuông
    quanh lâu đài (0.1.33, trước đây 12h · 4h30 · 7h30 · 9h45
    xếp lệch, không thành vuông)
    5–8 slot: MỘT vòng trong, tự cân bằng đều góc, một slot ở
@@ -466,7 +466,7 @@ function killMonster(m){
  /* TỈ LỆ RƠI VÀNG BẦY ĐÀN (0.1.55): không phải con nào
     cũng rơi vàng. Tỉ lệ gốc từng chủng (goldChance, quái
     yếu thấp, quái trâu/Rương Quái cao) nhân 0,65, giá trị
-    mỗi lần rơi cũng đã nhân 0,65 lúc spawn — vàng kỳ vọng
+    mỗi lần rơi cũng đã nhân 0,65 lúc spawn: vàng kỳ vọng
     mỗi phút giữ như cũ dù số quái gấp 3. Tinh anh thật,
     quái khổng lồ và Boss luôn rơi. Quái càng TO vàng càng
     nhiều theo hệ số kích thước thân. */
@@ -567,7 +567,7 @@ function damageTower(amount,srcX,srcY,opts){
  if(G.targetStats){G.targetStats.castleHits++;
   G.targetStats.castleDamageAttempted+=Math.ceil(amount)}
  /* bất tử Lâu Đài: ?debug=1, hoặc Thiên Mệnh 4025 bất tử
-    toàn đội 5 giây (0.2.4) */
+    toàn đội 5 giây (0.2.5) */
  if(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE&&G.debugInvincible)return;
  if((G.teamInvulnT||0)>0)return;
  if(opts.continuous){
@@ -629,7 +629,7 @@ function explodeBomber(m){
  sfx("boom");G.shake=Math.max(G.shake,save.settings.shake?5:0);
  const d=Math.hypot(m.x-CX,m.y-CY);
  /* quái nổ sát tường Lâu Đài thì Lâu Đài chịu nổ thật kể cả
-    khi còn tháp (0.2.1); 70% sát thương quái nổ — đau rõ
+    khi còn tháp (0.2.1); 70% sát thương quái nổ: đau rõ
     nhưng một con không lấy nửa máu Lâu Đài đầu trận như mức
     160% cũ, tháp/Tướng vẫn chịu 220%/120% như cũ */
  if(d<145)damageTower(percentOfInt(m.dmg,70),m.x,m.y,{dmgType:"physical"});
@@ -643,7 +643,7 @@ function explodeBomber(m){
 function damageMinion(mn,amount,opts){
  opts=opts||{};
  if(!mn||!mn.alive||!Number.isFinite(amount)||amount<=0)return;
- /* Thiên Mệnh 4025: bất tử toàn đội 5 giây (0.2.4) */
+ /* Thiên Mệnh 4025: bất tử toàn đội 5 giây (0.2.5) */
  if((G.teamInvulnT||0)>0||(mn.invulnT||0)>0)return;
  amount=Math.ceil(amount);
  const rawAmount=amount;

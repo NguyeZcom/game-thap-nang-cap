@@ -1,5 +1,5 @@
 /* ============================================================
-   i18n.js — ĐA NGÔN NGỮ TẬP TRUNG (0.1.84, Ngài chốt)
+   i18n.js: ĐA NGÔN NGỮ TẬP TRUNG (0.1.84, Ngài chốt)
    Game Tháp Tháp Tháp · module classic script, nạp ĐẦU TIÊN
 
    TƯ DUY GODOT (bản web chỉ là tạm, game đích là Godot):
@@ -36,7 +36,7 @@
    ============================================================ */
 "use strict";
 const TRANSLATION_LOCALES=["vi","en"];
-/* [keys, vi, en] — đúng 3 cột CSV dịch của Godot.
+/* [keys, vi, en]: đúng 3 cột CSV dịch của Godot.
    Thiếu bản dịch cột nào thì tự rơi về tiếng Việt. */
 const TRANSLATION_ROWS=[
  /* ---------- tên game / menu chính ---------- */
@@ -103,7 +103,7 @@ const TRANSLATION_ROWS=[
  ["TREE_NOT_ENOUGH_GOLD","Chưa đủ vàng","Not enough gold"],
  ["TREE_NOT_ENOUGH","Chưa đủ","Not enough"],
  ["TREE_NOT_ELIGIBLE","Chưa đủ điều kiện","Requirements not met"],
- ["TREE_TEMP_LOCKED","Tạm khóa — chỉ mở Thiên Kiếp","Temporarily locked — only Heavenly Tribulation is open"],
+ ["TREE_TEMP_LOCKED","Tạm khóa: chỉ mở Thiên Kiếp","Temporarily locked: only Heavenly Tribulation is open"],
  ["TREE_TIER_GATE","Chưa mở: chưa đủ điều kiện Bậc {n}","Locked: Tier {n} requirements not met"],
  ["TREE_PREV_NODE","Chưa mở: nâng nút trước nó","Locked: upgrade the previous node"],
  ["TREE_FATE_NEED","Nhân Phẩm Lv{n} cần cả 4 nút:","Fate Lv{n} needs all 4 nodes:"],
@@ -203,34 +203,6 @@ const TRANSLATION_ROWS=[
  ["SETTINGS_SHAKE","Rung màn hình khi nổ lớn","Screen shake on big explosions"],
  ["SETTINGS_CHEST_INSTANT","Mở rương ngay lập tức","Open chests instantly"],
  ["SETTINGS_CHEST_AUTO","Tự mở rương khi lên cấp","Auto-open chest on level up"],
- ["SETTINGS_REPLAY_INTRO","Phát lại cắt cảnh khi mở game","Replay cutscene when opening the game"],
- ["SETTINGS_STORY","Giới thiệu & Quốc Vương, Chúa Quỷ","Intro & the King and Demon Lord"],
- ["SETTINGS_WATCH_INTRO","Xem giới thiệu","Watch intro"],
- ["SETTINGS_MEET_KING_DEMON","Gặp hai vị","Meet them"],
- ["INTRO_TITLE","Tháp Tháp Tháp","Tower Tower Tower"],
- ["INTRO_SKIP","Bỏ qua toàn bộ","Skip all"],
- ["INTRO_NEXT","Tiếp","Next"],
- ["INTRO_HINT","Space: khung thoại tiếp theo","Space: next panel"],
- ["INTRO_SPEAKER_NARRATOR","Người kể chuyện","Narrator"],
- ["INTRO_SPEAKER_DEMON","Chúa Quỷ","Demon Lord"],
- ["INTRO_SPEAKER_KING","Quốc Vương","The King"],
- ["INTRO_1","Ngày xửa ngày xưa... à không, mới sáng nay thôi. Lâu Đài Tháp Tháp Tháp vừa mở cổng đã thấy quái xếp hàng ngoài đồng.","Once upon a time... actually, just this morning. The Tower Tower Tower castle opened its gate and found monsters already queuing in the field."],
- ["INTRO_2","Chúa Quỷ gửi thư thách đấu: “Ta không cướp Lâu Đài. Ta chỉ đến đốt thời gian của các ngươi.”","The Demon Lord sent a challenge: “I am not here to steal your castle. I am only here to burn your time.”"],
- ["INTRO_3","Quốc Vương đáp lễ bằng một Tháp Cung, vài Tướng gan dạ và đúng 49 vàng tiền lẻ trong túi.","The King answered with an Archer Tower, a few brave heroes, and exactly 49 gold in loose change."],
- ["INTRO_4","Xây Tháp. Triệu hồi Tướng. Thủ thành. Thua thì vào Chơi Thua Vào Đây nâng cấp rồi quay lại.","Build towers. Summon heroes. Defend the castle. Lose, then step into Lost? Come Here, upgrade, and return."],
- ["INTRO_5","Mỗi trận là một lần đốt thời gian có chủ đích. Lâu Đài còn đứng, câu chuyện còn tiếp.","Every battle is time burned on purpose. While the castle stands, the story goes on."],
- ["VN_TITLE","Quốc Vương & Chúa Quỷ","The King & the Demon Lord"],
- ["VN_SKIP","Bỏ qua","Skip"],
- ["VN_HINT","Space / chạm ô thoại: tiếp theo","Space / tap dialogue: next"],
- ["VN_KING","Quốc Vương","The King"],
- ["VN_DEMON","Chúa Quỷ","Demon Lord"],
- ["VN_1","Chúa Quỷ, ngươi lại đến gạ kèo gì nữa?","Demon Lord, what bargain are you peddling this time?"],
- ["VN_2","Một kèo rất hời: ngươi Đốt Thời Gian thủ thành, ta cử quái tới phá Tháp trước. Tháp vỡ mới tới Lâu Đài, công bằng chưa?","A fine bargain: you Burn Time defending, my monsters break your towers first. Only when the towers fall do they reach the castle. Fair, no?"],
- ["VN_3","Công bằng cái nỗi gì. Nhưng được, thua thì ta vào Chơi Thua Vào Đây nâng cấp rồi quay lại.","Fair my crown. But very well — if I lose, I will upgrade in Lost? Come Here and return."],
- ["VN_4","Đó mới là tinh thần. Chọn đi, Quốc Vương.","That is the spirit. Choose, Your Majesty."],
- ["VN_CHOICE_PLAY","Đốt Thời Gian ngay","Burn Time now"],
- ["VN_CHOICE_UPGRADES","Chơi Thua Vào Đây","Lost? Come Here"],
- ["VN_CHOICE_LATER","Để sau","Later"],
  ["SETTINGS_GRAPHICS","Đồ họa","Graphics"],
  ["SETTINGS_VIEW","Chỉnh xa gần","Camera distance"],
  ["VIEW_NEAR","Gần","Near"],
@@ -276,12 +248,12 @@ const TRANSLATION_ROWS=[
  ["LEVELUP_REROLL","Thay Lòng Đổi Dạ · còn {n} lượt","Change of Heart · {n} left"],
  ["LEVELUP_DEFER","Ẩn xuống, chọn phần thưởng sau","Hide it, choose the reward later"],
  ["CARD_START_TITLE","Chọn Thẻ Khởi Đầu","Choose a Starting Card"],
- ["CARD_BOSS_TITLE","Chuẩn Bị Đánh Boss — Chọn 1 Thẻ","Prepare for the Boss — Choose 1 Card"],
+ ["CARD_BOSS_TITLE","Chuẩn Bị Đánh Boss: Chọn 1 Thẻ","Prepare for the Boss: Choose 1 Card"],
  ["CARD_LEVELUP_TITLE","Phần Thưởng Lên Cấp {n}","Level {n} Reward"],
  ["CARD_CHOOSE_TITLE","Chọn Phần Thưởng","Choose a Reward"],
- ["CARD_CHEST_TITLE","Rương {tier} — Chọn 1 Thẻ","{tier} Chest — Choose 1 Card"],
+ ["CARD_CHEST_TITLE","Rương {tier}: Chọn 1 Thẻ","{tier} Chest: Choose 1 Card"],
  ["CARD_WAITING_CHESTS"," · Còn {n} rương đang chờ"," · {n} chests waiting"],
- ["CARD_HERO_CAP","Đã đủ Tướng tối đa {n}/{n} — chọn thẻ khác","Hero cap reached {n}/{n} — choose another card"],
+ ["CARD_HERO_CAP","Đã đủ Tướng tối đa {n}/{n}: chọn thẻ khác","Hero cap reached {n}/{n}: choose another card"],
  ["REWARD_BTN_ARIA","Mở rương {tier} phần thưởng, đang chờ {n} rương","Open {tier} reward chest, {n} chests waiting"],
  /* ---------- tổng kết ---------- */
  ["SUMMARY_DEFEAT","Lâu Đài Đã Sụp Đổ","The Castle Has Fallen"],
@@ -438,10 +410,10 @@ TRANSLATION_ROWS.push(
  ["Máu + Giáp mọi Tướng","Máu + Giáp mọi Tướng","Health + Armor for all heroes"],
  ["Tướng ngã hồi sinh nhanh hơn","Tướng ngã hồi sinh nhanh hơn","Fallen heroes respawn faster"],
  ["Tướng tiến hoá sớm hơn","Tướng tiến hoá sớm hơn","Heroes evolve earlier"],
- ["Thần Thông Mưa Tên, phím 2 — tạm khóa","Thần Thông Mưa Tên, phím 2 — tạm khóa","Arrow Rain ultimate, key 2 — temporarily locked"],
- ["Thần Thông Bão Tuyết, phím 3 — tạm khóa","Thần Thông Bão Tuyết, phím 3 — tạm khóa","Blizzard ultimate, key 3 — temporarily locked"],
- ["Thần Thông Thiên Thạch, phím 4 — tạm khóa","Thần Thông Thiên Thạch, phím 4 — tạm khóa","Meteor ultimate, key 4 — temporarily locked"],
- ["Thần Thông Thiên Lôi, phím 5 — tạm khóa","Thần Thông Thiên Lôi, phím 5 — tạm khóa","Thunder ultimate, key 5 — temporarily locked"],
+ ["Thần Thông Mưa Tên, phím 2: tạm khóa","Thần Thông Mưa Tên, phím 2: tạm khóa","Arrow Rain ultimate, key 2: temporarily locked"],
+ ["Thần Thông Bão Tuyết, phím 3: tạm khóa","Thần Thông Bão Tuyết, phím 3: tạm khóa","Blizzard ultimate, key 3: temporarily locked"],
+ ["Thần Thông Thiên Thạch, phím 4: tạm khóa","Thần Thông Thiên Thạch, phím 4: tạm khóa","Meteor ultimate, key 4: temporarily locked"],
+ ["Thần Thông Thiên Lôi, phím 5: tạm khóa","Thần Thông Thiên Lôi, phím 5: tạm khóa","Thunder ultimate, key 5: temporarily locked"],
  ["Giảm hồi chiêu Thần Thông","Giảm hồi chiêu Thần Thông","Reduce ultimate cooldown"],
  ["Chiêu chuột sét lan thêm quái","Chiêu chuột sét lan thêm quái","Mouse strikes chain lightning to more monsters"],
  ["Thời lượng Thần Thông","Thời lượng Thần Thông","Ultimate duration"],
@@ -889,7 +861,7 @@ TRANSLATION_ROWS.push(
  ["TRAP_TITLE","Bẫy {name} · Lv{n}","{name} Trap · Lv{n}"],
  ["TRAP_DAMAGE_PER_TICK","{n} / {tick} giây","{n} / {tick} sec"],
  ["TRAP_DPS","{n} / quái / giây","{n} / monster / sec"],
- ["SKILL_TOOLTIP","Thần Thông {name} — {desc}(phím {key})","{name} ultimate — {desc}(key {key})"],
+ ["SKILL_TOOLTIP","Thần Thông {name}: {desc}(phím {key})","{name} ultimate: {desc}(key {key})"],
  ["SKILL_TOOLTIP_LOCKED","Tạm khóa. ","Temporarily locked. "],
  ["BANNER_GIANT_CHEST","Rương {tier} từ quái khổng lồ!","{tier} Chest from the giant monster!"],
  ["BANNER_GATES","{n} cổng dịch chuyển mở!","{n} teleport gates open!"],
@@ -916,7 +888,7 @@ TRANSLATION_ROWS.push(
  ["CARD_TAG_TOWER_EVO","Tháp phụ · lột xác Lv{lv} · {tier}","Tower · metamorphosis Lv{lv} · {tier}"],
  ["CARD_TAG_TOWER_UP","Tháp phụ · nâng cấp · {tier}","Tower · upgrade · {tier}"],
  ["CARD_TAG_TOWER_NEW","Tháp phụ · {tier}","Tower · {tier}"],
- ["CARD_DESC_EVO5",". Lột xác Lv5: hình thái to hơn, hào quang nguyên tố, mở kỹ năng ẩn — {hidden}",". Metamorphosis Lv5: bigger form, elemental aura, unlocks hidden skill — {hidden}"],
+ ["CARD_DESC_EVO5",". Lột xác Lv5: hình thái to hơn, hào quang nguyên tố, mở kỹ năng ẩn: {hidden}",". Metamorphosis Lv5: bigger form, elemental aura, unlocks hidden skill: {hidden}"],
  ["CARD_DESC_EVO10",". Lột xác Lv10 thành {name}: {desc}",". Metamorphosis Lv10 into {name}: {desc}"],
  ["CARD_HERO_EVO_TITLE","Tiến Hóa {name} Lv{cur} → Lv{next}","Evolution {name} Lv{cur} → Lv{next}"],
  ["CARD_HERO_CALL_TITLE","Gọi {name} Lv1","Summon {name} Lv1"],

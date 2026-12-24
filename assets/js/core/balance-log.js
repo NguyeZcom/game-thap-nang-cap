@@ -1,4 +1,4 @@
-/* core/balance-log.js — DPS theo nguồn + báo cáo trận đấu tiếng Việt
+/* core/balance-log.js: DPS theo nguồn + báo cáo trận đấu tiếng Việt
    đọc ngay trong game + xuất báo cáo JSON chuẩn cho agent đọc */
 "use strict";
 const DPS_WINDOW=10;
@@ -160,7 +160,7 @@ function renderDpsPanel(force){
   mkNum("dmg-magic",fmtBig(rows.typeDps?rows.typeDps.magic:0)));
  const wrap=$("dpsRows");
  if(!rows.length){
-  wrap.innerHTML='<div class="dpsempty">—</div>';
+  wrap.innerHTML='<div class="dpsempty">-</div>';
   return;
  }
  const max=Math.max(...rows.map(r=>r.total),1);
@@ -491,7 +491,7 @@ function renderBalanceReport(){
    const item=mk("div","logitem");
    item.appendChild(mk("span","lt",fmtT(e.t)));
    item.appendChild(mk("span","lw","Wave "+Math.min(10,e.wave||1)));
-   item.appendChild(mk("span","ld",e.label+(e.detail?" — "+e.detail:"")));
+   item.appendChild(mk("span","ld",e.label+(e.detail?": "+e.detail:"")));
    list.appendChild(item);
   });
   tlSec.appendChild(list);

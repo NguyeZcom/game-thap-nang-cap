@@ -1,4 +1,4 @@
-/* units/towers.js — tháp phụ: vòng đời, máu, tấn công, biến hình cấp 10,
+/* units/towers.js: tháp phụ: vòng đời, máu, tấn công, biến hình cấp 10,
    cung lâu đài, khiên lâu đài tự hồi */
 "use strict";
 /* ----- NÂNG CẤP THÁP PHỤ: cùng chuỗi với Tướng, biến hình cấp 10 -----
@@ -312,7 +312,7 @@ function updateFxWaves(dt){
 }
 
 /* ANIMATION THÁP ĐÁNH (0.1.47, Ngài chốt): tháp bắn là chuyển
-   động thật — giật lùi / lao tới / nảy lên / nghiêng theo
+   động thật: giật lùi / lao tới / nảy lên / nghiêng theo
    hướng mục tiêu rồi hồi êm về dáng cũ trong atkDur giây.
    TUYỆT ĐỐI không chớp trắng nhấp nháy như trước (cấm hại
    sức khỏe người chơi). target null = đòn vòng quanh thân
@@ -513,7 +513,7 @@ function updateTowers(dt){
     poisonSpread:t.level>=5?(t.level>=10?150:95):0,
     poisonPierce:t.level>=10,
     projFx:def.proj,hitFx:def.hit,source:"Tháp · "+def.name,dmgType:def.dmgType});
-  }else{ /* single — Cung: Lv5 bắn 3 mũi phụ 30%, Lv10 5 mũi phụ 50% */
+  }else{ /* single: Cung: Lv5 bắn 3 mũi phụ 30%, Lv10 5 mũi phụ 50% */
    fireProjectile(t.x,t.y-44,target,{dmg,el:def.el,projFx:def.proj,hitFx:def.hit,source:"Tháp · "+def.name,dmgType:def.dmgType});
    const arrows=t.level>=10?5:t.level>=5?3:1;
    if(arrows>1){
@@ -546,10 +546,10 @@ function updateTowers(dt){
    Thẻ Cung Lâu Đài trong trận chỉ cộng cấp tạm thời trong
    trận đó (sát thương +35 điểm %, tốc độ +8 điểm %, tầm +12
    mỗi cấp thẻ), không thay thế ba nâng cấp vĩnh viễn trên.
-   Gốc (0.1.87, Ngài chốt): sát thương 60 — 1 hit chết quái
+   Gốc (0.1.87, Ngài chốt): sát thương 60: 1 hit chết quái
    nhỏ 30 giây đầu khi chưa nâng cây (quái nhỏ máu tối đa
    khoảng 75 sau giảm 20%, vật lý vào máu x1,25 nên 60 gây
-   75) — tốc bắn cấp 0 đúng 1,5 đòn/giây, tầm 300, 1 mũi.
+   75): tốc bắn cấp 0 đúng 1,5 đòn/giây, tầm 300, 1 mũi.
    Tốc đánh mọi nơi tính đòn/giây. */
 function castleBowStats(level){
  level=Math.max(1,level||(G?G.castleBowLevel:1)||1);

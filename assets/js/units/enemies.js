@@ -1,5 +1,5 @@
 /* ============================================================
-   09-monsters-boss.js — Thả quái theo wave, boss nhiều giai đoạn
+   09-monsters-boss.js: Thả quái theo wave, boss nhiều giai đoạn
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
@@ -13,7 +13,7 @@
    tăng CHẬM hơn thường: wave hiệu dụng bắt đầu 7,5 và chỉ
    +1 mỗi 40 giây (thường +1 mỗi 15 giây). */
 /* ĐỘ KHÓ MÀN 1 +30% (0.1.38): TOÀN BỘ chỉ số chiến đấu của
-   quái và Boss ở màn 1 nhân 1,3 — máu/giáp, sát thương, tốc
+   quái và Boss ở màn 1 nhân 1,3: máu/giáp, sát thương, tốc
    độ di chuyển và giáp % (Xương Giáp 45% -> 59%). EXP/vàng
    là phần thưởng, không phải độ khó, không nhân ở đây
    (vàng còn giảm tỉ lệ rơi riêng, xem killMonster). */
@@ -23,7 +23,7 @@ const STAGE1_DIFF_MUL=1.3;
    spawnMonster nên quái tinh anh (sức bền/sát thương suy từ
    quái thường), quái portal/bao vây và quái Boss gọi ra đều
    hưởng theo. Không đổi Boss, tốc độ, EXP/vàng.
-   0.1.75 (Ngài chốt): quái vẫn quá yếu — lần chơi đầu trụ
+   0.1.75 (Ngài chốt): quái vẫn quá yếu: lần chơi đầu trụ
    90 giây, nhặt 800 vàng là sai. Mục tiêu: lần chơi đầu
    thua 30-45 giây, cố lắm 75 giây khi đợt càn quét thứ 2
    ra ở giây 60 phá nhà. Nâng mạnh cả máu lẫn công quái
@@ -31,14 +31,14 @@ const STAGE1_DIFF_MUL=1.3;
    skilltree.js), hệ số chốt bằng mô phỏng bot tươi nhiều
    lượt, phân bố thời gian thua ghi ở core-save.js.
    0.1.76 (Ngài chốt): quái x2 máu và x2 sát thương so với
-   0.1.75 — hệ số máu 2,3 -> 4,6, sát thương 2,2 -> 4,4,
+   0.1.75: hệ số máu 2,3 -> 4,6, sát thương 2,2 -> 4,4,
    áp tại spawnMonster nên quái thường, tinh anh nhẹ, tinh
    anh thật, khổng lồ, quái portal/bao vây và quái Boss gọi
    ra đều nhân đôi; kẹp sức bền khổng lồ cũng nhân đôi
    (850-2.400 -> 1.700-4.800) để máu khổng lồ đúng x2.
    Boss không đổi (sức bền/sát thương Boss tính riêng ở
    spawnBoss), tốc độ/EXP/vàng giữ nguyên.
-   0.1.77 (Ngài chốt): giảm máu quái 20% — hệ số máu
+   0.1.77 (Ngài chốt): giảm máu quái 20%: hệ số máu
    4,6 x 0,8 = 3,68; sát thương quái cũng giảm 20%:
    4,4 x 0,8 = 3,52 (Ngài bổ sung cùng đợt vá).
    Tinh anh/khổng lồ suy từ máu quái thường nên giảm theo,
@@ -58,7 +58,7 @@ const MONSTER_HP_MUL=3.68;
 const MONSTER_DMG_MUL=2.816;
 const MONSTER_SPEED_MUL=0.8;
 /* 0.1.87 (Ngài chốt): quái MÀN 1 máu, sát thương và tốc độ
-   giảm tiếp 20% vì đang quá khó — hệ số 0,8 riêng màn 1 áp
+   giảm tiếp 20% vì đang quá khó: hệ số 0,8 riêng màn 1 áp
    tại spawnMonster (tinh anh/khổng lồ/portal suy từ quái
    thường nên giảm theo, kẹp sức bền khổng lồ màn 1 cũng
    nhân 0,8). Boss giữ nguyên như các lần giảm trước. */
@@ -72,7 +72,7 @@ function stageDiffMul(stage){
 function waveHpMul(){return 0.6*(1+(G.wave-1)*0.14)*Math.pow(1.5,G.stage-1)}
 /* Wave hiệu dụng tính chỉ số quái trong pha boss: mở đầu thấp
    hơn wave 9 một chút (7,5) rồi tăng +1 mỗi 40 giây đánh boss
-   — chậm hơn gần 3 lần nhịp wave thường (15 giây/wave) nên
+  : chậm hơn gần 3 lần nhịp wave thường (15 giây/wave) nên
    quái vẫn ra, EXP vẫn tăng chậm rãi mà không leo thang sốc.
    Áp dụng cho MỌI quái trong pha boss: quái ra từ mép bản đồ,
    đàn boss gọi và vòng quái khi boss biến hình. */
@@ -86,7 +86,7 @@ function bossEffWave(){
    tổng áp lực không sốc gấp 3. EXP từng con chia 3,6
    (bảng 18 chủng giàu EXP hơn bảng 8 cũ khoảng 29% nên
    chia hơn 3 một chút), giá trị vàng từng lần rơi nhân
-   0,65 và tỉ lệ rơi nhân 0,65 ở killMonster — vàng/EXP
+   0,65 và tỉ lệ rơi nhân 0,65 ở killMonster: vàng/EXP
    kỳ vọng mỗi phút giữ xấp xỉ bản cũ, không lạm phát,
    không phải con nào cũng rơi vàng. */
 const HORDE_HP_MUL=0.24;
@@ -134,7 +134,7 @@ function spawnMonster(defId,atX,atY,opts){
   buffSpeed:1,buffArmor:0,buffT:0,armorCut:0,trapT:0,portal:false,
   wob:rand(0,6.28),emoteT:rand(4,10),boss:false};
  /* TINH ANH NHẸ của bầy 30 giây (0.1.55): cả bầy đều là
-    tinh anh mức nhẹ — to hơn 15%, máu x1,35, sát thương
+    tinh anh mức nhẹ: to hơn 15%, máu x1,35, sát thương
     x1,05, nhanh hơn 5%. KHÔNG viền (0.1.75, Ngài chốt: bỏ
     viền quái, chỉ tinh anh thật đặc biệt mới có viền).
     Vàng/EXP
@@ -199,7 +199,7 @@ function spawnMonster(defId,atX,atY,opts){
    ", sát thương "+fmtN(mon.dmg)});
  }
  /* BỎ QUA THÁP (0.2.2): ngoại lệ rất hiếm, chốt một lần
-    lúc sinh — thường/tinh anh nhẹ 2%, tinh anh thật/khổng
+    lúc sinh: thường/tinh anh nhẹ 2%, tinh anh thật/khổng
     lồ 5%, Boss 0% (không bao giờ bỏ qua tháp). */
  mon.towerBypassRate=(mon.elite||mon.giant)?0.05:0.02;
  mon.towerBypass=Math.random()<mon.towerBypassRate;
@@ -244,9 +244,9 @@ function portalDirectionName(a){
  return names[idx];
 }
 /* 0.1.77 (Ngài chốt): số lượng quái trước phút 1 giảm
-   20% — đợt bầy đầu ở giây 30 từ 32 còn 26 con.
+   20%: đợt bầy đầu ở giây 30 từ 32 còn 26 con.
    0.1.79 (Ngài chốt): giảm tiếp 20% số lượng quái ở MỌI
-   đợt bầy — 26 x 0,8 = 20,8 làm tròn 21; 64 x 0,8 =
+   đợt bầy: 26 x 0,8 = 20,8 làm tròn 21; 64 x 0,8 =
    51,2 làm tròn 51; 128 x 0,8 = 102,4 làm tròn 102.
    Đội trưởng theo công thức cũ floor(n/32): 1 / 1 / 3. */
 function swarmCountFor(waveNo){
@@ -307,7 +307,7 @@ function spawnEncircleWave(){
      đây sinh đồng bộ trong MỘT khung hình (tạo quái + hiệu
      ứng + giải mã sprite cùng lúc) làm màn hình chờ/đứng.
      Nay xếp hàng và rải đều vài khung hình (updateEncircleQueue
-     tối đa 14 con/khung, ~0,12 giây cho 102 con) — mắt vẫn
+     tối đa 14 con/khung, ~0,12 giây cho 102 con): mắt vẫn
      thấy vòng vây ập vào cùng lúc, khung hình không khựng. */
   G.encircleQueue=[];
   for(let i=0;i<n;i++){
@@ -326,7 +326,7 @@ function spawnEncircleWave(){
 }
 /* rải spawn vòng vây theo khung hình (0.1.94): tối đa 14
    con/khung và tôn trọng trần quái sống, phần còn lại chờ
-   khung sau — không cắt số lượng đợt */
+   khung sau: không cắt số lượng đợt */
 function updateEncircleQueue(){
  if(!G.encircleQueue||!G.encircleQueue.length)return;
  let budget=14;
@@ -380,7 +380,7 @@ function estimatePlayerDps(){
  for(const id in G.towers){const t=G.towers[id];dps+=towerDmg(t)/Math.max(0.2,t.def.rate)*1.2}
  for(const id in G.minions){const m=G.minions[id];dps+=minionDmg(m)/Math.max(0.3,m.def.rate)}
  const bow=castleBowStats();dps+=bow.dmg/bow.rate;
- /* Thiên Kiếp sau khi giảm 25% — 0.1.77 Thần Thông đã
+ /* Thiên Kiếp sau khi giảm 25%: 0.1.77 Thần Thông đã
     tắt nên không cộng vào DPS ước tính (Boss không bị
     thổi sức bền vì kỹ năng không dùng được) */
  if(typeof SKILLS_1_5_ENABLED!=="undefined"&&SKILLS_1_5_ENABLED)
@@ -389,7 +389,7 @@ function estimatePlayerDps(){
 }
 /* Giã Gạo Vương biến hình TO VƯỢT TRỘI sau mỗi 25% máu mất
    (0.1.31): kích thước giai đoạn 1/2/3/4 = 1 / 1,45 / 2 / 2,65
-   lần — mỗi pha phình thêm khoảng 45% / 38% / 33% so với pha
+   lần: mỗi pha phình thêm khoảng 45% / 38% / 33% so với pha
    trước, pha cuối cao gấp 2,65 lần lúc mới ra, kèm hào quang
    đổi màu theo pha. Sát thương mỗi lần biến hình cộng 25%
    VÀO BASE GỐC (0.1.38, không lũy tiến): pha 1/2/3/4 =
@@ -404,7 +404,7 @@ function bossDmgForPhase(baseDmg,phase){
 }
 function bossTrapDmg(m){return bossDmgForPhase(m.trapBaseDmg||10,m.phase||1)}
 /* BOSS PHÁ THÁP (0.1.46, Ngài chốt tăng độ khó): Boss phải đủ
-   sức phá 2 tháp Lv10 — chỉ dồn thẻ cho 2 tháp rồi đứng nhìn
+   sức phá 2 tháp Lv10: chỉ dồn thẻ cho 2 tháp rồi đứng nhìn
    không còn thắng màn 1 sau vài trận thua. Sát thương Boss
    đánh vào THÁP PHỤ tăng mạnh, màn 1 nặng nhất: đòn đập %
    máu tháp 9/11/13/15 theo pha, đạn chính 7/9/11/13, đạn
@@ -476,7 +476,7 @@ function spawnBoss(){
  const def=BOSSES[(G.stage-1)%BOSSES.length];
  /* Sức bền Giã Gạo Vương cân theo sức mạnh hiện tại của người
     chơi (0.1.46 tăng độ khó): màn 1 khoảng 240 giây DPS ước
-    tính rồi nhân thêm 1,3 độ khó màn 1, màn sau 205 giây —
+    tính rồi nhân thêm 1,3 độ khó màn 1, màn sau 205 giây -
     Boss sống đủ lâu để phá 2 tháp Lv10 bằng đòn % máu tháp,
     không chết nhanh trước khi kịp phá tháp. Quái thường ra
     liên tục trong pha boss nên tháp/Tướng chia lửa, sát

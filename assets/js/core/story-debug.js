@@ -1,17 +1,8 @@
 /* ============================================================
-   story-debug.js — 0.2.2 (Ngài chốt "Làm hết" qua Mú)
-   1) DEBUG chỉ khi ?debug=1: người chơi thường không thấy
-      panel, không có x5/x10, không bất tử; save test tách
-      riêng (xem core-save.js) nên cấp tài nguyên/mở nút ở
-      đây không đụng save thật, không đổi cân bằng bản thường.
-   2) INTRO manga/truyện tranh: khung nối tiếp, nút bỏ qua
-      toàn bộ, Space tua từng khung thoại, tùy chọn phát lại
-      cắt cảnh khi mở game trong Cài đặt.
-   3) QUỐC VƯƠNG + CHÚA QUỶ visual novel: khung nhân vật,
-      ô thoại giữa màn hình, ô chọn trả lời phía trên bên
-      phải, đoạn thoại mẫu gạ kèo/giới thiệu tính năng.
-   Ảnh dùng lại asset thật đã có trong game, không sửa ảnh
-   Ngài đã duyệt.
+   story-debug.js: DEBUG chỉ khi ?debug=1: người chơi thường
+   không thấy panel, không có x5/x10, không bất tử; save test
+   tách riêng (xem core-save.js) nên cấp tài nguyên/mở nút ở
+   đây không đụng save thật, không đổi cân bằng bản thường.
    ============================================================ */
 "use strict";
 
@@ -102,7 +93,7 @@ function debugSyncPanel(){
 }
 function debugNeedRun(){
  if(typeof G!=="undefined"&&G)return true;
- debugStatus("Chưa vào trận — bấm Vào trận trước.");
+ debugStatus("Chưa vào trận: bấm Vào trận trước.");
  return false;
 }
 function debugSetSpeed(n){
@@ -205,7 +196,7 @@ function debugOnRunEnd(victory){
  const box=$("debugSummary");if(!box)return;
  box.innerHTML="";
  const h=document.createElement("h3");
- h.textContent="Tóm tắt debug cuối trận — "+
+ h.textContent="Tóm tắt debug cuối trận: "+
   (victory?"thắng Boss":"Lâu Đài sụp đổ");
  const pre=document.createElement("pre");
  pre.textContent=debugStatsText();
@@ -290,149 +281,4 @@ function initDebugPanel(){
  setInterval(debugSyncPanel,300);
 }
 
-/* ---------------- INTRO MANGA ---------------- */
-const INTRO_FRAMES=[
- {scene:"assets/maps/map-01.webp",
-  actor:"assets/towers/castle-form1.webp",
-  speaker:"INTRO_SPEAKER_NARRATOR",text:"INTRO_1"},
- {scene:"assets/maps/map-04.webp",
-  actor:"assets/chars/evo/dragon-lv10.webp",
-  speaker:"INTRO_SPEAKER_DEMON",text:"INTRO_2"},
- {scene:"assets/maps/map-02.webp",
-  actor:"assets/towers/tower-archer.webp",
-  speaker:"INTRO_SPEAKER_NARRATOR",text:"INTRO_3"},
- {scene:"assets/maps/map-03.webp",
-  actor:"assets/chars/evo/knight-lv10.webp",
-  speaker:"INTRO_SPEAKER_KING",text:"INTRO_4"},
- {scene:"assets/maps/map-05.webp",
-  actor:"assets/towers/castle-form5.webp",
-  speaker:"INTRO_SPEAKER_NARRATOR",text:"INTRO_5"},
-];
-let introIndex=0,introDoneCallback=null,introOpen=false;
-function renderIntro(){
- const grid=$("mangaGrid"),dots=$("introDots");
- if(!grid||!dots)return;
- grid.innerHTML="";dots.innerHTML="";
- INTRO_FRAMES.forEach((frame,i)=>{
-  const el=document.createElement("div");
-  el.className="manga-frame"+(i<introIndex?" seen":"")+
-   (i===introIndex?" active":"");
-  const scene=document.createElement("div");
-  scene.className="scene";
-  scene.style.backgroundImage="url("+assetURL(frame.scene)+")";
-  const actor=document.createElement("img");
-  actor.className="actor";actor.src=assetURL(frame.actor);actor.alt="";
-  const num=document.createElement("span");
-  num.className="framenum";num.textContent=(i+1)+"/"+INTRO_FRAMES.length;
-  el.appendChild(scene);el.appendChild(actor);el.appendChild(num);
-  grid.appendChild(el);
-  const dot=document.createElement("i");
-  if(i===introIndex)dot.className="on";
-  dots.appendChild(dot);
- });
- const frame=INTRO_FRAMES[introIndex];
- $("introSpeaker").textContent=tr(frame.speaker);
- $("introText").textContent=tr(frame.text);
- $("btnIntroNext").textContent=introIndex>=INTRO_FRAMES.length-1
-  ?tr("INTRO_NEXT")+" ✓":tr("INTRO_NEXT");
-}
-function openIntro(doneCallback){
- introIndex=0;introOpen=true;
- introDoneCallback=doneCallback||null;
- show("introManga",true);renderIntro();
- const next=$("btnIntroNext");if(next)next.focus();
-}
-function finishIntro(){
- if(!introOpen)return;
- introOpen=false;show("introManga",false);
- save.introSeen=true;persist();
- const cb=introDoneCallback;introDoneCallback=null;
- if(cb)cb();
-}
-function nextIntro(){
- if(!introOpen)return;
- if(introIndex>=INTRO_FRAMES.length-1){finishIntro();return}
- introIndex++;renderIntro();
-}
-
-/* ---------------- VISUAL NOVEL ---------------- */
-const VN_LINES=[
- {speaker:"king",text:"VN_1"},
- {speaker:"demon",text:"VN_2"},
- {speaker:"king",text:"VN_3"},
- {speaker:"demon",text:"VN_4",choices:true},
-];
-let vnIndex=0,vnOpen=false;
-function renderVn(){
- const line=VN_LINES[vnIndex];
- $("vnSpeaker").textContent=tr(line.speaker==="king"?"VN_KING":"VN_DEMON");
- $("vnText").textContent=tr(line.text);
- $("vnKing").classList.toggle("active",line.speaker==="king");
- $("vnDemon").classList.toggle("active",line.speaker==="demon");
- const choices=$("vnChoices");
- choices.innerHTML="";
- choices.classList.toggle("hidden",!line.choices);
- $("btnVnNext").classList.toggle("hidden",!!line.choices);
- if(line.choices){
-  [["VN_CHOICE_PLAY",()=>{closeVn();audioInit();startRun(1)}],
-   ["VN_CHOICE_UPGRADES",()=>{closeVn();audioInit();openUpgrades()}],
-   ["VN_CHOICE_LATER",()=>{closeVn()}],
-  ].forEach(([key,fn])=>{
-   const b=document.createElement("button");
-   b.type="button";b.textContent=tr(key);b.onclick=fn;
-   choices.appendChild(b);
-  });
- }
-}
-function openVn(){
- vnIndex=0;vnOpen=true;show("visualNovel",true);renderVn();
- const next=$("btnVnNext");if(next)next.focus();
-}
-function closeVn(){
- vnOpen=false;show("visualNovel",false);
-}
-function nextVn(){
- if(!vnOpen)return;
- if(VN_LINES[vnIndex].choices)return;
- if(vnIndex>=VN_LINES.length-1){closeVn();return}
- vnIndex++;renderVn();
-}
-function initStory(){
- const skip=$("btnIntroSkip"),next=$("btnIntroNext");
- if(skip)skip.onclick=finishIntro;
- if(next)next.onclick=nextIntro;
- const vnSkip=$("btnVnSkip"),vnNext=$("btnVnNext"),
-  vnDialogue=$("vnDialogue");
- if(vnSkip)vnSkip.onclick=closeVn;
- if(vnNext)vnNext.onclick=nextVn;
- if(vnDialogue)vnDialogue.onclick=nextVn;
- const replay=$("btnReplayIntro"),meet=$("btnOpenVn");
- if(replay)replay.onclick=()=>{
-  show("settings",false);openIntro(null)};
- if(meet)meet.onclick=()=>{
-  show("settings",false);openVn()};
- /* Space tua khung thoại: chặn trước handler tạm dừng game */
- window.addEventListener("keydown",e=>{
-  if(!introOpen&&!vnOpen)return;
-  if(e.code==="Space"||e.key===" "||e.key==="Enter"){
-   e.preventDefault();e.stopPropagation();
-   if(!e.repeat){if(introOpen)nextIntro();else nextVn()}
-  }else if(e.key==="Escape"){
-   e.preventDefault();e.stopPropagation();
-   if(introOpen)finishIntro();else closeVn();
-  }
- },true);
- /* mở game: lần đầu xem intro rồi gặp Quốc Vương/Chúa Quỷ;
-    các lần sau chỉ phát lại nếu Ngài bật trong Cài đặt.
-    Debug không tự mở để Mú vào test ngay. */
- if(!(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE)){
-  setTimeout(()=>{
-   if(introOpen||vnOpen)return;
-   if(!save.introSeen)openIntro(()=>openVn());
-   else if(save.settings&&save.settings.replayIntro)
-    openIntro(null);
-  },350);
- }
-}
 initDebugPanel();
-initStory();

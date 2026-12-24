@@ -1,5 +1,5 @@
 /* ============================================================
-   07-data.js — Bảng dữ liệu: skill 1-5, 10 tháp phụ, 10 tướng, quái, boss, thẻ sức mạnh
+   07-data.js: Bảng dữ liệu: skill 1-5, 10 tháp phụ, 10 tướng, quái, boss, thẻ sức mạnh
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
@@ -54,7 +54,7 @@ const MINIONS=[
 /* 18 CHỦNG QUÁI MÀN 1 (0.1.55, Ngài chốt): toàn bộ phe quái
    dùng Pixel Grove 16-bit đồng dạng (assets/chars/pg/, atlas
    animation 12 fps xuất sẵn; quái thường không viền, chỉ
-   tinh anh thật viền xanh lá và khổng lồ viền vàng —
+   tinh anh thật viền xanh lá và khổng lồ viền vàng -
    0.1.75), phe
    tháp/Tướng giữ hệ hình riêng. 8 quái gốc 3001-3008 giữ ID
    cũ (bomber = Quái Nổ lavaimp, ogre = Quỷ Trâu minotaur),
@@ -89,7 +89,7 @@ const BOSSES=[
 ];
 /* Thẻ sức mạnh: key = khóa áp dụng trong applyPowerCard().
    code = mã thẻ Sheet tab 4001 - Thẻ (4001-4032).
-   LUẬT 0.2.4 (Ngài chốt): thẻ 4001-4023 nâng lên Hiếm (thẻ đã
+   LUẬT 0.2.5 (Ngài chốt): thẻ 4001-4023 nâng lên Hiếm (thẻ đã
    Hiếm/Sử thi giữ nguyên) và chỉ CHỌN tối đa maxPicks lần
    trong 1 trận (mặc định 3); chọn từ rương xịn cộng nhiều cấp
    vẫn chỉ tính 1 lượt. Ngoại lệ: 4004 chí mạng +6%/lần, tối
@@ -139,7 +139,7 @@ const POWER_CARDS=[
 ];
 /* Khung cây kỹ năng riêng từng loại Tướng: chờ thiết kế chi tiết.
    Mỗi loại có sẵn nhánh Tiến Hoá Sớm (giảm mốc tiến hoá 10 xuống
-   9/8/7 lần nâng, tốn Mảnh Vỡ Tinh Thể — nút chung trong Tàng
+   9/8/7 lần nâng, tốn Mảnh Vỡ Tinh Thể: nút chung trong Tàng
    Thư Viện); các nhánh còn lại để trống, chưa tự bịa chi tiết. */
 const MINION_SKILL_TREES={};
 MINIONS.forEach(m=>{MINION_SKILL_TREES[m.id]={minionId:m.id,branches:[
@@ -147,17 +147,17 @@ MINIONS.forEach(m=>{MINION_SKILL_TREES[m.id]={minionId:m.id,branches:[
   desc:"Giảm mốc tiến hoá từ 10 xuống 9, 8 hoặc 7 lần nâng"},
  {id:"custom",name:"Nhánh riêng của "+m.name,status:"chờ thiết kế",nodes:[]},
 ]}});
-/* Phân cấp tháp/Tướng — MÀU CỐ ĐỊNH, không bao giờ lẫn:
+/* Phân cấp tháp/Tướng: MÀU CỐ ĐỊNH, không bao giờ lẫn:
    Thường = trắng/xám (bậc 1) · Hiếm = xanh lá (bậc 2) ·
    Sử thi = tím (bậc 3) · Huyền thoại = vàng (bậc 4) ·
    Thần thoại = 7 màu gradient xoay liên tục (bậc 5, trên
-   Huyền thoại) — ĐÃ ĐỂ SẴN trong hệ thống (viền thẻ, nhãn
+   Huyền thoại): ĐÃ ĐỂ SẴN trong hệ thống (viền thẻ, nhãn
    phân cấp, dòng Phân cấp, tooltip, trọng số/May Mắn) nhưng
    CHƯA gán cho tháp/Tướng nào; khi cần chỉ việc đặt
    tier:"mythic" cho đơn vị đó là gọi ra dùng ngay.
    minTier là bậc phẩm chất của đơn vị đó và là bậc rương
    tối thiểu chứa được thẻ: thẻ Sử thi luôn tím, thẻ Thường
-   luôn trắng/xám kể cả trong rương cao (0.1.103 — rương cao
+   luôn trắng/xám kể cả trong rương cao (0.1.103: rương cao
    chỉ cộng nhiều cấp hơn, không nhuộm phẩm chất thẻ).
    Trọng số thẻ đơn vị MỚI còn nhân hệ số May Mắn trong
    roguelite-cards.js. Tổng loại sát thương tháp: 4,5 vật lý /
@@ -182,9 +182,9 @@ const RARITY_VN={common:"Thường",rare:"Hiếm",epic:"Sử thi",legend:"Huyề
    thương/hiệu ứng mỗi cấp; bấm vào đoạn bẫy khác loại thì thay
    bằng bẫy mới cấp 1.
    Nguyên tắc (0.1.78, Ngài chốt): bẫy gây sát thương lâu dài
-   khi quái đi qua, KHÔNG giữ quái kẹt tại bẫy — không choáng,
+   khi quái đi qua, KHÔNG giữ quái kẹt tại bẫy: không choáng,
    không chậm nặng kéo dài. Số gốc cấp 1 (trước hệ số skill):
-   Thời gian ảnh hưởng mọi bẫy (0.2.4, Ngài chốt): mặc định
+   Thời gian ảnh hưởng mọi bẫy (0.2.5, Ngài chốt): mặc định
    3 giây ở cấp 1, mỗi cấp bẫy +1 giây (cấp 5 = 7 giây).
    Băng 3 + rút máu băng 5/giây + chậm nhẹ 20%; Lửa 3 + đốt
    6/giây; Độc 3 + độc 5/giây + đốt 4 điểm giáp/lần (tối đa
@@ -195,7 +195,7 @@ const RARITY_VN={common:"Thường",rare:"Hiếm",epic:"Sử thi",legend:"Huyề
    Bẫy hỗ trợ phòng thủ, không thay thế tháp/Tướng/chuột làm
    nguồn sát thương chính. Boss chịu chậm một nửa, đốt giáp tối
    đa 12 điểm. Bẫy đánh mọi quái như nhau. */
-/* 0.1.102 (Ngài chốt): bẫy là hàng Hiếm — sát thương trực
+/* 0.1.102 (Ngài chốt): bẫy là hàng Hiếm: sát thương trực
    tiếp và đốt cố định tăng x3 so với 0.1.78; đốt theo thời
    gian mỗi giây lấy giá trị CAO HƠN giữa đốt cố định (dot)
    và đốt theo % máu tối đa của quái (pct, nhân trapMul theo

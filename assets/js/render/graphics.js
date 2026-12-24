@@ -1,5 +1,5 @@
 /* ============================================================
-   06-graphics.js — Đồ họa Tiny Swords/LPC/pixelfx: nhân vật, nền, trang trí, lâu đài, tháp phụ
+   06-graphics.js: Đồ họa Tiny Swords/LPC/pixelfx: nhân vật, nền, trang trí, lâu đài, tháp phụ
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
@@ -86,7 +86,7 @@ Object.keys(CRITTERS).forEach(id=>{IMG["crit_"+id]=loadImg("assets/chars/"+id+".
    KHÔNG chạy mã vẽ Pixel Grove từng con mỗi khung hình nên
    bầy 128 quái vẫn nhẹ. Mỗi chủng 3 bản sprite: thường
    KHÔNG viền (0.1.75, Ngài chốt bỏ viền quái), tinh anh
-   thật viền xanh lá, khổng lồ viền vàng — chỉ quái đặc
+   thật viền xanh lá, khổng lồ viền vàng: chỉ quái đặc
    biệt mới có viền. ax/ay = điểm neo chân trong khung. */
 const PG_MONSTERS={
  slime:{fw:64,fh:62,frames:24,cols:6,ax:31.5,ay:58,bodyH:54},
@@ -139,13 +139,13 @@ function rarityAuraColor(def,tsec){
 /* 0.1.22: TOÀN BỘ 10 Tướng dạng thường cắt đúng pixel bảng assets
    Ngài duyệt (Kiếm Sĩ, Khiên Binh, Cung Thủ, Pháp Sư Lửa/Băng,
    Sát Thủ nhỏ nhất, Kỵ Sĩ không ngựa cầm thương, Mục Sư, Golem
-   to nhất, Rồng Con — cùng một phong cách, dạng thường trước
+   to nhất, Rồng Con: cùng một phong cách, dạng thường trước
    biến hình). Animation đơn giản ít khung cho nhẹ FPS:
    assets/chars/*-new.png khung 192, hàng 0 idle/chạy 4 khung
    nhún nhịp, hàng 1 đánh 4 khung lấy đà -> lao/niệm -> giữ ->
    thu về. Chạy chỉ tăng nhịp khung so với idle. */
 /* 0.1.92 (Ngài chốt): 10 Tướng 3 bậc cắt từ đúng 3 bảng ảnh
-   Ngài duyệt — bậc 1 Lv1-4 đơn giản, bậc 2 Lv5-9, bậc 3
+   Ngài duyệt: bậc 1 Lv1-4 đơn giản, bậc 2 Lv5-9, bậc 3
    Lv10+ có hào quang rõ trong ảnh + hào quang lột xác.
    Mỗi bậc một sprite sheet animation đầy đủ
    assets/chars/hero/<id>-lv<1|5|10>.webp khung 256, hàng 0
@@ -419,10 +419,10 @@ function entityAnim(e,dt,attacking,attackProg){
 /* ---------------- NỀN MÀN CHƠI (vẽ sẵn 1 lần) ---------------- */
 let fieldGame=null,fieldMenu=null,decorGame=[],decorMenu=[];
 function seeded(seed){let s=seed;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648}}
-/* Nền màn chơi — chất liệu từ chính pixel ảnh Ngài duyệt:
+/* Nền màn chơi: chất liệu từ chính pixel ảnh Ngài duyệt:
    - assets/bg-field-sparse.webp (0.1.78): cùng tranh cỏ/ao
      xanh ngọc hai góc của bg-field.webp nhưng đã tỉa thưa
-     mạnh cây/bụi/đá/rào/bóng tối ở rìa theo chốt của Ngài —
+     mạnh cây/bụi/đá/rào/bóng tối ở rìa theo chốt của Ngài -
      giữ nguyên phong cách/màu cỏ/bố cục, tầm nhìn thoáng,
      không vẽ lại cảnh nền thành game khác. File tranh gốc
      bg-field.webp giữ nguyên trong assets để quay lại được.
@@ -437,7 +437,7 @@ function seeded(seed){let s=seed;return()=>{s=(s*1103515245+12345)%2147483648;re
 const BG_FIELD=loadImg("assets/bg-field-sparse.webp");
 /* 0.1.83: 10 ảnh nền map trận Ngài duyệt (1600x900 WebP q72,
    tổng 1.793.396 byte, gốc 10.056.138 byte). Mỗi trận bắt đầu
-   random đúng 1 ảnh và CHỈ tải ảnh được chọn — 9 ảnh còn lại
+   random đúng 1 ảnh và CHỈ tải ảnh được chọn: 9 ảnh còn lại
    không tải, không preload. Ảnh đã có sẵn cây nhỏ ở góc, hoa,
    cỏ nhỏ, sông/ngòi/ao nên không vẽ chồng cây/ao trang trí nữa;
    sân đá + đường chữ thập vẫn vẽ trên ảnh như cũ. */
@@ -459,7 +459,7 @@ const ROAD_STONE=loadImg("assets/road-stone.webp");
 /* Vòng tháp cốt lõi đặt đúng tỉ lệ ảnh chuẩn: tâm tháp phụ ở
    khoảng 63% bán kính sân, đế tháp nằm gọn trong vòng đá.
    0.1.34: vòng slot là HÌNH TRÒN thật (bán kính ngang = dọc)
-   ở mọi khổ màn — trước đây màn dọc ép bán kính dọc xuống 150
+   ở mọi khổ màn: trước đây màn dọc ép bán kính dọc xuống 150
    và lớp ngoài cộng lệch 128/96 thành elip, góc chia đều trên
    giấy nhưng nhìn trên màn bị méo, slot lớp ngoài đè gần slot
    trong. Nay 5–8 slot chia đều góc trên một vòng tròn, 9–12
@@ -805,7 +805,7 @@ function rebuildFields(){
  if(!im.complete)im.addEventListener("load",rebuildFields)});
 /* Trang trí mặt đất CỐ ĐỊNH: vị trí sinh một lần bằng hạt giống trong
    buildField, vẽ một khung duy nhất chọn theo pha hạt giống (d.ph).
-   Không đổi khung theo thời gian, không cộng vận tốc vào tọa độ —
+   Không đổi khung theo thời gian, không cộng vận tốc vào tọa độ -
    chỉ mây (drawClouds) mới trôi. Lỗi cũ: sheet cây 1536px gồm 8 khung
    192px nhưng code cắt khung 256px rồi đổi khung theo thời gian, mỗi
    khung lệch ngang một đoạn nên cây trông như đang chạy. */
@@ -847,7 +847,7 @@ function drawClouds(t,cx){
  }
 }
 /* 0.1.90: mỗi tháp [ảnh bậc 1, bậc 2 cấp 5, bậc 3 cấp 10,
-   đỉnh thật 3 bậc] — đỉnh thật đo từ kênh alpha để ngọc/hào
+   đỉnh thật 3 bậc]: đỉnh thật đo từ kênh alpha để ngọc/hào
    quang lột xác neo đúng ngọn tháp. Cả 10 tháp cùng tỉ lệ cắt
    nên vẽ cùng bề rộng theo mốc: bậc 1 rộng 104, bậc 2 rộng
    124, bậc 3 rộng 136 và khung cao hơn hẳn. Lâu đài giữ nguyên. */
@@ -916,7 +916,7 @@ function drawTowerSprite(name,x,baseY,w,flash,hOverride){
  const scale=w/img.naturalWidth;
  const h=hOverride||img.naturalHeight*scale;
  /* neo đế: hàng pixel cuối của đế (m[2]) trùng baseY, tâm đế
-    trùng x — mọi tháp đứng cùng một mặt sân, bóng ôm đúng đế */
+    trùng x: mọi tháp đứng cùng một mặt sân, bóng ôm đúng đế */
  const bottom=m?m[2]:img.naturalHeight*0.985;
  const drawY=baseY-bottom*(h/img.naturalHeight);
  const baseW=m?m[1]*scale:w*0.68;
@@ -1014,7 +1014,7 @@ function drawTowerFx(t,x,baseY,w,h,tsec){
   }
  }else if(id==="tesla"){
   /* tia điện cố định giữa các tinh thể, điểm giữa uốn êm
-     theo sin chậm và độ sáng thở nhẹ — không nhảy vị trí
+     theo sin chậm và độ sáng thở nhẹ: không nhảy vị trí
      ngẫu nhiên từng khung gây nhấp nháy (0.1.47) */
   const oy=topY+h*0.31;
   const pts=[[cx,oy-h*0.16],[cx-w*0.22,oy-h*0.02],[cx+w*0.22,oy-h*0.02],
@@ -1102,7 +1102,7 @@ function unitStageLabel(level){
    assets/chars/evo/, xuất bằng đúng drawChar +
    drawMinionStageFx + minionScale trong trận nên hình trên
    thẻ chọn Tướng, sổ tay và báo cáo khớp hệt hình trong trận
-   từng mốc — Lv1-4 dạng thường, Lv5-9 lột xác I (hào quang +
+   từng mốc: Lv1-4 dạng thường, Lv5-9 lột xác I (hào quang +
    vòng đứt + tinh thể), Lv10+ lột xác II (cánh/phân thân/gai
    đá + hào quang vàng + vòng kép). Nạp sẵn cả 30 ảnh ngay khi
    mở game để thẻ lột xác không chớp icon cũ. */
@@ -1235,7 +1235,7 @@ function drawMinionStageFx(mn,x,y,s,tsec,anim){
    tháp một dấu hiệu tấn công riêng, vẽ theo tiến trình đòn
    pr (0 -> 1) và bao hình êm e, màu nguyên tố của tháp, bậc
    2/3 thêm hạt. Mọi độ sáng/độ mờ biến thiên liên tục theo
-   pr — tuyệt đối không nhấp nháy trắng, không chớp tắt/bật. */
+   pr: tuyệt đối không nhấp nháy trắng, không chớp tắt/bật. */
 function drawTowerAttackFx(t,x,baseY,w,h,stage,pr,e,tsec,color){
  if(e<=0.02)return;
  const id=t.def.id,topY=baseY-h;
@@ -1386,7 +1386,7 @@ function drawTower(t,x,y,tsec){
  const bw0=towerDrawWidth(sprite),baseY=y+40;
  /* ANIMATION THÁP ĐÁNH (0.1.47, Ngài chốt): idle thở nhẹ theo
     nhịp riêng; khi đánh tháp chuyển động rõ một nhịp êm rồi
-    hồi về dáng cũ — Pháo giật lùi ngược hướng bắn, Cung lao
+    hồi về dáng cũ: Pháo giật lùi ngược hướng bắn, Cung lao
     tới hướng bắn, Địa Chấn nện ép xuống, Băng/Sét/Độc/Lửa/
     Hố Đen/Ánh Sáng/Hồi Phục nảy lên + phồng thân + nghiêng
     theo mục tiêu, Ánh Sáng chiếu tia thì nghiêng êm liên
@@ -1398,7 +1398,7 @@ function drawTower(t,x,y,tsec){
  const adx=t.atkDx||0,ady=t.atkDy==null?-1:t.atkDy;
  const atk=t.atkT||0;
  /* biên độ animation theo bậc: bậc 1 rõ, bậc 2 mạnh hơn,
-    bậc 3 mạnh nhất — cùng một nhịp êm, không chớp trắng */
+    bậc 3 mạnh nhất: cùng một nhịp êm, không chớp trắng */
  const amp=[1,1.3,1.6][stage];
  if(t.def.behavior==="beam"&&t.beamTarget){
   /* ÁNH SÁNG: nghiêng êm liên tục về mục tiêu, thân phồng
@@ -1434,7 +1434,7 @@ function drawTower(t,x,y,tsec){
    rot=Math.sin(pr*Math.PI*2)*0.02*e*amp;
   }else if(id==="tesla"){
    /* SÉT: rung điện ngang tần số cao biên độ nhỏ, thân
-      phồng theo nhịp phóng điện — rung êm, không nhấp nháy */
+      phồng theo nhịp phóng điện: rung êm, không nhấp nháy */
    dx=Math.sin(pr*Math.PI*9)*3.4*e*amp+adx*4*e*amp;
    dy=-6*e*amp+ady*2*e*amp;rot=adx*0.05*e*amp;
    squash+=0.08*e*amp;bw=bw0*(1+0.07*e*amp);
@@ -1579,7 +1579,7 @@ function drawTower(t,x,y,tsec){
    hình thái 1). Mỗi hình thái giữ đúng tỉ lệ gốc, bề rộng
    khung tăng dần theo cấp (CASTLE_LEVEL_WIDTH): cấp 0 khung
    112x112, cấp 5 (hình thái 3) 136x177, cấp 10 (hình thái 5)
-   170x247 — hình thái cao to và cao hơn rõ rệt, bề rộng tối
+   170x247: hình thái cao to và cao hơn rõ rệt, bề rộng tối
    đa 170 vẫn chừa khoảng trống tới vòng slot tháp (bán kính
    trong tối đa 190). Tâm đế đá neo trùng tâm quảng trường;
    thanh máu/khiên/giáp, vòng khiên, điểm bắn cung và điểm

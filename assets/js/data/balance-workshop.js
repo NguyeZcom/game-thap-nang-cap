@@ -1,5 +1,5 @@
 /* ============================================================
-   balance-workshop.js — Số lớn + bảng chỉ số vĩnh viễn
+   balance-workshop.js: Số lớn + bảng chỉ số vĩnh viễn
    Game Tháp Tháp Tháp · module classic script
    ============================================================ */
 "use strict";
@@ -38,7 +38,7 @@ function fmtBig(n){
  return (Number(n)<0?"-":"")+q.toLocaleString(numberLocale())+suffix[i];
 }
 /* Chỉ số phần trăm hiển thị bằng số gốc kèm dấu % (0.1.57,
-   Ngài chốt): gốc 100%, nâng lên 125% — không ghi "+0%",
+   Ngài chốt): gốc 100%, nâng lên 125%: không ghi "+0%",
    không ghi "điểm %". Dùng chung cho bảng chỉ số và các
    dòng phần trăm trong tooltip thẻ trong trận. */
 const fmtBaseTotal=v=>fmtN(v)+"%";

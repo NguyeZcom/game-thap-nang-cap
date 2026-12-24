@@ -1,5 +1,5 @@
 /* ============================================================
-   12-update-game-monsters.js — Cập nhật trận: chiêu chuột, quái chọn mục tiêu tướng/tháp phụ/lâu đài, boss
+   12-update-game-monsters.js: Cập nhật trận: chiêu chuột, quái chọn mục tiêu tướng/tháp phụ/lâu đài, boss
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
@@ -248,10 +248,10 @@ function updateGame(dt){
   /* 0.1.73 (Ngài chốt): trước giây 30 giảm đúng 20% lượng
      quái thường bằng cách kéo dài khoảng thả 1/0,8 lần.
      0.1.77 (Ngài chốt): số lượng quái trước phút 1 giảm
-     thêm 20% — giây 0-30 còn 64% lượng gốc, giây 30-60
+     thêm 20%: giây 0-30 còn 64% lượng gốc, giây 30-60
      còn 80%, từ giây 60 giữ nguyên.
      0.1.79 (Ngài chốt): giảm tiếp 20% số lượng quái ở MỌI
-     mốc thời gian — khoảng thả nhân thêm 1/0,8: giây
+     mốc thời gian: khoảng thả nhân thêm 1/0,8: giây
      0-30 còn 51,2% lượng gốc (0,64 x 0,8), giây 30-60
      còn 64% (0,8 x 0,8), từ giây 60 còn 80%. Đợt bầy
      30 giây cũng giảm 20% (26/64/128 -> 21/51/102 con,
@@ -299,7 +299,7 @@ function updateGame(dt){
   G.bossSpawnTimer=(G.bossSpawnTimer==null?1.2:G.bossSpawnTimer)-dt;
   if(G.bossSpawnTimer<=0){
    const phase=G.boss.phase||1;
-   /* 0.1.79: số lượng quái giảm 20% cả trong pha Boss —
+   /* 0.1.79: số lượng quái giảm 20% cả trong pha Boss -
       khoảng thả quái thường kéo dài 1/0,8 lần */
    G.bossSpawnTimer=Math.max(0.72,1.12-phase*0.10)/0.8*rand(0.85,1.15);
    const alive=G.monsters.reduce((n,m)=>n+(!m.dead&&!m.boss?1:0),0);
@@ -585,7 +585,7 @@ function updateMonsters(dt){
      Tháp mà đánh Lâu Đài/Tướng; tháp vỡ hết mới chuyển sang
      Lâu Đài/Tướng gần nhất ngang nhau. Bỏ qua tháp chỉ là
      ngoại lệ rất hiếm chốt lúc sinh (thường/tinh anh nhẹ
-     2%, tinh anh thật/khổng lồ 5%, Boss 0% — xem
+     2%, tinh anh thật/khổng lồ 5%, Boss 0%: xem
      spawnMonster). Giữ Tháp đang đánh trừ khi Tháp khác gần
      hơn rõ rệt (>26px) hoặc Tháp cũ đã vỡ. Bóng giả Sát Thủ
      và khiêu khích Khiên Binh là kỹ năng, vẫn ghi đè và
@@ -773,7 +773,7 @@ function updateMonsters(dt){
     /* Boss đập mỗi 0,95 giây + bắn đạn mỗi 2,4 giây. Đòn đập
        XEN KẼ: một đòn sát thương cơ bản (tháp chịu 210% dmg
        gốc nhân hệ số phá tháp, lâu đài 125%), đòn kế tiếp
-       theo % MÁU TỐI ĐA của tháp — tháp nâng cấp máu càng dày
+       theo % MÁU TỐI ĐA của tháp: tháp nâng cấp máu càng dày
        đòn % càng đau, không còn gãi ngứa tháp cấp cao. Tướng
        luôn chịu 150% sát thương cơ bản. Màn 1 (0.1.46) đòn
        vào tháp phụ: cơ bản 462%, % máu tháp 9/11/13/15 theo
@@ -811,7 +811,7 @@ function updateMonsters(dt){
     else if(targetKind==="minion")damageMinion(target,m.dmg,{dmgType:"physical",attacker:m});
     else if(targetKind==="tower")damageSubTower(target,percentOfInt(m.dmg,115),{dmgType:"physical"});
     /* sát thương công thành (0.2.1): quái thường đánh
-       Lâu Đài bằng 17% sát thương chỉ số — máu Lâu Đài trừ
+       Lâu Đài bằng 17% sát thương chỉ số: máu Lâu Đài trừ
        thật đều đặn theo số quái bu tường, không sập tức thì
        như khi cả hàng cùng đánh đủ 100%; đánh tháp 115% và
        Tướng 100% giữ nguyên, Boss giữ đòn riêng */
@@ -882,7 +882,7 @@ function bossDashStep(m,dt,tx,ty,targetKind,target){
  return true;
 }
 /* KỸ NĂNG BOSS: KHÓA THÁP 10 GIÂY (0.1.38): khóa TOÀN BỘ tháp
-   phụ — tháp bị xích không tấn công, không hồi máu, không
+   phụ: tháp bị xích không tấn công, không hồi máu, không
    tung tính năng ẩn trong 10 giây (đếm ngược hiện trên tháp).
    Cung lâu đài không bị khóa. Hồi chiêu tính từ lúc tung:
    pha 1/2/3/4 = 24/22/20/18 giây. */

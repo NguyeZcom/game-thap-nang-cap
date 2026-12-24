@@ -1,5 +1,5 @@
 /* ============================================================
-   20-bot-loop-boot.js — Bot chơi thử cân bằng, vòng lặp chính, khởi động game
+   20-bot-loop-boot.js: Bot chơi thử cân bằng, vòng lặp chính, khởi động game
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
@@ -90,7 +90,7 @@ function loop(now){labTick();
 /* ---------------- KHỞI ĐỘNG ---------------- */
 /* RESET TOÀN BỘ NGƯỜI CHƠI CŨ ĐÚNG MỘT LẦN (0.1.41, Ngài
    chốt riêng cho bản này): mở bản này lần đầu thì toàn bộ
-   thông số cũ bị xóa về ban đầu — vàng/Linh Thạch/Mảnh về 0,
+   thông số cũ bị xóa về ban đầu: vàng/Linh Thạch/Mảnh về 0,
    mọi nâng cấp/kỷ lục/lịch sử trận về 0, chỉ giữ Setting.
    Cờ fullReset0141 trong save bảo đảm chỉ reset đúng một
    lần; mở lại các lần sau không reset nữa. Chạy ở đây, sau
@@ -99,7 +99,7 @@ function loop(now){labTick();
 if(!save.fullReset0141)wipePlayerProgress();
 resize();
 /* đa ngôn ngữ (0.1.84): áp ngôn ngữ đã lưu trước khi vẽ
-   menu/HUD lần đầu — TranslationServer.set_locale() */
+   menu/HUD lần đầu: TranslationServer.set_locale() */
 initLocaleFromSave();
 bindUI();
 buildSkillBar();

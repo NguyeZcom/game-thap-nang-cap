@@ -1,5 +1,5 @@
 /* ============================================================
-   labs-cards-uw-tier.js — Thần Thông, tính chỉ số trận
+   labs-cards-uw-tier.js: Thần Thông, tính chỉ số trận
    Game Tháp Tháp Tháp · module classic script
    ============================================================ */
 "use strict";
@@ -77,7 +77,7 @@ function statValueAt(def,effLv,opts){
   case "minionDmg":
    v=v+20*(rc.minionDmgPicks||0);break;
   case "castleHp":
-   /* 4006 (0.2.4): +15 điểm % máu Lâu Đài mỗi cấp thẻ, cộng
+   /* 4006 (0.2.5): +15 điểm % máu Lâu Đài mỗi cấp thẻ, cộng
       vào % cây trên gốc 300, không cộng phẳng nữa */
    v=percentOfInt(300,100+effLv+(rc.castleHpPercent||0))
     +(rc.castleHpFlat||0);break;
@@ -133,7 +133,7 @@ function applyDerived(healDiff){
  G.hp=Math.min(Math.ceil(G.hp),G.maxHp);
  G.regen=val("regen");
  G.regenPct=fx?fx.castleRegenPct:0;
- /* Giáp lâu đài: lớp riêng, không Giáp gốc (0.1.75) — chỉ
+ /* Giáp lâu đài: lớp riêng, không Giáp gốc (0.1.75): chỉ
     số Giáp cố định nút 105 cộng thẳng, chưa nâng thì 0 */
  G.maxArmor=val("armor");
  G.armorFlat=fx?fx.castleArmorFlat:0;

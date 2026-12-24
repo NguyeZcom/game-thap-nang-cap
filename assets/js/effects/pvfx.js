@@ -1,5 +1,5 @@
 /* ============================================================
-   04-pvfx.js — Hiệu ứng PVFX Foundry đủ 453 hiệu ứng: atlas, pool, phát/vẽ hiệu ứng
+   04-pvfx.js: Hiệu ứng PVFX Foundry đủ 453 hiệu ứng: atlas, pool, phát/vẽ hiệu ứng
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
@@ -69,7 +69,7 @@ async function loadPVFX(){
  }catch(e){console.warn("PVFX manifest load failed",e)}
 }
 /* Pool ngữ nghĩa chọn lọc (0.1.59, Ngài chốt thay toàn bộ VFX
-   rác): KHÔNG bốc ngẫu nhiên cả nhóm PVFX nữa — cách cũ làm
+   rác): KHÔNG bốc ngẫu nhiên cả nhóm PVFX nữa: cách cũ làm
    hiệu ứng đất/khói nâu và vệt trượt đất xuất hiện
    lem nhem trên cỏ ở mọi sự kiện. Mỗi pool chỉ chứa hiệu ứng
    PVFX Foundry (CC0) đúng ngữ cảnh sự kiện của nó; pool theo

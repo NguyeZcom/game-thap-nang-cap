@@ -1,5 +1,5 @@
 /* ============================================================
-   16-screens.js — Luồng màn hình: menu, vào trận, tổng kết, thưởng vàng cuối trận
+   16-screens.js: Luồng màn hình: menu, vào trận, tổng kết, thưởng vàng cuối trận
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";

@@ -1,4 +1,4 @@
-# Cấu trúc module — Game Tháp Nâng Cấp
+# Cấu trúc module: Game Tháp Nâng Cấp
 
 `index.html` chỉ chứa HTML/CSS và nạp module. Logic chia theo hệ thống:
 

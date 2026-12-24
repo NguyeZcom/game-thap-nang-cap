@@ -1,5 +1,5 @@
 /* ============================================================
-   10-skills.js — Thần Thông phím 1–5, toàn màn hình
+   10-skills.js: Thần Thông phím 1–5, toàn màn hình
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
@@ -9,11 +9,11 @@
    đã giảm 25%: 85 -> 64 mỗi nhịp). Hồi chiêu 60 giây, nâng
    đúng 5 cấp mỗi cấp -3 giây xuống 45 giây. Thời lượng 5
    giây, nâng đúng 5 cấp mỗi cấp +1 giây lên 10 giây.
-   0.1.77 (Ngài chốt): TẮT HẲN Thần Thông trong trận —
+   0.1.77 (Ngài chốt): TẮT HẲN Thần Thông trong trận -
    thanh Thần Thông ẩn, phím 1-5 không tung được. Ngài đã
    chốt thiết kế lại (23/12/2026): chỉ mang 3 slot vào
    trận, màn 2 mới mở slot đầu, màn 4 tối đa 3 slot, thiết
-   kế tầm 6 skill chọn 3 trang bị trước trận — hệ 5 ô cũ
+   kế tầm 6 skill chọn 3 trang bị trước trận: hệ 5 ô cũ
    chưa đúng chốt đó nên tắt chờ làm lại đúng thiết kế.
    Code + nhánh cây 401-415 giữ nguyên, cấp đã nâng không
    mất. */

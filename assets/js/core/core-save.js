@@ -1,5 +1,5 @@
 /* ============================================================
-   01-core-save.js — Lõi: tiện ích dùng chung + lưu dữ liệu localStorage có phiên bản
+   01-core-save.js: Lõi: tiện ích dùng chung + lưu dữ liệu localStorage có phiên bản
    Game Tháp Nâng Cấp · module classic script, nạp theo thứ tự số
    ============================================================ */
 "use strict";
@@ -43,7 +43,7 @@
    theo loại; Tướng viền hào quang + vòng chân theo độ
    hiếm. Giữ nguyên 10 Tướng, chỉ sửa nhẹ Kiếm Sĩ/Khiên
    Binh/Kỵ Sĩ khác silhouette + tăng viền tối/tương phản.
-   0.1.56: căn lại tâm Mục Sư — thân lệch phải 13px trong
+   0.1.56: căn lại tâm Mục Sư: thân lệch phải 13px trong
    khung sprite (quyền trượng bên trái) làm vòng chân trông
    lệch trái; dịch neo sprite để vòng/bóng đúng dưới chân.
    0.1.57: tooltip nút phần trăm ghi đủ dấu % theo số gốc
@@ -51,10 +51,10 @@
    trong cây, bảng chỉ số và dòng phần trăm tooltip thẻ
    trong trận; vẫn không ghi "điểm %".
    0.1.58: giá nâng cấp chưa đủ tiền để màu cam hơi tối
-   (Ngài chốt: xanh lá quá nổi bật) — tooltip cây mọi tiền
+   (Ngài chốt: xanh lá quá nổi bật): tooltip cây mọi tiền
    tệ và nhãn 50 vàng nút Lâu Đài; đủ tiền giữ nguyên màu.
    0.1.59: chỉ số/mốc viết nhiều dòng, mỗi cái một dòng riêng
-   (Ngài chốt) — mốc mũi tên nút 101 tách Lv4/Lv6/Lv8/Lv10
+   (Ngài chốt): mốc mũi tên nút 101 tách Lv4/Lv6/Lv8/Lv10
    thẳng cột tooltip và chỉ hiện mốc đã đạt (cấp 0-3 ẩn hết
    dòng mốc), rà tooltip cây + dòng chỉ số trên thẻ không còn
    dồn nhiều chỉ số một hàng; nút 101 đổi tên
@@ -110,7 +110,7 @@
    (khoảng thả dài 1/0,8 lần, nhịp đầu 0,4 -> 0,5 giây);
    từ giây 30 trở đi mọi nhịp/số lượng giữ nguyên như cũ;
    banner phiên bản canh giữa menu, chữ canh giữa trục dọc.
-   0.1.74: vẽ lại map trận — bỏ tranh nền cây to/đá lớn che
+   0.1.74: vẽ lại map trận: bỏ tranh nền cây to/đá lớn che
    tầm nhìn, nền cỏ sáng sạch vẽ sẵn, trang trí thấp (ao nhỏ,
    bụi, đá nhỏ) chỉ ở góc/rìa, sân/đường đối xứng và Lâu Đài
    giữa vòng gạch giữ nguyên; menu giữ tranh nền cũ.
@@ -258,7 +258,7 @@
    (tooltip cây, thẻ, bảng chỉ số, hộp thoại, nhãn) nền tối
    chữ sáng tương phản rõ, nền cây phía sau nút giữ nguyên.
    0.1.88 (Ngài chốt phạm vi): cấm nền sáng viết chữ CHỈ ở
-   cây kỹ năng — tooltip/nhãn trong cây giữ nền tối chữ
+   cây kỹ năng: tooltip/nhãn trong cây giữ nền tối chữ
    sáng; ngoài cây khôi phục nguyên trạng trước 0.1.87, thẻ
    card sáng như Ngài đã chốt, tuyệt đối không sửa card.
    Cân bằng 0.1.87 giữ nguyên toàn bộ.
@@ -290,7 +290,7 @@
    bậc 3 và 6 Tướng bậc 3. Vàng thưởng cuối trận và vàng
    Gift Code cộng vào tổng tích lũy đúng một lần; tiền hoàn
    nâng cấp không đếm lại; Reset lần chơi đưa tổng về 0.
-   0.1.92 (Ngài chốt): đưa 10 Tướng 3 bậc vào game — bậc 1
+   0.1.92 (Ngài chốt): đưa 10 Tướng 3 bậc vào game: bậc 1
    Lv1-4 đơn giản, bậc 2 Lv5-9, bậc 3 Lv10+ hào quang rõ
    trong ảnh + hào quang lột xác trong trận; mỗi bậc sprite
    sheet animation đầy đủ idle/chạy/đánh/trúng đòn/chết ngã,
@@ -305,7 +305,7 @@
    nện, Hố Đen co xoáy, Ánh Sáng nghiêng chiếu tia, Hồi
    Phục bay lên tỏa dấu cộng; mọi chuyển động êm, tuyệt đối
    không nhấp nháy trắng.
-   0.1.93: sửa lỗi nặng khôi phục tháp Ngài báo — tháp vỡ
+   0.1.93: sửa lỗi nặng khôi phục tháp Ngài báo: tháp vỡ
    không còn ra thẻ tháp thường xây mới Lv1-2 ở bất kỳ
    rương/lượt chọn nào (kể cả thẻ cũ trong rương xếp hàng,
    thẻ nâng cấp bốc trước khi tháp vỡ, hủy đặt tháp hiện lại
@@ -320,14 +320,14 @@
    hiện không bị tính bỏ qua; Tháp Hồi Phục Lv10 khôi phục
    đúng 30 giây như mô tả. Luật 0.1.46 giữ nguyên: đúng bậc
    rương mới khôi phục, bỏ qua giảm cấp + tỉ lệ xuất hiện. */
-/* 0.1.94: rà soát toàn diện — chống cache JS/asset tháp+Tướng
+/* 0.1.94: rà soát toàn diện: chống cache JS/asset tháp+Tướng
    theo phiên bản (hết ảnh tháp cũ do cache), thẻ/sổ tay/báo cáo
    dùng đúng 30 ảnh tháp mới, chuẩn hoá kích thước/đế tháp và
    Tướng (Kỵ Sĩ không còn bé tẹo), chia spawn bầy đông theo
    khung hình hết đứng hình, RESET TIỀN đợt mới cho MỌI save
    chưa có cờ moneyReset094 kể cả save version 6.
    0.1.95 (Ngài chốt): màn hình chờ spawn quái cực đông và
-   liên tục — đủ 18 chủng chạy khắp menu, đợt dâng thêm theo
+   liên tục: đủ 18 chủng chạy khắp menu, đợt dâng thêm theo
    chu kỳ, tháp chờ bắn hạ rồi quái mới tràn vào thay thế;
    spawn chia theo khung hình, trần theo diện tích màn hình
    + cấp đồ họa và tự hạ khi khung hình chậm, không thêm chữ.
@@ -356,7 +356,7 @@
    1 trong 10 quái máu cao nhất) + thay toàn bộ 30 asset tháp
    bằng bộ Ngài tự cắt (towers_processed.zip), cân đối kích
    thước/neo đế theo bậc, WebP tối ưu. Không push GitHub. */
-const GAME_VERSION="0.2.4";
+const GAME_VERSION="0.2.5";
 /* 0.1.105 (Ngài chốt "12s" + "2s tối thiểu"): Tướng chết
    về Lâu Đài regen mặc định 12 giây (bỏ mức 20 giây); nút
    311 nhánh Tướng 5 cấp giá 149/499/2999/9999/36963 vàng,
@@ -382,7 +382,7 @@ const GAME_VERSION="0.2.4";
    assetURL. Bản Muse có thư mục assets/ nên trả nguyên đường dẫn.
    Bản xuất một file (GitHub Pages) không có thư mục assets/, trình
    đóng gói nhúng sẵn window.__ASSET_DATA__ (data URI của đủ 185
-   ảnh game vẽ) và assetURL trả data URI tương ứng — thiếu bước này
+   ảnh game vẽ) và assetURL trả data URI tương ứng: thiếu bước này
    thì toàn bộ ảnh bản một file trống trơn (lỗi 0.1.19). */
 function assetURL(path){
  const d=window.__ASSET_DATA__;
@@ -403,12 +403,12 @@ function towerAssetPath(id,level){
  return "assets/towers/tower-"+id+lv+".webp";
 }
 /* =====================================================================
-   GAME THÁP NÂNG CẤP — bản mẫu trình duyệt
+   GAME THÁP NÂNG CẤP: bản mẫu trình duyệt
    Kiến trúc data-driven: tháp phụ / tướng / skill / thẻ / quái / boss /
    nâng cấp vĩnh viễn / hiệu ứng đều khai báo dạng bảng dữ liệu.
    Thêm loại mới = thêm 1 mục dữ liệu (+ behavior nếu cần), không viết
    lại hệ thống. Save localStorage có số phiên bản (SAVE_VERSION).
-   VFX: PVFX Foundry 1.4.0 (CC0) — đủ 453 hiệu ứng, 23 nhóm, Lit+Strict,
+   VFX: PVFX Foundry 1.4.0 (CC0): đủ 453 hiệu ứng, 23 nhóm, Lit+Strict,
    đóng gói atlas theo nhóm, tải lười theo nhóm + tải nền.
    ===================================================================== */
 const $=id=>document.getElementById(id);
@@ -426,7 +426,7 @@ const ceilInt=n=>typeof n==="bigint"?n:Math.ceil(Number(n)||0);
 const fmtT=s=>{s=Math.max(0,Math.ceil(Number(s)||0));
  return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 /* định dạng số theo ngôn ngữ đang chọn (0.1.84):
-   vi 1.000 · en 1,000 — numberLocale() ở i18n.js */
+   vi 1.000 · en 1,000: numberLocale() ở i18n.js */
 const fmtN=n=>typeof n==="bigint"?n.toLocaleString(numberLocale())
  :Math.ceil(Number(n)||0).toLocaleString(numberLocale());
 /* Chữ Máu/Giáp đồng nhất mọi vị trí hiển thị (0.1.51): Máu đỏ
@@ -468,7 +468,7 @@ function percentOfInt(v,percent){
 
 /* ---------------- SAVE (có phiên bản) ----------------
    0.1.6: KHÔI PHỤC Linh Thạch (trước 0.1.40 gọi là Ngọc) và Đá Sức Mạnh (đổi tên thành Mảnh Vỡ
-   Tinh Thể) — hai tài nguyên NGOÀI trận. Trong trận chỉ có vàng
+   Tinh Thể): hai tài nguyên NGOÀI trận. Trong trận chỉ có vàng
    (nâng cấp ngoài trận) và EXP (mở rương), tiền mặt bỏ vĩnh viễn.
    - Save trước 0.1.5 còn trường gems/stones: khôi phục nguyên
      số, stones đổi tên thành shards, không quy đổi, không mất.
@@ -494,13 +494,14 @@ let save={version:SAVE_VERSION,coins:0,lifetimeGoldEarned:0,gems:0,shards:0,reco
  cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},tier:1,maxTier:1,skilltree:{},
  giftCodes:{},
  settings:{music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,
-  replayIntro:false,
   mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,
   uiScale:"default",language:"vi"}};
 let saveMigrated=false,moneyJustReset=false;
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
-  if(s&&typeof s==="object"){save=Object.assign(save,s);save.settings=Object.assign({music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,replayIntro:false,mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,uiScale:"default",language:"vi"},s.settings||{});
-   save.settings.replayIntro=!!save.settings.replayIntro;
+  if(s&&typeof s==="object"){save=Object.assign(save,s);save.settings=Object.assign({music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,uiScale:"default",language:"vi"},s.settings||{});
+   /* cờ phần mở đầu cũ: xóa khỏi save cũ, phần còn lại giữ nguyên */
+   if("introSeen" in save||"replayIntro" in save.settings)saveMigrated=true;
+   delete save.introSeen;delete save.settings.replayIntro;
    /* ngôn ngữ (0.1.84): save cũ chưa có thì tiếng Việt,
       giá trị lạ quay về tiếng Việt */
    if(!["vi","en"].includes(save.settings.language))
@@ -543,8 +544,8 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
    delete save.stones;
    /* RESET TOÀN BỘ 0.1.95 (Ngài chốt: "reset vàng là phải
       reset toàn bộ tài nguyên lẫn cây kỹ năng"): MỌI save
-      chưa có cờ fullReset095 — bất kể version và bất kể đã
-      qua các đợt reset 0.1.92/0.1.94 hay chưa — đều bị xóa
+      chưa có cờ fullReset095: bất kể version và bất kể đã
+      qua các đợt reset 0.1.92/0.1.94 hay chưa: đều bị xóa
       sạch đúng một lần ngay lúc nạp, trước mọi chuyển đổi
       cây cũ có thể hoàn tiền cộng ngược lại:
       - tài nguyên: vàng, Linh Thạch, Mảnh Vỡ Tinh Thể, tổng
@@ -581,7 +582,7 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
      100.000. Save cũ chưa có trường này: gieo mốc khởi đầu
      bằng số lớn nhất trong (vàng đang giữ, tổng vàng thưởng
      các trận còn lưu trong nhật ký trận, 10.000 nếu đã nhận
-     Gift Code NguyeZ) — không bịa số chính xác cho quá khứ
+     Gift Code NguyeZ): không bịa số chính xác cho quá khứ
      không còn dữ liệu, nhưng người đã giàu không bị coi là
      người chơi lần đầu. Từ bản này mọi vàng nhận thêm đều
      cộng thẳng vào tổng, tiêu vàng không làm tổng giảm. */
