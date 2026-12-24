@@ -443,8 +443,9 @@ function powerCardMaxed(def){
  return !!(def&&def.maxPicks&&powerCardPickCount(def)>=def.maxPicks);
 }
 function thanThongUnlockedCount(){
- if(typeof nodeLv!=="function")return 0;
- return ["401","402","405","407"].filter(code=>nodeLv(code)>=1).length;
+ /* 0.2.27: nhánh Thần Thông đã xóa khỏi cây; Thiên Kiếp
+    là ô Thần Thông mặc định mở nên thẻ 4005 vẫn xuất hiện */
+ return 1;
 }
 function powerCardEligible(c){
  if(powerCardMaxed(c))return false;

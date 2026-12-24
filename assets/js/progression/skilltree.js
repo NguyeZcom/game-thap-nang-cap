@@ -1,5 +1,5 @@
 /* ============================================================
-   skilltree.js: Chơi Thua Vào Đây: cây kỹ năng 66 nút duy nhất
+   skilltree.js: Chơi Thua Vào Đây: cây kỹ năng 51 nút duy nhất
    Game Tháp Tháp Tháp · module classic script
    ============================================================ */
 "use strict";
@@ -151,7 +151,6 @@ const TREE_BRANCHES={
  castle:{name:"LÂU ĐÀI",color:"#ffd94d",first:"n101",label:[-720,1440]},
  towers:{name:"THÁP PHỤ",color:"#ff9f2e",first:"n201",label:[1680,-300]},
  minions:{name:"TƯỚNG",color:"#57e389",first:"n301",label:[0,720]},
- skills:{name:"THẦN THÔNG",color:"#c77dff",first:"n401",label:[1850,-1100]},
 };
 Object.values(TREE_BRANCHES).forEach(br=>{
  br.label=[br.label[0]*TREE_LAYOUT_SCALE,br.label[1]*TREE_LAYOUT_SCALE]});
@@ -267,31 +266,33 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
   {vals:[0],kind:"waiting",max:1,costs:goldCosts([0]),
    effLabel:"099"});
  treeLink("003","099");
- /* --- Lâu Đài 101-107: trục chéo xuống trái 107->101->102->104,
-     3 cặp rẽ ngang trái 101->103, 102->105, 104->106 (0.1.89) --- */
+ /* --- Lâu Đài 101-107 (0.2.26, Ngài chốt: chỉ sửa nút xéo
+     ngay phần ảnh Ngài chụp, không cấm đường xéo, không sửa
+     toàn bộ cây): 101 trên phải nối ngang trái tới 102 rồi
+     105; 102 xuống 104 nối ngang trái tới 106; từ 101 thẳng
+     xuống rồi nối ngang trái tới 103 dưới cùng. Mọi nhánh
+     khác giữ nguyên thiết kế gốc, kể cả đường xéo. --- */
  treeNode("107","castle","Lâu Đài","towers/castle.webp",0,0,
   {vals:[1],kind:"centerOpen",center:true,important:true,max:1,
    costs:[{coins:50}],lines:["Khai mở cây kỹ năng","Lâu Đài bắt đầu bắn tên"]});
  treeNode("101","castle","Sát thương Lâu Đài (Cung)","icons/p_castlebow.svg",-480,480,
   {vals:TREE_P,fmt:"bowDmg",effLabel:"Sát thương Lâu Đài (Cung)"});
- treeNode("102","castle","Khiên Lâu Đài","icons/p_aegis.svg",-960,960,
+ treeNode("102","castle","Khiên Lâu Đài","icons/p_aegis.svg",-960,480,
   {vals:[16,29,51,92,164,293,524,938,1677,3000],fmt:"shield",
    effLabel:"Khiên lâu đài"});
  treeNode("103","castle","Tốc Độ Bắn Cung","icons/p_speed.svg",-1440,1440,
   {vals:TREE_P,effLabel:"Tốc độ bắn cung lâu đài"});
- treeNode("104","castle","Máu Lâu Đài","icons/p_towerhp.svg",-1920,1920,
+ treeNode("104","castle","Máu Lâu Đài","icons/p_towerhp.svg",-960,960,
   {vals:TREE_P,effLabel:"Máu lâu đài"});
- treeNode("105","castle","Giáp Lâu Đài","icons/p_shield.svg",-2400,2400,
+ treeNode("105","castle","Giáp Lâu Đài","icons/p_shield.svg",-1440,480,
   {vals:TREE_P,armorFlat:CASTLE_ARMOR_FLAT,
    effLabel:"Giáp lâu đài (lớp riêng)"});
- treeNode("106","castle","Hồi Máu Lâu Đài","icons/p_regen.svg",-2880,2880,
+ treeNode("106","castle","Hồi Máu Lâu Đài","icons/p_regen.svg",-1440,960,
   {vals:CASTLE_REGEN_PCT,fmt:"regenPct",effLabel:"Hồi máu lâu đài"});
  treeLink("107","101");treeLink("101","102");treeLink("102","104");
- /* 3 cặp rẽ cong nhẹ sang phải trục chéo để phân biệt với
-    trục chính (6 nút Lâu Đài thẳng hàng đúng tọa độ drawio) */
- treeLink("101","103",[[-768,1152]]);
- treeLink("102","105",[[-1440,1920]]);
- treeLink("104","106",[[-2208,2592]]);
+ treeLink("101","103",[[-480,1440]]);
+ treeLink("102","105");
+ treeLink("104","106");
  /* --- Tháp phụ 201-214: xa ra bên phải --- */
  treeNode("201","towers","Máu + Giáp Toàn Bộ Tháp","icons/p_fortify.svg",960,0,
   {vals:TREE_P,armorFlat:TOWER_ARMOR_FLAT_ALL,
@@ -414,62 +415,13 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
   {vals:MOUSE_TIER_VALS[2],costs:MOUSE_TIER_COSTS[2],mouseTier:3,
    important:true,fmt:"mouseDmg",effLabel:"Sát thương chuột"});
  treeLink("312","313");
- /* --- Thần Thông 401-415: chéo lên phải --- */
- const ultPos=i=>[480*(i+1),-480*(i+1)];
- const ultNodes=[
-  ["401","Mở Ô Mưa Tên","icons/skill-arrows.svg",
-   {kind:"ultUnlock",ultSkill:"arrows",vals:[1],max:1,important:true,
-    costs:shardCosts([1]),lines:["Thần Thông Mưa Tên, phím 2: tạm khóa"]}],
-  ["402","Mở Ô Bão Tuyết","icons/skill-blizzard.svg",
-   {kind:"ultUnlock",ultSkill:"blizzard",vals:[1],max:1,important:true,
-    costs:shardCosts([2]),lines:["Thần Thông Bão Tuyết, phím 3: tạm khóa"]}],
-  ["403","Hồi Chiêu Thần Thông","icons/p_cdr.svg",
-   {kind:"cdr",vals:[1],max:1,costs:goldCosts([900]),
-    lines:["Giảm hồi chiêu Thần Thông"]}],
-  ["404","Hồi Chiêu Thần Thông +","icons/p_cdr.svg",
-   {kind:"cdr",vals:[1],max:1,costs:goldCosts([2700]),
-    lines:["Giảm hồi chiêu Thần Thông"]}],
-  ["405","Mở Ô Thiên Thạch","icons/skill-meteor.svg",
-   {kind:"ultUnlock",ultSkill:"meteor",vals:[1],max:1,important:true,
-    costs:shardCosts([3]),lines:["Thần Thông Thiên Thạch, phím 4: tạm khóa"]}],
-  ["406","Sét Giật Chuỗi","icons/p_chain.svg",
-   {kind:"chain",vals:[0,0,0,0,1],max:5,
-    costs:goldCosts([1200,1855,2834,4290,6442]),
-    lines:["Chiêu chuột sét lan thêm quái"]}],
-  ["407","Mở Ô Thiên Lôi","icons/skill-thunder.svg",
-   {kind:"ultUnlock",ultSkill:"thunder",vals:[1],max:1,important:true,
-    costs:shardCosts([5]),lines:["Thần Thông Thiên Lôi, phím 5: tạm khóa"]}],
-  ["408","Hồi Chiêu Thần Thông","icons/p_cdr.svg",
-   {kind:"cdr",vals:[1,2],max:2,costs:goldCosts([4500,6956]),
-    lines:["Giảm hồi chiêu Thần Thông"]}],
-  ["409","Chúa Tể Bầu Trời","icons/p_nova.svg",
-   {kind:"cdr",vals:[1],max:1,costs:goldCosts([13500]),
-    lines:["Giảm hồi chiêu Thần Thông"]}],
-  ["410","Thời Lượng Thần Thông","icons/p_nova.svg",
-   {kind:"ultDur",vals:[6,7,8,9,10],max:5,baseVal:5,fmt:"sec",
-    costs:goldCosts([600,1076,1905,3343,5820]),
-    effLabel:"Thời lượng Thần Thông"}],
-  ["411","Sát Thương Thiên Kiếp","icons/skill-lightning.svg",
-   {vals:TREE_P,effLabel:"Sát thương Thiên Kiếp"}],
-  ["412","Sát Thương Mưa Tên","icons/skill-arrows.svg",
-   {vals:TREE_P,effLabel:"Sát thương Mưa Tên"}],
-  ["413","Sát Thương Bão Tuyết","icons/skill-blizzard.svg",
-   {vals:TREE_P,effLabel:"Sát thương Bão Tuyết"}],
-  ["414","Sát Thương Thiên Thạch","icons/skill-meteor.svg",
-   {vals:TREE_P,effLabel:"Sát thương Thiên Thạch"}],
-  ["415","Sát Thương Thiên Lôi","icons/skill-thunder.svg",
-   {vals:TREE_P,effLabel:"Sát thương Thiên Lôi"}]];
- ultNodes.forEach(([code,name,icon,o],i)=>{
-  const[x,y]=ultPos(i);
-  treeNode(code,"skills",name,icon,x,y,o);
-  treeLink(i===0?"107":ultNodes[i-1][0],code);
- });
- /* 0.2.3: bỏ nút 416 Sát Thương Chuột Bậc 4 cũ, nhánh
-    Thần Thông kết thúc ở 415 */
+ /* 0.2.27 (Ngài chốt): XÓA nhánh kỹ năng Thần Thông
+    401-415 khỏi cây. Cây còn 51 nút: Chung, Lâu Đài,
+    Tháp phụ, Tướng. */
 })();
 
 /* Icon nút cây (0.1.85, Ngài chốt): icon MỚI game-icons.net,
-   đủ 66 nút, MỖI NÚT MỘT ICON RIÊNG đúng nghĩa của nút đó,
+   đủ 51 nút, MỖI NÚT MỘT ICON RIÊNG đúng nghĩa của nút đó,
    không lặp icon khác nghĩa (bỏ cảnh p_speed/p_dmg/p_fortify
    dùng chung nhiều nút): EXP mũi tên lên cấp, vàng chồng xu,
    chuột Bậc 1-3 con trỏ -> click -> nắm đấm thép,
@@ -531,22 +483,7 @@ const TREE_NODE_ICONS={
  "310":"icons/tree/310-dragon-head.svg",
  "311":"icons/tree/311-cycle.svg",
  "312":"icons/tree/312-butterfly.svg",
- "313":"icons/tree/313-mailed-fist.svg",
- "401":"icons/tree/401-arrow-cluster.svg",
- "402":"icons/tree/402-snowflake-1.svg",
- "403":"icons/tree/403-hourglass.svg",
- "404":"icons/tree/404-alarm-clock.svg",
- "405":"icons/tree/405-burning-meteor.svg",
- "406":"icons/tree/406-chain-lightning.svg",
- "407":"icons/tree/407-heavy-lightning.svg",
- "408":"icons/tree/408-clockwork.svg",
- "409":"icons/tree/409-imperial-crown.svg",
- "410":"icons/tree/410-duration.svg",
- "411":"icons/tree/411-thunder-struck.svg",
- "412":"icons/tree/412-split-arrows.svg",
- "413":"icons/tree/413-snowflake-2.svg",
- "414":"icons/tree/414-meteor-impact.svg",
- "415":"icons/tree/415-lightning-storm.svg"};
+ "313":"icons/tree/313-mailed-fist.svg"};
 SKILL_NODES.forEach(n=>{if(TREE_NODE_ICONS[n.code])
  n.icon=TREE_NODE_ICONS[n.code]});
 const TREE_NODE_MAP=new Map(SKILL_NODES.map(n=>[n.id,n]));
@@ -745,12 +682,11 @@ function treeFx(){
   minionArmorFlat:["301","302","303","304","305","306","307",
    "308","309","310"].reduce((s,c)=>s+af(c),0),
   respawnSec:lv("311")?v("311"):12,evoEarly:lv("312"),
-  ultUnlock:{arrows:lv("401")>=1,blizzard:lv("402")>=1,
-   meteor:lv("405")>=1,thunder:lv("407")>=1},
-  cdrLv:lv("403")+lv("404")+lv("408")+lv("409"),
-  chainCount:v("406"),ultDurLv:lv("410"),
-  ultDmgPct:{lightning:v("411"),arrows:v("412"),blizzard:v("413"),
-   meteor:v("414"),thunder:v("415")},
+  /* nhánh Thần Thông đã xóa (0.2.27): không nút mở ô,
+     không hồi chiêu, không sát thương Thần Thông từ cây */
+  ultUnlock:{arrows:false,blizzard:false,meteor:false,thunder:false},
+  cdrLv:0,chainCount:0,ultDurLv:0,
+  ultDmgPct:{lightning:0,arrows:0,blizzard:0,meteor:0,thunder:0},
  };
  treeBonusCache=fx;return fx;
 }
@@ -842,13 +778,13 @@ function buySkillNode(node){
    Object.values(save.uw.levels).some(v=>(v||0)>0));
  const next={};
  const setLv=(code,lv)=>{
-  const n=treeNodeByCode(code);
+  const n=treeNodeByCode(code);if(!n)return;
   lv=clamp(Math.floor(lv||0),0,n.max);
   if(lv>0)next[n.id]=Math.max(next[n.id]||0,lv);
  };
  const fracLv=(code,oldLv,oldMax)=>{
   if(!oldLv)return;
-  const n=treeNodeByCode(code);
+  const n=treeNodeByCode(code);if(!n)return;
   setLv(code,Math.max(1,Math.round(oldLv/oldMax*n.max)));
  };
  if(hasProgress)setLv("107",1);
@@ -890,7 +826,7 @@ function buySkillNode(node){
  const fracAll=(codes,oldEff,oldMax)=>{
   if(!oldEff)return;
   codes.forEach(code=>{
-   const n=treeNodeByCode(code);
+   const n=treeNodeByCode(code);if(!n)return;
    setLv(code,Math.max(1,Math.round(oldEff/oldMax*n.max)));
   });
  };

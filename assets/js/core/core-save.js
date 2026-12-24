@@ -356,7 +356,7 @@
    1 trong 10 quái máu cao nhất) + thay toàn bộ 30 asset tháp
    bằng bộ Ngài tự cắt (towers_processed.zip), cân đối kích
    thước/neo đế theo bậc, WebP tối ưu. Không push GitHub. */
-const GAME_VERSION="0.2.23";
+const GAME_VERSION="0.2.27";
 /* 0.1.105 (Ngài chốt "12s" + "2s tối thiểu"): Tướng chết
    về Lâu Đài regen mặc định 12 giây (bỏ mức 20 giây); nút
    311 nhánh Tướng 5 cấp giá 149/499/2999/9999/36963 vàng,
@@ -484,7 +484,7 @@ const currencyName=c=>(CURRENCIES[c]||CURRENCIES.coins).name;
 const DEBUG_MODE=typeof location!=="undefined"&&
  new URLSearchParams(location.search).get("debug")==="1";
 const SAVE_KEY=DEBUG_MODE?"thap-nang-cap-save-debug"
- :"thap-nang-cap-save", SAVE_VERSION=8;
+ :"thap-nang-cap-save", SAVE_VERSION=9;
 let save={version:SAVE_VERSION,coins:0,lifetimeGoldEarned:0,gems:0,shards:0,recordWave:0,recordStage:0,runs:0,
  meta:{},tree:{},workshop:{},labs:{done:{},queue:null},
  cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},tier:1,maxTier:1,skilltree:{},
@@ -553,6 +553,31 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
       Chỉ giữ cài đặt, kỷ lục (recordWave/recordStage), số
       trận (runs) và lịch sử trận. Cờ ghi ngay xuống save
       nên nạp lại lần hai không reset phần mới kiếm được. */
+   /* RESET TOÀN BỘ THÔNG SỐ NGƯỜI CHƠI 0.2.27 (Ngài chốt
+      24/12/2026): mọi save chưa có cờ fullReset027 bị xóa
+      sạch đúng một lần: vàng, Linh Thạch, Mảnh, tổng vàng
+      tích lũy, Gift Code, cây kỹ năng và mọi nâng cấp vĩnh
+      viễn, kỷ lục, số trận, bậc độ khó về 0/trống/1; lịch
+      sử trận cũng xóa. Chỉ giữ cài đặt. Sau reset cấp lại
+      49 vàng ban đầu như save mới. */
+   if(!s.fullReset027){
+    save.coins=0;save.gems=0;save.shards=0;
+    save.lifetimeGoldEarned=0;save.giftCodes={};
+    save.meta={};save.tree={};save.workshop={};
+    save.labs={done:{},queue:null};
+    save.cards={owned:{},equipped:[]};
+    save.uw={unlocked:{},levels:{}};
+    save.skilltree={};save.tier=1;save.maxTier=1;
+    save.recordWave=0;save.recordStage=0;save.runs=0;
+    save.tree58=true;
+    save.moneyReset092=true;save.moneyReset094=true;
+    save.fullReset0141=true;save.fullReset095=true;
+    save.fullReset027=true;
+    delete save.starterGold49;delete save.starterGold50;
+    try{localStorage.removeItem(DEBUG_MODE
+     ?"thap-nang-cap-run-logs-debug":"thap-nang-cap-run-logs")}catch(e3){}
+    saveMigrated=true;moneyJustReset=true;
+   }
    if(!s.fullReset095){
     save.coins=0;save.gems=0;save.shards=0;
     save.lifetimeGoldEarned=0;save.giftCodes={};

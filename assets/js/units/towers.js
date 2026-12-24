@@ -440,15 +440,34 @@ function updateTowers(dt){
    const target=nearestMonster(t.x,t.y,range);
    if(!target){t.timer=0.18;continue}
    t.timer=def.rate;towerAttackAnim(t,0.42,target);
-   const vx=target.x,vy=target.y;
+   /* 0.2.27 (Ngài chốt): Hố Đen bắn RA NGOÀI để kéo quái ra
+      xa, không bắn xuống chân tháp kéo quái vào làm vỡ tháp.
+      Tâm hố đặt vượt qua mục tiêu theo hướng từ Lâu Đài ra
+      ngoài 150px, và cách tháp tối thiểu 230px; hố thứ hai
+      cũng giữ khoảng cách tối thiểu đó. */
+   let odx=target.x-CX,ody=target.y-CY;
+   let od=Math.hypot(odx,ody);
+   if(od<1){odx=target.x-t.x;ody=target.y-t.y;od=Math.hypot(odx,ody)||1}
+   odx/=od;ody/=od;
+   let vx=target.x+odx*150,vy=target.y+ody*150;
+   const td=Math.hypot(vx-t.x,vy-t.y);
+   if(td<230){vx=t.x+(vx-t.x)/(td||1)*230;vy=t.y+(vy-t.y)/(td||1)*230}
+   vx=clamp(vx,50,W-50);vy=clamp(vy,70,H-50);
    /* ném quả bóng trọng lực vòng cung, chạm đất lún xuống tạo hố;
       thời gian hố kéo dài +0,5 giây mỗi cấp, phạm vi to dần */
    if(!G.fxWaves)G.fxWaves=[];
    const big=t.level>=5;
    const holes=t.level>=10?2:1;
    for(let i=0;i<holes;i++){
-    const ox=i?(rand(-130,130)):0,oy=i?(rand(-90,90)):0;
-    G.fxWaves.push({kind:"voidBall",x:vx+ox,y:vy+oy,
+    let hx=vx,hy=vy;
+    if(i){ /* hố thứ hai lệch ngang phía ngoài, không về chân tháp */
+     hx=clamp(vx-ody*rand(90,150)*(Math.random()<0.5?-1:1)+odx*40,50,W-50);
+     hy=clamp(vy+odx*rand(90,150)*(Math.random()<0.5?-1:1)+ody*40,70,H-50);
+     const hd=Math.hypot(hx-t.x,hy-t.y);
+     if(hd<230){hx=t.x+(hx-t.x)/(hd||1)*230;hy=t.y+(hy-t.y)/(hd||1)*230;
+      hx=clamp(hx,50,W-50);hy=clamp(hy,70,H-50)}
+    }
+    G.fxWaves.push({kind:"voidBall",x:hx,y:hy,
      fromX:t.x,fromY:t.y-70,t:-i*0.22,dur:0.72,
      r:big?185+11*(t.level-5):135+8*t.level,
      holeDur:big?5:1.7+0.5*(t.level-1),

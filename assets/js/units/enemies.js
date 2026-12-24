@@ -63,6 +63,16 @@ const MONSTER_SPEED_MUL=0.8;
    thường nên giảm theo, kẹp sức bền khổng lồ màn 1 cũng
    nhân 0,8). Boss giữ nguyên như các lần giảm trước. */
 const STAGE1_MONSTER_MUL=0.8;
+/* 0.2.27 (Ngài chốt): giảm độ khó ở giây 60 khoảng 15%,
+   giây 90 khoảng 10%. Hệ số áp vào máu + sát thương quái
+   thường sinh ra từ mốc đó (tinh anh/khổng lồ/portal suy
+   từ quái thường nên giảm theo; Boss chỉ số cố định, không
+   đổi). Giây 0-59: x1,00; giây 60-89: x0,85; từ giây 90:
+   x0,90. Số lượng quái, tốc độ, EXP, vàng giữ nguyên. */
+function difficultyTimeMul(){
+ const t=G?G.time||0:0;
+ return t>=90?0.90:t>=60?0.85:1;
+}
 function stageDiffMul(stage){
  const st=stage==null?(G?G.stage:1):stage;
  return st===1?STAGE1_DIFF_MUL:1;
@@ -120,11 +130,12 @@ function spawnMonster(defId,atX,atY,opts){
  const effWave=G.wave>=10?bossEffWave():G.wave;
  const diff=stageDiffMul();
  const s1=G.stage===1?STAGE1_MONSTER_MUL:1;
- const hp=Math.max(1,Math.ceil(def.hp*2.3*(1+(effWave-1)*0.24)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*MONSTER_HP_MUL*HORDE_HP_MUL*s1*rand(0.9,1.1)));
+ const dtMul=difficultyTimeMul();
+ const hp=Math.max(1,Math.ceil(def.hp*2.3*(1+(effWave-1)*0.24)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*MONSTER_HP_MUL*HORDE_HP_MUL*s1*dtMul*rand(0.9,1.1)));
  const mon={def,x,y,hp,maxHp:hp,armor:0,maxArmor:0,elite:false,
   eliteLight:false,captain:false,giant:false,atkRate:0.85,
   speed:def.speed*1.12*diff*MONSTER_SPEED_MUL*s1*rand(0.9,1.1)*Math.min(1.22,1+(effWave-1)*0.015),
-  dmg:Math.max(1,Math.ceil(def.dmg*3.9*(1+(effWave-1)*0.11)*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1)*diff*MONSTER_DMG_MUL*HORDE_DMG_MUL*s1)),
+  dmg:Math.max(1,Math.ceil(def.dmg*3.9*(1+(effWave-1)*0.11)*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1)*diff*MONSTER_DMG_MUL*HORDE_DMG_MUL*s1*dtMul)),
   xp:def.xp*1.4*(1+(effWave-1)*0.15)*Math.pow(1.3,G.stage-1)*HORDE_XP_MUL,
   gold:def.gold*1.6*(1+(effWave-1)*0.12)*Math.pow(1.28,G.stage-1)*tierRewardMul(G.tier)*HORDE_GOLD_MUL,
   armorPercent:def.armorPercent?Math.min(85,Math.ceil(def.armorPercent*diff)):0,
@@ -187,7 +198,7 @@ function spawnMonster(defId,atX,atY,opts){
     tốc độ còn 55%. Chết chắc chắn rơi nhiều vàng, nhiều
     EXP và 1 rương Hiếm trở lên (xem killMonster). */
  if(opts.giant){
-  const total=Math.round(clamp(hp*18,1360*s1,3840*s1));
+  const total=Math.round(clamp(hp*18,1360*s1*dtMul,3840*s1*dtMul));
   mon.giant=true;mon.elite=false;mon.eliteLight=false;
   mon.maxArmor=Math.ceil(total*0.35);mon.armor=mon.maxArmor;
   mon.maxHp=total-mon.maxArmor;mon.hp=mon.maxHp;
