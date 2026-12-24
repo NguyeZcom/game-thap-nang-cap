@@ -356,7 +356,7 @@
    1 trong 10 quái máu cao nhất) + thay toàn bộ 30 asset tháp
    bằng bộ Ngài tự cắt (towers_processed.zip), cân đối kích
    thước/neo đế theo bậc, WebP tối ưu. Không push GitHub. */
-const GAME_VERSION="0.2.17";
+const GAME_VERSION="0.2.18";
 /* 0.1.105 (Ngài chốt "12s" + "2s tối thiểu"): Tướng chết
    về Lâu Đài regen mặc định 12 giây (bỏ mức 20 giây); nút
    311 nhánh Tướng 5 cấp giá 149/499/2999/9999/36963 vàng,
@@ -670,5 +670,5 @@ function uiScaleFactor(){return UI_SCALE_FACTOR[uiScaleKey()]}
 function applyUiScale(){
  const mobile=typeof isMobileLayout==="function"&&isMobileLayout();
  document.documentElement.style.setProperty("--hud-zoom",
-  String(mobile?1:uiScaleFactor()));
+  String(mobile?uiScaleFactor()/1.5:uiScaleFactor()));
 }

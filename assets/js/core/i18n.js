@@ -207,7 +207,7 @@ const TRANSLATION_ROWS=[
  ["VIEW_NEAR","Gần","Near"],
  ["VIEW_BALANCED","Cân bằng","Balanced"],
  ["VIEW_FAR","Xa","Far"],
- ["SETTINGS_UI_SCALE","Tỉ lệ UI trong trận","In-battle UI scale"],
+ ["SETTINGS_UI_SCALE","Kích thước HUD","HUD size"],
  ["SETTINGS_GIFT_CODE","Gift Code","Gift Code"],
  ["SETTINGS_GIFT_PLACEHOLDER","Nhập Gift Code","Enter Gift Code"],
  ["SETTINGS_GIFT_CLAIM","Nhận","Claim"],

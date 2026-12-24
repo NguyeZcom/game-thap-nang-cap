@@ -43,7 +43,7 @@ function syncSettings(){
     HUD giữ nguyên. Áp dụng ngay cả khi đang tạm dừng. */
  const uiRow=$("pcUiRow");
  if(uiRow){
-  uiRow.classList.toggle("hidden",isMobileLayout());
+  uiRow.classList.remove("hidden");
   const key=uiScaleKey();
   uiRow.querySelectorAll("[data-ui-scale]").forEach(b=>{
    const on=b.dataset.uiScale===key;
