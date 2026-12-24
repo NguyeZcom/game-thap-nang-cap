@@ -185,7 +185,7 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
   {vals:MOUSE_TIER_VALS[0],costs:MOUSE_TIER_COSTS[0],mouseTier:1,
    important:true,fmt:"mouseDmg",effLabel:"Sát thương chuột"});
  treeNode("002","chung","Nam Châm Hút Đồ","icons/p_magnet.svg",-1440,0,
-  {vals:[8,7,6,5,4],fmt:"magnet",max:5,effLabel:"Nam châm hút vàng + EXP",
+  {vals:[8,6.5,5,3.5,2],fmt:"magnet",max:5,effLabel:"Nam châm hút vàng + EXP",
    costs:[{coins:999},{coins:4999},{coins:24999,shards:1},
     {coins:99999,shards:5},{coins:666666,shards:9}]});
  treeNode("003","chung","Nhân Phẩm","icons/p_fate.svg",-1920,-480,
@@ -1779,9 +1779,7 @@ function treeNodeLines(n){
    {text:kwHTML(tr("TREE_MAGNET_EXP"))},
    row(tr("TREE_MAGNET_FARTHEST"),treeFmtVal(n,cur),
     treeFmtVal(n,next)),
-   {text:kwHTML(tr("TREE_MAGNET_NEAR"))},
-   row(tr("TREE_RARE_CARD"),tr("TREE_RARE_CARD_MAX",{n:fmtN(5-lv)}),
-    null,tr("UNIT_PER_RUN"))];
+   {text:kwHTML(tr("TREE_MAGNET_NEAR"))}];
  }
  /* Máu % · Giáp số cố định tách 2 dòng (0.1.52): toàn bộ tháp
     201, Thường/Hiếm/Sử thi 204/207/210, Tướng 301-310,

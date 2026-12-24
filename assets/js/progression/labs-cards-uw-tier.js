@@ -153,26 +153,31 @@ function applyDerived(healDiff){
  G.magnet=G.magnetLevel;
 }
 /* NAM CHÂM HÚT ĐỒ (nút 002): cấp 0 chưa kéo, cấp 1-5 kéo bị
-   động TOÀN BỘ vàng/EXP về lâu đài, món xa nhất về trong
-   8/7/6/5/4 giây. Cấp = nút 002 + thẻ nam châm trong trận,
-   tối đa 5. Nhặt thủ công bằng vòng chuột vẫn như cũ. */
+   động TOÀN BỘ vàng/EXP về lâu đài. Thời gian bay cố định
+   theo cấp là 8/6,5/5/3,5/2 giây, không phụ thuộc khoảng
+   cách, để cấp 1 không về trong 2 giây chỉ vì món rơi gần.
+   Cấp = nút 002 + thẻ nam châm trong trận, tối đa 5. Nhặt
+   thủ công bằng vòng chuột vẫn bay nhanh như cũ. */
 function magnetLevel(){
  const tree=typeof treeFx==="function"?treeFx().magnetLv:0;
  const card=G&&G.cardMul?(G.cardMul.magnetXpPicks||0):0;
  return clamp(Math.floor(tree+card),0,5);
 }
+const MAGNET_FLY_SECONDS=[0,8,6.5,5,3.5,2];
 function magnetFlySeconds(level){
  const lv=clamp(level==null?magnetLevel():Math.floor(level),0,5);
- return lv<=0?0:9-lv;
+ return MAGNET_FLY_SECONDS[lv];
 }
 function magnetMaxDist(){
  const tx=CX,ty=CY-46;
  return Math.max(1,Math.hypot(tx,ty),Math.hypot(W-tx,ty),
   Math.hypot(tx,H-ty),Math.hypot(W-tx,H-ty));
 }
-function magnetSpeed(level){
+function magnetSpeed(level,dist){
  const sec=magnetFlySeconds(level);
- return sec>0?magnetMaxDist()/sec:0;
+ if(sec<=0)return 0;
+ const d=Number.isFinite(dist)?Math.max(0,dist):magnetMaxDist();
+ return d/sec;
 }
 const MANUAL_PICKUP_SPEED=1150;
 function fmtSecondsVN(v){

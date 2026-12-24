@@ -172,11 +172,16 @@ function pauseGame(on){
  if(!G||G.over)return;
  if(on&&G.state==="playing"){
   G.pausedFlag=true;G.state="paused";show("pause",true);
+  document.body.classList.add("paused");
+  if(typeof renderPermBar==="function")renderPermBar();
   /* ẩn nút rương chờ ngay khi pause, không cho mở rương lúc
      pause (nguyên nhân game tự chạy lại sau khi chọn rương) */
   updateRewardBtn();sfx("click");
  }else if(!on&&G.state==="paused"){
   G.pausedFlag=false;show("pause",false);hidePauseTip();sfx("click");
+  document.body.classList.remove("paused");
+  if(typeof hidePermTip==="function")hidePermTip();
+  if(typeof renderPermBar==="function")renderPermBar();
   if(G.pendingPicks>0){openLevelUp();return}
   G.state="playing";updateRewardBtn();
   /* resume xong rương lên cấp chờ tự mở phải mở thật */
@@ -228,11 +233,11 @@ function sourceStats(source){
   kills:(G.unitKills&&G.unitKills[source])||0};
 }
 const TRAP_EFFECT_TEXT={
- ice:"Rút máu băng + chậm nhẹ 20% (tối đa 28%; boss một nửa) theo thời gian ảnh hưởng bẫy: 3 giây, +1 giây/cấp bẫy, không giữ quái tại bẫy",
- fire:"Đốt máu theo thời gian ảnh hưởng bẫy: 3 giây, +1 giây/cấp bẫy",
- poison:"Độc rút máu theo thời gian ảnh hưởng bẫy: 3 giây, +1 giây/cấp bẫy + đốt giáp của quái (tối đa 24 điểm, boss 12)",
- lightning:"Sét giật lan 2 quái gần ở 60% sát thương + đốt điện theo thời gian ảnh hưởng bẫy: 3 giây, +1 giây/cấp bẫy, không choáng giữ quái",
- light:"Xóa buff tốc độ/giáp của quái, bùng sát thương xuyên giáp khi xóa được buff, đốt máu 3 giây, +1 giây/cấp bẫy"};
+ ice:"Rút máu băng + chậm nhẹ 20%, không giữ quái tại bẫy",
+ fire:"Đốt máu",
+ poison:"Độc rút máu + đốt giáp của quái",
+ lightning:"Sét giật lan 2 quái gần ở 60% sát thương + đốt điện, không choáng giữ quái",
+ light:"Xóa buff tốc độ/giáp của quái, bùng sát thương xuyên giáp khi xóa được buff"};
 const TRAP_SECTOR_NAMES=["12h–3h","3h–6h","6h–9h","9h–12h"];
 function pauseTipDataAt(x,y){
  if(!G)return null;
@@ -250,8 +255,7 @@ function pauseTipDataAt(x,y){
      r:minionRange(mn)}:null,
     title:mn.def.name+" · Lv"+mn.level+
      (isEvolvedMinion(mn)&&mn.def.evo?" · "+mn.def.evo.name:""),
-    rows:[[trSource("Phân cấp"),unitTier(mn.def).name,"rarity-"+unitTierKey(mn.def)],
-     [trSource("Lột xác"),isEvolvedMinion(mn)?trSource("Tiến hoá cuối"):unitStageLabel(mn.level)],
+    rows:[[trSource("Lột xác"),isEvolvedMinion(mn)?trSource("Tiến hoá cuối"):unitStageLabel(mn.level)],
      [trSource("Máu"),fmtN(Math.ceil(mn.hp))+" / "+fmtN(mn.maxHp)],
      [trSource("Giáp"),fmtN(Math.ceil(mn.armor||0))+" / "+fmtN(mn.maxArmor||0)],
      [trSource("Sát thương"),mn.def.dmg
@@ -282,8 +286,7 @@ function pauseTipDataAt(x,y){
    return{ring:{kind:"tower",id:t.def.id,x:t.x,y:t.y,r:towerRange(t)},
     title:t.def.name+" · Lv"+t.level+
      (isEvolvedTower(t)&&t.def.evo?" · "+t.def.evo.name:""),
-    rows:[[trSource("Phân cấp"),unitTier(t.def).name,"rarity-"+unitTierKey(t.def)],
-     [trSource("Lột xác"),unitStageLabel(t.level)],
+    rows:[[trSource("Lột xác"),unitStageLabel(t.level)],
      [trSource("Máu"),fmtN(Math.ceil(t.hp))+" / "+fmtN(t.maxHp)],
      [trSource("Giáp"),fmtN(Math.ceil(t.armor||0))+" / "+fmtN(t.maxArmor||0)],
      [trSource("Sát thương"),t.def.dmg

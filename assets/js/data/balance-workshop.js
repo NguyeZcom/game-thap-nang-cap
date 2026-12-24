@@ -99,7 +99,7 @@ const STATS=[
   val:eff=>5+clamp(Math.floor(eff||0),0,5),
   fmt:v=>tr("STAT_FMT_SECONDS",{n:fmtN(v)})},
  {id:"magnet",source:"tree",icon:"p_magnet",color:"#4dd8ff",name:"Nam Châm Hút Đồ",
-  val:eff=>eff<=0?0:9-clamp(Math.floor(eff),1,5),
+  val:eff=>eff<=0?0:[0,8,6.5,5,3.5,2][clamp(Math.floor(eff),1,5)],
   fmt:v=>v<=0?trSource("Chưa hút")
    :tr("STAT_FMT_MAGNET",{n:fmtN(v)})},
  {id:"shield",source:"tree",icon:"p_aegis",color:"#4dd8ff",name:"Khiên Lâu Đài",

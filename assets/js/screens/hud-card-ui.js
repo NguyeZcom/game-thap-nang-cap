@@ -100,6 +100,136 @@ document.querySelectorAll(".statseg").forEach(seg=>{
   if(!open)seg.classList.add("tip-open");
  });
 });
+
+/* ---------------- THẺ HIỆU ỨNG VĨNH VIỄN (0.2.17, Ngài chốt) ----
+   Kiểu roguelite (Vampire Survivors / Hades): thẻ sức mạnh có
+   hiệu ứng kéo dài cả trận hiện icon nhỏ mờ xếp hàng góc trên
+   trái; chọn lại cùng thẻ thì cộng dồn, số nhỏ ở góc icon là
+   tổng số cấp đã cộng. PC rê chuột xem thông số tổng; điện
+   thoại tạm dừng rồi chạm icon xem thông số. Thẻ hồi/sửa một
+   lần không hiện. Không ghi giới hạn lần chọn hay số nội bộ. */
+const PERM_CARD_KEYS=new Set(["mouseDmg","mouseRadius","mouseSpeed",
+ "crit","skillDmg","towerHp","regen","shield","xpGain","goldGain",
+ "chain","burn","freeze","towerDmg","castleBow","minionDmg",
+ "nova","magnet","subTowerHp","minionHpCard","respawn","trap",
+ "aegis","elementStorm"]);
+function permCardTotalText(def,stacks){
+ const cm=G.cardMul||{};
+ switch(def.key){
+  case "mouseDmg":return "+"+(20*(cm.mouseDmgPicks||0))+"% sát thương chuột";
+  case "mouseRadius":return "+"+fmtN(cm.mouseRadius||0)+" phạm vi vòng chuột";
+  case "mouseSpeed":return "+"+(15*(cm.mouseSpeedPicks||0))+"% tốc độ đánh chuột";
+  case "crit":return "+"+fmtN(cm.crit||0)+"% tỉ lệ chí mạng";
+  case "skillDmg":return "+"+(25*(cm.skillDmgPicks||0))+"% sát thương Thần Thông";
+  case "towerHp":return "+"+fmtN(cm.castleHpPercent||0)+"% máu Lâu Đài và tháp";
+  case "regen":return "+"+fmtN(cm.regen||0)+" máu/giây cho Lâu Đài";
+  case "shield":return "Khiên "+fmtN(G.towerShieldPercent||0)+"% máu tối đa";
+  case "xpGain":return "EXP nhận được "+fmtBaseTotal(G.xpPercent);
+  case "goldGain":return "Vàng quái rơi "+fmtBaseTotal(G.goldPercent);
+  case "chain":return fmtN(G.chainChancePercent||0)+"% sét lan từ chuột";
+  case "burn":return "Chuột đốt cháy quái, cấp "+fmtN(G.burn||0);
+  case "freeze":return fmtN(G.freezeChancePercent||0)+"% đóng băng quái";
+  case "towerDmg":return "Sát thương tháp phụ "+fmtBaseTotal(G.towerDmgPercent);
+  case "castleBow":return "Cung Lâu Đài Lv"+(G.castleBowLevel||1);
+  case "minionDmg":return "Sát thương Tướng "+fmtBaseTotal(G.minionDmgPercent);
+  case "nova":return "Sóng xung kích cấp "+fmtN(G.nova||0);
+  case "magnet":return "Nam châm Lv"+magnetLevel()+
+   (magnetLevel()>0?", bay về "+fmtSecondsVN(magnetFlySeconds(magnetLevel()))+" giây":"");
+  case "subTowerHp":return "Máu tháp phụ "+fmtBaseTotal(G.towerHpPercent);
+  case "minionHpCard":return "Máu Tướng "+fmtBaseTotal(G.minionHpPercent);
+  case "respawn":return "Tướng hồi sinh sau "+fmtN(minionRespawnTime())+" giây";
+  case "trap":{
+   const placed=placedTrapSectors(def.val);
+   return placed.length?placed.length+" đoạn, "+
+    placed.map(x=>"Lv"+x.level).join(", "):"Chưa đặt";}
+  case "aegis":return "+"+fmtN(150*stacks)+" khiên tối đa Lâu Đài";
+  case "elementStorm":return "Sóng xung kích, sét lan, đốt và đóng băng từ chuột";
+ }
+ return def.desc||"";
+}
+let permBarSig="";
+function hidePermTip(){const el=$("permTip");if(el)el.classList.add("hidden");
+ document.querySelectorAll("#permBar .perm.on")
+  .forEach(b=>b.classList.remove("on"))}
+function showPermTip(def,stacks,anchor){
+ const el=$("permTip");if(!el||!G)return;
+ el.innerHTML="";
+ const name=document.createElement("div");name.className="ptname";
+ name.textContent=def.name.replace(/\s*\+[\d.]+%$/,"");el.appendChild(name);
+ const total=document.createElement("div");total.className="pttotal";
+ total.textContent=permCardTotalText(def,stacks);el.appendChild(total);
+ const desc=document.createElement("div");desc.className="ptdesc";
+ desc.textContent=def.desc||"";el.appendChild(desc);
+ el.classList.remove("hidden");
+ const r=anchor.getBoundingClientRect();
+ let left=Math.max(8,Math.min(r.left,innerWidth-el.offsetWidth-8));
+ let top=r.bottom+8;
+ if(top+el.offsetHeight>innerHeight-8)top=r.top-el.offsetHeight-8;
+ el.style.left=left+"px";el.style.top=Math.max(8,top)+"px";
+}
+function renderPermBar(){
+ const bar=$("permBar");if(!bar)return;
+ if(!G||screen!=="game"){bar.classList.add("hidden");
+  bar.innerHTML="";permBarSig="";hidePermTip();return}
+ const entries=Object.entries(G.permCards||{})
+  .map(([id,v])=>({def:POWER_CARDS.find(c=>c.id===id),stacks:v.stacks||0}))
+  .filter(e=>e.def&&e.stacks>0);
+ const sig=entries.map(e=>e.def.id+":"+e.stacks).join("|")+
+  (G.pausedFlag?"|p":"");
+ bar.classList.toggle("hidden",!entries.length);
+ if(sig===permBarSig)return;
+ permBarSig=sig;bar.innerHTML="";hidePermTip();
+ entries.forEach(({def,stacks})=>{
+  const b=document.createElement("button");b.type="button";
+  b.className="perm";b.setAttribute("aria-label",def.name);
+  const img=document.createElement("img");img.alt="";
+  img.src=assetURL("assets/icons/"+def.id+".svg");b.appendChild(img);
+  if(stacks>1){const c=document.createElement("span");
+   c.className="cnt";c.textContent=stacks;b.appendChild(c)}
+  b.addEventListener("pointerenter",e=>{
+   if(e.pointerType==="mouse")showPermTip(def,stacks,b)});
+  b.addEventListener("pointerleave",e=>{
+   if(e.pointerType==="mouse")hidePermTip()});
+  b.addEventListener("focus",()=>showPermTip(def,stacks,b));
+  b.addEventListener("blur",hidePermTip);
+  b.addEventListener("click",e=>{
+   e.stopPropagation();
+   /* điện thoại: chỉ khi tạm dừng mới chạm xem, tránh chặn
+      ngắm quái lúc đang đánh; PC bấm cũng xem được */
+   if(e.detail&&!G.pausedFlag&&
+    matchMedia("(hover: none)").matches)return;
+   const was=b.classList.contains("on");hidePermTip();
+   if(!was){b.classList.add("on");showPermTip(def,stacks,b)}});
+  bar.appendChild(b);
+ });
+}
+/* Bảng thông số cơ bản cạnh thẻ khi chọn phần thưởng (0.2.17) */
+function renderBaseStats(){
+ const box=$("baseStats");if(!box||!G)return;
+ const rows=[
+  ["Máu Lâu Đài",fmtN(Math.ceil(G.hp))+" / "+fmtN(G.maxHp)],
+  ["Khiên",castleShieldMax()>0?fmtN(Math.ceil(G.shield))+" / "+fmtN(castleShieldMax()):"-"],
+  ["Cấp",fmtN(G.level)+" · Wave "+fmtN(G.wave)],
+  ["Chuột",fmtN(G.mouseDmgExact||G.mouseDmg)+" sát thương"],
+  ["Tốc độ chuột",(G.mouseHitsPerSec||1.25).toFixed(2)+"/s"],
+  ["Vòng chuột",fmtN(G.mouseRadius)],
+  ["Chí mạng",fmtN(G.critChancePercent)+"% · "+fmtN(G.critPercent)+"%"],
+  ["Tháp phụ",fmtBaseTotal(G.towerDmgPercent)+" sát thương"],
+  ["Tướng",fmtBaseTotal(G.minionDmgPercent)+" sát thương"],
+  ["EXP",fmtBaseTotal(G.xpPercent)],
+  ["Vàng rơi",fmtBaseTotal(G.goldPercent)],
+  ["Vàng trong trận",fmtN(G.goldRun||0)],
+ ];
+ box.innerHTML="<h4>Thông số</h4>";
+ const grid=document.createElement("div");grid.className="bsgrid";
+ rows.forEach(r=>{
+  const row=document.createElement("div");row.className="bsrow";
+  const a=document.createElement("span");a.textContent=r[0];
+  const b=document.createElement("b");b.textContent=r[1];
+  row.appendChild(a);row.appendChild(b);grid.appendChild(row);
+ });
+ box.appendChild(grid);
+}
 /* ---------------- CHỌN THẺ ---------------- */
 /* mỗi chỉ số một dòng riêng: [nhãn, giá trị] */
 /* tốc đánh hiển thị đòn/giây (0.1.87, Ngài chốt), không còn
@@ -323,8 +453,6 @@ function cardStatLines(card){
     lines.push([trSource("Sát thương"),fmtN(dmgAt(low))+" → "+
      tr("CARD_PER_HALF_SEC",{n:fmtN(dmgAt(next))}),"dmg-magic"]);
    }else{
-    lines.push([trSource("Cấp cộng"),
-     tr("CARD_LEVELS_GAIN",{n:gain})]);
     lines.push([trSource("Sát thương"),
      tr("CARD_PER_HALF_SEC",{n:fmtN(dmgAt(gain))}),"dmg-magic"]);
    }
@@ -377,15 +505,14 @@ function cardStatLines(card){
      {n:fmtN(skillDamage(26,null)*(G.nova+gain))}),"dmg-phys"]);
    break;
   case "magnet": {
-   /* nam châm bị động toàn bản đồ (0.1.37): cấp 0 chưa hút,
-      cấp 1-5 món xa nhất về lâu đài 8/7/6/5/4 giây, món
-      gần về nhanh hơn theo khoảng cách */
+   /* nam châm bị động toàn bản đồ: cấp 0 chưa hút, cấp 1-5
+      thời gian bay cố định 8/6,5/5/3,5/2 giây */
    const curLv=magnetLevel(),nextLv=Math.min(5,curLv+gain);
    const secText=lv=>magnetFlySeconds(lv)>0
     ?tr("CARD_SECONDS",{n:fmtSecondsVN(magnetFlySeconds(lv))})
     :tr("TREE_NOT_PULLING");
    lines.push([trSource("Cấp nam châm"),"Lv"+curLv+" → Lv"+nextLv]);
-   lines.push([trSource("Món xa nhất"),
+   lines.push([trSource("Thời gian bay về"),
     secText(curLv)+" → "+secText(nextLv)]);
    pctLine(trSource("EXP nhận được"),G.xpPercent,8*gain);
    break}
@@ -936,6 +1063,7 @@ function renderCardOptions(options,context){
    G.openChest.options=options;
  }
  lastCardOptions=options;lastCardContext=context;
+ renderBaseStats();renderPermBar();
  const wrap=$("cards");wrap.innerHTML="";
  options.forEach(card=>{
   const b=document.createElement("button");

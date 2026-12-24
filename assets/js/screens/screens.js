@@ -21,7 +21,7 @@ function toMenu(){
  if(typeof cancelBossIntro==="function")cancelBossIntro();
  screen="menu";G=null;fxInstances=[];ringFx=null;
  show("menu",true);show("hud",false);show("upgrades",false);show("summary",false);
- show("pause",false);show("levelup",false);show("bosswrap",false);show("exitScreen",false);show("dpsBox",false);show("chestOpen",false);show("creditsScreen",false);
+ show("pause",false);show("levelup",false);show("permBar",false);show("permTip",false);document.body.classList.remove("paused");show("bosswrap",false);show("exitScreen",false);show("dpsBox",false);show("chestOpen",false);show("creditsScreen",false);
  document.body.classList.remove("playing","placing","place-hover");
  menuStats();
 }
@@ -55,7 +55,7 @@ function startRun(stage){
   $("dpsToggle").textContent="+"}
  else{dpsBox.classList.remove("collapsed");
   $("dpsToggle").textContent="–"}
- updateHud();renderDpsPanel(true);
+ updateHud();renderDpsPanel(true);if(typeof renderPermBar==="function")renderPermBar();
  logEvent("run_start",{detail:"bắt đầu màn "+G.stage+" · nền "+G.mapBg+"/10"});
  $("btnSpeed").classList.toggle("hidden",!labDone("lab_speed")&&!(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE));
  $("btnSpeed").textContent="x1";

@@ -30,21 +30,24 @@ function fireProjectile(fromX,fromY,target,opts){
  G.projectiles.push(p);sfx("shoot");
  return p;
 }
-/* Bắt đầu đưa một món vàng/EXP về lâu đài (0.1.37), hai cách:
+/* Bắt đầu đưa một món vàng/EXP về lâu đài, hai cách:
    - "manual": người chơi rê chuột/chạm vòng chuột qua món đồ,
      nhặt thủ công, bay nhanh (MANUAL_PICKUP_SPEED).
-   - "magnet": nam châm cấp 1-5 kéo bị động, tốc độ px/giây tự
-     tính để món xa nhất bản đồ về đúng 8/7/6/5/4 giây theo cấp,
-     món gần về nhanh hơn. Cấp 0 không bao giờ vào cách này.
-   Bay thẳng về lâu đài với tốc độ không đổi theo khoảng cách
-   còn lại, không còn chốt một thời gian bay như nhau cho mọi
-   khoảng cách (lỗi cũ: nhặt sát lâu đài cũng chờ 8 giây). */
+   - "magnet": nam châm cấp 1-5 kéo bị động, thời gian bay cố
+     định theo cấp 8/6,5/5/3,5/2 giây. Tốc độ từng món bằng
+     khoảng cách chia thời gian của cấp, nên món gần cấp 1
+     cũng không về trong 2 giây. Cấp 0 không vào cách này. */
 function startOrbFly(o,mode){
  o.state="fly";o.flyT=0;o.flyMode=mode||"magnet";
- const speed=o.flyMode==="manual"
-  ?MANUAL_PICKUP_SPEED:magnetSpeed();
- o.flyDur=speed>0
-  ?Math.hypot(CX-o.x,(CY-46)-o.y)/speed:0;
+ const dist=Math.hypot(CX-o.x,(CY-46)-o.y);
+ if(o.flyMode==="manual"){
+  o.flyLevel=0;o.flyDur=dist/MANUAL_PICKUP_SPEED;
+  o.flySpeed=MANUAL_PICKUP_SPEED;
+ }else{
+  o.flyLevel=magnetLevel();
+  o.flyDur=magnetFlySeconds(o.flyLevel);
+  o.flySpeed=o.flyDur>0?dist/o.flyDur:0;
+ }
  o.trail=[];o.trailT=0;
  fxPool(o.kind==="gold"?"coin":"xp",o.x,o.y-8,{scale:0.65,layer:2});
  return o;
@@ -410,8 +413,8 @@ function updateGame(dt){
     cách rê chuột/chạm vòng chuột qua món đồ, kể cả lúc đồ vừa
     rơi đang nảy; nhặt thủ công bay nhanh về lâu đài. Nam châm
     chỉ kéo bị động: cấp 0 không kéo, cấp 1-5 kéo toàn bộ đồ
-    trên bản đồ về lâu đài với tốc độ tự tính để món xa nhất
-    về đúng 8/7/6/5/4 giây, món gần về nhanh hơn. Đang bị nam
+    trên bản đồ về lâu đài, thời gian bay cố định theo cấp
+    8/6,5/5/3,5/2 giây. Đang bị nam
     châm kéo mà vòng chuột chạm tới thì chuyển thành nhặt thủ
     công bay nhanh. Tới lâu đài mới cộng vàng/EXP. */
  for(const o of G.orbs){
@@ -438,15 +441,29 @@ function updateGame(dt){
    /* vòng chuột chạm món đang bị nam châm kéo: nhặt thủ công */
    if(o.flyMode!=="manual"&&manualPickupTouch(o))
     startOrbFly(o,"manual");
+   if(o.flyMode!=="manual"){
+    const lv=magnetLevel();
+    if(lv<=0){o.state="ground";o.flySpeed=0}
+    else if(lv!==o.flyLevel){
+     /* đổi cấp giữa lúc bay: phần thời gian còn lại co giãn
+        theo tỉ lệ thời gian của cấp mới và cấp cũ */
+     const oldSec=magnetFlySeconds(o.flyLevel||lv);
+     const newSec=magnetFlySeconds(lv);
+     const remain=Math.max(0.05,(o.flyDur||oldSec)-(o.flyT||0));
+     o.flyDur=(o.flyT||0)+remain*(oldSec>0?newSec/oldSec:1);
+     o.flyLevel=lv;
+     const d0=Math.hypot(CX-o.x,(CY-46)-o.y);
+     o.flySpeed=d0/Math.max(0.05,o.flyDur-(o.flyT||0));
+    }
+   }
    const speed=o.flyMode==="manual"
-    ?MANUAL_PICKUP_SPEED:magnetSpeed();
-   if(speed<=0){o.state="ground"}
+    ?MANUAL_PICKUP_SPEED:(o.flySpeed||0);
+   if(speed<=0){if(o.state==="fly")o.state="ground"}
    else{
     o.flyT=(o.flyT||0)+dt;
     const tx=CX,ty=CY-46;
     const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);
     const step=speed*dt;
-    o.flyDur=d/speed;
     if(d<=step+2){o.x=tx;o.y=ty;collectOrb(o)}
     else{o.x+=dx/d*step;o.y+=dy/d*step}
     o.trailT=(o.trailT||0)+dt;

@@ -57,12 +57,8 @@ function towerCardOptions(){
   tag:lotXac?tr("CARD_TAG_TOWER_EVO",{lv:lotXac,tier:unitTier(t).name})
    :cur?tr("CARD_TAG_TOWER_UP",{tier:unitTier(t).name})
    :tr("CARD_TAG_TOWER_NEW",{tier:unitTier(t).name}),
-  desc:t.desc+(lotXac===5&&t.hidden5
-   ?tr("CARD_DESC_EVO5",
-     {hidden:t.hidden5.replace(/^Lv5 (ẩn|hidden): /,"")})
-   :lotXac===10&&t.evo?tr("CARD_DESC_EVO10",
-     {name:t.evo.name,desc:t.evo.desc})
-   :cur>=5&&t.hidden5?". "+t.hidden5+(cur>=9&&t.hidden10?". "+t.hidden10:""):""),
+  desc:t.desc+(lotXac===10&&t.evo?tr("CARD_DESC_EVO10",
+     {name:t.evo.name,desc:t.evo.desc}):""),
   lvText:"",
   icon:t.icon,
   };
@@ -174,14 +170,6 @@ function restoreEligibleForChest(b,offerKey){
  }
  return passed;
 }
-function restoreDeclineWarning(b){
- const nextDeclines=restoreDeclines(b)+1;
- const nextLevel=Math.max(1,((b&&b.level)||1)-nextDeclines);
- const nextChance=Math.round(
-  restoreChanceForDeclines(nextDeclines)*100);
- return tr("CARD_RESTORE_DECLINE",
-  {chance:nextChance,lv:nextLevel});
-}
 function restoreCardOptions(chestTier,offerKey){
  if(!chestTier)return[];
  /* HẾT Ô TRỐNG THÌ KHÔNG HIỆN THẺ KHÔI PHỤC (0.1.93): trước
@@ -210,13 +198,8 @@ function restoreCardOptions(chestTier,offerKey){
   title:tr("CARD_RESTORE_TITLE_LV",
    {name:first.def.name,lv:firstLv}),
   tag:tr("CARD_TAG_RESTORE",{tier:tierName}),
-  desc:(firstDeclines
-   ?tr("CARD_RESTORE_DESC_DECLINED",{n:firstDeclines,
-     name:first.def.name,lv:firstLv,broken:first.level})
-   :tr("CARD_RESTORE_DESC_FRESH",
-     {name:first.def.name,lv:firstLv}))+
-   restoreDeclineWarning(first)+
-   tr("CARD_RESTORE_ONLY_TIER",{tier:tierName}),
+  desc:tr("CARD_RESTORE_DESC_FRESH",
+     {name:first.def.name,lv:firstLv}),
   lvText:"",icon:first.def.icon}];
  /* thẻ khôi phục nhiều tháp chỉ gồm đúng số tháp dựng được
     với số ô trống hiện có, không hứa dựng cả 3 tháp khi chỉ
@@ -495,26 +478,23 @@ function powerCardOptions(){
     lvText=tr("CARD_TRAP_PLACED",{n:placed.length,
      total:totalPlaced,
      levels:placed.map(p=>p.level).join(", ")});
-    desc=c.desc+tr("CARD_TRAP_UP_DESC");
+    desc=c.desc;
    }else if(trapFull){
     tag=tr("CARD_TAG_TRAP_FULL");
     lvText="";
-    desc=c.desc+tr("CARD_TRAP_FULL_DESC");
+    desc=c.desc;
    }else{
     tag=tr("CARD_TAG_TRAP_PLACE");
     lvText="";
    }
   }else if(c.key==="magnet"){
    const left=magnetCardRemaining();
-   tag=tr("CARD_TAG_POWER_RARE",{note:left<=1
-    ?tr("CARD_RARE_LAST"):tr("CARD_RARE_LEFT",{n:left})});
+   tag=tr("CARD_TAG_POWER");
   }else if(c.key==="castleBow"){
    const lv=G.castleBowLevel||1;
    title=c.name+" Lv"+lv+" → Lv"+(lv+1);
    lvText=tr("CARD_BOW_LEVEL",{a:lv,b:lv+1});
   }
-  if(c.maxPicks)desc+=tr("CARD_MAX_PICKS_RUN",
-   {cur:powerCardPickCount(c),n:c.maxPicks});
   const exclusive=c.exclusive||(c.id==="p_nova"?3:0);
   /* PHẨM CHẤT THUỘC VỀ NỘI DUNG THẺ (0.1.103, Ngài chốt):
      bẫy cố định Hiếm; chuột cơ bản/khiên thường/nâng cấp
@@ -613,19 +593,32 @@ function cardItemTier(card){
    không bị nhuộm theo rương. */
 function cardRarityKey(card){
  if(!card||!card.def)return (card&&card.rarity)||"common";
+ let base;
  if(card.kind==="power")
-  return card.def.key==="trap"?"rare":(card.def.rarity||"common");
+  base=card.def.key==="trap"?"rare":(card.def.rarity||"common");
  /* ĐƠN VỊ MỚI Lv1 LUÔN THƯỜNG (0.1.104, Ngài chốt): thẻ gọi
     Tướng mới/xây tháp mới (level 0) của mọi Tướng/tháp đều
     Thường không nhãn góc, kể cả thẻ cũ còn nằm trong rương
     chờ từ trước khi sửa: không bao giờ lấy phẩm chất theo
     phân cấp đơn vị. Chỉ nội dung thật sự hiếm như Khiên
     Năng Lượng và bẫy mới Hiếm. */
- if((card.kind==="tower"||card.kind==="minion")&&!card.level)
-  return "common";
- if(card.kind==="minion"&&card.exclusive)
-  return card.rarity||"legend";
- return unitTierKey(card.def);
+ else if((card.kind==="tower"||card.kind==="minion")&&!card.level)
+  base="common";
+ else if(card.kind==="minion"&&card.exclusive)
+  base=card.rarity||"legend";
+ else base=unitTierKey(card.def);
+ /* PHẨM CHẤT THEO CẤP CỘNG THỰC TẾ (24/12/2026, Ngài chốt):
+    cấp cộng 1 giữ phẩm chất gốc của thẻ, mỗi cấp cộng thêm
+    nâng phẩm chất hiển thị một bậc. Khiên Năng Lượng gốc
+    Hiếm: cộng 1 là Hiếm, cộng 2 là Sử Thi viền tím, cộng 3
+    Huyền Thoại, cộng 4 Thần Thoại. Thẻ Thường cộng 2 là
+    Hiếm, cộng 3 là Sử Thi. Luật thẻ quy định rương giữ
+    nguyên: rương chỉ quyết định phân phối và cấp cộng, phẩm
+    chất suy từ thẻ và cấp cộng của chính thẻ đó. */
+ const order=["common","rare","epic","legend","mythic"];
+ const idx=order.indexOf(base);
+ const gain=Math.max(1,Math.floor(card.gain||1));
+ return order[Math.min(4,(idx<0?0:idx)+gain-1)];
 }
 function cardGainForTier(chestTier,itemTier){
  return Math.max(1,clamp(chestTier||1,1,5)-clamp(itemTier||1,1,5));
@@ -668,15 +661,15 @@ function rollCardTier(card,forcedTier){
     bao giờ bị bậc rương ghi đè (0.1.103) */
  card.rarity=cardRarityKey(card);
  if(card.kind==="restore"||card.kind==="restoreAll"){
-  card.gain=1;return card;
+  card.gain=1;card.rarity=cardRarityKey(card);return card;
  }
  if(card.exclusive){
   /* thẻ hiếm riêng cũng theo quy chuẩn chung: cấp cộng =
      cấp rương trừ cấp vật (cấp hiếm riêng), tối thiểu +1;
-     phẩm chất giữ nguyên của thẻ (Khiên Bất Hoại Sử Thi
-     trong rương Huyền Thoại vẫn Sử Thi, chỉ cộng thêm cấp) */
+     phẩm chất hiển thị theo cấp cộng thực tế như mọi thẻ */
   card.tier=forcedTier||card.exclusive;
   card.gain=cardGainForTier(card.tier,card.exclusive);
+  card.rarity=cardRarityKey(card);
   if(card.gain>1)retitleGainCard(card);
   return card;
  }
@@ -708,9 +701,9 @@ function rollCardTier(card,forcedTier){
  /* nam châm tối đa 5 cấp: cấp cộng không vượt trần 5 */
  if(card.kind==="power"&&card.def.key==="magnet")
   gain=Math.min(gain,Math.max(1,5-magnetLevel()));
- /* card.tier = bậc rương (tính cấp cộng), card.rarity giữ
-    phẩm chất thật của thẻ đã chốt ở đầu hàm */
- card.tier=tier;card.gain=gain;
+ /* card.tier = bậc rương (tính cấp cộng), card.rarity là
+    phẩm chất theo cấp cộng thực tế của chính thẻ */
+ card.tier=tier;card.gain=gain;card.rarity=cardRarityKey(card);
  if(gain>1)retitleGainCard(card);
  return card;
 }
@@ -735,9 +728,6 @@ function retitleGainCard(card){
   if(next>=TOWER_MAX_LEVEL&&card.def.evo)
    card.desc+=tr("CARD_EVO_REACH10",
     {name:card.def.evo.name,desc:card.def.evo.desc});
-  else if(lv<5&&next>=5&&card.def.hidden5)
-   card.desc+=tr("CARD_EVO_REACH5",{hidden:
-    card.def.hidden5.replace(/^Lv5 (ẩn|hidden): /,"")});;
  }else if(card.kind==="minion"){
   const next=Math.min(minionMaxLevel(),lv+g);
   /* mô tả gốc tính cho +1 cấp: sửa % cộng và tổng % đúng cấp đích */
@@ -772,10 +762,6 @@ function retitleGainCard(card){
    if(placed.length){
     const low=Math.min(...placed.map(p=>p.level));
     card.title=card.def.name+" Lv"+low+" → Lv"+Math.min(5,low+g);
-    card.desc=card.desc.replace(tr("CARD_TRAP_UP_DESC"),"")+
-     tr("CARD_TRAP_UP_MORE_DESC",{g:g});
-   }else{
-    card.desc+=tr("CARD_TRAP_HIGH_TIER_DESC",{g:g});
    }
   }else card.lvText="";
  }
@@ -1136,9 +1122,6 @@ function restoreTower(broken){
  fxPool("build",pos.x,pos.y-24,{scale:1.4,layer:2});
  fxPool("heal",pos.x,pos.y-40,{scale:1.1,layer:3});
  logEvent("build",{detail:"khôi phục "+def.name+" cấp "+t.level+
-  (restoreDeclines(broken)
-   ?" (cấp lúc vỡ "+broken.level+", đã bỏ qua khôi phục "+
-    restoreDeclines(broken)+" lần)":"")+
   " tại "+slotDef(slot).name});
  sfx("build");return t;
 }
@@ -1208,6 +1191,13 @@ function applyPowerCard(c,sector,gain){
  if(!G.powerCardPicks)G.powerCardPicks={};
  G.powerCardPicks[c.id]=powerCardPickCount(c)+1;
  const k=c.key,v=c.val;
+ /* icon thẻ vĩnh viễn góc trên trái (0.2.17): cộng dồn tổng
+    số cấp đã cộng, chọn lại cùng thẻ số góc icon tăng theo */
+ if(typeof PERM_CARD_KEYS!=="undefined"&&PERM_CARD_KEYS.has(k)){
+  if(!G.permCards)G.permCards={};
+  const cur=G.permCards[c.id]||{stacks:0};
+  cur.stacks=(cur.stacks||0)+gain;G.permCards[c.id]=cur;
+ }
  if(k==="mouseDmg")G.cardMul.mouseDmgPicks+=gain;
  else if(k==="mouseRadius")G.cardMul.mouseRadius+=v*gain;
  else if(k==="mouseSpeed")G.cardMul.mouseSpeedPicks+=gain;
@@ -1301,7 +1291,7 @@ function applyPowerCard(c,sector,gain){
  }
  else if(k==="nova")G.nova+=v*gain;
  else if(k==="magnet"){/* +cấp nam châm, trần tổng 5 cấp:
-   cấp 1-5 kéo bị động toàn bộ vàng/EXP, xa nhất 8→4 giây */
+   cấp 1-5 kéo bị động toàn bộ vàng/EXP, bay về 8→2 giây */
   G.cardMul.magnetXpPicks+=
    Math.min(gain,Math.max(0,5-magnetLevel()))}
  else if(k==="aegis"){
@@ -1343,6 +1333,7 @@ function applyPowerCard(c,sector,gain){
   fxPool("levelup",CX,CY-80,{scale:1.8,layer:3});sfx("level");
  }
  applyDerived(false);
+ if(typeof renderPermBar==="function")renderPermBar();
  fxPool("card",CX,CY-80,{scale:1.2,layer:3});
 }
 function applyCard(card,slotIdx){

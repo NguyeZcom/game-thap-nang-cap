@@ -108,7 +108,7 @@ const POWER_CARDS=[
  {id:"p_radius",code:4002,name:"Vòng Chuột Rộng Hơn",desc:"Vòng chuột rộng hơn",icon:"telegraphs/aoe-circle-loop",key:"mouseRadius",val:16,rarity:"rare",maxPicks:3},
  {id:"p_speed",code:4003,name:"Đánh Nhanh Hơn",desc:"Chuột đánh nhanh hơn",icon:"status/haste",key:"mouseSpeed",val:15,rarity:"rare",maxPicks:3},
  {id:"p_crit",code:4004,name:"Chí Mạng +6%",desc:"Tỉ lệ chí mạng +6%",icon:"impacts/crit-hit",key:"crit",val:6,rarity:"rare",maxPicks:6},
- {id:"p_skill",code:4005,name:"Thần Thông Mạnh Hơn",desc:"Thần Thông mạnh hơn · cần mở ít nhất 1 Thần Thông",icon:"explosions/arcane-burst",key:"skillDmg",val:25,rarity:"rare",maxPicks:3},
+ {id:"p_skill",code:4005,name:"Thần Thông Mạnh Hơn",desc:"Thần Thông mạnh hơn",icon:"explosions/arcane-burst",key:"skillDmg",val:25,rarity:"rare",maxPicks:3},
  /* thẻ hồi chiêu đã bỏ (0.1.30): hồi chiêu Thần Thông chỉ giảm
     bằng đúng 5 cấp nâng ở Chơi Thua Vào Đây, mỗi cấp -3 giây */
  {id:"p_towerhp",code:4006,name:"Tháp Cứng Cáp +15%",desc:"Máu Lâu Đài và tháp +15%",icon:"holy/aegis-ward",key:"towerHp",val:15,rarity:"rare",maxPicks:4},
@@ -135,11 +135,11 @@ const POWER_CARDS=[
  {id:"p_fate",code:4025,name:"Thiên Mệnh",desc:"Hồi đầy máu và bất tử toàn đội 5 giây",icon:"holy/healing-rain",key:"fateHeal",val:100,rarity:"legend",exclusive:4},
  {id:"p_storm",code:4026,name:"Bão Nguyên Tố",desc:"Sóng xung kích, chuột nguyên tố",icon:"lightning/chain-lightning",key:"elementStorm",val:1,rarity:"legend",exclusive:4},
  {id:"p_warlord",code:4027,name:"Chúa Tể Chiến Trường",desc:"Toàn đội lên cấp",icon:"status/power-up-aura",key:"warlord",val:1,rarity:"mythic",exclusive:5},
- {id:"p_moat_ice",code:4028,name:"Bẫy Băng",desc:"Bẫy băng rút máu, chậm nhẹ quái qua · ảnh hưởng 3 giây, +1 giây/cấp bẫy",icon:"hazards/frost-jet-vent",key:"trap",val:"ice",rarity:"rare"},
- {id:"p_moat_fire",code:4029,name:"Bẫy Lửa",desc:"Bẫy thiêu đốt quái qua · ảnh hưởng 3 giây, +1 giây/cấp bẫy",icon:"hazards/flame-jet-vent",key:"trap",val:"fire",rarity:"rare"},
- {id:"p_moat_poison",code:4030,name:"Bẫy Độc",desc:"Bẫy độc rút máu và Giáp · ảnh hưởng 3 giây, +1 giây/cấp bẫy",icon:"hazards/acid-pool-bubble",key:"trap",val:"poison",rarity:"rare"},
- {id:"p_moat_lightning",code:4031,name:"Bẫy Sét",desc:"Bẫy sét giật chuỗi, đốt điện · ảnh hưởng 3 giây, +1 giây/cấp bẫy",icon:"lightning/chain-lightning",key:"trap",val:"lightning",rarity:"rare"},
- {id:"p_moat_light",code:4032,name:"Bẫy Ánh Sáng",desc:"Bẫy xóa buff quái · ảnh hưởng 3 giây, +1 giây/cấp bẫy",icon:"holy/divine-beam",key:"trap",val:"light",rarity:"rare"},
+ {id:"p_moat_ice",code:4028,name:"Bẫy Băng",desc:"Bẫy băng rút máu, chậm nhẹ quái qua",icon:"hazards/frost-jet-vent",key:"trap",val:"ice",rarity:"rare"},
+ {id:"p_moat_fire",code:4029,name:"Bẫy Lửa",desc:"Bẫy thiêu đốt quái qua",icon:"hazards/flame-jet-vent",key:"trap",val:"fire",rarity:"rare"},
+ {id:"p_moat_poison",code:4030,name:"Bẫy Độc",desc:"Bẫy độc rút máu và Giáp",icon:"hazards/acid-pool-bubble",key:"trap",val:"poison",rarity:"rare"},
+ {id:"p_moat_lightning",code:4031,name:"Bẫy Sét",desc:"Bẫy sét giật chuỗi, đốt điện",icon:"lightning/chain-lightning",key:"trap",val:"lightning",rarity:"rare"},
+ {id:"p_moat_light",code:4032,name:"Bẫy Ánh Sáng",desc:"Bẫy xóa buff quái",icon:"holy/divine-beam",key:"trap",val:"light",rarity:"rare"},
 ];
 /* Khung cây kỹ năng riêng từng loại Tướng: chờ thiết kế chi tiết.
    Mỗi loại có sẵn nhánh Tiến Hoá Sớm (giảm mốc tiến hoá 10 xuống
