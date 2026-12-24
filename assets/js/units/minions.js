@@ -529,7 +529,7 @@ function castMinionSkill(mn,list,guard){
   sfx("arrow");return done();
  }
  if(id==="priest"){
-  const radius=tier>=2?305:245;
+  const radius=tier>=2?340:290;
   const hurtHeroes=list.filter(o=>o.alive&&
    Math.hypot(o.x-mn.x,o.y-mn.y)<=radius&&o.hp<o.maxHp*0.92);
   const hurtTowers=Object.values(G.towers).filter(t=>t.hp<t.maxHp&&
@@ -543,13 +543,13 @@ function castMinionSkill(mn,list,guard){
   list.forEach(o=>{
    if(!o.alive||Math.hypot(o.x-mn.x,o.y-mn.y)>radius)return;
    o.hp=Math.min(o.maxHp,o.hp+
-    percentOfInt(o.maxHp,tier>=2?35:30));
+    percentOfInt(o.maxHp,tier>=2?50:40));
    if(tier>=2)o.shield=Math.max(o.shield||0,
-    percentOfInt(o.maxHp,25));
+    percentOfInt(o.maxHp,35));
    fxPool("heal",o.x,o.y-30,{scale:0.95,layer:2});
   });
   hurtTowers.forEach(t=>{
-   t.hp=Math.min(t.maxHp,t.hp+minionHealAmount(45,mn.level)/
+   t.hp=Math.min(t.maxHp,t.hp+minionHealAmount(75,mn.level)/
     MINION_POWER_MUL*(tier>=2?2:1));
    fxPool("heal",t.x,t.y-40,{scale:0.9,layer:2});
   });
@@ -568,7 +568,7 @@ function castMinionSkill(mn,list,guard){
      {scale:1.2,layer:3});
    }
   }
-  healTower(minionHealAmount(45,mn.level)/MINION_POWER_MUL
+  healTower(minionHealAmount(75,mn.level)/MINION_POWER_MUL
    *(tier>=2?2:1));
   sfx("heal");return done();
  }
@@ -695,7 +695,7 @@ function updateMinions(dt){
    mn.auraT=(mn.auraT||0)-dt;
    if(mn.auraT<=0){mn.auraT=2;
     list.forEach(o=>{if(o.alive&&o.hp<o.maxHp){
-     o.hp=Math.min(o.maxHp,o.hp+percentOfInt(o.maxHp,6));
+     o.hp=Math.min(o.maxHp,o.hp+percentOfInt(o.maxHp,10));
      if(Math.random()<0.5)fxPool("heal",o.x,o.y-34,{scale:0.7,layer:2})}});}
   }
   const def=mn.def,dmg=minionDmg(mn);
@@ -789,12 +789,12 @@ function updateMinions(dt){
    moveMinion(mn,dest.x,dest.y,dt);
    if(mn.timer<=0){
     mn.timer=def.rate;
-    if(hurt){hurt.hp=Math.min(hurt.maxHp,hurt.hp+minionHealAmount(30,mn.level)*(heroSkillTier(mn)>=2?2:1));
+    if(hurt){hurt.hp=Math.min(hurt.maxHp,hurt.hp+minionHealAmount(55,mn.level)*(heroSkillTier(mn)>=2?2:1));
      fxPool("heal",hurt.x,hurt.y-30,{scale:0.9,layer:2});sfx("heal")}
-    else if(G.hp<G.maxHp||Object.values(G.towers).some(t=>t.hp<t.maxHp)){healTower(minionHealAmount(6,mn.level)*(heroSkillTier(mn)>=2?2:1));
+    else if(G.hp<G.maxHp||Object.values(G.towers).some(t=>t.hp<t.maxHp)){healTower(minionHealAmount(14,mn.level)*(heroSkillTier(mn)>=2?2:1));
      const hurtT=Object.values(G.towers).filter(t=>t.hp<t.maxHp)
       .sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
-     if(hurtT){hurtT.hp=Math.min(hurtT.maxHp,hurtT.hp+minionHealAmount(20,mn.level)*(heroSkillTier(mn)>=2?2:1));
+     if(hurtT){hurtT.hp=Math.min(hurtT.maxHp,hurtT.hp+minionHealAmount(40,mn.level)*(heroSkillTier(mn)>=2?2:1));
       fxPool("crafting",hurtT.x,hurtT.y-34,{scale:0.8,layer:2})}
      if(Math.random()<0.5)fxPool("el_water",CX,CY-50,{scale:0.8,layer:2})}
    }

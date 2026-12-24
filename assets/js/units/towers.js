@@ -58,7 +58,7 @@ function towerHiddenCd(t){
   case "tesla":return 10;
   case "quake":return 15;
   case "light":return lv>=10?18:22;
-  case "heal":return 20;
+  case "heal":return 15;
   default:return 0;
  }
 }
@@ -121,9 +121,9 @@ function updateTowerHidden(t,dt){
     restoreTower tự dọn danh sách vỡ/cờ chờ/gắn kết rương,
     khôi phục xong không còn hiện thẻ khôi phục của tháp đó. */
  if(def.id==="heal"&&lv>=10){
-  t.restoreT=(t.restoreT==null?30:t.restoreT)-dt;
+  t.restoreT=(t.restoreT==null?20:t.restoreT)-dt;
   if(t.restoreT<=0){
-   t.restoreT=30;
+   t.restoreT=20;
    const broken=(G.brokenTowers||[])
     .find(b=>!G.towers[b.def.id]);
    if(broken&&typeof restoreTower==="function"){
@@ -374,24 +374,24 @@ function updateTowers(dt){
   }
   if(t.timer>0)continue;
   if(def.behavior==="heal"){
-   /* Hồi Phục Sử thi: hồi máu + tạo giáp (trần 30% máu tối đa)
-      cho lâu đài, mọi tháp phụ và Tướng, nhịp 1,4 giây */
+   /* Hồi Phục Sử thi: hồi máu + tạo giáp (trần 40% máu tối đa)
+      cho lâu đài, mọi tháp phụ và Tướng, nhịp 1,0 giây */
    t.timer=def.rate;towerAttackAnim(t,0.42,null);
-   healTower(healAmountFor(10,t.level));
+   healTower(healAmountFor(18,t.level));
    G.healShieldMax=Math.max(G.healShieldMax||0,
-    Math.ceil(G.maxHp*0.30));
+    Math.ceil(G.maxHp*0.40));
    G.shield=Math.min(Math.max(castleShieldMax(),G.healShieldMax),
-    (G.shield||0)+healAmountFor(8,t.level));
+    (G.shield||0)+healAmountFor(16,t.level));
    for(const tid in G.towers){const st=G.towers[tid];
-    if(st!==t)st.hp=Math.min(st.maxHp,st.hp+healAmountFor(18,t.level));
+    if(st!==t)st.hp=Math.min(st.maxHp,st.hp+healAmountFor(32,t.level));
     st.armor=Math.min(st.maxArmor||0,
-     (st.armor||0)+healAmountFor(12,t.level));
+     (st.armor||0)+healAmountFor(22,t.level));
     if(Math.random()<0.3)fxPool("crafting",st.x,st.y-34,{scale:0.7,layer:2})}
    for(const mid in G.minions){const mn=G.minions[mid];
     if(!mn.alive)continue;
-    mn.hp=Math.min(mn.maxHp,mn.hp+healAmountFor(20,t.level));
+    mn.hp=Math.min(mn.maxHp,mn.hp+healAmountFor(36,t.level));
     mn.armor=Math.min(mn.maxArmor||0,
-     (mn.armor||0)+healAmountFor(14,t.level));
+     (mn.armor||0)+healAmountFor(24,t.level));
     if(Math.random()<0.4)fxPool("heal",mn.x,mn.y-30,{scale:0.75,layer:2})}
    fx("holy/healing-circle",CX,CY,{scale:1.7,layer:0,alpha:0.8});
    if(Math.random()<0.4)fxPool("el_water",t.x,t.y-30,{scale:0.8,layer:2});

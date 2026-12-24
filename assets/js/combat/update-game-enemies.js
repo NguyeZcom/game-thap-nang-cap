@@ -420,6 +420,9 @@ function updateGame(dt){
  for(const o of G.orbs){
   o.t+=dt;o.age=(o.age||0)+dt;
   if(o.state==="drop"||o.state==="ground"){
+   /* Để nguyên vòng chuột như cũ: vòng chuột chạm món đồ thì
+      nhặt thủ công bay nhanh. Không chạm vòng chuột thì nam
+      châm kéo đúng thời gian của cấp, cấp 1 bay 8 giây. */
    if(manualPickupTouch(o)){startOrbFly(o,"manual")}
    else if(magnetLevel()>0){startOrbFly(o,"magnet")}
    else if(o.state==="drop"){
@@ -438,7 +441,9 @@ function updateGame(dt){
    }
   }
   if(o.state==="fly"&&!o.done){
-   /* vòng chuột chạm món đang bị nam châm kéo: nhặt thủ công */
+   /* Để nguyên vòng chuột như cũ: vòng chuột chạm món đang
+      bay thì chuyển nhặt thủ công bay nhanh. Không chạm thì
+      nam châm giữ đúng thời gian bay của cấp. */
    if(o.flyMode!=="manual"&&manualPickupTouch(o))
     startOrbFly(o,"manual");
    if(o.flyMode!=="manual"){

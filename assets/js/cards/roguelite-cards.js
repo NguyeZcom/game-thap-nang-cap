@@ -43,12 +43,10 @@ function towerCardOptions(){
   /* bậc thẻ tối thiểu = đúng phân cấp, cả thẻ mới lẫn nâng
      cấp: Sử thi luôn tím+, Huyền thoại luôn vàng+ */
   weight:unitCardWeight(t,cur),minTier:unitTier(t).minTier,
-  /* thẻ xây tháp MỚI Lv1 luôn Thường, không nhãn góc
-     (0.1.104, Ngài chốt): phẩm chất thẻ không lấy theo phân
-     cấp tháp; phân cấp chỉ giữ vai trò cổng bậc rương/cấp
-     cộng (minTier/baseTier). Thẻ nâng cấp tháp đã có mới
-     hiện phẩm chất theo phân cấp. */
-  rarity:cur?unitTierKey(t):"common",
+  /* phẩm chất thẻ theo phân cấp tháp: Cung/Pháo Thường,
+     Băng/Sét/Độc/Lửa Hiếm, Địa Chấn/Hố Đen/Ánh Sáng/Hồi
+     Phục Sử thi, cả thẻ mới lẫn nâng cấp. */
+  rarity:unitTierKey(t),
   /* cấp của đơn vị ngay cạnh tên: Tháp Độc Lv3 */
   title:lotXac?tr("CARD_TOWER_EVO_TITLE",{lv:lotXac,
     name:lotXac===10&&t.evo?t.evo.name:t.name,cur:cur,next:cur+1})
@@ -86,15 +84,11 @@ function minionCardOptions(){
      luôn tím+ (Rồng Con Sử thi cấp 3 cũng vậy) */
   minTier:unitTier(m).minTier,
   exclusive:evolving?4:0,
-  /* thẻ GỌI Tướng mới Lv1 của TOÀN BỘ 10 Tướng luôn Thường,
-     không nhãn góc (0.1.104, Ngài chốt): Sát Thủ/Pháp Sư/
-     Mục Sư/Golem/Rồng Con gọi mới đều Thường, tuyệt đối
-     không lấy phẩm chất theo phân cấp Tướng. Phân cấp chỉ
-     giữ vai trò cổng bậc rương/cấp cộng (minTier/baseTier).
-     Thẻ nâng cấp/tiến hoá Tướng đã có mới hiện phẩm chất
-     theo phân cấp/tiến hoá. */
-  rarity:!cur?"common"
-   :evolving&&unitTierKey(m)!=="mythic"?"legend":unitTierKey(m),
+  /* phẩm chất thẻ theo phân cấp Tướng: Kiếm Sĩ/Khiên Binh/
+     Cung Thủ Thường, Pháp Sư Lửa/Pháp Sư Băng/Sát Thủ/Kỵ Sĩ
+     Hiếm, Mục Sư/Golem/Rồng Con Sử thi, cả thẻ gọi mới lẫn
+     nâng cấp. Mục Sư không phải Thường. */
+  rarity:evolving&&unitTierKey(m)!=="mythic"?"legend":unitTierKey(m),
   /* cấp của Tướng ngay cạnh tên: Kiếm Sĩ Lv5 */
   title:evolving?tr("CARD_HERO_EVO_TITLE",
     {name:m.name,cur:cur,next:cur+1})
@@ -523,7 +517,7 @@ function powerCardOptions(){
 /* ----- HỆ THẺ THEO BẬC/CẤP + PHÂN CẤP -----
    PHẨM CHẤT THUỘC VỀ TỪNG THẺ (0.1.103, Ngài chốt): viền và
    nhãn góc thẻ lấy đúng phẩm chất nội dung thẻ (đơn vị mới
-   Lv1 mọi tháp/Tướng đều Thường, bẫy Hiếm cố định, thẻ đặc biệt Sử
+   theo phân cấp từng tháp/Tướng, bẫy Hiếm cố định, thẻ đặc biệt Sử
    Thi/Huyền Thoại/Thần Thoại theo bảng dữ liệu). Rương KHÔNG
    nhuộm phẩm chất mọi thẻ thành bậc rương nữa: trước đây
    rollCardTier ghi đè rarity = bậc rương nên rương Hiếm ra
@@ -584,8 +578,8 @@ function cardItemTier(card){
  return clamp(card.baseTier||card.minTier||1,1,5);
 }
 /* Phẩm chất THẬT của thẻ, suy từ nội dung thẻ chứ không bao
-   giờ từ bậc rương chứa nó (0.1.103): đơn vị mới Lv1 luôn
-   Thường (0.1.104), nâng cấp/khôi phục theo phân cấp đơn vị,
+   giờ từ bậc rương chứa nó: thẻ đơn vị mới, nâng cấp và
+   khôi phục đều theo phân cấp đơn vị,
    bẫy cố định Hiếm, thẻ sức mạnh theo
    rarity trong bảng dữ liệu, thẻ tiến hoá Tướng giữ phẩm
    chất Huyền Thoại đã gán lúc tạo thẻ. Mọi nơi hiện viền/
@@ -596,14 +590,9 @@ function cardRarityKey(card){
  let base;
  if(card.kind==="power")
   base=card.def.key==="trap"?"rare":(card.def.rarity||"common");
- /* ĐƠN VỊ MỚI Lv1 LUÔN THƯỜNG (0.1.104, Ngài chốt): thẻ gọi
-    Tướng mới/xây tháp mới (level 0) của mọi Tướng/tháp đều
-    Thường không nhãn góc, kể cả thẻ cũ còn nằm trong rương
-    chờ từ trước khi sửa: không bao giờ lấy phẩm chất theo
-    phân cấp đơn vị. Chỉ nội dung thật sự hiếm như Khiên
-    Năng Lượng và bẫy mới Hiếm. */
- else if((card.kind==="tower"||card.kind==="minion")&&!card.level)
-  base="common";
+ /* thẻ đơn vị mới theo đúng phân cấp: Mục Sư/Golem/Rồng
+    Con và tháp Địa Chấn/Hố Đen/Ánh Sáng/Hồi Phục là Sử thi,
+    không ép Thường. */
  else if(card.kind==="minion"&&card.exclusive)
   base=card.rarity||"legend";
  else base=unitTierKey(card.def);
@@ -890,7 +879,7 @@ function makeCardOptions(context,forcedTier){
 /* máu gốc theo phân cấp: Thường 420-520 · Hiếm 500-570 ·
    Sử thi 650-820, cộng dồn chuỗi cấp + cây kỹ năng + thẻ */
 const SUB_TOWER_HP={archer:420,cannon:520,frost:540,tesla:520,venom:500,
- flame:570,quake:820,void:650,light:650,heal:760};
+ flame:570,quake:820,void:650,light:650,heal:820};
 /* Máu tháp nguyên thật: gốc x chuỗi nâng cấp biến hình cấp 10
    (tổng +1000% trên gốc rồi x2) rồi nhân phần trăm máu tháp
    cộng dồn từ Chơi Thua Vào Đây + thẻ trong trận (thẻ chọn khi
