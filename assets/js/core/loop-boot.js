@@ -69,6 +69,14 @@ function loop(now){labTick();
  else if(screen==="game"&&G&&G.state==="playing"){
   if(G.bot)botStep();
   let remain=dt*G.speedMul*(G.gameSpeed||1);
+  /* DEBUG đóng băng / chạy từng bước: chỉ ?debug=1 mới có
+     cờ này; bản thường remain giữ nguyên như cũ. */
+  if(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE&&G.debugFrozen){
+   /* bước debug chạy đúng lượng mô phỏng đã bấm (tối đa
+      2 giây mô phỏng mỗi khung thật để không khựng giao diện) */
+   remain=Math.min(G.debugStepSeconds||0,2);
+   G.debugStepSeconds=Math.max(0,(G.debugStepSeconds||0)-remain);
+  }
   while(remain>0&&G.state==="playing"){
    const step=Math.min(0.05,remain);
    updateGame(step);
@@ -134,6 +142,10 @@ window.__game={
  resize:resize,syncSettings:syncSettings,version:GAME_VERSION,
  bgm:typeof bgmState==="function"?bgmState:null,
  buildBalanceReportJson:buildBalanceReportJson,
+ updateGame:typeof updateGame==="function"?updateGame:null,
+ damageSubTower:typeof damageSubTower==="function"?damageSubTower:null,
+ targetStats:typeof debugTargetStats==="function"?debugTargetStats:null,
+ debug:typeof debugApi!=="undefined"?debugApi:null,
  balanceReportJsonText:balanceReportJsonText,
  exportBalanceLog:exportBalanceLog,
  graphics:()=>({key:graphicsKey(),dpr:DPR,fxMax:graphicsLevel().fxMax}),

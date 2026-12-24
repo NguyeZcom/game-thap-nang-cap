@@ -2050,6 +2050,99 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
   bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  #upgrades .treezoom button{width:48px;height:48px}
 }
+
+/* ===== 0.2.2: debug (?debug=1) + intro manga + visual novel ===== */
+.storybtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.storybtns button{min-height:42px;padding:6px 12px}
+#debugPanel{position:fixed;left:10px;top:64px;z-index:80;width:min(318px,94vw);
+ max-height:calc(100dvh - 84px);overflow:auto;background:rgba(8,16,24,.96);
+ border:2px solid #ffd94d;border-radius:14px;color:#fff;padding:10px 12px;
+ font-family:var(--font-body);box-shadow:0 14px 36px rgba(0,0,0,.55)}
+#debugPanel.hidden,#introManga.hidden,#visualNovel.hidden{display:none!important}
+#debugPanel h3{margin:0;font-size:19px;color:#ffd94d}
+#debugPanel .dbghead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#debugPanel .dbghead button{min-height:36px;padding:4px 10px;border-radius:9px}
+#debugPanel .dbgsec{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18)}
+#debugPanel .dbgsec b{display:block;margin-bottom:6px;color:#ffe9a8}
+#debugPanel .dbgrow{display:flex;flex-wrap:wrap;gap:6px}
+#debugPanel button{min-height:40px;padding:6px 10px;border-radius:10px;
+ border:1.5px solid rgba(255,217,77,.65);background:#1d2c3d;color:#fff;font-weight:700}
+#debugPanel button.on{background:#f5b921;color:#2b1a00}
+#debugPanel button.dangerbtn{background:#5a1f1f;border-color:#ff8a7a}
+#debugStats{white-space:pre-wrap;font-size:13.5px;line-height:1.45;margin:0;
+ font-family:ui-monospace,Menlo,Consolas,monospace}
+#debugStatus{font-size:13px;color:#bfe6ff;margin-top:7px;min-height:18px}
+#debugSummary{margin-top:12px;text-align:left;background:rgba(8,16,24,.92);
+ border:2px solid #ffd94d;border-radius:12px;padding:10px 14px;color:#fff}
+#debugSummary h3{margin:0 0 6px;color:#ffd94d}
+#debugSummary pre{white-space:pre-wrap;margin:0;font-size:13.5px;line-height:1.5;
+ font-family:ui-monospace,Menlo,Consolas,monospace}
+#introManga,#visualNovel{position:fixed;inset:0;z-index:90;color:#fff;
+ background:radial-gradient(120% 100% at 50% 0%,#2c3e57 0%,#101a26 58%,#070d14 100%);
+ padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+ display:flex;flex-direction:column;gap:12px;overflow:auto}
+.intro-top,.vn-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.intro-top h2,.vn-top h2{margin:0;color:#ffd94d;font-size:clamp(24px,4vw,38px)}
+.intro-skip{min-height:46px;padding:8px 18px;border-radius:999px;border:2px solid #ffd94d;
+ background:rgba(16,24,38,.92);color:#ffe9a8;font-family:var(--font-title);font-size:18px}
+.manga-grid{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;min-height:0}
+.manga-frame{position:relative;border:4px solid #0a0a0a;border-radius:6px;overflow:hidden;
+ background:#d9e6ef;opacity:.38;filter:grayscale(.55);transform:rotate(-.6deg);
+ transition:opacity .25s,filter .25s,transform .25s;min-height:220px}
+.manga-frame:nth-child(even){transform:rotate(.7deg)}
+.manga-frame.seen{opacity:.82;filter:grayscale(.15)}
+.manga-frame.active{opacity:1;filter:none;transform:rotate(0) scale(1.015);
+ box-shadow:0 14px 34px rgba(0,0,0,.55);border-color:#ffd94d}
+.manga-frame .scene{position:absolute;inset:0;background-size:cover;background-position:center}
+.manga-frame .actor{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);
+ max-width:82%;max-height:76%;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(0,0,0,.45))}
+.manga-frame .framenum{position:absolute;left:8px;top:8px;background:#fff;color:#111;
+ border:2.5px solid #111;border-radius:4px;padding:1px 8px;font-weight:800}
+.intro-dialogue,.vn-dialogue{width:min(920px,100%);margin:0 auto;background:rgba(10,18,28,.96);
+ border:3px solid #ffd94d;border-radius:16px;padding:14px 18px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.intro-speaker,.vn-speaker{font-family:var(--font-title);color:#ffd94d;font-size:21px;margin-bottom:4px}
+.intro-text,.vn-text{font-size:clamp(17px,2.4vw,22px);line-height:1.45;min-height:52px}
+.intro-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;
+ width:min(920px,100%);margin:0 auto}
+.intro-dots{display:flex;gap:7px}
+.intro-dots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.35)}
+.intro-dots i.on{background:#ffd94d}
+.intro-next{min-height:50px;padding:9px 24px;border-radius:999px;border:2px solid #ffe9a8;
+ background:linear-gradient(180deg,#ffc93c,#f08c00);color:#2b1a00;
+ font-family:var(--font-title);font-size:20px}
+.intro-hint{opacity:.82;font-size:14px}
+.vn-stage{position:relative;flex:1;min-height:340px;width:min(1080px,100%);margin:0 auto;
+ border:4px solid rgba(255,217,77,.75);border-radius:18px;overflow:hidden;
+ background:url(assets/maps/map-02.webp) center/cover no-repeat}
+.vn-stage:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,22,.08),rgba(8,14,22,.55))}
+.vn-char{position:absolute;bottom:0;width:min(34%,330px);max-height:92%;object-fit:contain;
+ filter:drop-shadow(0 12px 14px rgba(0,0,0,.55));opacity:.62;transform:scale(.96);
+ transition:opacity .25s,transform .25s}
+.vn-char.king{left:4%}.vn-char.demon{right:4%}
+.vn-char.active{opacity:1;transform:scale(1.02)}
+.vn-nameplate{position:absolute;bottom:14px;background:rgba(10,18,28,.92);color:#ffe9a8;
+ border:2px solid #ffd94d;border-radius:999px;padding:5px 16px;font-family:var(--font-title);font-size:19px}
+.vn-nameplate.king{left:6%}.vn-nameplate.demon{right:6%}
+.vn-choices{position:absolute;top:14px;right:14px;z-index:3;display:flex;flex-direction:column;gap:9px;
+ width:min(300px,72vw)}
+.vn-choices button{min-height:52px;border-radius:13px;border:2.5px solid #ffe9a8;
+ background:rgba(16,28,26,.95);color:#fff;font-family:var(--font-title);font-size:20px;
+ padding:9px 16px;text-align:left;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.vn-choices button:hover,.vn-choices button:focus-visible{background:#f5b921;color:#2b1a00}
+@media (max-width:760px){
+ #debugPanel{top:58px;left:8px}
+ #introManga,#visualNovel{padding-bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .manga-grid{flex:0 0 auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:112px}
+ .manga-frame{min-height:0}.manga-frame:last-child{grid-column:span 2}
+ .manga-frame .actor{max-height:88%;bottom:3%}
+ .intro-dialogue{margin-top:auto}
+ .vn-stage{min-height:300px}.vn-char{width:46%}
+ .vn-nameplate{font-size:16px;padding:4px 11px}
+ .intro-hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+ .manga-frame,.vn-char{transition:none}
+}
 </style>
 </head>
 <body>
@@ -2540,7 +2633,7 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
     <button class="mbtn" id="btnSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span data-i18n="MENU_SETTINGS">Cài Đặt</span></button>
     <button class="mbtn" id="btnCredits"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="12" width="32" height="40" rx="4" fill="#f6ecd7" /><circle cx="16" cy="14" r="5" fill="#9c6a3c" /><circle cx="48" cy="14" r="5" fill="#9c6a3c" /><circle cx="16" cy="50" r="5" fill="#9c6a3c" /><circle cx="48" cy="50" r="5" fill="#9c6a3c" /><path d="M23 24L41 24" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 32L41 32" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 40L35 40" fill="none" stroke="#b09a72" stroke-width="3"/></g></svg></span><span data-i18n="MENU_CREDITS">Credits</span></button>
     <button class="mbtn danger" id="btnExit"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span data-i18n="MENU_EXIT">Bạn Sợ À?</span></button>
-    <div class="versionline"><span class="version-badge" id="menuVersion">v0.2.1</span></div>
+    <div class="versionline"><span class="version-badge" id="menuVersion">v0.2.4</span></div>
   </div>
   <canvas id="menuSwarm" aria-hidden="true"></canvas>
 </div>
@@ -2604,13 +2697,15 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
   <div class="toggle"><span data-i18n="SETTINGS_SHAKE">Rung màn hình khi nổ lớn</span><button id="setShake">Bật</button></div>
   <div class="toggle"><span data-i18n="SETTINGS_CHEST_INSTANT">Mở rương ngay lập tức</span><button id="setChestInstant">Tắt</button></div>
   <div class="toggle"><span data-i18n="SETTINGS_CHEST_AUTO">Tự mở rương khi lên cấp</span><button id="setChestAuto">Tắt</button></div>
+  <div class="toggle"><span data-i18n="SETTINGS_REPLAY_INTRO">Phát lại cắt cảnh khi mở game</span><button id="setReplayIntro">Tắt</button></div>
+  <div class="toggle"><span data-i18n="SETTINGS_STORY">Giới thiệu &amp; Quốc Vương, Chúa Quỷ</span><span class="storybtns"><button id="btnReplayIntro" data-i18n="SETTINGS_WATCH_INTRO">Xem giới thiệu</button><button id="btnOpenVn" data-i18n="SETTINGS_MEET_KING_DEMON">Gặp hai vị</button></span></div>
   <div class="toggle gfxrow"><span data-i18n="SETTINGS_GRAPHICS">Đồ họa</span><div class="gfxseg" role="group" data-i18n-aria-label="SETTINGS_GRAPHICS" aria-label="Đồ họa"><button data-graphics="potato" aria-pressed="false" data-i18n="Củ Khoai Tây">Củ Khoai Tây</button><button data-graphics="ram8" aria-pressed="true" data-i18n="Máy tính RAM 8Gb">Máy tính RAM 8Gb</button><button data-graphics="nasa" aria-pressed="false" data-i18n="Siêu Máy Tính Nasa">Siêu Máy Tính Nasa</button></div></div>
   <div class="toggle" id="mobileViewRow"><span data-i18n="SETTINGS_VIEW">Chỉnh xa gần</span><div class="viewseg" role="group" data-i18n-aria-label="SETTINGS_VIEW" aria-label="Chỉnh xa gần"><button data-mobile-view="near" aria-pressed="false" data-i18n="VIEW_NEAR">Gần</button><button data-mobile-view="balanced" aria-pressed="true" data-i18n="VIEW_BALANCED">Cân bằng</button><button data-mobile-view="far" aria-pressed="false" data-i18n="VIEW_FAR">Xa</button></div></div>
   <div class="toggle hidden" id="pcUiRow"><span data-i18n="SETTINGS_UI_SCALE">Tỉ lệ UI trong trận</span><div class="viewseg" role="group" data-i18n-aria-label="SETTINGS_UI_SCALE" aria-label="Tỉ lệ UI trong trận"><button data-ui-scale="small" aria-pressed="false">100%</button><button data-ui-scale="s125" aria-pressed="false">125%</button><button data-ui-scale="default" aria-pressed="true">150%</button><button data-ui-scale="s175" aria-pressed="false">175%</button><button data-ui-scale="large" aria-pressed="false">200%</button></div></div>
   <div class="toggle giftrow"><span data-i18n="SETTINGS_GIFT_CODE">Gift Code</span><div class="giftctl"><input id="giftCodeInput" type="text" data-i18n-placeholder="SETTINGS_GIFT_PLACEHOLDER" placeholder="Nhập Gift Code" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-aria-label="SETTINGS_GIFT_CODE" aria-label="Gift Code"><button id="btnGiftCode" data-i18n="SETTINGS_GIFT_CLAIM">Nhận</button></div><div class="giftmsg hidden" id="giftCodeMsg" role="status" aria-live="polite"></div></div>
   <div class="toggle"><span data-i18n="SETTINGS_REPORT">Báo cáo trận đấu</span><button id="btnSettingsLogJson" data-i18n="SETTINGS_REPORT_EXPORT">Xuất (.json)</button></div>
   <div class="toggle"><span data-i18n="SETTINGS_RESET_RUN">Reset lần chơi</span><button id="btnResetRun" class="dangerbtn" data-i18n="SETTINGS_RESET_BTN">Reset…</button></div>
-  <div class="toggle"><span></span><span class="version-badge" id="settingsVersion">v0.2.1</span></div>
+  <div class="toggle"><span></span><span class="version-badge" id="settingsVersion">v0.2.4</span></div>
   <div class="rowbtns"><button class="mbtn primary" data-close="settings" data-i18n="COMMON_DONE">Xong</button></div>
 </div></div>
 
@@ -2619,7 +2714,7 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
   <h2 data-i18n="RESET_TITLE">Reset lần chơi?</h2>
   <p data-i18n="RESET_INTRO">Toàn bộ tiến trình sẽ bị xóa và chơi lại từ đầu:</p>
   <ul class="resetlist">
-    <li data-i18n="RESET_ITEM_CURRENCY">Vàng, Linh Thạch và Mảnh Vỡ Tinh Thể về 0</li>
+    <li data-i18n="RESET_ITEM_CURRENCY">Vàng về 49, Linh Thạch và Mảnh Vỡ Tinh Thể về 0</li>
     <li data-i18n="RESET_ITEM_TREE">Cây kỹ năng Chơi Thua Vào Đây về ban đầu, ẩn hết chờ mở Lâu Đài 50 vàng</li>
     <li data-i18n="RESET_ITEM_RECORDS">Kỷ lục, số trận và lịch sử trận đấu bị xóa</li>
     <li data-i18n="RESET_ITEM_RUN">Trận đang chơi (nếu có) bị hủy, không nhận thưởng</li>
@@ -2667,6 +2762,7 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
     </span>
   </div>
   <div id="sumLog"></div>
+  <div id="debugSummary" class="hidden"></div>
   <div class="rowbtns">
     <button class="mbtn primary hidden" id="btnSumContinue"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span data-i18n="SUMMARY_CONTINUE">Đánh Tiếp Màn Sau</span></button>
     <button class="mbtn primary" id="btnSumUp"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="23.0" y="20" width="30" height="38" rx="3" fill="#c9d2dc" /><rect x="23.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="35.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="47.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="23.0" y="20" width="30" height="7" rx="2" fill="#93a3b5" /><path d="M26.0 31.32L50.0 31.32" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M26.0 42.36L50.0 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M31.4 31.32L31.4 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.6 42.36L44.6 52.48" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="33.5" y="21.200000000000003" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M31 58 L31 43 A7 7 0 0 1 45 43 L45 58Z" fill="#6f4525" /><circle cx="41.4" cy="51" r="1.6" fill="#f5b921" stroke="none"/><path d="M38 13L38 2" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M38 2 L51 5.5 L38 9Z" fill="#e05252" /><polygon points="4,32 20,32 20,24 32,38 20,52 20,44 4,44" fill="#f5b921" /></g></svg></span><span data-i18n="MENU_UPGRADES">Chơi Thua Vào Đây</span></button>
@@ -2711,35 +2807,100 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
   <div class="rowbtns"><button class="mbtn primary" id="btnExitBack" style="justify-content:center"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span data-i18n="EXIT_PLAY_AGAIN">Chơi Lại</span></button></div>
 </div></div>
 
+
+<!-- DEBUG (?debug=1): người chơi thường không thấy -->
+<aside id="debugPanel" class="hidden" aria-label="Bảng debug">
+  <div class="dbghead"><h3>DEBUG · v0.2.4</h3><button id="dbgCollapse" type="button">Thu gọn</button></div>
+  <div id="dbgBody">
+    <div class="dbgsec"><b>Trận / tốc độ</b><div class="dbgrow">
+      <button id="dbgStart" type="button">Vào trận</button>
+      <button type="button" data-dbg-speed="1">x1</button><button type="button" data-dbg-speed="2">x2</button>
+      <button type="button" data-dbg-speed="5">x5</button><button type="button" data-dbg-speed="10">x10</button>
+      <button id="dbgFreeze" type="button">Đóng băng</button>
+      <button id="dbgStep" type="button">Bước 1/60s</button><button id="dbgStep1s" type="button">+1s</button>
+    </div></div>
+    <div class="dbgsec"><b>Wave / Boss</b><div class="dbgrow">
+      <button id="dbgWaveNext" type="button">Wave +1</button>
+      <button type="button" data-dbg-wave="5">Wave 5</button><button type="button" data-dbg-wave="9">Wave 9</button>
+      <button id="dbgBoss" type="button">Gọi Boss</button>
+    </div></div>
+    <div class="dbgsec"><b>Cấp tài nguyên (save debug riêng)</b><div class="dbgrow">
+      <button type="button" data-dbg-grant="coins">+1.000 vàng</button>
+      <button type="button" data-dbg-grant="gems">+100 Linh Thạch</button>
+      <button type="button" data-dbg-grant="shards">+10 Mảnh</button>
+      <button type="button" data-dbg-grant="xp">+50 EXP trận</button>
+      <button id="dbgUnlock107" type="button">Mở nút 107</button>
+      <button id="dbgUnlockAll" type="button">Mở mọi nút Lv1</button>
+      <button id="dbgMaxAll" type="button">Max mọi nút</button>
+    </div></div>
+    <div class="dbgsec"><b>Lâu Đài / save test</b><div class="dbgrow">
+      <button id="dbgInvincible" type="button">Bất tử Lâu Đài: Tắt</button>
+      <button id="dbgResetSave" class="dangerbtn" type="button">Reset save test</button>
+    </div></div>
+    <div class="dbgsec"><b>Số liệu trực tiếp</b><pre id="debugStats">Chưa vào trận.</pre>
+    <div id="debugStatus" role="status" aria-live="polite"></div></div>
+  </div>
+</aside>
+
+<!-- INTRO MANGA / TRUYỆN TRANH -->
+<section id="introManga" class="hidden" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="intro-top"><h2 id="introTitle" data-i18n="INTRO_TITLE">Tháp Tháp Tháp</h2>
+    <button id="btnIntroSkip" class="intro-skip" type="button" data-i18n="INTRO_SKIP">Bỏ qua toàn bộ</button></div>
+  <div class="manga-grid" id="mangaGrid"></div>
+  <div class="intro-dialogue"><div class="intro-speaker" id="introSpeaker"></div>
+    <div class="intro-text" id="introText"></div></div>
+  <div class="intro-actions"><span class="intro-hint" data-i18n="INTRO_HINT">Space: khung thoại tiếp theo</span>
+    <span class="intro-dots" id="introDots" aria-hidden="true"></span>
+    <button id="btnIntroNext" class="intro-next" type="button" data-i18n="INTRO_NEXT">Tiếp</button></div>
+</section>
+
+<!-- QUỐC VƯƠNG + CHÚA QUỶ: VISUAL NOVEL -->
+<section id="visualNovel" class="hidden" role="dialog" aria-modal="true" aria-labelledby="vnTitle">
+  <div class="vn-top"><h2 id="vnTitle" data-i18n="VN_TITLE">Quốc Vương &amp; Chúa Quỷ</h2>
+    <button id="btnVnSkip" class="intro-skip" type="button" data-i18n="VN_SKIP">Bỏ qua</button></div>
+  <div class="vn-stage" id="vnStage">
+    <img class="vn-char king" id="vnKing" src="assets/chars/evo/knight-lv10.webp" alt="">
+    <img class="vn-char demon" id="vnDemon" src="assets/chars/evo/dragon-lv10.webp" alt="">
+    <div class="vn-nameplate king" data-i18n="VN_KING">Quốc Vương</div>
+    <div class="vn-nameplate demon" data-i18n="VN_DEMON">Chúa Quỷ</div>
+    <div class="vn-choices hidden" id="vnChoices"></div>
+  </div>
+  <div class="vn-dialogue" id="vnDialogue"><div class="vn-speaker" id="vnSpeaker"></div>
+    <div class="vn-text" id="vnText"></div></div>
+  <div class="intro-actions"><span class="intro-hint" data-i18n="VN_HINT">Space / chạm ô thoại: tiếp theo</span>
+    <span></span><button id="btnVnNext" class="intro-next" type="button" data-i18n="INTRO_NEXT">Tiếp</button></div>
+</section>
+
 <!-- Code chia module theo hệ thống trong assets/js/ (nạp theo thứ tự số) -->
 <script>
 /* 0.1.71: font Chim Bien da nhung base64 trong CSS (UVNChimBienNguyeZ0171), khong tai file ngoai. Chi kich hoat nap som de menu hien dung net ngay tu dau. */
 if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');}
 </script>
-<script src="assets/js/core/i18n.js?v=0.2.1"></script>
-<script src="assets/js/core/core-save.js?v=0.2.1"></script>
-<script src="assets/js/data/balance-workshop.js?v=0.2.1"></script>
-<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.1"></script>
-<script src="assets/js/effects/pvfx.js?v=0.2.1"></script>
-<script src="assets/js/audio/audio.js?v=0.2.1"></script>
-<script src="assets/js/render/graphics.js?v=0.2.1"></script>
-<script src="assets/js/data/units-data.js?v=0.2.1"></script>
-<script src="assets/js/data/registry.js?v=0.2.1"></script>
-<script src="assets/js/combat/state-combat.js?v=0.2.1"></script>
-<script src="assets/js/core/balance-log.js?v=0.2.1"></script>
-<script src="assets/js/units/enemies.js?v=0.2.1"></script>
-<script src="assets/js/skills/skills.js?v=0.2.1"></script>
-<script src="assets/js/cards/roguelite-cards.js?v=0.2.1"></script>
-<script src="assets/js/combat/update-game-enemies.js?v=0.2.1"></script>
-<script src="assets/js/units/towers.js?v=0.2.1"></script>
-<script src="assets/js/units/minions.js?v=0.2.1"></script>
-<script src="assets/js/combat/projectiles-zones.js?v=0.2.1"></script>
-<script src="assets/js/render/render.js?v=0.2.1"></script>
-<script src="assets/js/screens/hud-card-ui.js?v=0.2.1"></script>
-<script src="assets/js/screens/screens.js?v=0.2.1"></script>
-<script src="assets/js/progression/skilltree.js?v=0.2.1"></script>
-<script src="assets/js/progression/workshop-ui.js?v=0.2.1"></script>
-<script src="assets/js/screens/settings-events.js?v=0.2.1"></script>
-<script src="assets/js/core/loop-boot.js?v=0.2.1"></script>
+<script src="assets/js/core/i18n.js?v=0.2.4"></script>
+<script src="assets/js/core/core-save.js?v=0.2.4"></script>
+<script src="assets/js/data/balance-workshop.js?v=0.2.4"></script>
+<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.4"></script>
+<script src="assets/js/effects/pvfx.js?v=0.2.4"></script>
+<script src="assets/js/audio/audio.js?v=0.2.4"></script>
+<script src="assets/js/render/graphics.js?v=0.2.4"></script>
+<script src="assets/js/data/units-data.js?v=0.2.4"></script>
+<script src="assets/js/data/registry.js?v=0.2.4"></script>
+<script src="assets/js/combat/state-combat.js?v=0.2.4"></script>
+<script src="assets/js/core/balance-log.js?v=0.2.4"></script>
+<script src="assets/js/units/enemies.js?v=0.2.4"></script>
+<script src="assets/js/skills/skills.js?v=0.2.4"></script>
+<script src="assets/js/cards/roguelite-cards.js?v=0.2.4"></script>
+<script src="assets/js/combat/update-game-enemies.js?v=0.2.4"></script>
+<script src="assets/js/units/towers.js?v=0.2.4"></script>
+<script src="assets/js/units/minions.js?v=0.2.4"></script>
+<script src="assets/js/combat/projectiles-zones.js?v=0.2.4"></script>
+<script src="assets/js/render/render.js?v=0.2.4"></script>
+<script src="assets/js/screens/hud-card-ui.js?v=0.2.4"></script>
+<script src="assets/js/screens/screens.js?v=0.2.4"></script>
+<script src="assets/js/progression/skilltree.js?v=0.2.4"></script>
+<script src="assets/js/progression/workshop-ui.js?v=0.2.4"></script>
+<script src="assets/js/screens/settings-events.js?v=0.2.4"></script>
+<script src="assets/js/core/story-debug.js?v=0.2.4"></script>
+<script src="assets/js/core/loop-boot.js?v=0.2.4"></script>
 </body>
 </html>

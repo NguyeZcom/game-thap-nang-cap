@@ -55,7 +55,7 @@ const maxTierUnlocked=()=>save.maxTier||1;
 
 /* ============================================================
    NGUỒN CÔNG THỨC DUY NHẤT cho mọi chỉ số nâng cấp.
-   Chỉ số vĩnh viễn lấy từ cây 63 nút (treeFx/treeBonus);
+   Chỉ số vĩnh viễn lấy từ cây 66 nút (treeFx/treeBonus);
    statValueAt() cộng thêm thẻ roguelite trong trận trên giá
    trị nguyên đã cộng, làm tròn lên ở mỗi bước.
    opts: {rc, inRun, subTowerHpPicks}. */
@@ -77,7 +77,10 @@ function statValueAt(def,effLv,opts){
   case "minionDmg":
    v=v+20*(rc.minionDmgPicks||0);break;
   case "castleHp":
-   v=v+(rc.castleHpFlat||0);break;
+   /* 4006 (0.2.4): +15 điểm % máu Lâu Đài mỗi cấp thẻ, cộng
+      vào % cây trên gốc 300, không cộng phẳng nữa */
+   v=percentOfInt(300,100+effLv+(rc.castleHpPercent||0))
+    +(rc.castleHpFlat||0);break;
   case "regen":{
    /* nút 106: v là % máu tối đa/giây, đổi ra máu/giây theo
       máu tối đa hiện tại (trần 6.900 -> 28..138/giây), thẻ
@@ -85,7 +88,7 @@ function statValueAt(def,effLv,opts){
    const maxHp=opts.castleMaxHp||(typeof G!=="undefined"&&G?G.maxHp:0);
    v=(v>0&&maxHp>0?Math.ceil(maxHp*v/100):0)+(rc.regen||0);break;}
   case "subHp":
-   v=v+(inRun?30*(opts.subTowerHpPicks||0):0)
+   v=v+(inRun?15*(opts.subTowerHpPicks||0):0)
     +(inRun?20*(rc.towerDmgPicks||0)+
      (rc.castleHpTowerPercent||0):0);break;
   case "minionHp":
@@ -105,7 +108,7 @@ function statValueAt(def,effLv,opts){
 function statLv(id){
  return (typeof treeBonus==="function")?treeBonus(id):0;
 }
-/* tính lại chỉ số trận từ cây 63 nút + thẻ roguelite */
+/* tính lại chỉ số trận từ cây 66 nút + thẻ roguelite */
 function applyDerived(healDiff){
  if(!G)return;
  const fx=typeof treeFx==="function"?treeFx():null;

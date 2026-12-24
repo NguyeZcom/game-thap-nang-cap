@@ -198,6 +198,11 @@ function spawnMonster(defId,atX,atY,opts){
    fmtN(mon.maxArmor)+" + máu "+fmtN(mon.maxHp)+
    ", sát thương "+fmtN(mon.dmg)});
  }
+ /* BỎ QUA THÁP (0.2.2): ngoại lệ rất hiếm, chốt một lần
+    lúc sinh — thường/tinh anh nhẹ 2%, tinh anh thật/khổng
+    lồ 5%, Boss 0% (không bao giờ bỏ qua tháp). */
+ mon.towerBypassRate=(mon.elite||mon.giant)?0.05:0.02;
+ mon.towerBypass=Math.random()<mon.towerBypassRate;
  G.monsters.push(mon);return mon;
 }
 function spawnGiantMonster(){
@@ -507,7 +512,7 @@ function spawnBoss(){
   /* kỹ năng Boss (0.1.38): khóa tháp 10 giây, dậm AOE, đòn
      thường xen kẽ sát thương cơ bản / % máu tối đa của tháp */
   atkFlip:false,shootFlip:false,lockT:9,stompT:6.5,
-  stompWindup:0,stompR:0};
+  stompWindup:0,stompR:0,towerBypass:false,towerBypassRate:0};
  G.monsters.push(boss);G.boss=boss;G.bossStartTime=G.time;
  /* quái thường vẫn ra liên tục trong pha boss: đợt đầu sau
     1,2 giây, đếm riêng để báo cáo trận đấu */

@@ -5,7 +5,7 @@
 "use strict";
 /* ---------------- CHỈ SỐ VĨNH VIỄN (0.1.49) ----------------
    Mọi chỉ số vĩnh viễn chỉ còn MỘT nguồn duy nhất: cây kỹ
-   năng 63 nút trong Chơi Thua Vào Đây (skilltree.js, treeFx).
+   năng 66 nút trong Chơi Thua Vào Đây (skilltree.js, treeFx).
    Xưởng, Nghiên Cứu và tab Thần Thông đã gộp hết vào cây.
    Bảng STATS dưới đây chỉ còn vai trò định nghĩa giá trị
    hiển thị/tính trận theo tổng hiệu lực cây (statLv trả tổng

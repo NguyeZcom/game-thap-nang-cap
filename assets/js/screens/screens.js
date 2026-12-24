@@ -57,7 +57,7 @@ function startRun(stage){
   $("dpsToggle").textContent="–"}
  updateHud();renderDpsPanel(true);
  logEvent("run_start",{detail:"bắt đầu màn "+G.stage+" · nền "+G.mapBg+"/10"});
- $("btnSpeed").classList.toggle("hidden",!labDone("lab_speed"));
+ $("btnSpeed").classList.toggle("hidden",!labDone("lab_speed")&&!(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE));
  $("btnSpeed").textContent="x1";
  openLevelUp();
 }
@@ -147,5 +147,6 @@ function gameOver(victory){
   ?tr("SUMMARY_VICTORY",{n:G.stage}):tr("SUMMARY_DEFEAT");
  /* thẻ chỉ số + báo cáo gọn do renderBalanceReport dựng */
  renderBalanceReport();
+ if(typeof debugOnRunEnd==="function")debugOnRunEnd(victory);
  setTimeout(()=>{if(G&&G.over){show("summary",true);menuStats()}},victory?500:1100);
 }

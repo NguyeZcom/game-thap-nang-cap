@@ -333,6 +333,13 @@ function placedTrapSectors(type){
  return out;
 }
 function trapMul(level){return 1+0.38*(Math.min(5,Math.max(1,level||1))-1)}
+/* THỜI GIAN ẢNH HƯỞNG BẪY 4028-4032 (0.2.4, Ngài chốt): mặc
+   định 3 giây ở cấp 1, mỗi cấp bẫy +1 giây — cấp 1/2/3/4/5
+   = 3/4/5/6/7 giây cho mọi hiệu ứng của bẫy (rút máu, đốt,
+   độc, đốt điện, chậm băng). */
+function trapEffectDuration(level){
+ return 2+clamp(Math.floor(level||1),1,5);
+}
 function trapDmg(def,level){
  return Math.max(1,Math.round(skillDamage(def.dmg,null)*trapMul(level)));
 }
@@ -420,24 +427,25 @@ function updateTraps(dt){
       28%, boss một nửa) trong đúng 1 giây — quái vẫn đi
       xuyên qua dải bẫy, ra khỏi bẫy tối đa 1 giây là hết
       chậm; không chậm tốc độ đánh. Phần chính là rút máu
-      băng 8-12 giây còn chạy tiếp sau khi quái đã qua bẫy. */
+      băng theo thời gian ảnh hưởng bẫy còn chạy tiếp sau khi quái đã qua bẫy. */
    const slowPct=Math.min(28,20+2*(trap.level-1));
    const f=1-(m.boss?slowPct/2:slowPct)/100;
-   damageMonster(m,dmg,"ice",{slow:f,slowDur:1,source:src,dmgType:trap.def.dmgType});
-   if(!m.dead){m.frostT=Math.max(m.frostT||0,7+trap.level);
+   const dur=trapEffectDuration(trap.level);
+   damageMonster(m,dmg,"ice",{slow:f,slowDur:dur,source:src,dmgType:trap.def.dmgType});
+   if(!m.dead){m.frostT=Math.max(m.frostT||0,dur);
     m.frostDps=Math.max(m.frostDps||0,trapDotFlat(trap.def,trap.level));
     m.trapFrostPct=Math.max(m.trapFrostPct||0,trapDotPct(trap.def,trap.level));
     m.frostSource=src}
   }else if(trap.type==="fire"){
    damageMonster(m,dmg,"fire",{source:src,dmgType:trap.def.dmgType});
-   if(!m.dead){m.burnT=Math.max(m.burnT,7+trap.level);
+   if(!m.dead){m.burnT=Math.max(m.burnT,trapEffectDuration(trap.level));
     m.burnDps=Math.max(m.burnDps,trapDotFlat(trap.def,trap.level));
     m.trapBurnPct=Math.max(m.trapBurnPct||0,trapDotPct(trap.def,trap.level));
     m.burnSource=src}
   }else if(trap.type==="poison"){
    damageMonster(m,dmg,"nature",{source:src,dmgType:trap.def.dmgType});
    if(!m.dead){
-    m.poisonT=Math.max(m.poisonT,9+trap.level);
+    m.poisonT=Math.max(m.poisonT,trapEffectDuration(trap.level));
     m.poisonDps=Math.max(m.poisonDps,trapDotFlat(trap.def,trap.level));
     m.trapPoisonPct=Math.max(m.trapPoisonPct||0,trapDotPct(trap.def,trap.level));
     m.poisonSource=src;
@@ -449,9 +457,9 @@ function updateTraps(dt){
    /* Bẫy Sét (0.1.78): BỎ HẲN choáng — lỗi cũ choáng 0,5 giây
       mỗi nhịp bẫy 0,5 giây khiến quái đứng kẹt vĩnh viễn
       trong dải bẫy. Nay chỉ giật chuỗi + đốt điện lâu dài
-      8-12 giây sau khi quái đi qua, quái không bị giữ lại. */
+      theo thời gian ảnh hưởng bẫy sau khi quái đi qua, quái không bị giữ lại. */
    damageMonster(m,dmg,"lightning",{source:src,dmgType:trap.def.dmgType});
-   if(!m.dead){m.burnT=Math.max(m.burnT,7+trap.level);
+   if(!m.dead){m.burnT=Math.max(m.burnT,trapEffectDuration(trap.level));
     m.burnDps=Math.max(m.burnDps,trapDotFlat(trap.def,trap.level));
     m.trapBurnPct=Math.max(m.trapBurnPct||0,trapDotPct(trap.def,trap.level));
     m.burnSource=src}
@@ -471,7 +479,7 @@ function updateTraps(dt){
     damageMonster(m,Math.round(skillDamage(42,null)*mul),"holy",
      {pierce:true,source:src,dmgType:trap.def.dmgType});
    }else{damageMonster(m,dmg,"holy",{source:src,dmgType:trap.def.dmgType});
-    if(!m.dead){m.burnT=Math.max(m.burnT,5+trap.level);
+    if(!m.dead){m.burnT=Math.max(m.burnT,trapEffectDuration(trap.level));
      m.burnDps=Math.max(m.burnDps,trapDotFlat(trap.def,trap.level));
      m.trapBurnPct=Math.max(m.trapBurnPct||0,trapDotPct(trap.def,trap.level));
      m.burnSource=src}}

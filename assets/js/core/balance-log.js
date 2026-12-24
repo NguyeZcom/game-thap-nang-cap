@@ -16,7 +16,8 @@ function initBalanceState(g){
    Mỗi trận kết thúc (thắng, thua, thoát giữa trận) ghi ngầm toàn
    bộ log vào kho riêng. Giữ tối đa 100 trận hoặc 1MB: đủ ngưỡng
    thì xóa trận cũ nhất rồi ghi tiếp, thống kê luôn có số chuẩn. */
-const RUN_LOG_KEY="thap-nang-cap-run-logs";
+const RUN_LOG_KEY=(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE)
+ ?"thap-nang-cap-run-logs-debug":"thap-nang-cap-run-logs";
 const RUN_LOG_MAX_RUNS=100,RUN_LOG_MAX_BYTES=1024*1024;
 function loadRunLogs(){
  try{const raw=localStorage.getItem(RUN_LOG_KEY);

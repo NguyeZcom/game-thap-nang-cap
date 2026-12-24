@@ -113,9 +113,86 @@ function updateEarlyGoldAndComfort(){
   }
  }
 }
+/* ----- HIỆU ỨNG CHUỘT 014-016 (0.2.3, Ngài chốt) -----
+   Mỗi đòn chuột: Thiên Thủ (015) và Thiên định Kiếm (016)
+   TỰ roll riêng tỉ lệ nút 014, cộng dồn nếu cùng kích.
+   Sát thương = % sát thương chuột cơ bản hiện tại
+   (G.mouseDmg, trước chí mạng). Vùng hiệu ứng = vòng chuột
+   x size 1,0->2,0 theo cấp nút hiệu ứng. Thiên Thủ choáng
+   thêm, Boss kháng 50% thời gian choáng. Thiên định Kiếm
+   thêm 2 rạch ngang + dọc qua tâm chuột kéo tới mép màn
+   hình; ngoài vùng tròn, càng xa tâm sát thương càng giảm,
+   tối đa còn 30%. Dùng fx/sfx sẵn có, không chớp trắng. */
+function rollMouseEffects(fxTree,rng){
+ const rate=fxTree?fxTree.mouseEffectRatePct||0:0;
+ const roll=()=>rate>0&&(rng||Math.random)()*100<rate;
+ return{thienThu:!!(fxTree&&fxTree.thienThuLv>0&&roll()),
+  thienDinh:!!(fxTree&&fxTree.thienDinhLv>0&&roll())};
+}
+function thienDinhFalloff(dist){
+ const span=Math.max(W||1,H||1);
+ return Math.max(0.3,1-0.7*Math.min(1,dist/span));
+}
+function applyMouseEffects(){
+ if(typeof treeFx!=="function")return;
+ const fxTree=treeFx();
+ const rolled=rollMouseEffects(fxTree);
+ if(!rolled.thienThu&&!rolled.thienDinh)return;
+ const baseDmg=G.mouseDmg;
+ if(rolled.thienThu){
+  const radius=G.mouseRadius*fxTree.thienThuSizeMul;
+  const dmg=percentOfInt(baseDmg,fxTree.thienThuDmgPct);
+  fx("impacts/ground-slam",mouse.x,mouse.y,
+   {scale:1.4*fxTree.thienThuSizeMul,layer:3});
+  fx("impacts/shockwave-ring",mouse.x,mouse.y,
+   {scale:1.2*fxTree.thienThuSizeMul,layer:2});
+  sfx("boom");
+  G.monsters.slice().forEach(m=>{
+   if(m.dead)return;
+   if(Math.hypot(m.x-mouse.x,m.y-mouse.y)<=radius)
+    damageMonster(m,dmg,"earth",
+     {stun:fxTree.thienThuStunSec*(m.boss?0.5:1),
+      source:"Hiệu ứng chuột Thiên Thủ",dmgType:"physical"});
+  });
+  logEvent("mouse_effect",{detail:"Thiên Thủ kích hoạt: "+
+   fxTree.thienThuDmgPct+"% sát thương chuột, choáng "+
+   fxTree.thienThuStunSec+" giây"});
+ }
+ if(rolled.thienDinh){
+  const radius=G.mouseRadius*fxTree.thienDinhSizeMul;
+  const armHalf=radius/2;
+  const dmg=percentOfInt(baseDmg,fxTree.thienDinhDmgPct);
+  fx("melee/x-slash",mouse.x,mouse.y-20,
+   {scale:1.8*fxTree.thienDinhSizeMul,layer:3});
+  fx("holy/divine-beam",mouse.x,mouse.y-40,
+   {scale:1.3*fxTree.thienDinhSizeMul,layer:3});
+  /* rạch ngang/dọc tới mép màn hình: rải fx dọc 2 đường */
+  const step=Math.max(90,radius);
+  for(let x=mouse.x%step;x<=W;x+=step)
+   fx("melee/spin-slash",x,mouse.y,{scale:0.9,layer:2});
+  for(let y=mouse.y%step;y<=H;y+=step)
+   fx("melee/spin-slash",mouse.x,y,{scale:0.9,layer:2});
+  sfx("crit");
+  G.monsters.slice().forEach(m=>{
+   if(m.dead)return;
+   const dist=Math.hypot(m.x-mouse.x,m.y-mouse.y);
+   const inCircle=dist<=radius;
+   const inCross=Math.abs(m.y-mouse.y)<=armHalf||
+    Math.abs(m.x-mouse.x)<=armHalf;
+   if(!inCircle&&!inCross)return;
+   const amount=inCircle?dmg:
+    Math.max(1,Math.ceil(dmg*thienDinhFalloff(dist)));
+   damageMonster(m,amount,"holy",
+    {source:"Hiệu ứng Thiên định Kiếm",dmgType:"physical"});
+  });
+  logEvent("mouse_effect",{detail:"Thiên định Kiếm kích hoạt: "+
+   fxTree.thienDinhDmgPct+"% sát thương chuột"});
+ }
+}
 function updateGame(dt){
  if(G.state!=="playing")return;
  G.time+=dt;if(G.dpsUiT>0)G.dpsUiT-=dt;
+ if(G.teamInvulnT>0)G.teamInvulnT=Math.max(0,G.teamInvulnT-dt);
  updateEarlyGoldAndComfort();
  for(const id in G.skillCd)if(G.skillCd[id]>0)G.skillCd[id]-=dt;
  if(typeof updateUltimates==="function")updateUltimates(dt);
@@ -258,6 +335,7 @@ function updateGame(dt){
     {burn:G.burn>0,freeze:(G.freezeChancePercent||0)/100,source:"Chiêu chuột",dmgType:"magic"}));
    if(chestInMouse&&!chestInMouse.dead)
     damageMonster(chestInMouse,G.mouseDmg,"lightning",{source:"Chiêu chuột",dmgType:"magic"});
+   applyMouseEffects();
      if(G.chainCount>0){
     const chained=G.monsters.filter(m=>!m.dead&&!targets.includes(m)
      &&Math.hypot(m.x-mouse.x,m.y-mouse.y)<=G.mouseRadius+150)
@@ -502,50 +580,80 @@ function updateMonsters(dt){
    /* đang gồng dậm AOE: Boss đứng gồng, vòng đỏ cảnh báo
       hiện dưới chân, không di chuyển/bắn/đập trong lúc gồng */
    if(m.stompWindup>0)continue;}
-  /* CHỌN MỤC TIÊU GẦN NHẤT NGANG NHAU (0.2.1, Ngài chốt):
-     quái ưu tiên đánh mục tiêu ở gần rồi tới Tháp, Tướng và
-     Lâu Đài như nhau — cái nào gần thì đánh cái đó. Đo khoảng
-     cách tâm-tới-tâm tới Lâu Đài, từng tháp còn sống và từng
-     Tướng còn sống, không còn luật cũ "còn tháp thì không bao
-     giờ đánh Lâu Đài, còn Tướng thì cả bầy đuổi theo Tướng"
-     (luật cũ làm quái bu chặt quanh Lâu Đài mà Lâu Đài không
-     mất máu, tháp/Tướng ở phía đối diện kéo cả bầy xuyên qua
-     sân). Giữ mục tiêu đang đánh trừ khi mục tiêu khác gần
-     hơn rõ rệt (>26px) hoặc mục tiêu cũ đã chết/ẩn thân, tránh
-     đổi mục tiêu qua lại mỗi khung. Boss giữ riêng tháp/Lâu
-     Đài gần nhất như cũ (Boss phá tháp), đòn diện rộng vẫn
-     trúng Tướng quanh điểm đập. Bóng giả Sát Thủ và khiêu
-     khích Khiên Binh là kỹ năng, vẫn ghi đè. */
+  /* ƯU TIÊN CỰC CAO ĐÁNH THÁP (0.2.2, Ngài chốt qua Mú):
+     còn Tháp sống thì quái đánh Tháp gần nhất, không bỏ qua
+     Tháp mà đánh Lâu Đài/Tướng; tháp vỡ hết mới chuyển sang
+     Lâu Đài/Tướng gần nhất ngang nhau. Bỏ qua tháp chỉ là
+     ngoại lệ rất hiếm chốt lúc sinh (thường/tinh anh nhẹ
+     2%, tinh anh thật/khổng lồ 5%, Boss 0% — xem
+     spawnMonster). Giữ Tháp đang đánh trừ khi Tháp khác gần
+     hơn rõ rệt (>26px) hoặc Tháp cũ đã vỡ. Bóng giả Sát Thủ
+     và khiêu khích Khiên Binh là kỹ năng, vẫn ghi đè và
+     không tính là bỏ qua tháp. Đường đi vòng qua tường
+     thành ở đoạn di chuyển dưới đây, tránh kẹt bu Lâu Đài
+     không gây sát thương như lỗi cũ. */
   const distCastle=Math.hypot(CX-m.x,CY-m.y);
+  const aliveTowers=Object.values(G.towers).filter(t=>t&&t.hp>0);
+  const bypass=!!m.towerBypass&&!m.boss;
   let target=null,targetKind="castle",bestDist=distCastle;
-  const consider=(kind,ref,x,y)=>{
-   const d=Math.hypot(x-m.x,y-m.y);
-   if(d<bestDist){bestDist=d;target=ref;targetKind=kind}
-  };
-  for(const id in G.towers){
-   const t=G.towers[id];if(!t||t.hp<=0)continue;
-   consider("tower",t,t.x,t.y);
+  if(aliveTowers.length&&!bypass){
+   for(const t of aliveTowers){
+    const d=Math.hypot(t.x-m.x,t.y-m.y);
+    if(targetKind!=="tower"||d<bestDist){
+     bestDist=d;target=t;targetKind="tower"}
+   }
+   const prevRef=m.aggroRef;
+   if(m.aggroKind==="tower"&&prevRef&&prevRef.hp>0&&
+    G.towers[prevRef.def.id]===prevRef){
+    const pd=Math.hypot(prevRef.x-m.x,prevRef.y-m.y);
+    if(pd<=bestDist+26){target=prevRef;bestDist=pd}
+   }
+  }else{
+   /* không còn tháp, hoặc ngoại lệ bỏ qua tháp: Lâu Đài và
+      Tướng gần nhất ngang nhau (Boss chỉ Lâu Đài) */
+   if(!m.boss)for(const id in G.minions){
+    const mn=G.minions[id];
+    if(!mn.alive||mn.stealthT>0)continue;
+    const d=Math.hypot(mn.x-m.x,mn.y-m.y);
+    if(d<bestDist){bestDist=d;target=mn;targetKind="minion"}
+   }
+   const prevKind=m.aggroKind,prevRef=m.aggroRef;
+   let prevDist=null;
+   if(prevKind==="castle")prevDist=distCastle;
+   else if(prevKind==="minion"&&prevRef&&prevRef.alive&&
+    !(prevRef.stealthT>0))
+    prevDist=Math.hypot(prevRef.x-m.x,prevRef.y-m.y);
+   if(prevDist!=null&&prevDist<=bestDist+26){
+    targetKind=prevKind;
+    target=prevKind==="castle"?null:prevRef;
+    bestDist=prevDist;
+   }
   }
-  if(!m.boss)for(const id in G.minions){
-   const mn=G.minions[id];
-   if(!mn.alive||mn.stealthT>0)continue;
-   consider("minion",mn,mn.x,mn.y);
+  /* đếm thật cho debug/báo cáo: mỗi quái tính một lần cho
+     từng loại mục tiêu nền (trước ghi đè kỹ năng) */
+  if(!G.targetStats)G.targetStats={decisionsWithTower:0,
+   everTower:0,everBypass:0,everCastle:0,everMinion:0,
+   bypassNormal:0,bypassEliteLight:0,bypassElite:0,
+   bypassGiant:0,bypassBoss:0,towerDowns:0,
+   retargetAfterTowerDown:0,castleHits:0,
+   castleDamageAttempted:0,towerHits:0,towerDamage:0};
+  const TS=G.targetStats;
+  if(aliveTowers.length&&!m.countedWithTower){
+   m.countedWithTower=true;TS.decisionsWithTower++;
+   if(bypass){
+    TS.everBypass++;
+    if(m.boss)TS.bypassBoss++;
+    else if(m.giant)TS.bypassGiant++;
+    else if(m.elite)TS.bypassElite++;
+    else if(m.eliteLight)TS.bypassEliteLight++;
+    else TS.bypassNormal++;
+   }
   }
-  /* giữ mục tiêu cũ nếu còn hợp lệ và không thua rõ rệt */
-  const prevKind=m.aggroKind,prevRef=m.aggroRef;
-  let prevDist=null;
-  if(prevKind==="castle")prevDist=distCastle;
-  else if(prevKind==="tower"&&prevRef&&prevRef.hp>0&&
-   G.towers[prevRef.def.id]===prevRef)
-   prevDist=Math.hypot(prevRef.x-m.x,prevRef.y-m.y);
-  else if(prevKind==="minion"&&prevRef&&prevRef.alive&&
-   !(prevRef.stealthT>0))
-   prevDist=Math.hypot(prevRef.x-m.x,prevRef.y-m.y);
-  if(prevDist!=null&&prevDist<=bestDist+26){
-   targetKind=prevKind;
-   target=prevKind==="castle"?null:prevRef;
-   bestDist=prevDist;
-  }
+  if(targetKind==="tower"&&!m.everTower){m.everTower=true;TS.everTower++}
+  if(targetKind==="castle"&&!m.everCastle){m.everCastle=true;TS.everCastle++}
+  if(targetKind==="minion"&&!m.everMinion){m.everMinion=true;TS.everMinion++}
+  if(m.retargetPending&&targetKind!=="tower"){
+   m.retargetPending=false;TS.retargetAfterTowerDown++}
   /* bóng giả Sát Thủ trước mặt địch: địch bị phân bóng đánh vào
      bóng giả trước, bóng đỡ đúng 2 đòn rồi biến mất */
   const decoy=(G.assassinClones||[]).filter(c=>c.alive&&c.target===m)
@@ -613,7 +721,30 @@ function updateMonsters(dt){
   if(d>stopD){
    let sp=m.speed*m.slowF*(m.buffSpeed||1);
    if(m.boss)sp*=1+0.18*((m.phase||1)-1);
-   m.x+=(tx-m.x)/d*sp*dt;m.y+=(ty-m.y)/d*sp*dt;
+   let mvx=(tx-m.x)/d,mvy=(ty-m.y)/d;
+   /* VÒNG QUA TƯỜNG THÀNH (0.2.2): mục tiêu ở phía bên kia
+      Lâu Đài thì đi tiếp tuyến quanh tường thay vì đâm thẳng
+      vào tường rồi kẹt bu đông không đánh được ai. Chỉ áp
+      khi đoạn đường thật sự cắt vòng tường và quái còn ở
+      ngoài vòng dừng của mục tiêu. */
+   if(targetKind!=="castle"&&!m.boss){
+    const wallR=m.giant?150:104;
+    const ex=tx-m.x,ey=ty-m.y,segLen2=ex*ex+ey*ey||1;
+    const tt=clamp(((CX-m.x)*ex+(CY-m.y)*ey)/segLen2,0,1);
+    const nearX=m.x+ex*tt,nearY=m.y+ey*tt;
+    const dcNow=Math.hypot(m.x-CX,m.y-CY)||1;
+    if(tt>0.02&&tt<0.98&&
+     Math.hypot(CX-nearX,CY-nearY)<wallR+20&&dcNow>wallR-6){
+     const rx=(m.x-CX)/dcNow,ry=(m.y-CY)/dcNow;
+     let side=Math.sign(rx*(ty-CY)-ry*(tx-CX));
+     if(!side)side=(m.wob||0)>Math.PI?-1:1;
+     /* tiếp tuyến hướng về phía mục tiêu + hơi ép ra ngoài
+        để giữ khoảng cách với tường */
+     mvx=-ry*side+rx*0.35;mvy=rx*side+ry*0.35;
+     const ml=Math.hypot(mvx,mvy)||1;mvx/=ml;mvy/=ml;
+    }
+   }
+   m.x+=mvx*sp*dt;m.y+=mvy*sp*dt;
    m.face=(tx-m.x)>=0?1:-1;
    /* tường thành cứng: dù đuổi tướng/tháp cũng không lọt vào trong */
    const dc=Math.hypot(m.x-CX,m.y-CY),

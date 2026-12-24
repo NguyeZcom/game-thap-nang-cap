@@ -7,7 +7,8 @@
 let settingsReturn=null;
 function syncSettings(){
  const map=[["setMusic","music"],["setSfx","sfx"],["setShake","shake"],
-  ["setChestInstant","chestInstant"],["setChestAuto","chestAuto"]];
+  ["setChestInstant","chestInstant"],["setChestAuto","chestAuto"],
+  ["setReplayIntro","replayIntro"]];
  map.forEach(([id,key])=>{
   const b=$(id);if(!b)return;
   b.textContent=save.settings[key]?tr("COMMON_ON"):tr("COMMON_OFF");
@@ -118,7 +119,7 @@ function redeemGiftCode(){
    reset một lần mới. */
 function wipePlayerProgress(){
  const settings=save.settings;
- Object.assign(save,{version:SAVE_VERSION,coins:50,starterGold50:true,lifetimeGoldEarned:0,gems:0,
+ Object.assign(save,{version:SAVE_VERSION,coins:49,starterGold49:true,starterGold50:true,lifetimeGoldEarned:0,gems:0,
   shards:0,recordWave:0,recordStage:0,runs:0,meta:{},tree:{},
   workshop:{},labs:{done:{},queue:null},
   cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},
@@ -228,11 +229,11 @@ function sourceStats(source){
   kills:(G.unitKills&&G.unitKills[source])||0};
 }
 const TRAP_EFFECT_TEXT={
- ice:"Rút máu băng theo giây trong 8 giây sau khi quái qua bẫy + chậm nhẹ 20% đúng 1 giây (tối đa 28%; boss một nửa), không giữ quái tại bẫy",
- fire:"Đốt máu theo giây trong 8 giây (cấp cao lâu hơn)",
- poison:"Độc rút máu 10 giây + đốt giáp của quái (tối đa 24 điểm, boss 12)",
- lightning:"Sét giật lan 2 quái gần ở 60% sát thương + đốt điện theo giây trong 8 giây, không choáng giữ quái",
- light:"Xóa buff tốc độ/giáp của quái, bùng sát thương xuyên giáp khi xóa được buff"};
+ ice:"Rút máu băng + chậm nhẹ 20% (tối đa 28%; boss một nửa) theo thời gian ảnh hưởng bẫy: 3 giây, +1 giây/cấp bẫy, không giữ quái tại bẫy",
+ fire:"Đốt máu theo thời gian ảnh hưởng bẫy: 3 giây, +1 giây/cấp bẫy",
+ poison:"Độc rút máu theo thời gian ảnh hưởng bẫy: 3 giây, +1 giây/cấp bẫy + đốt giáp của quái (tối đa 24 điểm, boss 12)",
+ lightning:"Sét giật lan 2 quái gần ở 60% sát thương + đốt điện theo thời gian ảnh hưởng bẫy: 3 giây, +1 giây/cấp bẫy, không choáng giữ quái",
+ light:"Xóa buff tốc độ/giáp của quái, bùng sát thương xuyên giáp khi xóa được buff, đốt máu 3 giây, +1 giây/cấp bẫy"};
 const TRAP_SECTOR_NAMES=["12h–3h","3h–6h","6h–9h","9h–12h"];
 function pauseTipDataAt(x,y){
  if(!G)return null;
@@ -610,7 +611,12 @@ function bindUI(){
  $("btnReroll").onclick=()=>{
   if(typeof rerollCardOptions==="function")rerollCardOptions()};
  $("btnSpeed").onclick=()=>{
-  if(!G)return;G.gameSpeed=G.gameSpeed>=2?1:2;
+  if(!G)return;
+  if(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE){
+   const steps=[1,2,5,10],i=steps.indexOf(G.gameSpeed||1);
+   G.gameSpeed=steps[(i+1)%steps.length];
+   if(typeof debugSyncPanel==="function")debugSyncPanel();
+  }else G.gameSpeed=G.gameSpeed>=2?1:2;
   $("btnSpeed").textContent="x"+G.gameSpeed;sfx("click")};
  $("btnResume").onclick=()=>pauseGame(false);
  $("btnPauseSettings").onclick=()=>openSettings("pause");
@@ -623,7 +629,8 @@ function bindUI(){
   b.onclick=()=>{show(b.dataset.close,false);sfx("click")};
  });
  [["setMusic","music"],["setSfx","sfx"],["setShake","shake"],
-  ["setChestInstant","chestInstant"],["setChestAuto","chestAuto"]].forEach(([id,key])=>{
+  ["setChestInstant","chestInstant"],["setChestAuto","chestAuto"],
+  ["setReplayIntro","replayIntro"]].forEach(([id,key])=>{
   $(id).onclick=()=>{
    audioInit();save.settings[key]=!save.settings[key];persist();syncSettings();sfx("click");
    /* vừa bật tự mở rương: rương lên cấp đang chờ mở ngay */

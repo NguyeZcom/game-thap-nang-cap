@@ -87,44 +87,55 @@ const MONSTERS=[
 const BOSSES=[
  {id:"boss",name:"GIÃ GẠO VƯƠNG",hp:1,speed:40,dmg:20,xp:80,gold:130,scale:7.5},
 ];
-/* Thẻ sức mạnh: key = khóa áp dụng trong applyPowerCard() */
+/* Thẻ sức mạnh: key = khóa áp dụng trong applyPowerCard().
+   code = mã thẻ Sheet tab 4001 - Thẻ (4001-4032).
+   LUẬT 0.2.4 (Ngài chốt): thẻ 4001-4023 nâng lên Hiếm (thẻ đã
+   Hiếm/Sử thi giữ nguyên) và chỉ CHỌN tối đa maxPicks lần
+   trong 1 trận (mặc định 3); chọn từ rương xịn cộng nhiều cấp
+   vẫn chỉ tính 1 lượt. Ngoại lệ: 4004 chí mạng +6%/lần, tối
+   đa 6 lần = 36%; 4005 chỉ xuất hiện khi đã mở ít nhất 1 Thần
+   Thông; 4006 máu Lâu Đài + tháp +15%/lần, tối đa 4; 4008
+   khiên 20% máu tối đa, tối đa 5, Hiếm; 4014/4016 sát thương
+   +20%, tối đa 4; 4020 máu tháp phụ +15%, tối đa 4. 4025 kèm
+   bất tử toàn đội 5 giây. Bẫy 4028-4032: thời gian ảnh hưởng
+   mặc định 3 giây, mỗi cấp bẫy +1 giây. */
 const POWER_CARDS=[
- {id:"p_dmg",name:"Sát Thương Chuột +20%",desc:"Rê chuột gây sát thương mạnh hơn",icon:"lightning/arc-discharge",key:"mouseDmg",val:20},
- {id:"p_radius",name:"Vòng Chuột Rộng Hơn",desc:"Vòng chuột rộng hơn",icon:"telegraphs/aoe-circle-loop",key:"mouseRadius",val:16},
- {id:"p_speed",name:"Đánh Nhanh Hơn",desc:"Chuột đánh nhanh hơn",icon:"status/haste",key:"mouseSpeed",val:15},
- {id:"p_crit",name:"Chí Mạng",desc:"Chí mạng thường xuyên hơn",icon:"impacts/crit-hit",key:"crit",val:12},
- {id:"p_skill",name:"Thần Thông Mạnh Hơn",desc:"Thần Thông mạnh hơn",icon:"explosions/arcane-burst",key:"skillDmg",val:25,rarity:"rare"},
+ {id:"p_dmg",code:4001,name:"Sát Thương Chuột +20%",desc:"Rê chuột gây sát thương mạnh hơn",icon:"lightning/arc-discharge",key:"mouseDmg",val:20,rarity:"rare",maxPicks:3},
+ {id:"p_radius",code:4002,name:"Vòng Chuột Rộng Hơn",desc:"Vòng chuột rộng hơn",icon:"telegraphs/aoe-circle-loop",key:"mouseRadius",val:16,rarity:"rare",maxPicks:3},
+ {id:"p_speed",code:4003,name:"Đánh Nhanh Hơn",desc:"Chuột đánh nhanh hơn",icon:"status/haste",key:"mouseSpeed",val:15,rarity:"rare",maxPicks:3},
+ {id:"p_crit",code:4004,name:"Chí Mạng +6%",desc:"Tỉ lệ chí mạng +6%",icon:"impacts/crit-hit",key:"crit",val:6,rarity:"rare",maxPicks:6},
+ {id:"p_skill",code:4005,name:"Thần Thông Mạnh Hơn",desc:"Thần Thông mạnh hơn · cần mở ít nhất 1 Thần Thông",icon:"explosions/arcane-burst",key:"skillDmg",val:25,rarity:"rare",maxPicks:3},
  /* thẻ hồi chiêu đã bỏ (0.1.30): hồi chiêu Thần Thông chỉ giảm
     bằng đúng 5 cấp nâng ở Chơi Thua Vào Đây, mỗi cấp -3 giây */
- {id:"p_towerhp",name:"Tháp Cứng Cáp",desc:"Lâu đài và tháp cứng hơn",icon:"holy/aegis-ward",key:"towerHp",val:60},
- {id:"p_regen",name:"Hồi Phục Lâu Đài",desc:"Lâu đài tự hồi máu",icon:"holy/regen-aura",key:"regen",val:4},
- {id:"p_shield",name:"Khiên Năng Lượng",desc:"Khiên Lâu Đài + toàn bộ tháp",icon:"scifi/energy-shield",key:"shield",val:50,rarity:"rare"},
- {id:"p_xp",name:"Mọt Sách",desc:"Nhận EXP nhiều hơn",icon:"ui/xp-orb-absorb",key:"xpGain",val:15},
- {id:"p_gold",name:"Săn Vàng",desc:"Quái rơi vàng nhiều hơn",icon:"ui/coin-pickup",key:"goldGain",val:25},
- {id:"p_chain",name:"Sét Lan",desc:"Chuột giật lan quái gần",icon:"lightning/chain-lightning",key:"chain",val:25,rarity:"rare"},
- {id:"p_burn",name:"Chuột Lửa",desc:"Chuột đốt cháy quái",icon:"status/burning-aura",key:"burn",val:1,rarity:"rare"},
- {id:"p_freeze",name:"Chuột Băng",desc:"Chuột đóng băng quái",icon:"status/frozen-chill",key:"freeze",val:15,rarity:"rare"},
- {id:"p_towerdmg",name:"Tất Cả Tháp Phụ Mạnh Hơn",desc:"Tháp phụ mạnh và cứng hơn",icon:"crafting/forge-sparks",key:"towerDmg",val:20},
- {id:"p_castlebow",name:"Cung Lâu Đài",desc:"Cung lâu đài mạnh hơn",icon:"projectiles/arrow-flight",key:"castleBow",val:1,rarity:"rare"},
- {id:"p_miniondmg",name:"Tướng Mạnh Hơn",desc:"Tướng mạnh và cứng hơn",icon:"status/power-up-aura",key:"minionDmg",val:20},
- {id:"p_heal",name:"Hồi Máu Lớn",desc:"Hồi máu lâu đài và Tướng",icon:"holy/healing-rain",key:"healNow",val:80},
- {id:"p_moat_ice",name:"Bẫy Băng",desc:"Bẫy băng rút máu lâu dài, chậm nhẹ quái qua",icon:"hazards/frost-jet-vent",key:"trap",val:"ice",rarity:"rare"},
- {id:"p_moat_fire",name:"Bẫy Lửa",desc:"Bẫy thiêu đốt quái qua",icon:"hazards/flame-jet-vent",key:"trap",val:"fire",rarity:"rare"},
- {id:"p_moat_poison",name:"Bẫy Độc",desc:"Bẫy độc rút máu và Giáp",icon:"hazards/acid-pool-bubble",key:"trap",val:"poison",rarity:"rare"},
- {id:"p_moat_lightning",name:"Bẫy Sét",desc:"Bẫy sét giật chuỗi, đốt điện lâu dài",icon:"lightning/chain-lightning",key:"trap",val:"lightning",rarity:"rare"},
- {id:"p_moat_light",name:"Bẫy Ánh Sáng",desc:"Bẫy xóa buff quái",icon:"holy/divine-beam",key:"trap",val:"light",rarity:"rare"},
- {id:"p_nova",name:"Sóng Xung Kích",desc:"Sóng đẩy lùi quanh tháp",icon:"impacts/shockwave-ring",key:"nova",val:1,rarity:"epic"},
- {id:"p_magnet",name:"Nam Châm Hút Đồ",desc:"Hút vàng và EXP về lâu đài",icon:"arcane/gravity-well",key:"magnet",val:130,rarity:"rare"},
- {id:"p_fortify",name:"Gia Cố Tất Cả Tháp Phụ",desc:"Tháp phụ máu dày hơn",icon:"holy/aegis-ward",key:"subTowerHp",val:30},
- {id:"p_repair",name:"Sửa Chữa Khẩn Cấp",desc:"Sửa tháp, hồi máu Tướng",icon:"crafting/forge-sparks",key:"repair",val:130},
- {id:"p_minionhp",name:"Tướng Cứng Cáp",desc:"Tướng máu dày hơn",icon:"status/power-up-aura",key:"minionHpCard",val:30},
- {id:"p_respawn",name:"Hồi Quang Phản Chiếu",desc:"Tướng hồi sinh nhanh hơn",icon:"holy/revive-pillar",key:"respawn",val:3,rarity:"rare"},
+ {id:"p_towerhp",code:4006,name:"Tháp Cứng Cáp +15%",desc:"Máu Lâu Đài và tháp +15%",icon:"holy/aegis-ward",key:"towerHp",val:15,rarity:"rare",maxPicks:4},
+ {id:"p_regen",code:4007,name:"Hồi Phục Lâu Đài",desc:"Lâu đài tự hồi máu",icon:"holy/regen-aura",key:"regen",val:4,rarity:"rare",maxPicks:3},
+ {id:"p_shield",code:4008,name:"Khiên Năng Lượng +20%",desc:"Khiên bằng 20% máu tối đa Lâu Đài và tháp",icon:"scifi/energy-shield",key:"shield",val:20,rarity:"rare",maxPicks:5},
+ {id:"p_xp",code:4009,name:"Mọt Sách",desc:"Nhận EXP nhiều hơn",icon:"ui/xp-orb-absorb",key:"xpGain",val:15,rarity:"rare",maxPicks:3},
+ {id:"p_gold",code:4010,name:"Săn Vàng",desc:"Quái rơi vàng nhiều hơn",icon:"ui/coin-pickup",key:"goldGain",val:25,rarity:"rare",maxPicks:3},
+ {id:"p_chain",code:4011,name:"Sét Lan",desc:"Chuột giật lan quái gần",icon:"lightning/chain-lightning",key:"chain",val:25,rarity:"rare",maxPicks:3},
+ {id:"p_burn",code:4012,name:"Chuột Lửa",desc:"Chuột đốt cháy quái",icon:"status/burning-aura",key:"burn",val:1,rarity:"rare",maxPicks:3},
+ {id:"p_freeze",code:4013,name:"Chuột Băng",desc:"Chuột đóng băng quái",icon:"status/frozen-chill",key:"freeze",val:15,rarity:"rare",maxPicks:3},
+ {id:"p_towerdmg",code:4014,name:"Tất Cả Tháp Phụ Mạnh Hơn +20%",desc:"Sát thương tháp phụ +20%",icon:"crafting/forge-sparks",key:"towerDmg",val:20,rarity:"rare",maxPicks:4},
+ {id:"p_castlebow",code:4015,name:"Cung Lâu Đài",desc:"Cung lâu đài mạnh hơn",icon:"projectiles/arrow-flight",key:"castleBow",val:1,rarity:"rare",maxPicks:3},
+ {id:"p_miniondmg",code:4016,name:"Tướng Mạnh Hơn +20%",desc:"Sát thương Tướng +20%",icon:"status/power-up-aura",key:"minionDmg",val:20,rarity:"rare",maxPicks:4},
+ {id:"p_heal",code:4017,name:"Hồi Máu Lớn",desc:"Hồi máu lâu đài và Tướng",icon:"holy/healing-rain",key:"healNow",val:80,rarity:"rare",maxPicks:3},
+ {id:"p_nova",code:4018,name:"Sóng Xung Kích",desc:"Sóng đẩy lùi quanh tháp",icon:"impacts/shockwave-ring",key:"nova",val:1,rarity:"epic",maxPicks:3},
+ {id:"p_magnet",code:4019,name:"Nam Châm Hút Đồ",desc:"Hút vàng và EXP về lâu đài",icon:"arcane/gravity-well",key:"magnet",val:130,rarity:"rare",maxPicks:3},
+ {id:"p_fortify",code:4020,name:"Gia Cố Tất Cả Tháp Phụ +15%",desc:"Máu tháp phụ +15%",icon:"holy/aegis-ward",key:"subTowerHp",val:15,rarity:"rare",maxPicks:4},
+ {id:"p_repair",code:4021,name:"Sửa Chữa Khẩn Cấp",desc:"Sửa tháp, hồi máu Tướng",icon:"crafting/forge-sparks",key:"repair",val:130,rarity:"rare",maxPicks:3},
+ {id:"p_minionhp",code:4022,name:"Tướng Cứng Cáp",desc:"Tướng máu dày hơn",icon:"status/power-up-aura",key:"minionHpCard",val:30,rarity:"rare",maxPicks:3},
+ {id:"p_respawn",code:4023,name:"Hồi Quang Phản Chiếu",desc:"Tướng hồi sinh nhanh hơn",icon:"holy/revive-pillar",key:"respawn",val:3,rarity:"rare",maxPicks:3},
  /* thẻ hiếm riêng từng bậc cao: chỉ xuất hiện ở đúng bậc của nó,
     song song với thẻ bậc thấp cộng nhiều cấp */
- {id:"p_aegis",name:"Khiên Bất Hoại",desc:"Khiên lâu đài lớn, hồi đầy",icon:"holy/aegis-ward",key:"aegis",val:150,rarity:"epic",exclusive:3},
- {id:"p_fate",name:"Thiên Mệnh",desc:"Hồi đầy máu toàn đội",icon:"holy/healing-rain",key:"fateHeal",val:100,rarity:"legend",exclusive:4},
- {id:"p_storm",name:"Bão Nguyên Tố",desc:"Sóng xung kích, chuột nguyên tố",icon:"lightning/chain-lightning",key:"elementStorm",val:1,rarity:"legend",exclusive:4},
- {id:"p_warlord",name:"Chúa Tể Chiến Trường",desc:"Toàn đội lên cấp",icon:"status/power-up-aura",key:"warlord",val:1,rarity:"mythic",exclusive:5},
+ {id:"p_aegis",code:4024,name:"Khiên Bất Hoại",desc:"Khiên lâu đài lớn, hồi đầy",icon:"holy/aegis-ward",key:"aegis",val:150,rarity:"epic",exclusive:3},
+ {id:"p_fate",code:4025,name:"Thiên Mệnh",desc:"Hồi đầy máu và bất tử toàn đội 5 giây",icon:"holy/healing-rain",key:"fateHeal",val:100,rarity:"legend",exclusive:4},
+ {id:"p_storm",code:4026,name:"Bão Nguyên Tố",desc:"Sóng xung kích, chuột nguyên tố",icon:"lightning/chain-lightning",key:"elementStorm",val:1,rarity:"legend",exclusive:4},
+ {id:"p_warlord",code:4027,name:"Chúa Tể Chiến Trường",desc:"Toàn đội lên cấp",icon:"status/power-up-aura",key:"warlord",val:1,rarity:"mythic",exclusive:5},
+ {id:"p_moat_ice",code:4028,name:"Bẫy Băng",desc:"Bẫy băng rút máu, chậm nhẹ quái qua · ảnh hưởng 3 giây, +1 giây/cấp bẫy",icon:"hazards/frost-jet-vent",key:"trap",val:"ice",rarity:"rare"},
+ {id:"p_moat_fire",code:4029,name:"Bẫy Lửa",desc:"Bẫy thiêu đốt quái qua · ảnh hưởng 3 giây, +1 giây/cấp bẫy",icon:"hazards/flame-jet-vent",key:"trap",val:"fire",rarity:"rare"},
+ {id:"p_moat_poison",code:4030,name:"Bẫy Độc",desc:"Bẫy độc rút máu và Giáp · ảnh hưởng 3 giây, +1 giây/cấp bẫy",icon:"hazards/acid-pool-bubble",key:"trap",val:"poison",rarity:"rare"},
+ {id:"p_moat_lightning",code:4031,name:"Bẫy Sét",desc:"Bẫy sét giật chuỗi, đốt điện · ảnh hưởng 3 giây, +1 giây/cấp bẫy",icon:"lightning/chain-lightning",key:"trap",val:"lightning",rarity:"rare"},
+ {id:"p_moat_light",code:4032,name:"Bẫy Ánh Sáng",desc:"Bẫy xóa buff quái · ảnh hưởng 3 giây, +1 giây/cấp bẫy",icon:"holy/divine-beam",key:"trap",val:"light",rarity:"rare"},
 ];
 /* Khung cây kỹ năng riêng từng loại Tướng: chờ thiết kế chi tiết.
    Mỗi loại có sẵn nhánh Tiến Hoá Sớm (giảm mốc tiến hoá 10 xuống
@@ -173,11 +184,12 @@ const RARITY_VN={common:"Thường",rare:"Hiếm",epic:"Sử thi",legend:"Huyề
    Nguyên tắc (0.1.78, Ngài chốt): bẫy gây sát thương lâu dài
    khi quái đi qua, KHÔNG giữ quái kẹt tại bẫy — không choáng,
    không chậm nặng kéo dài. Số gốc cấp 1 (trước hệ số skill):
-   Băng 3 + rút máu băng 5/giây trong 8 giây + chậm nhẹ 20%
-   đúng 1 giây; Lửa 3 + đốt 6/giây trong 8 giây; Độc 3 + độc
-   5/giây trong 10 giây + đốt 4 điểm giáp/lần (tối đa 24);
-   Sét 6 + giật lan 2 quái gần ở 60% + đốt điện 4/giây trong
-   8 giây (không choáng); Ánh Sáng 4 + xóa buff (bùng 14 sát
+   Thời gian ảnh hưởng mọi bẫy (0.2.4, Ngài chốt): mặc định
+   3 giây ở cấp 1, mỗi cấp bẫy +1 giây (cấp 5 = 7 giây).
+   Băng 3 + rút máu băng 5/giây + chậm nhẹ 20%; Lửa 3 + đốt
+   6/giây; Độc 3 + độc 5/giây + đốt 4 điểm giáp/lần (tối đa
+   24); Sét 6 + giật lan 2 quái gần ở 60% + đốt điện 4/giây
+   (không choáng); Ánh Sáng 4 + xóa buff (bùng 14 sát
    thương khi xóa được buff), nhịp 0,5 giây/lần khi đứng trong
    dải bẫy, hiệu ứng rút máu còn chạy tiếp sau khi quái qua.
    Bẫy hỗ trợ phòng thủ, không thay thế tháp/Tướng/chuột làm

@@ -1,11 +1,11 @@
 /* ============================================================
-   workshop-ui.js — Giao diện Chơi Thua Vào Đây (cây 63 nút)
+   workshop-ui.js — Giao diện Chơi Thua Vào Đây (cây 66 nút)
    Game Tháp Tháp Tháp · module classic script
    ============================================================ */
 "use strict";
 /* ---------------- CHƠI THUA VÀO ĐÂY (0.1.49) ----------------
    Không còn tab Xưởng / Nghiên Cứu / Thần Thông: mọi nâng
-   cấp vĩnh viễn nằm trong một cây kỹ năng 63 nút duy nhất.
+   cấp vĩnh viễn nằm trong một cây kỹ năng 66 nút duy nhất.
    Mỗi lần bấm một nút chỉ mua đúng 1 cấp. */
 let wsTab="tree";
 function currencyPills(){

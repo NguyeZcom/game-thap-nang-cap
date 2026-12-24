@@ -1,5 +1,5 @@
 /* ============================================================
-   skilltree.js — Chơi Thua Vào Đây: cây kỹ năng 64 nút duy nhất
+   skilltree.js — Chơi Thua Vào Đây: cây kỹ năng 66 nút duy nhất
    Game Tháp Tháp Tháp · module classic script
    ============================================================ */
 "use strict";
@@ -87,40 +87,52 @@ const CASTLE_ARMOR_FLAT=TREE_P.map(v=>v*2);
 const minionArmorFlatTable=vals=>
  vals.map(v=>Math.round(v*10050/4320/10)*10);
 const TREE_COST_P=[333,1053,3332,10538,33333,53561,86066,138296,222222,333333];
-/* ----- SÁT THƯƠNG CHUỘT 5 BẬC (0.1.72, Ngài chốt) -----
-   Làm lại toàn bộ: tách 5 nút theo 5 Bậc ứng 5 màn, đặt ở
-   5 vị trí khác nhau (Bậc 1 Chung 004, Bậc 2 Tháp phụ 215,
-   Bậc 3 Tướng 313, Bậc 4 Thần Thông 416, Bậc 5 Chung 011).
-   Gốc chưa nâng 25/đòn ở nhịp gốc 2 đòn/giây (0.1.72
-   Ngài chỉnh: giảm sát thương mỗi đòn, tốc độ càng về sau
-   càng nhanh tạo cảm giác hành động); bảng Bậc 1
-   30/30/31/33/37/42/47/53/62/72 (DPS mục tiêu chia cho
-   tốc độ tương ứng từng cấp, giữ DPS khoảng 20% tổng).
-   Mỗi Bậc sau khoảng x3,5 Bậc trước, giá x3 mỗi Bậc,
-   để chuột theo kịp các nâng cấp khác từng màn và giữ
-   khoảng 20% tổng sát thương. Tốc độ chuột nút 005 dùng
-   chung mọi Bậc, 10 cấp đắt (1.500 -> 1.810.895 vàng), nhịp
-   2,0 -> 5,0 đòn/giây; chí mạng/phạm vi nút 006-008
-   nhân thêm ngoài bảng này.
+/* ----- SÁT THƯƠNG CHUỘT 3 BẬC (0.2.3, Ngài chốt rút từ 5 Bậc) -----
+   Chỉ còn 3 nút: Bậc 1 Chung 004, Bậc 2 Tháp phụ 215,
+   Bậc 3 Tướng 313. Bỏ hẳn nút 011 (Bậc 5 cũ) và 416
+   (Bậc 4 cũ) khỏi cây; save cũ còn cấp ở n011/n416 chỉ
+   nằm yên trong save, không nút nào đọc tới nên không lỗi
+   và không cộng sát thương nữa.
+   - Bậc 1 dùng đúng số Ngài vừa sửa ở tab Chung của Sheet
+     (vals 29/31/37/53/71/91/119/151/181/222, giá riêng
+     333/1.053/3.332/10.533/33.333/53.535/88.686/138.296/
+     222.222/333.333) — KHÁC bảng Bậc 1 ở tab "Sát thương
+     chuột" (30/30/31/33/37/42/47/53/62/72); Ngài nói dựa
+     004 vừa chỉnh sửa nên lấy tab Chung.
+   - Bậc 2 giữ nguyên bảng cũ, giá x3 thang gốc TREE_COST_P,
+     cổng 3 nút bất kỳ đạt Lv3.
+   - Bậc 3 dùng bảng cũ của Bậc 5
+     (4.508/4.508/4.673/5.016/5.613/6.259/7.005/7.967/
+     9.249/10.765), giá x27 thang gốc, cổng 3 nút Lv7.
    Sát thương chuột thật = giá trị LỚN NHẤT trong các Bậc
-   đã nâng (Bậc cao thay Bậc thấp, không cộng dồn, không
-   bao giờ tụt khi mở Bậc mới).
-   Cổng mở: Bậc 2 cần 3 nút bất kỳ đạt Lv3, Bậc 3 cần 3 nút
-   Lv5, Bậc 4 cần 3 nút Lv7, Bậc 5 cần 3 nút Lv9 (nút Bậc
-   trước cũng tính; Ngài sẽ chỉnh điều kiện/vị trí sau).
-   Bảng số đồng bộ tab "Sát thương chuột" trong Sheet. */
+   đã nâng (Bậc cao thay Bậc thấp, không cộng dồn).
+   Tốc độ chuột nút 005 dùng chung mọi Bậc. */
 const MOUSE_BASE_DMG=25;
 const MOUSE_TIER_VALS=[
- [30,30,31,33,37,42,47,53,62,72],
+ [29,31,37,53,71,91,119,151,181,222],
  [105,105,109,117,131,146,163,186,215,251],
- [368,368,381,409,458,511,572,650,755,879],
- [1288,1288,1336,1433,1604,1789,2002,2276,2643,3076],
  [4508,4508,4673,5016,5613,6259,7005,7967,9249,10765]];
-const MOUSE_TIER_COSTS=[0,1,2,3,4].map(t=>
- TREE_COST_P.map(c=>({coins:c*Math.pow(3,t)})));
-const MOUSE_TIER_GATES=[null,null,{count:3,lv:3},{count:3,lv:5},
- {count:3,lv:7},{count:3,lv:9}]; /* index theo Bậc 1-5 */
-const MOUSE_TIER_CODES=["004","215","313","416","011"];
+const MOUSE_TIER_COSTS=[
+ [333,1053,3332,10533,33333,53535,88686,138296,222222,333333]
+  .map(coins=>({coins})),
+ TREE_COST_P.map(c=>({coins:c*3})),
+ TREE_COST_P.map(c=>({coins:c*27}))];
+const MOUSE_TIER_GATES=[null,null,{count:3,lv:3},
+ {count:3,lv:7}]; /* index theo Bậc 1-3 */
+const MOUSE_TIER_CODES=["004","215","313"];
+/* ----- HIỆU ỨNG CHUỘT 014-016 (0.2.3, Ngài chốt) -----
+   014 Tỉ lệ Hiệu Ứng Chuột: mỗi đòn chuột, Thiên Thủ và
+   Thiên định Kiếm TỰ roll riêng tỉ lệ này (cộng dồn nếu
+   cùng kích). Mở 014 (Lv1+) là mở cả 015 lẫn 016 để nâng.
+   Size vùng hiệu ứng = size vòng chuột x hệ số theo cấp
+   nút hiệu ứng: 1,0 -> 2,0 (1/1,25/1,5/1,75/2). */
+const MOUSE_EFFECT_RATE_VALS=[5,8,13,21,34];
+const MOUSE_EFFECT_RATE_COSTS=[358,5813,58132,132134,321134];
+const MOUSE_EFFECT_SIZE_MUL=[1,1.25,1.5,1.75,2];
+const THIEN_THU_DMG_PCT=[25,37,50,80,125];
+const THIEN_THU_STUN_SEC=[0.1,0.15,0.2,0.25,0.33];
+const THIEN_DINH_DMG_PCT=[37,50,80,125,189];
+const THIEN_DINH_COSTS=[375,7508,75080,125189,518937];
 /* tốc độ chuột dùng chung mọi Bậc: gốc 1,25 đòn/giây ở cấp
    đầu (0.1.89, Ngài chốt giảm lại từ 1,6 của 0.1.87), bảng
    10 cấp nhân tỉ lệ 1,25/1,6 như đợt giảm trước, tối đa
@@ -162,7 +174,8 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
 (function buildSkillTree58(){
  /* --- Chung 001-010: hình vuông Nhân Phẩm --- */
  treeNode("001","chung","EXP Nhận Được","icons/p_xp.svg",-1440,-960,
-  {vals:TREE_P,effLabel:"EXP nhận được"});
+  {vals:TREE_P,effLabel:"EXP nhận được",
+   costs:goldCosts([333,999,3333,9999,33333,55555,99999,333333,555555,999999])});
  treeNode("009","chung","Vàng Quái Rơi","icons/p_gold.svg",-2400,-960,
   {vals:TREE_P,effLabel:"Vàng quái rơi"});
  treeNode("004","chung","Sát Thương Chuột Bậc 1","icons/p_dmg.svg",-2400,0,
@@ -174,36 +187,39 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
     {coins:99999,shards:5},{coins:666666,shards:9}]});
  treeNode("003","chung","Nhân Phẩm","icons/p_fate.svg",-1920,-480,
   {vals:[1,2,3,4,5,6,7,8,9,10],kind:"chestLuck",important:true,
-   costs:goldCosts([999,3160,9995,31615,99999,160684,258197,414887,666666,999999])});
+   costs:goldCosts([369,963,6969,54321,99999,160684,258197,414887,666666,999999])});
  treeNode("005","chung","Tốc Độ Đánh Chuột","icons/p_speed.svg",-2880,0,
   {vals:MOUSE_SPEED_VALS,costs:MOUSE_SPEED_COSTS,baseVal:1.25,
    fmt:"mouseSpeed",effLabel:"Tốc độ đánh chuột"});
- treeNode("006","chung","Tỉ Lệ Chí Mạng Chuột","icons/p_crit.svg",-3360,0,
+ treeNode("006","chung","Tỉ Lệ Chí Mạng Chuột","icons/p_crit.svg",-2400,480,
   {vals:[7,9,11,13,16,19,22,26,30,35],fmt:"critRate",baseVal:5,
    effLabel:"Tỉ lệ chí mạng chuột"});
- treeNode("007","chung","Sát Thương Chí Mạng Chuột","icons/p_nova.svg",-3840,0,
+ treeNode("007","chung","Sát Thương Chí Mạng Chuột","icons/p_nova.svg",-2400,960,
   {vals:TREE_P,fmt:"critDmg",effLabel:"Sát thương chí mạng chuột"});
- treeNode("008","chung","Phạm Vi Vòng Chuột","icons/p_radius.svg",-4320,0,
+ treeNode("008","chung","Phạm Vi Vòng Chuột","icons/p_radius.svg",-2880,480,
   {vals:[75,80,85,92,100,110,122,136,152,170],fmt:"abs",baseVal:72,
    effLabel:"Phạm vi vòng chuột"});
  treeNode("010","chung","Tăng Tốc Game x2","icons/p_speed.svg",-2400,-1440,
   {vals:[1],kind:"speedUnlock",important:true,max:1,
    costs:[{gems:60}],lines:["Mở nút tăng tốc x2 trong trận"]});
- /* GỐC VUÔNG (0.2.1, Ngài chốt lại): mở Lâu Đài 107 ra
-    nhánh Chung phía TRÊN trước — đường chính từ trung tâm
-    thẳng LÊN rồi rẽ TRÁI vào góc EXP 001, đi tiếp sang
-    Vàng 009 (hàng trên), xuống Sát Thương Chuột 004 rồi
-    mới tới Nam Châm 002 (hàng dưới), cạnh phải 002->001
-    khép đủ hình vuông. 4 nút góc chĩa chéo vào Nhân Phẩm
-    003 đúng tâm vuông; đường chính không đâm vào Nhân
-    Phẩm, mở Lâu Đài không ra Nam Châm trước Vàng/EXP. */
+ /* CHUNG (0.2.3, Ngài chốt theo ảnh): 001 trên phải ->
+    009 Vàng Quái Rơi -> 013 An Ủi; 001 -> 012 phía trên;
+    010 Tăng Tốc trên 009; 4 góc 001/009/002/004 chĩa chéo
+    vào 003 Nhân Phẩm đúng tâm, 003 -> 099 phía trái;
+    đường chính từ phải (107) tách vào 001 (lên rồi trái)
+    và 002 (thẳng trái); 002 -> 004 -> 005; từ 004 xuống
+    tách hai nhánh: chéo xuống trái 008 Phạm Vi -> 014 ->
+    016, 014 chéo lên trái 015; thẳng xuống 006 Chí Mạng
+    -> 007. Bỏ các cạnh vuông 009-004, 004-002 (nay là
+    002->004), 002-001 của bố cục cũ. */
  treeLink("107","001",[[0,-960]]);
- treeLink("001","009");treeLink("009","004");
- treeLink("004","002");treeLink("002","001");
+ treeLink("107","002");
+ treeLink("001","009");
  treeLink("009","003");treeLink("001","003");
  treeLink("004","003");treeLink("002","003");
- treeLink("004","005");treeLink("005","006");
- treeLink("006","007");treeLink("007","008");
+ treeLink("002","004");treeLink("004","005");
+ treeLink("004","008");treeLink("004","006");
+ treeLink("006","007");
  treeLink("009","010");
  /* Thay Lòng Đổi Dạ (0.1.75, Ngài chốt): reroll chọn lại
     phần thưởng, mặc định sẵn 2 lượt/trận, nút 10 cấp mỗi
@@ -224,11 +240,29 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
    costs:goldCosts([99,299,599,999,1999]),
    effLabel:"An Ủi Bậc 1"});
  treeLink("009","013");
- /* Bậc 5 ở cuối nhánh Chung, sau Phạm Vi Vòng Chuột 008 */
- treeNode("011","chung","Sát Thương Chuột Bậc 5","icons/p_dmg.svg",-4800,0,
-  {vals:MOUSE_TIER_VALS[4],costs:MOUSE_TIER_COSTS[4],mouseTier:5,
-   important:true,fmt:"mouseDmg",effLabel:"Sát thương chuột"});
- treeLink("008","011");
+ /* 014-016 hiệu ứng chuột (0.2.3): 008 -> 014 -> 016,
+    014 chéo lên trái 015; mở 014 là mở cả 015 và 016.
+    Tên 015/016 đúng nguyên văn Ngài đặt trong Sheet. */
+ treeNode("014","chung","Tỉ lệ Hiệu Ứng Chuột","icons/p_nova.svg",-3360,480,
+  {vals:MOUSE_EFFECT_RATE_VALS,kind:"mouseEffectRate",max:5,
+   important:true,fmt:"critRate",
+   costs:goldCosts(MOUSE_EFFECT_RATE_COSTS),
+   effLabel:"Tỉ lệ Hiệu Ứng Chuột"});
+ treeNode("015","chung","Hiệu ứng chuột Thiên Thủ","icons/tree/011-hand-of-god.svg",-3840,0,
+  {vals:THIEN_THU_DMG_PCT,kind:"thienThu",max:5,important:true,
+   costs:goldCosts(MOUSE_EFFECT_RATE_COSTS),
+   effLabel:"Hiệu ứng chuột Thiên Thủ"});
+ treeNode("016","chung","Hiệu ứng Thiên định Kiếm","icons/tree/202-crossed-swords.svg",-3840,480,
+  {vals:THIEN_DINH_DMG_PCT,kind:"thienDinh",max:5,important:true,
+   costs:goldCosts(THIEN_DINH_COSTS),
+   effLabel:"Hiệu ứng Thiên định Kiếm"});
+ treeLink("008","014");treeLink("014","016");treeLink("014","015");
+ /* 099 nút chờ trái Nhân Phẩm 003 (0.2.3): chưa hiệu ứng,
+    không mua được, chờ Ngài cập nhật */
+ treeNode("099","chung","099","icons/p_skill.svg",-2880,-480,
+  {vals:[0],kind:"waiting",max:1,costs:goldCosts([0]),
+   effLabel:"099"});
+ treeLink("003","099");
  /* --- Lâu Đài 101-107: trục chéo xuống trái 107->101->102->104,
      3 cặp rẽ ngang trái 101->103, 102->105, 104->106 (0.1.89) --- */
  treeNode("107","castle","Lâu Đài","towers/castle.webp",0,0,
@@ -413,19 +447,16 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
   treeNode(code,"skills",name,icon,x,y,o);
   treeLink(i===0?"107":ultNodes[i-1][0],code);
  });
- /* Bậc 4 ở cuối nhánh Thần Thông */
- treeNode("416","skills","Sát Thương Chuột Bậc 4","icons/p_dmg.svg",7680,-7680,
-  {vals:MOUSE_TIER_VALS[3],costs:MOUSE_TIER_COSTS[3],mouseTier:4,
-   important:true,fmt:"mouseDmg",effLabel:"Sát thương chuột"});
- treeLink("415","416");
+ /* 0.2.3: bỏ nút 416 Sát Thương Chuột Bậc 4 cũ, nhánh
+    Thần Thông kết thúc ở 415 */
 })();
 
 /* Icon nút cây (0.1.85, Ngài chốt): icon MỚI game-icons.net,
-   đủ 64 nút, MỖI NÚT MỘT ICON RIÊNG đúng nghĩa của nút đó,
+   đủ 66 nút, MỖI NÚT MỘT ICON RIÊNG đúng nghĩa của nút đó,
    không lặp icon khác nghĩa (bỏ cảnh p_speed/p_dmg/p_fortify
    dùng chung nhiều nút): EXP mũi tên lên cấp, vàng chồng xu,
-   chuột Bậc 1-5 con trỏ -> click -> nắm đấm thép -> nắm đấm
-   Thor -> bàn tay thần, Nhân Phẩm cỏ bốn lá, reroll xúc xắc,
+   chuột Bậc 1-3 con trỏ -> click -> nắm đấm thép,
+   Thiên Thủ bàn tay thần, Nhân Phẩm cỏ bốn lá, reroll xúc xắc,
    tháp Thường tường gạch/pháo/dây cung, Hiếm khối băng/vòng
    phép/nhịp sét, Sử thi tinh thể/hố đen/tia sáng, Tướng đúng
    hình từng loại, Thần Thông đúng chiêu, hồi chiêu đồng hồ
@@ -445,7 +476,10 @@ const TREE_NODE_ICONS={
  "010":"icons/tree/010-fast-forward-button.svg",
  "012":"icons/tree/012-dice-twenty-faces-twenty.svg",
  "013":"icons/tree/013-comfort-coin.svg",
- "011":"icons/tree/011-hand-of-god.svg",
+ "014":"icons/tree/012-dice-twenty-faces-twenty.svg",
+ "015":"icons/tree/011-hand-of-god.svg",
+ "016":"icons/tree/202-crossed-swords.svg",
+ "099":"icons/p_skill.svg",
  "107":"icons/tree/107-castle.svg",
  "101":"icons/tree/101-bow-arrow.svg",
  "102":"icons/tree/102-cross-shield.svg",
@@ -495,8 +529,7 @@ const TREE_NODE_ICONS={
  "412":"icons/tree/412-split-arrows.svg",
  "413":"icons/tree/413-snowflake-2.svg",
  "414":"icons/tree/414-meteor-impact.svg",
- "415":"icons/tree/415-lightning-storm.svg",
- "416":"icons/tree/416-thor-fist.svg"};
+ "415":"icons/tree/415-lightning-storm.svg"};
 SKILL_NODES.forEach(n=>{if(TREE_NODE_ICONS[n.code])
  n.icon=TREE_NODE_ICONS[n.code]});
 const treeNodeById=id=>SKILL_NODES.find(n=>n.id===id);
@@ -519,7 +552,7 @@ const NHAN_PHAM_CORNERS=["n001","n009","n004","n002"];
 function nhanPhamGateLv(){
  return Math.min(...NHAN_PHAM_CORNERS.map(id=>skillLv(id)));
 }
-/* cổng mở Bậc chuột 2-5: đếm nút bất kỳ đạt cấp yêu cầu,
+/* cổng mở Bậc chuột 2-3: đếm nút bất kỳ đạt cấp yêu cầu,
    không tính chính nút Bậc đó (Bậc trước vẫn tính) */
 function mouseTierGate(node){
  if(!node||node.mouseTier<2)return null;
@@ -545,6 +578,8 @@ function mouseDamageTotal(extraCode,extraLv){
 }
 function skillUnlocked(id){
  if(id==="n107")return true;
+ const wn=treeNodeById(id);
+ if(wn&&wn.kind==="waiting")return false; /* 099 chờ cập nhật */
  const mn=treeNodeById(id);
  if(mn&&mn.mouseTier>1)return mouseTierGate(mn).met;
  if(id==="n003")return nhanPhamGateLv()>=skillLv(id)+1;
@@ -563,7 +598,7 @@ function skillUnlocked(id){
 function treeNodeVisible(node){
  if(!node)return false;
  if(node.center||skillLv(node.id)>0)return true;
- /* nút Bậc chuột 2-5 chỉ lộ khi đủ điều kiện mở Bậc đó */
+ /* nút Bậc chuột 2-3 chỉ lộ khi đủ điều kiện mở Bậc đó */
  if(node.mouseTier>1)return mouseTierGate(node).met;
  if(node.id==="n003")
   return NHAN_PHAM_CORNERS.every(id=>treeNodeVisible(treeNodeById(id)));
@@ -640,6 +675,14 @@ function treeFx(){
   speedUnlock:lv("010")>=1,
   /* An Ủi Bậc 1: vàng nhận khi sống qua 30 giây mỗi lần chơi */
   comfortGold:v("013"),comfortLv:lv("013"),
+  /* hiệu ứng chuột 014-016: tỉ lệ roll chung + cấp/tỉ lệ
+     sát thương/size/choáng từng hiệu ứng (0.2.3) */
+  mouseEffectRatePct:v("014"),mouseEffectRateLv:lv("014"),
+  thienThuLv:lv("015"),thienThuDmgPct:v("015"),
+  thienThuStunSec:lv("015")?THIEN_THU_STUN_SEC[lv("015")-1]:0,
+  thienThuSizeMul:lv("015")?MOUSE_EFFECT_SIZE_MUL[lv("015")-1]:0,
+  thienDinhLv:lv("016"),thienDinhDmgPct:v("016"),
+  thienDinhSizeMul:lv("016")?MOUSE_EFFECT_SIZE_MUL[lv("016")-1]:0,
   /* Thay Lòng Đổi Dạ: mặc định 2 lượt/trận + cấp nút 012,
      tối đa 12 (0.1.75) */
   rerollMax:Math.min(12,2+lv("012")),
@@ -701,7 +744,7 @@ function towerDmgPctFor(def){
 function towerHpPctFor(def){
  const rc=G&&G.cardMul?G.cardMul:{};
  return 100+treeFx().towerHpPct[towerTierKey(def)]
-  +30*(G?(G.subTowerHpPicks||0):0)+20*(rc.towerDmgPicks||0)
+  +15*(G?(G.subTowerHpPicks||0):0)+20*(rc.towerDmgPicks||0)
   +(rc.castleHpTowerPercent||0);
 }
 /* Giáp cộng thẳng cho mọi tháp cùng phân cấp, đúng số cố định
@@ -714,6 +757,7 @@ function towerRateMulFor(def){
 }
 function buySkillNode(node){
  if(!node)return false;
+ if(node.kind==="waiting")return false;
  if(isTempLockedUltNode(node))return false;
  const lv=skillLv(node.id);
  if(!skillUnlocked(node.id)||lv>=node.max||!nodeCanAfford(node))
@@ -1497,6 +1541,7 @@ function drawSkillTree(){
      Nút Nhân Phẩm không hiện cấp; Lâu Đài chưa mở ghi 50 vàng. */
   const labelParts=n.center?[{t:owned?"★":tr("COST_GOLD",{n:50}),
     c:owned?"#ffd94d":(save.coins||0)>=50?"#ffffff":"#ffb37a"}]:
+   n.kind==="waiting"?[{t:"?",c:"#d8c9a3"}]:
    isTempLockedUltNode(n)?[{t:tr("TREE_LOCKED_BADGE"),c:"#d8c9a3"}]:
    n.kind==="chestLuck"?[{t:"★",c:"#ffd94d"}]:
    lv>=n.max?[{t:String(lv),c:"#ffffff"}]:
@@ -1556,15 +1601,15 @@ function startTreeAnimation(){
 const LUCK_TITLES=[
  "Dưới Đáy Xã Hội",
  "Nghèo Cực Nghèo",
- "Nhặt được của rơi đem trả lại",
- "Quay số trúng giải an ủi",
- "Mua game giảm giá 90% chơi hơn 100h",
- "Sếp khen Làm tốt lắm dù méo làm gì",
- "Trúng số 100k",
+ "Được Donate 40k từ người ẩn danh",
  "Rơi điện thoại không vỡ màn",
+ "Mất Ví tiền nhưng tìm lại nguyên vẹn",
+ "Vừa kịp Refund game này dưới 2h",
+ "Được tăng lương dù chả làm gì",
+ "Trúng số nhưng không để ai biết",
  "Đến 40 tuổi chưa thấy bệnh gì nặng",
- "Làm game AI Slop bán được 1000 bản",
- "Bỏ 1 triệu vàng mua May Mắn tối thượng"];
+ "Làm game AI Slop vẫn bán được 666 bản",
+ "Phí 1 triệu Vàng với niềm tin là tiền có thể mua được May Mắn"];
 /* Tooltip cây (0.1.51, tách Máu/Giáp 0.1.52): ngắn gọn, xuống
    dòng, KHÔNG lặp tên chỉ số lần hai, KHÔNG "điểm %". Nút
    Máu + Giáp tách 2 dòng riêng: Máu ghi % (0% -> 25%) vì Máu
@@ -1599,8 +1644,8 @@ function treeFmtVal(n,v){
 /* nhãn ngắn cột 1 cho dòng chỉ số chính của nút */
 function treeStatLabel(n){
  const byCode={"001":"EXP","009":"STAT_GOLD",
-  "004":"STAT_DAMAGE","011":"STAT_DAMAGE","215":"STAT_DAMAGE",
-  "313":"STAT_DAMAGE","416":"STAT_DAMAGE",
+  "004":"STAT_DAMAGE","215":"STAT_DAMAGE",
+  "313":"STAT_DAMAGE",
   "005":"STAT_ATTACK_SPEED","006":"STAT_CRIT",
   "007":"STAT_CRIT_DAMAGE","008":"STAT_RANGE",
   "101":"STAT_DAMAGE","102":"STAT_SHIELD_MAX",
@@ -1664,6 +1709,25 @@ function treeNodeLines(n){
  if(n.kind==="speedUnlock"){
   return[{text:kwHTML(tr("TREE_SHOW_SPEED_BTN"))}];
  }
+ if(n.kind==="waiting"){
+  return[{text:kwHTML(tr("TREE_WAITING"))}];
+ }
+ if(n.kind==="mouseEffectRate"){
+  return[row(tr("TREE_EFFECT_RATE"),fmtN(cur)+"%",fmtN(next)+"%"),
+   {text:kwHTML(tr("TREE_EFFECT_RATE_DESC"))}];
+ }
+ if(n.kind==="thienThu"){
+  const stunCur=lv>0?THIEN_THU_STUN_SEC[lv-1]:0;
+  const stunNext=THIEN_THU_STUN_SEC[Math.min(lv,4)];
+  return[{text:kwHTML(tr("TREE_THIEN_THU_DESC"))},
+   row(tr("STAT_DAMAGE"),fmtN(cur)+"%",fmtN(next)+"%"),
+   row(tr("TREE_STUN"),fmtDecimal(stunCur,2),
+    fmtDecimal(stunNext,2),tr("UNIT_SECONDS"))];
+ }
+ if(n.kind==="thienDinh"){
+  return[{text:kwHTML(tr("TREE_THIEN_DINH_DESC"))},
+   row(tr("STAT_DAMAGE"),fmtN(cur)+"%",fmtN(next)+"%")];
+ }
  if(n.kind==="comfort"){
   return[row(tr("TREE_COMFORT_GOLD"),fmtN(cur),fmtN(next),
     tr("STAT_GOLD").toLowerCase()),
@@ -1724,7 +1788,7 @@ function treeNodeLines(n){
     {tier:n.mouseTier,count:g.count,lv:g.lv}))},
    {text:kwHTML(tr("TREE_TIER_HAVE",
     {have:Math.min(g.have,g.count),count:g.count}))});
-  if(n.mouseTier<5){
+  if(n.mouseTier<3){
    const ng=mouseTierGateForTier(n.mouseTier+1);
    if(ng)lines.push({text:kwHTML(tr("TREE_TIER_NEXT",
      {tier:n.mouseTier+1,count:ng.count,lv:ng.lv}))},
@@ -1860,12 +1924,17 @@ function treeTooltipHTML(n){
    treeCostHTML(n,maxed?"":buyable?tr("TREE_TAP_TO_UPGRADE"):
     unlocked?tr("TREE_NOT_ENOUGH"):tr("TREE_NOT_ELIGIBLE"),maxed);
  }
- const action=isTempLockedUltNode(n)
+ const action=n.kind==="waiting"
+  ?tr("TREE_WAITING")
+  :isTempLockedUltNode(n)
   ?tr("TREE_TEMP_LOCKED")
   :buyable?tr("TREE_TAP_TO_UPGRADE")
   :unlocked?tr("TREE_NOT_ENOUGH"):n.mouseTier>1
    ?tr("TREE_TIER_GATE",{n:n.mouseTier})
    :tr("TREE_PREV_NODE");
+ if(n.kind==="waiting")
+  return '<div class="tdname">'+kwHTML(n.name)+"</div>"+
+   treeLinesHTML(treeNodeLines(n));
  return '<div class="tdname">'+kwHTML(n.name)+"</div>"+
   treeLinesHTML([levelRow].concat(treeNodeLines(n)))+
   treeCostHTML(n,action,maxed);

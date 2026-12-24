@@ -348,6 +348,12 @@ function sanitizeStaleRestoreOptions(options,context,chestTier){
     list.length>freeCount||
     list.some(b=>brokenById.get(b.def.id)!==b);
   }
+  if(c.kind==="power"){
+   /* thẻ sức mạnh đã chọn đủ lượt tối đa (0.2.4) hoặc 4005
+      chưa mở Thần Thông mà còn nằm trong rương chờ: thẻ chết,
+      thay bằng thẻ mới đúng bậc rương */
+   if(!powerCardEligible(c.def))return true;
+  }
   if(c.kind==="tower"){
    if(brokenById.has(c.def.id))return true;
    const owned=!!G.towers[c.def.id];
@@ -445,9 +451,33 @@ function magnetCardRemaining(){
 function magnetCardEligible(){
  return magnetCardRemaining()>0&&magnetLevel()<5;
 }
+/* ----- GIỚI HẠN CHỌN THẺ SỨC MẠNH TRONG 1 TRẬN (0.2.4) -----
+   Ngài chốt: thẻ 4001-4023 chỉ chọn tối đa maxPicks lần/trận
+   (mặc định 3, ngoại lệ ghi trong POWER_CARDS). Đếm theo LƯỢT
+   CHỌN trong G.powerCardPicks: mở từ rương xịn cộng +2/+3 cấp
+   vẫn chỉ tính đúng 1 lượt. Đủ lượt thì thẻ không còn xuất
+   hiện trong bất kỳ bộ bốc nào nữa. 4005 Thần Thông Mạnh Hơn
+   chỉ xuất hiện khi đã MỞ ít nhất 1 Thần Thông (nút mở ô
+   401/402/405/407); chưa mở ô nào thì không bao giờ ra. */
+function powerCardPickCount(def){
+ return G&&G.powerCardPicks?Math.max(0,Math.floor(G.powerCardPicks[def.id]||0)):0;
+}
+function powerCardMaxed(def){
+ return !!(def&&def.maxPicks&&powerCardPickCount(def)>=def.maxPicks);
+}
+function thanThongUnlockedCount(){
+ if(typeof nodeLv!=="function")return 0;
+ return ["401","402","405","407"].filter(code=>nodeLv(code)>=1).length;
+}
+function powerCardEligible(c){
+ if(powerCardMaxed(c))return false;
+ if(c.key==="magnet"&&!magnetCardEligible())return false;
+ if(c.key==="castleBow"&&!(typeof castleBowUnlocked==="function"&&castleBowUnlocked()))return false;
+ if(c.id==="p_skill"&&thanThongUnlockedCount()<1)return false;
+ return true;
+}
 function powerCardOptions(){
- return POWER_CARDS.filter(c=>(c.key!=="magnet"||magnetCardEligible())&&
-  (c.key!=="castleBow"||(typeof castleBowUnlocked==="function"&&castleBowUnlocked())))
+ return POWER_CARDS.filter(powerCardEligible)
  .map(c=>{
   /* thẻ nâng đơn vị/bẫy hiện cấp hiện tại ngay cạnh tên;
      chữ mô tả bẫy chỉ hiện trên thẻ, bản đồ chỉ có dải màu */
@@ -483,6 +513,8 @@ function powerCardOptions(){
    title=c.name+" Lv"+lv+" → Lv"+(lv+1);
    lvText=tr("CARD_BOW_LEVEL",{a:lv,b:lv+1});
   }
+  if(c.maxPicks)desc+=tr("CARD_MAX_PICKS_RUN",
+   {cur:powerCardPickCount(c),n:c.maxPicks});
   const exclusive=c.exclusive||(c.id==="p_nova"?3:0);
   /* PHẨM CHẤT THUỘC VỀ NỘI DUNG THẺ (0.1.103, Ngài chốt):
      bẫy cố định Hiếm; chuột cơ bản/khiên thường/nâng cấp
@@ -939,7 +971,12 @@ function refreshTowerHp(){
   t.hp=Math.min(nm,t.hp+Math.max(0,nm-t.maxHp));t.maxHp=nm;
   const na=subTowerMaxArmor(t.def,t.level);
   t.armor=Math.min(na,(t.armor||0)+Math.max(0,na-(t.maxArmor||0)));
-  t.maxArmor=na}
+  t.maxArmor=na;
+  /* khiên thẻ 4008 = % máu tối đa: máu tối đa tăng thì khiên
+     tối đa tăng theo đúng %, phần tăng cộng vào khiên hiện tại */
+  const ns=percentOfInt(nm,G.towerShieldPercent||0);
+  if(ns>(t.maxShield||0)){t.shield=(t.shield||0)+ns-(t.maxShield||0);
+   t.maxShield=ns}}
 }
 function refreshMinionHp(){
  for(const id in G.minions){const m=G.minions[id];
@@ -952,13 +989,17 @@ function refreshMinionHp(){
 function damageSubTower(t,amount,opts){
  opts=opts||{};
  if(!t||t.hp<=0||!G||G.over||!Number.isFinite(amount)||amount<=0)return;
- if(t.invulnT>0)return; /* Địa Chấn gom quái: tháp bất tử */
+ if(t.invulnT>0||(G.teamInvulnT||0)>0)return;
+ /* Địa Chấn gom quái: tháp bất tử; Thiên Mệnh 4025: bất tử
+    toàn đội 5 giây (0.2.4) */
  amount=Math.ceil(amount);
  if(t.shield>0){const ab=Math.min(t.shield,amount);
   t.shield-=ab;amount-=ab;if(amount<=0)return}
  t.lastHitT=G.time;
  const hpBefore=t.hp;
  applyLayerDamage(t,amount,opts.dmgType||"physical",false);
+ if(G.targetStats){G.targetStats.towerHits++;
+  G.targetStats.towerDamage+=Math.max(0,hpBefore-t.hp)}
  if(G.damageTaken)
   G.damageTaken.subTower+=Math.max(0,hpBefore-t.hp);
  t.hitT=0.28;
@@ -969,6 +1010,10 @@ function damageSubTower(t,amount,opts){
     thẻ nguyên cấp, bỏ qua lần đầu thì các lần sau chỉ còn
     tỉ lệ xuất hiện và cấp xây lại giảm dần (0.1.46) */
  delete G.towers[t.def.id];
+ if(G.targetStats)G.targetStats.towerDowns++;
+ for(const m of G.monsters)
+  if(!m.dead&&m.aggroKind==="tower"&&m.aggroRef===t)
+   m.retargetPending=true;
  if(!G.brokenTowers)G.brokenTowers=[];
  G.brokenTowers=G.brokenTowers.filter(b=>b.def.id!==t.def.id);
  G.brokenTowers.push({def:t.def,level:t.level,slot:t.slot,
@@ -1040,9 +1085,9 @@ function buildTower(def,slotIdx,gain){
   maxArmor:subTowerMaxArmor(def,startLv),
   armor:subTowerMaxArmor(def,startLv),
   /* tháp xây sau khi đã chọn Khiên Năng Lượng vẫn có khiên
-     đúng lượng tích lũy trong trận (0.1.103) */
-  shield:G.towerShieldBonusMax||0,
-  maxShield:G.towerShieldBonusMax||0};
+     đúng % máu tối đa tích lũy trong trận (4008, 0.2.4) */
+  shield:percentOfInt(subTowerMaxHp(def,startLv),G.towerShieldPercent||0),
+  maxShield:percentOfInt(subTowerMaxHp(def,startLv),G.towerShieldPercent||0)};
  G.towers[def.id]=t;
  /* dựng lại bằng bất kỳ đường nào cũng dọn trạng thái khôi
     phục của tháp này ngay (0.1.93), không để thẻ/cờ cũ sót */
@@ -1080,8 +1125,8 @@ function restoreTower(broken){
   maxHp:subTowerMaxHp(def,rebuildLv),hp:subTowerMaxHp(def,rebuildLv),
   maxArmor:subTowerMaxArmor(def,rebuildLv),
   armor:subTowerMaxArmor(def,rebuildLv),
-  shield:G.towerShieldBonusMax||0,
-  maxShield:G.towerShieldBonusMax||0};
+  shield:percentOfInt(subTowerMaxHp(def,rebuildLv),G.towerShieldPercent||0),
+  maxShield:percentOfInt(subTowerMaxHp(def,rebuildLv),G.towerShieldPercent||0)};
  G.towers[def.id]=t;
  /* khôi phục xong dọn ngay danh sách vỡ/cờ chờ/gắn kết của
     tháp này (0.1.93): không còn cảnh khôi phục xong vẫn
@@ -1157,36 +1202,48 @@ function summonMinion(def,gain){
 }
 function applyPowerCard(c,sector,gain){
  gain=Math.max(1,gain||1);
+ /* đếm LƯỢT CHỌN (0.2.4): cộng nhiều cấp từ rương xịn vẫn
+    chỉ tính 1 lượt; đã đủ maxPicks thì không áp thêm nữa */
+ if(powerCardMaxed(c))return false;
+ if(!G.powerCardPicks)G.powerCardPicks={};
+ G.powerCardPicks[c.id]=powerCardPickCount(c)+1;
  const k=c.key,v=c.val;
  if(k==="mouseDmg")G.cardMul.mouseDmgPicks+=gain;
  else if(k==="mouseRadius")G.cardMul.mouseRadius+=v*gain;
  else if(k==="mouseSpeed")G.cardMul.mouseSpeedPicks+=gain;
- else if(k==="crit")G.cardMul.crit+=v*gain;
+ else if(k==="crit")G.cardMul.crit=Math.min(36,(G.cardMul.crit||0)+v*gain);
+ /* 4004: +6%/lần chọn, tối đa 6 lần = 36% từ thẻ, trần cứng
+    36 kể cả rương xịn cộng nhiều cấp trong 1 lượt */
  else if(k==="skillDmg")G.cardMul.skillDmgPicks+=gain;
  else if(k==="cdr")G.cardMul.cdrPicks+=gain;
- else if(k==="towerHp"){G.cardMul.castleHpFlat=(G.cardMul.castleHpFlat||0)+v*gain;
-  /* thẻ tăng máu lâu đài cũng tăng máu mọi tháp phụ */
-  G.cardMul.castleHpTowerPercent=(G.cardMul.castleHpTowerPercent||0)+10*gain;
+ else if(k==="towerHp"){
+  /* 4006 (0.2.4): máu Lâu Đài +15% và máu tháp +15% mỗi cấp
+     thẻ, cộng điểm % (không cộng phẳng 60 như trước) */
+  G.cardMul.castleHpPercent=(G.cardMul.castleHpPercent||0)+v*gain;
+  G.cardMul.castleHpTowerPercent=(G.cardMul.castleHpTowerPercent||0)+v*gain;
   applyDerived(true);refreshTowerHp();refreshMinionHp();
-  healTower(2*v*gain)}
+  healTower(percentOfInt(G.maxHp,v*gain))}
  else if(k==="regen")G.cardMul.regen+=v*gain;
  else if(k==="shield"){
-  /* Khiên Năng Lượng Hiếm (0.1.103, Ngài chốt): tạo khiên
-     cho Lâu Đài VÀ toàn bộ tháp, mỗi tháp +50/gain khiên,
-     trừ khiên trước máu/giáp (damageSubTower). Tháp xây
-     sau cũng nhận đúng lượng tích lũy này. */
-  const amt=v*gain;
+  /* Khiên Năng Lượng 4008 Hiếm (0.2.4, Ngài chốt): khiên bằng
+     20% máu tối đa mỗi cấp thẻ cho Lâu Đài VÀ toàn bộ tháp,
+     tối đa chọn 5 lần/trận. Tháp xây sau cũng nhận đúng %
+     tích lũy (G.towerShieldPercent). */
+  const pct=v*gain;
+  const amt=percentOfInt(G.maxHp,pct);
   G.shieldBonusMax=(G.shieldBonusMax||0)+amt;G.shield+=amt;
-  G.towerShieldBonusMax=(G.towerShieldBonusMax||0)+amt;
+  G.towerShieldPercent=(G.towerShieldPercent||0)+pct;
   const shielded=[];
   for(const id in G.towers){const t=G.towers[id];
-   t.maxShield=(t.maxShield||0)+amt;
-   t.shield=(t.shield||0)+amt;
+   const tAmt=percentOfInt(t.maxHp,pct);
+   t.maxShield=(t.maxShield||0)+tAmt;
+   t.shield=(t.shield||0)+tAmt;
    shielded.push(t.def.name+" "+Math.ceil(t.shield)+"/"+t.maxShield);
    fxPool("shield",t.x,t.y-34,{scale:1.1,layer:2})}
   fxPool("shield",CX,CY-40,{scale:1.5,layer:2});
-  logEvent("shield_card",{detail:"Khiên Năng Lượng +"+amt+
-   " Lâu Đài ("+Math.ceil(G.shield)+"/"+castleShieldMax()+")"+
+  logEvent("shield_card",{detail:"Khiên Năng Lượng +"+pct+
+   "% máu tối đa = +"+amt+" Lâu Đài ("+Math.ceil(G.shield)+
+   "/"+castleShieldMax()+")"+
    (shielded.length?" + tháp: "+shielded.join(", "):"")});
  }
  else if(k==="xpGain")G.cardMul.xpPicks+=gain;
@@ -1253,11 +1310,16 @@ function applyPowerCard(c,sector,gain){
   fxPool("shield",CX,CY-40,{scale:1.8,layer:3});sfx("heal");
  }
  else if(k==="fateHeal"){
+  /* Thiên Mệnh 4025 (0.2.4): hồi đầy máu + BẤT TỬ TOÀN ĐỘI
+     5 giây — Lâu Đài, toàn bộ tháp và Tướng không nhận sát
+     thương trong 5 giây (G.teamInvulnT, trừ dần ở updateGame) */
   G.hp=G.maxHp;G.shield=castleShieldMax();
+  G.teamInvulnT=Math.max(G.teamInvulnT||0,5);
   for(const id in G.towers){const t=G.towers[id];t.hp=t.maxHp;
+   t.invulnT=Math.max(t.invulnT||0,5);
    fxPool("heal",t.x,t.y-40,{scale:1.2,layer:3})}
   for(const id in G.minions){const m=G.minions[id];
-   if(m.alive)m.hp=m.maxHp}
+   if(m.alive){m.hp=m.maxHp;m.invulnT=Math.max(m.invulnT||0,5)}}
   for(let i=0;i<8;i++)fxPool("heal",CX+rand(-110,110),CY+rand(-80,30),{scale:1.2,layer:3});
   sfx("heal");
  }

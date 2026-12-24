@@ -99,13 +99,13 @@ function newRun(stage){
      giây; màn khác giữ 15 giây/wave */
   stage:stage||1,tier:1,wave:1,waveTime:0,
   waveDur:(stage||1)===1?150/9:15,time:0,state:"pick",
-  hp:300,maxHp:300,shield:0,shieldBonusMax:0,towerShieldBonusMax:0,shieldRegenDelay:0,armor:0,regen:0,regenPct:0,
+  hp:300,maxHp:300,shield:0,shieldBonusMax:0,towerShieldBonusMax:0,towerShieldPercent:0,teamInvulnT:0,powerCardPicks:{},shieldRegenDelay:0,armor:0,regen:0,regenPct:0,
   level:1,xp:0,xpNext:xpNextFor(1),pendingPicks:1,rewardPicks:0,pickContext:"start",picksDone:0,pausedFlag:false,
   goldRun:0,goldBonus:0,kills:0,coinsEarned:0,gemsEarned:0,shardsEarned:0,bossKills:0,
   castleBowLevel:1,castleBowTimer:0.6,brokenTowers:[],restorePending:false,restoreOfferChest:null,restoreOfferedIds:[],logged:false,
   cardMul:{mouseDmgPicks:0,mouseSpeedPicks:0,mouseRadius:0,crit:0,
    skillDmgPicks:0,cdrPicks:0,towerDmgPicks:0,minionDmgPicks:0,
-   minionHpPicks:0,minionHpBonusPicks:0,castleHpFlat:0,castleHpTowerPercent:0,regen:0,
+   minionHpPicks:0,minionHpBonusPicks:0,castleHpFlat:0,castleHpPercent:0,castleHpTowerPercent:0,regen:0,
    xpPicks:0,goldPicks:0,magnetXpPicks:0},
   mouseDmg:25,mouseDmgExact:25,mouseRadius:66,mouseRate:1/1.25,mouseHitsPerSec:1.25,mouseCd:0,
   /* bù vàng đầu trận + An Ủi (0.1.87): mốc bù đã qua, đã trả
@@ -139,6 +139,13 @@ function newRun(stage){
   skillCd:{},ambientTimer:1,emoteTimer:5,craftTimer:4,weatherIdx:0,
   startMinion:false,over:false,victory:false,bot:false,speedMul:1,gameSpeed:1,
   stageStartTime:0,bossStartTime:null,bossKillTime:null,levelTimes:[],
+  /* thống kê chọn mục tiêu 0.2.2 (đếm thật, xem debug) */
+  targetStats:{decisionsWithTower:0,everTower:0,everBypass:0,
+   everCastle:0,everMinion:0,bypassNormal:0,bypassEliteLight:0,
+   bypassElite:0,bypassGiant:0,bypassBoss:0,towerDowns:0,
+   retargetAfterTowerDown:0,castleHits:0,castleDamageAttempted:0,
+   towerHits:0,towerDamage:0},
+  debugFrozen:false,debugStepSeconds:0,debugInvincible:false,
  };
  SKILLS.forEach(sk=>g.skillUnlocks[sk.id]=uwUnlocked(sk.id));
  g.slots=unlockedSlotCount();
@@ -557,6 +564,12 @@ function addXp(v){
 function damageTower(amount,srcX,srcY,opts){
  if(!G||G.over||!Number.isFinite(amount)||amount<=0)return;
  opts=opts||{};
+ if(G.targetStats){G.targetStats.castleHits++;
+  G.targetStats.castleDamageAttempted+=Math.ceil(amount)}
+ /* bất tử Lâu Đài: ?debug=1, hoặc Thiên Mệnh 4025 bất tử
+    toàn đội 5 giây (0.2.4) */
+ if(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE&&G.debugInvincible)return;
+ if((G.teamInvulnT||0)>0)return;
  if(opts.continuous){
   G.castleDmgAcc=(G.castleDmgAcc||0)+amount;
   if(G.castleDmgAcc<1)return;
@@ -630,6 +643,8 @@ function explodeBomber(m){
 function damageMinion(mn,amount,opts){
  opts=opts||{};
  if(!mn||!mn.alive||!Number.isFinite(amount)||amount<=0)return;
+ /* Thiên Mệnh 4025: bất tử toàn đội 5 giây (0.2.4) */
+ if((G.teamInvulnT||0)>0||(mn.invulnT||0)>0)return;
  amount=Math.ceil(amount);
  const rawAmount=amount;
  /* Sát Thủ Lv10: né đòn 25% mọi đòn vào ảnh thật */

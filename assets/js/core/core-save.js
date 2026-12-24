@@ -356,7 +356,7 @@
    1 trong 10 quái máu cao nhất) + thay toàn bộ 30 asset tháp
    bằng bộ Ngài tự cắt (towers_processed.zip), cân đối kích
    thước/neo đế theo bậc, WebP tối ưu. Không push GitHub. */
-const GAME_VERSION="0.2.1";
+const GAME_VERSION="0.2.4";
 /* 0.1.105 (Ngài chốt "12s" + "2s tối thiểu"): Tướng chết
    về Lâu Đài regen mặc định 12 giây (bỏ mức 20 giây); nút
    311 nhánh Tướng 5 cấp giá 149/499/2999/9999/36963 vàng,
@@ -483,17 +483,24 @@ const CURRENCIES={
  shards:{name:"Mảnh Vỡ Tinh Thể",label:"MẢNH VỠ TINH THỂ"},
 };
 const currencyName=c=>(CURRENCIES[c]||CURRENCIES.coins).name;
-const SAVE_KEY="thap-nang-cap-save", SAVE_VERSION=8;
+/* DEBUG 0.2.2: chỉ bật bằng ?debug=1, save test tách riêng
+   hoàn toàn khỏi save người chơi thường. */
+const DEBUG_MODE=typeof location!=="undefined"&&
+ new URLSearchParams(location.search).get("debug")==="1";
+const SAVE_KEY=DEBUG_MODE?"thap-nang-cap-save-debug"
+ :"thap-nang-cap-save", SAVE_VERSION=8;
 let save={version:SAVE_VERSION,coins:0,lifetimeGoldEarned:0,gems:0,shards:0,recordWave:0,recordStage:0,runs:0,
  meta:{},tree:{},workshop:{},labs:{done:{},queue:null},
  cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},tier:1,maxTier:1,skilltree:{},
  giftCodes:{},
  settings:{music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,
+  replayIntro:false,
   mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,
   uiScale:"default",language:"vi"}};
 let saveMigrated=false,moneyJustReset=false;
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
-  if(s&&typeof s==="object"){save=Object.assign(save,s);save.settings=Object.assign({music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,uiScale:"default",language:"vi"},s.settings||{});
+  if(s&&typeof s==="object"){save=Object.assign(save,s);save.settings=Object.assign({music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,replayIntro:false,mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,uiScale:"default",language:"vi"},s.settings||{});
+   save.settings.replayIntro=!!save.settings.replayIntro;
    /* ngôn ngữ (0.1.84): save cũ chưa có thì tiếng Việt,
       giá trị lạ quay về tiếng Việt */
    if(!["vi","en"].includes(save.settings.language))
@@ -587,7 +594,7 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
    let seed=seedAllowed?save.coins:0;
    if(seedAllowed){
     try{const logs=JSON.parse(
-      localStorage.getItem("thap-nang-cap-run-logs")||"[]");
+      localStorage.getItem(DEBUG_MODE?"thap-nang-cap-run-logs-debug":"thap-nang-cap-run-logs")||"[]");
      if(Array.isArray(logs))seed=Math.max(seed,
       logs.reduce((a,l)=>a+cleanNum(l&&l.coinsEarned),0));
     }catch(e2){}
@@ -606,13 +613,13 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
   save.tier=Math.max(1,cleanNum(save.tier));
   save.maxTier=Math.max(save.tier,cleanNum(save.maxTier));
 }}catch(e){}
-/* 0.1.102 (Ngài chốt): người chơi lần đầu được cho sẵn 50
-   vàng đúng một lần (đủ mở nút Lâu Đài 107 giá 50 vàng).
-   Save đã mở 107 rồi thì không cấp, chỉ đóng cờ; nạp lại
-   không cộng lặp. */
-if(!save.starterGold50){
- if(!((save.skilltree||{}).n107>=1))save.coins=(save.coins||0)+50;
- save.starterGold50=true;saveMigrated=true;
+/* 0.2.2 (Ngài chốt qua Mú): save mới được cho sẵn 49 vàng
+   đúng một lần (đổi từ 50; giá mở nút Lâu Đài 107 vẫn 50).
+   Save cũ đã nhận 50 / đã mở 107 không bị trừ, không cấp lại;
+   nạp lại không cộng lặp. */
+if(!save.starterGold50&&!save.starterGold49){
+ if(!((save.skilltree||{}).n107>=1))save.coins=(save.coins||0)+49;
+ save.starterGold49=true;save.starterGold50=true;saveMigrated=true;
 }
 /* ghi ngay save đã đổi tên đá -> mảnh để lần nạp sau không xử lý lại */
 if(saveMigrated)persist();

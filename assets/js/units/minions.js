@@ -680,6 +680,7 @@ function updateMinions(dt){
   }
   mn.skillCdT=Math.max(0,(mn.skillCdT||0)-dt);
   mn.shieldT=Math.max(0,(mn.shieldT||0)-dt);
+  mn.invulnT=Math.max(0,(mn.invulnT||0)-dt);
   mn.coverT=Math.max(0,(mn.coverT||0)-dt);
   mn.bannerT=Math.max(0,(mn.bannerT||0)-dt);
   mn.hasteT=Math.max(0,(mn.hasteT||0)-dt);

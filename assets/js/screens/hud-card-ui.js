@@ -193,8 +193,10 @@ function cardStatLines(card){
     speedLabel(Math.min(5,
      (G.mouseHitsPerSec||1.25)*(100+15*gain)/100))]);break}
   case "crit":
+   /* 4004: +6%/lần, trần 36% từ thẻ (0.2.4) */
    lines.push([trSource("Tỉ lệ chí mạng"),fmtN(G.critChancePercent)+"% → "+
-    fmtN(Math.min(85,G.critChancePercent+12*gain))+"%"]);
+    fmtN(Math.min(85,G.critChancePercent+
+     Math.min(6*gain,Math.max(0,36-(G.cardMul.crit||0)))))+"%"]);
    lines.push([trSource("Sát thương chí mạng"),fmtN(G.critPercent)+"%"]);break;
   case "skillDmg": {
    pctLine(trSource("Sát thương skill 1–5"),G.skillDmgPercent,25*gain);
@@ -206,25 +208,34 @@ function cardStatLines(card){
      sk.dmgType==="physical"?"dmg-phys":"dmg-magic"]);
    });
    break}
-  case "towerHp":
-   lines.push([trSource("Máu lâu đài"),fmtN(G.maxHp)+" → "+fmtN(G.maxHp+60*gain)]);
+  case "towerHp": {
+   /* 4006: máu Lâu Đài + tháp +15%/cấp thẻ (0.2.4) */
+   const nextRc=Object.assign({},G.cardMul,
+    {castleHpPercent:(G.cardMul.castleHpPercent||0)+15*gain});
+   const nextCastleHp=statValueAt(statDef("castleHp"),statLv("castleHp"),
+    {rc:nextRc,inRun:true,subTowerHpPicks:G.subTowerHpPicks||0});
+   lines.push([trSource("Máu lâu đài"),fmtN(G.maxHp)+" → "+fmtN(nextCastleHp)]);
    lines.push([trSource("Máu tháp phụ"),fmtBaseTotal(G.towerHpPercent)+" → "+
-    fmtBaseTotal(G.towerHpPercent+10*gain)]);
+    fmtBaseTotal(G.towerHpPercent+15*gain)]);
    lines.push([trSource("Máu Tướng"),trSource("≥ 75% tháp cùng cấp")]);
-   lines.push([trSource("Hồi máu ngay"),fmtN(120*gain)]);break;
+   lines.push([trSource("Hồi máu ngay"),
+    fmtN(percentOfInt(nextCastleHp,15*gain))]);break}
   case "regen":
    lines.push([trSource("Hồi máu lâu đài"),fmtN(G.regen)+" → "+
     tr("CARD_PER_SEC_SHORT",{n:fmtN(G.regen+4*gain)})]);break;
-  case "shield":
+  case "shield": {
+   /* 4008: khiên = 20% máu tối đa/cấp thẻ (0.2.4) */
+   const castleAmt=percentOfInt(G.maxHp,20*gain);
    lines.push([trSource("Trạng thái khiên"),castleShieldUnlocked()
     ?trSource("Đã mở"):trSource("Mở mới")]);
    lines.push([trSource("Khiên tối đa"),fmtN(castleShieldMax())+" → "+
-    fmtN(castleShieldMax()+50*gain)]);
+    fmtN(castleShieldMax()+castleAmt)]);
    lines.push([trSource("Khiên hiện tại"),fmtN(G.shield)+" → "+
-    fmtN(G.shield+50*gain)]);
+    fmtN(G.shield+castleAmt)]);
    lines.push([trSource("Khiên mỗi tháp"),
-    fmtN(G.towerShieldBonusMax||0)+" → "+
-    fmtN((G.towerShieldBonusMax||0)+50*gain)]);break;
+    fmtN(G.towerShieldPercent||0)+"% → "+
+    fmtN((G.towerShieldPercent||0)+20*gain)+"% "+
+    trSource("máu tối đa")]);break}
   case "xpGain": {
    /* bước +20% EXP nằm trước bước nam châm trong công thức thật,
       dự báo tính lại toàn bộ bằng statValueAt */
@@ -290,6 +301,9 @@ function cardStatLines(card){
   case "trap": {
    const seg=trapTypeDef(d.val);
    const placed=placedTrapSectors(d.val);
+   const nextTrapLv=placed.length
+    ?Math.min(5,Math.min(...placed.map(p=>p.level))+gain)
+    :Math.min(5,gain);
    const totalPlaced=placedTrapSectors().length;
    const dmgAt=l=>trapDmg(seg,l);
    
@@ -319,21 +333,23 @@ function cardStatLines(card){
     lines.push([trSource("Rút máu băng"),
      tr("CARD_PER_SEC_SHORT",{n:fmtN(trapDotFlat(seg,1))})]);
     lines.push([trSource("Đốt % máu"),(seg.pct*100).toFixed(1)+"%/s"]);
-    lines.push([trSource("Thời gian rút máu"),tr("CARD_SECONDS",{n:8})]);
+    lines.push([trSource("Thời gian ảnh hưởng"),
+     tr("CARD_SECONDS",{n:trapEffectDuration(nextTrapLv)})]);
     lines.push([trSource("Làm chậm nhẹ"),"20%"]);
-    lines.push([trSource("Thời gian chậm"),tr("CARD_SECONDS",{n:1})]);
     lines.push([trSource("Làm chậm tối đa"),"28%"]);
    }else if(d.val==="fire"){
     lines.push([trSource("Đốt máu"),
      tr("CARD_PER_SEC_SHORT",
       {n:fmtN(trapDotFlat(seg,1))})]);
     lines.push([trSource("Đốt % máu"),(seg.pct*100).toFixed(1)+"%/s"]);
-    lines.push([trSource("Thời gian đốt"),tr("CARD_SECONDS",{n:8})]);
+    lines.push([trSource("Thời gian ảnh hưởng"),
+     tr("CARD_SECONDS",{n:trapEffectDuration(nextTrapLv)})]);
    }else if(d.val==="poison"){
     lines.push([trSource("Độc rút máu"),
      tr("CARD_PER_SEC_SHORT",{n:fmtN(trapDotFlat(seg,1))})]);
     lines.push([trSource("Đốt % máu"),(seg.pct*100).toFixed(1)+"%/s"]);
-    lines.push([trSource("Thời gian độc"),tr("CARD_SECONDS",{n:10})]);
+    lines.push([trSource("Thời gian ảnh hưởng"),
+     tr("CARD_SECONDS",{n:trapEffectDuration(nextTrapLv)})]);
     lines.push([trSource("Đốt giáp"),trSource("-4 / lần")]);
     lines.push([trSource("Đốt giáp tối đa"),"24"]);
    }else if(d.val==="lightning"){
@@ -343,13 +359,16 @@ function cardStatLines(card){
      tr("CARD_PER_SEC_SHORT",
       {n:fmtN(trapDotFlat(seg,1))})]);
     lines.push([trSource("Đốt % máu"),(seg.pct*100).toFixed(1)+"%/s"]);
-    lines.push([trSource("Thời gian đốt điện"),tr("CARD_SECONDS",{n:8})]);
+    lines.push([trSource("Thời gian ảnh hưởng"),
+     tr("CARD_SECONDS",{n:trapEffectDuration(nextTrapLv)})]);
    }
    else if(d.val==="light"){lines.push([trSource("Xóa buff"),
     tr("CARD_BURST_DAMAGE",
      {n:fmtN(Math.round(skillDamage(42,null)))})]);
     lines.push([trSource("Đốt máu"),tr("CARD_PER_SEC_SHORT",{n:fmtN(trapDotFlat(seg,1))})]);
-    lines.push([trSource("Đốt % máu"),(seg.pct*100).toFixed(1)+"%/s"]);}
+    lines.push([trSource("Đốt % máu"),(seg.pct*100).toFixed(1)+"%/s"]);
+    lines.push([trSource("Thời gian ảnh hưởng"),
+     tr("CARD_SECONDS",{n:trapEffectDuration(nextTrapLv)})]);}
    break}
   case "nova":
    lines.push([trSource("Sóng xung kích"),tr("CARD_EVERY_8_SEC")]);
@@ -407,7 +426,8 @@ function cardStatLines(card){
    lines.push([trSource("Hồi máu tháp phụ"),trSource("đầy")]);
    lines.push([trSource("Hồi máu Tướng"),trSource("đầy")]);
    lines.push([trSource("Khiên lâu đài"),castleShieldUnlocked()
-    ?trSource("hồi đầy"):trSource("chưa mở")]);break;
+    ?trSource("hồi đầy"):trSource("chưa mở")]);
+   lines.push([trSource("Bất tử toàn đội"),tr("CARD_SECONDS",{n:5})]);break;
   case "elementStorm":
    lines.push([trSource("Sóng xung kích"),tr("CARD_EVERY_8_SEC")]);
    lines.push([trSource("Sét lan từ chuột"),"+"+(25*gain)+"%"]);
