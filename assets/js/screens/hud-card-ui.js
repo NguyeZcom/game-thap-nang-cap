@@ -939,11 +939,11 @@ function renderCardOptions(options,context){
  const wrap=$("cards");wrap.innerHTML="";
  options.forEach(card=>{
   const b=document.createElement("button");
-  /* viền + nhãn góc theo phẩm chất thẻ (Ngài chốt lại
-     24/12/2026): thẻ đơn vị theo bậc rương: Gọi Pháp Sư
-     Băng/Kỵ Sĩ trong rương Sử thi là thẻ Sử Thi viền tím
-     nhãn Sử Thi, trong rương Thường là Thường không nhãn;
-     thẻ sức mạnh/bẫy giữ phẩm chất riêng */
+  /* viền + nhãn góc theo phẩm chất THẬT của thẻ (0.1.103),
+     không theo bậc rương và không theo phân cấp đơn vị mới:
+     Gọi Sát Thủ Lv1/Tháp Cung Lv1 trong rương Hiếm đều
+     Thường không nhãn, chỉ Khiên Năng Lượng/bẫy mới Hiếm
+     (0.1.104, Ngài chốt) */
   const rarityKey=cardRarityKey(card);
   b.className="card r-"+rarityKey;
   /* 0.1.102 (Ngài chốt): viền màu phẩm chất + nhãn phẩm chất
@@ -981,8 +981,7 @@ function renderCardOptions(options,context){
   const cardImg=b.querySelector("img");
   if(card.kind==="minion"){
    cardImg.className="evo-img";
-   cardImg.src=assetURL(minionEvoAsset(card.def.id,
-    (card.level||0)+(card.gain||1)));
+   cardImg.src=assetURL(minionEvoAsset(card.def.id,(card.level||0)+1));
   }else if(card.kind==="tower"||card.kind==="restore"||
    card.kind==="restoreAll"){
    /* thẻ tháp/khôi phục hiện đúng ảnh tháp mới theo cấp đích,
