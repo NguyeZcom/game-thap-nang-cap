@@ -696,7 +696,7 @@ kbd{background:#fff;color:#222;border-radius:5px;padding:0 7px;font-weight:800;f
 .tier2{--chest-size:1;--chest-slit:.3;--chest-light:#8fe3a0;--chest-main:#2f8f46;--chest-dark:#14532d;--chest-trim:#b07d2b;--chest-gem:#19d67c;--chest-accent:#d9f99d;--chest-glow:rgba(60,255,130,.8)}
 .tier3{--chest-size:1.07;--chest-slit:.55;--chest-light:#e9c6ff;--chest-main:#7c3aed;--chest-dark:#3b1470;--chest-trim:#c4b5fd;--chest-gem:#d946ef;--chest-accent:#67e8f9;--chest-glow:rgba(190,90,255,.92)}
 .tier4{--chest-size:1.13;--chest-slit:.7;--chest-light:#fff0a3;--chest-main:#f5b921;--chest-dark:#9a6200;--chest-trim:#8a4b12;--chest-gem:#e11d48;--chest-accent:#fff7cc;--chest-glow:rgba(255,190,30,.95)}
-.tier5{--chest-size:1.19;--chest-slit:.9;--chest-light:#ffffff;--chest-main:#ff4fd8;--chest-dark:#2563eb;--chest-trim:#ffd23c;--chest-gem:#22d3ee;--chest-accent:#a3e635;--chest-glow:rgba(255,80,220,.95)}
+.tier5{--chest-size:1.19;--chest-slit:.9;--chest-light:#ffd6fb;--chest-main:#ff4fd8;--chest-dark:#2563eb;--chest-trim:#ffd23c;--chest-gem:#22d3ee;--chest-accent:#a3e635;--chest-glow:rgba(255,80,220,.95)}
 /* bậc Thần thoại: màu cầu vồng cố định từng phần, không
    chuyển sắc nhấp nháy (0.1.47 cấm nhấp nháy hại sức khỏe) */
 /* hoạt ảnh trang trí riêng từng bậc */
@@ -1451,9 +1451,9 @@ button,.mbtn,.card,.skill,.iconbtn{cursor:url(assets/ui/cursor-hand.png) 8 4,poi
 .card{background:none;border:16px solid transparent;border-radius:0;
  border-image:url(assets/ui/paper.png) 44 52 45 52 fill/16px stretch;
  image-rendering:pixelated}
-.card.r-epic,.card.r-legend{border-image:url(assets/ui/paper.png) 44 52 45 52 fill/16px stretch}
-.card.r-mythic{background:none;border:16px solid transparent;
- border-image:url(assets/ui/banner-scroll.png) 68 84 111 100 fill/16px stretch}
+.card.r-epic,.card.r-legend,.card.r-mythic{background:#fbf4e4;border:16px solid transparent;
+ border-image:url(assets/ui/paper.png) 44 52 45 52 fill/16px stretch}
+.card.r-mythic{background:#fbf0ff}
 /* nhãn loại thẻ TỰ VẼ CSS (Ngài chốt: không asset hợp thì tự
    vẽ đơn giản): dải ribbon đối xứng hai đầu gấp bằng
    clip-path + pseudo-element nếp gấp tối, màu theo phân cấp
@@ -3187,34 +3187,34 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 /* 0.1.71: font Chim Bien da nhung base64 trong CSS (UVNChimBienNguyeZ0171), khong tai file ngoai. Chi kich hoat nap som de menu hien dung net ngay tu dau. */
 if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');}
 </script>
-<script src="assets/js/core/i18n.js?v=0.2.68"></script>
-<script src="assets/js/core/core-save.js?v=0.2.68"></script>
-<script src="assets/js/data/balance-workshop.js?v=0.2.68"></script>
-<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.68"></script>
-<script src="assets/pvfx/manifest.js?v=0.2.68"></script>
-<script src="assets/js/effects/pvfx.js?v=0.2.68"></script>
-<script src="assets/js/audio/audio.js?v=0.2.68"></script>
-<script src="assets/js/render/graphics.js?v=0.2.68"></script>
-<script src="assets/js/data/units-data.js?v=0.2.68"></script>
-<script src="assets/js/data/registry.js?v=0.2.68"></script>
-<script src="assets/js/combat/state-combat.js?v=0.2.68"></script>
-<script src="assets/js/core/balance-log.js?v=0.2.68"></script>
-<script src="assets/js/units/enemies.js?v=0.2.68"></script>
-<script src="assets/js/skills/skills.js?v=0.2.68"></script>
-<script src="assets/js/cards/roguelite-cards.js?v=0.2.68"></script>
-<script src="assets/js/combat/update-game-enemies.js?v=0.2.68"></script>
-<script src="assets/js/units/towers.js?v=0.2.68"></script>
-<script src="assets/js/units/minions.js?v=0.2.68"></script>
-<script src="assets/js/combat/projectiles-zones.js?v=0.2.68"></script>
-<script src="assets/js/render/render.js?v=0.2.68"></script>
-<script src="assets/js/screens/hud-card-ui.js?v=0.2.68"></script>
-<script src="assets/js/screens/screens.js?v=0.2.68"></script>
-<script src="assets/js/screens/world-map.js?v=0.2.68"></script>
-<script src="assets/js/screens/world-map-fx.js?v=0.2.68"></script>
-<script src="assets/js/progression/skilltree.js?v=0.2.68"></script>
-<script src="assets/js/progression/workshop-ui.js?v=0.2.68"></script>
-<script src="assets/js/screens/settings-events.js?v=0.2.68"></script>
-<script src="assets/js/core/story-debug.js?v=0.2.68"></script>
-<script src="assets/js/core/loop-boot.js?v=0.2.68"></script>
+<script src="assets/js/core/i18n.js?v=0.2.69"></script>
+<script src="assets/js/core/core-save.js?v=0.2.69"></script>
+<script src="assets/js/data/balance-workshop.js?v=0.2.69"></script>
+<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.69"></script>
+<script src="assets/pvfx/manifest.js?v=0.2.69"></script>
+<script src="assets/js/effects/pvfx.js?v=0.2.69"></script>
+<script src="assets/js/audio/audio.js?v=0.2.69"></script>
+<script src="assets/js/render/graphics.js?v=0.2.69"></script>
+<script src="assets/js/data/units-data.js?v=0.2.69"></script>
+<script src="assets/js/data/registry.js?v=0.2.69"></script>
+<script src="assets/js/combat/state-combat.js?v=0.2.69"></script>
+<script src="assets/js/core/balance-log.js?v=0.2.69"></script>
+<script src="assets/js/units/enemies.js?v=0.2.69"></script>
+<script src="assets/js/skills/skills.js?v=0.2.69"></script>
+<script src="assets/js/cards/roguelite-cards.js?v=0.2.69"></script>
+<script src="assets/js/combat/update-game-enemies.js?v=0.2.69"></script>
+<script src="assets/js/units/towers.js?v=0.2.69"></script>
+<script src="assets/js/units/minions.js?v=0.2.69"></script>
+<script src="assets/js/combat/projectiles-zones.js?v=0.2.69"></script>
+<script src="assets/js/render/render.js?v=0.2.69"></script>
+<script src="assets/js/screens/hud-card-ui.js?v=0.2.69"></script>
+<script src="assets/js/screens/screens.js?v=0.2.69"></script>
+<script src="assets/js/screens/world-map.js?v=0.2.69"></script>
+<script src="assets/js/screens/world-map-fx.js?v=0.2.69"></script>
+<script src="assets/js/progression/skilltree.js?v=0.2.69"></script>
+<script src="assets/js/progression/workshop-ui.js?v=0.2.69"></script>
+<script src="assets/js/screens/settings-events.js?v=0.2.69"></script>
+<script src="assets/js/core/story-debug.js?v=0.2.69"></script>
+<script src="assets/js/core/loop-boot.js?v=0.2.69"></script>
 </body>
 </html>

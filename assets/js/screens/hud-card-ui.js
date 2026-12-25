@@ -272,6 +272,10 @@ function cardStatLines(card){
      typeof towerRateMulFor==="function"?towerRateMulFor(d):1)]);
   lines.push([trSource("Tầm đánh"),(lv?fmtN(towerRangeFor(d,curLv))+" → ":"")+
     fmtN(towerRangeFor(d,nextLv))]);
+  if(d.behavior==="beam"&&typeof lightBeamTargets==="function"){
+   lines.push([trSource("Mục tiêu"),(lv?fmtN(lightBeamTargets(curLv))+" → ":"")+
+    fmtN(lightBeamTargets(nextLv))]);
+  }
   return lines;
  }
  if(card.kind==="restore"||card.kind==="restoreAll"){

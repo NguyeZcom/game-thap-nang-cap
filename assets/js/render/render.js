@@ -79,7 +79,7 @@ const MAP_CHEST_COLORS={
  2:{main:"#2f8f46",light:"#8fe3a0",dark:"#14532d",trim:"#b07d2b",gem:"#19d67c",glow:"rgba(60,255,130,.8)"},
  3:{main:"#7c3aed",light:"#e9c6ff",dark:"#3b1470",trim:"#c4b5fd",gem:"#d946ef",glow:"rgba(190,90,255,.92)"},
  4:{main:"#f5b921",light:"#fff0a3",dark:"#9a6200",trim:"#8a4b12",gem:"#e11d48",glow:"rgba(255,190,30,.95)"},
- 5:{main:"#ff4fd8",light:"#ffffff",dark:"#2563eb",trim:"#ffd23c",gem:"#22d3ee",glow:"rgba(255,80,220,.95)"}};
+ 5:{main:"#ff4fd8",light:"#ffd6fb",dark:"#2563eb",trim:"#ffd23c",gem:"#22d3ee",glow:"rgba(255,80,220,.95)"}};
 function drawMapChest(chest,tsec){
  const tier=clamp(Math.floor(chest.tier||1),1,5);
  const col=MAP_CHEST_COLORS[tier];

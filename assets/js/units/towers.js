@@ -23,6 +23,17 @@ function towerChainPercent(level){
  return v;
 }
 const isEvolvedTower=t=>!!t&&(t.level||1)>=TOWER_MAX_LEVEL;
+/* Tháp Ánh Sáng: càng lên cấp chiếu càng nhiều mục tiêu (Lv1: 3 -> Lv10: 20) */
+const LIGHT_BEAM_TARGETS=[3,4,6,8,10,12,14,16,18,20];
+function lightBeamTargets(level){
+ const idx=clamp(Math.floor(level||1),1,LIGHT_BEAM_TARGETS.length)-1;
+ return LIGHT_BEAM_TARGETS[idx];
+}
+const LIGHT_BEAM_FALL=[100,75,58,45,36];
+function lightBeamFalloff(index){
+ if(index<LIGHT_BEAM_FALL.length)return LIGHT_BEAM_FALL[index];
+ return Math.max(20,Math.round(36*Math.pow(0.92,index-4)));
+}
 function towerDamageFor(def,level,percent){
  if(!def.dmg)return 0;
  const v=percentOfInt(def.dmg,towerChainPercent(level));
@@ -351,7 +362,7 @@ function updateTowers(dt){
   const range=towerRange(t),dmg=towerDmg(t);
   if(def.behavior==="beam"){
    const evo=isEvolvedTower(t);
-   const maxBeam=t.level>=5?5:1;
+   const maxBeam=lightBeamTargets(t.level);
    const targets=G.monsters.filter(m=>!m.dead&&
      Math.hypot(m.x-t.x,m.y-t.y)<=range)
     .sort((a,b)=>dist2(a.x,a.y,t.x,t.y)-dist2(b.x,b.y,t.x,t.y)).slice(0,maxBeam);
@@ -359,10 +370,9 @@ function updateTowers(dt){
    if(target){
     if(t.beamTarget===target)t.beamT+=dt;else{t.beamTarget=target;t.beamT=0}
     const ramp=1+Math.min(evo?3:1.6,t.beamT*(evo?0.7:0.45));
-    /* đánh lan giảm dần theo số mục tiêu: 100/70/50/35/25% */
-    const fall=[100,70,50,35,25];
+    /* đánh lan giảm dần theo số mục tiêu, hỗ trợ đủ tới 20 tia ở Lv10 */
     targets.forEach((m,i)=>damageMonster(m,
-     dmg*ramp*dt*rateMul*2.2*fall[i]/100,"holy",
+     dmg*ramp*dt*rateMul*2.2*lightBeamFalloff(i)/100,"holy",
      {continuous:true,source:"Tháp · "+def.name,dmgType:def.dmgType}));
     t.beamTargets=targets;
     t.beamX=target.x;t.beamY=target.y-20;

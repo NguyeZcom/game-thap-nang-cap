@@ -579,10 +579,13 @@ function cardRarityKey(card){
  if(card.tier)return order[clamp(Math.floor(card.tier),1,5)-1];
  return order.includes(base)?base:"common";
 }
-/* cấp cộng theo bậc ĐƯỢC GÁN trong rương thật: Thường/Hiếm
-   +1, Sử Thi +2, Huyền Thoại +3, Thần Thoại +4 */
+/* cấp cộng theo chênh lệch giữa bậc ĐƯỢC GÁN và bậc gốc của thẻ:
+   cùng bậc gốc +1, vượt 1 bậc +2 (vd Kiếm Sĩ Thường lên Hiếm = Lv2),
+   vượt 2 bậc +3, vượt 3 bậc +4, vượt 4 bậc +5. */
 function cardGainForTier(cardTier,itemTier){
- return Math.max(1,clamp(Math.floor(cardTier||1),1,5)-1);
+ const ct=clamp(Math.floor(cardTier||1),1,5);
+ const it=clamp(Math.floor(itemTier||1),1,5);
+ return 1+Math.max(0,ct-it);
 }
 function cardTierIndex(card){
  const order=["common","rare","epic","legend","mythic"];
@@ -624,11 +627,12 @@ function cardGainCap(card){
    phẩm chất gốc của chúng không thấp hơn bậc được gán. */
 function cardValidForAssignedTier(card,assignedTier){
  const assigned=clamp(Math.floor(assignedTier||1),1,5);
+ const base=cardBaseTierIndex(card);
  if(card.kind==="restore"||card.kind==="restoreAll")
-  return cardBaseTierIndex(card)>=assigned;
- if(card.exclusive&&cardBaseTierIndex(card)>=assigned)
+  return base>=assigned;
+ if(card.exclusive&&base>=assigned)
   return cardGainCap(card)>=1;
- return cardGainForTier(assigned,cardItemTier(card))<=
+ return cardGainForTier(assigned,base)<=
   cardGainCap(card);
 }
 /* bảng tra bậc rương -> tên phẩm chất tương ứng, chỉ để
@@ -695,9 +699,10 @@ function finalizeAssignedCard(card,assignedTier){
   card.rarity=cardRarityKey(card);return card;
  }
  card.assignedTier=assigned;
- card.gain=(card.exclusive&&cardBaseTierIndex(card)>=assigned)
-  ?1:cardGainForTier(assigned,cardItemTier(card));
- card.tier=Math.max(cardBaseTierIndex(card),assigned);
+ const base=cardBaseTierIndex(card);
+ card.gain=(card.exclusive&&base>=assigned)
+  ?1:cardGainForTier(assigned,base);
+ card.tier=Math.max(base,assigned);
  card.rarity=cardRarityKey(card);
  if(card.gain>1)retitleGainCard(card);
  return card;

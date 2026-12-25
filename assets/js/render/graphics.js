@@ -1608,7 +1608,7 @@ function drawTower(t,x,y,tsec){
    const a=Math.atan2(m.y-20-oy,m.x-x);
    const ox=x+Math.cos(a)*bw*0.23,oyy=oy+Math.sin(a)*bw*0.23;
    drawFxBeam(ctx,ox,oyy,m.x,m.y-20,performance.now()/1000,
-    (1.55-i*0.22)*beamMul,0.98-i*0.15);
+    Math.max(0.55,1.55-i*0.12)*beamMul,Math.max(0.38,0.98-i*0.06));
   });
  }
 }

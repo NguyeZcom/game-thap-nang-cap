@@ -406,8 +406,13 @@
    (4508->4760) và bỏ +20% máu tháp thừa ở towerHpPctFor;
    tối ưu FPS (gộp orb Nam Châm, bỏ shadowBlur, gom font text,
    hạn chế ctx.filter PVFX); thanh icon nâng cấp #permBar gọn
-   5 icon/hàng. */
-const GAME_VERSION="0.2.68";
+   5 icon/hàng.
+   0.2.69: sửa cardGainForTier theo chênh lệch bậc gốc
+   (Thường lên Hiếm +2 cấp, Sử Thi +3, Huyền Thoại +4, Thần
+   Thoại +5); sửa mất nền thẻ Thần Thoại (.card.r-mythic dùng
+   paper.png) và tách màu nắp rương Thần Thoại; Tháp Ánh Sáng
+   đánh đa mục tiêu tăng theo cấp từ 3 (Lv1) lên 20 (Lv10). */
+const GAME_VERSION="0.2.69";
 /* 0.1.105 (Ngài chốt "12s" + "2s tối thiểu"): Tướng chết
    về Lâu Đài regen mặc định 12 giây (bỏ mức 20 giây); nút
    311 nhánh Tướng 5 cấp giá 149/499/2999/9999/36963 vàng,
