@@ -35,6 +35,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#79b34a;font-family:va
    nên mọi nút menu vẫn bấm bình thường, không chữ nào thêm. */
 #menuSwarm{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
 body.playing #game{cursor:none}
+body.playing.paused #game{cursor:url(assets/ui/cursor.png) 6 4,auto}
 /* Chọn vị trí xây tháp là thao tác bấm chọn: luôn hiện con trỏ hệ thống.
    Rê đúng vào slot trống thì đổi thành bàn tay để báo bấm xây được. */
 body.playing.placing #game{cursor:default}
@@ -307,13 +308,26 @@ h2 .ic{display:inline-flex;width:34px;height:34px;vertical-align:-8px;margin-rig
 #worldMapWorld{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #worldMapImg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;user-select:none;-webkit-user-drag:none;pointer-events:none}
 #worldMapFx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:3}
-.world-hotspot{position:absolute;z-index:4;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;touch-action:none;transition:background .18s ease}
-.world-hotspot:hover,.world-hotspot:focus-visible,.world-hotspot.selected{background:radial-gradient(ellipse 72% 72% at 50% 50%,rgba(255,244,190,.34),rgba(255,217,77,.10) 55%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 55%,transparent 100%);outline:none}
+.world-hotspot{position:absolute;z-index:4;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;touch-action:none}
+.world-hotspot::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .18s ease;background:radial-gradient(ellipse 72% 72% at 50% 50%,rgba(255,244,190,.36),rgba(255,217,77,.12) 55%,transparent 100%)}
+.world-hotspot:hover::before,.world-hotspot:focus-visible::before,.world-hotspot.selected::before{opacity:1}
+.world-hotspot:focus-visible{outline:none}
+.world-hotspot.completed::after{content:"";position:absolute;top:2%;right:8%;width:clamp(22px,2.1vw,30px);height:clamp(22px,2.1vw,30px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#4ade80,#15803d);border:2px solid #fef08a;box-shadow:0 3px 10px rgba(0,0,0,.55);pointer-events:none;z-index:2;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='5 13 10 18 19 7'/%3E%3C/svg%3E"),radial-gradient(circle at 35% 30%,#4ade80,#15803d);background-size:66% 66%,100% 100%;background-position:center;background-repeat:no-repeat}
 .world-hotspot.locked{cursor:default}
-#worldMapTip{position:absolute;z-index:6;width:min(330px,72vw);pointer-events:none;background:rgba(7,20,17,.96);border:2px solid #ffd94d;border-radius:15px;padding:13px 15px;box-shadow:0 14px 36px rgba(0,0,0,.55);color:#fff;font-family:var(--font-body);font-size:15px;line-height:1.45}
-.world-tip-title{font-family:var(--font-title);font-size:20px;font-weight:800;color:#ffd94d;line-height:1.2}
-.world-tip-line{height:1px;background:rgba(255,255,255,.28);margin:9px 0}
-.world-tip-row{padding:1px 0}
+#worldMapTip{position:absolute;z-index:6;width:min(320px,74vw);pointer-events:none;background:rgba(7,20,17,.96);border:2px solid #ffd94d;border-radius:15px;padding:12px 14px;box-shadow:0 14px 36px rgba(0,0,0,.55);color:#fff;font-family:var(--font-body);font-size:15px;line-height:1.4}
+.world-tip-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--font-title);font-size:19px;font-weight:800;color:#ffd94d;line-height:1.2}
+.world-tip-check{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#16a34a;border:1.5px solid #fef08a;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.world-tip-check svg{width:14px;height:14px;display:block}
+.world-tip-line{height:1px;background:rgba(255,255,255,.24);margin:8px 0}
+.world-tip-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:2px 0}
+.world-tip-stat{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-variant-numeric:tabular-nums;color:#f3f6f4}
+.world-tip-stat .wt-ic{width:18px;height:18px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.world-tip-stat .wt-ic svg{width:100%;height:100%;display:block}
+.world-tip-stat.gold{color:#ffe07d}
+.world-tip-stat.gem{color:#8be9fd}
+.world-tip-stat.shard{color:#ff8f8f}
+.world-tip-boss{color:#d9f99d;font-weight:700}
+.world-tip-muted{color:#cbd5e1;opacity:.88}
 #btnWorldMapBack .ic,#btnWorldMapBack .ic img{width:28px;height:28px}
 #btnWorldMapBack{position:absolute;z-index:7;left:max(12px,env(safe-area-inset-left,0px));top:max(12px,env(safe-area-inset-top,0px));width:auto;justify-content:center;padding:9px 16px;font-size:16px;background:rgba(7,20,17,.88)}
 .upfoot #btnUpWorldMap{flex:1.35}
@@ -3173,33 +3187,34 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 /* 0.1.71: font Chim Bien da nhung base64 trong CSS (UVNChimBienNguyeZ0171), khong tai file ngoai. Chi kich hoat nap som de menu hien dung net ngay tu dau. */
 if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');}
 </script>
-<script src="assets/js/core/i18n.js?v=0.2.66"></script>
-<script src="assets/js/core/core-save.js?v=0.2.66"></script>
-<script src="assets/js/data/balance-workshop.js?v=0.2.66"></script>
-<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.66"></script>
-<script src="assets/js/effects/pvfx.js?v=0.2.66"></script>
-<script src="assets/js/audio/audio.js?v=0.2.66"></script>
-<script src="assets/js/render/graphics.js?v=0.2.66"></script>
-<script src="assets/js/data/units-data.js?v=0.2.66"></script>
-<script src="assets/js/data/registry.js?v=0.2.66"></script>
-<script src="assets/js/combat/state-combat.js?v=0.2.66"></script>
-<script src="assets/js/core/balance-log.js?v=0.2.66"></script>
-<script src="assets/js/units/enemies.js?v=0.2.66"></script>
-<script src="assets/js/skills/skills.js?v=0.2.66"></script>
-<script src="assets/js/cards/roguelite-cards.js?v=0.2.66"></script>
-<script src="assets/js/combat/update-game-enemies.js?v=0.2.66"></script>
-<script src="assets/js/units/towers.js?v=0.2.66"></script>
-<script src="assets/js/units/minions.js?v=0.2.66"></script>
-<script src="assets/js/combat/projectiles-zones.js?v=0.2.66"></script>
-<script src="assets/js/render/render.js?v=0.2.66"></script>
-<script src="assets/js/screens/hud-card-ui.js?v=0.2.66"></script>
-<script src="assets/js/screens/screens.js?v=0.2.66"></script>
-<script src="assets/js/screens/world-map.js?v=0.2.66"></script>
-<script src="assets/js/screens/world-map-fx.js?v=0.2.66"></script>
-<script src="assets/js/progression/skilltree.js?v=0.2.66"></script>
-<script src="assets/js/progression/workshop-ui.js?v=0.2.66"></script>
-<script src="assets/js/screens/settings-events.js?v=0.2.66"></script>
-<script src="assets/js/core/story-debug.js?v=0.2.66"></script>
-<script src="assets/js/core/loop-boot.js?v=0.2.66"></script>
+<script src="assets/js/core/i18n.js?v=0.2.67"></script>
+<script src="assets/js/core/core-save.js?v=0.2.67"></script>
+<script src="assets/js/data/balance-workshop.js?v=0.2.67"></script>
+<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.67"></script>
+<script src="assets/pvfx/manifest.js?v=0.2.67"></script>
+<script src="assets/js/effects/pvfx.js?v=0.2.67"></script>
+<script src="assets/js/audio/audio.js?v=0.2.67"></script>
+<script src="assets/js/render/graphics.js?v=0.2.67"></script>
+<script src="assets/js/data/units-data.js?v=0.2.67"></script>
+<script src="assets/js/data/registry.js?v=0.2.67"></script>
+<script src="assets/js/combat/state-combat.js?v=0.2.67"></script>
+<script src="assets/js/core/balance-log.js?v=0.2.67"></script>
+<script src="assets/js/units/enemies.js?v=0.2.67"></script>
+<script src="assets/js/skills/skills.js?v=0.2.67"></script>
+<script src="assets/js/cards/roguelite-cards.js?v=0.2.67"></script>
+<script src="assets/js/combat/update-game-enemies.js?v=0.2.67"></script>
+<script src="assets/js/units/towers.js?v=0.2.67"></script>
+<script src="assets/js/units/minions.js?v=0.2.67"></script>
+<script src="assets/js/combat/projectiles-zones.js?v=0.2.67"></script>
+<script src="assets/js/render/render.js?v=0.2.67"></script>
+<script src="assets/js/screens/hud-card-ui.js?v=0.2.67"></script>
+<script src="assets/js/screens/screens.js?v=0.2.67"></script>
+<script src="assets/js/screens/world-map.js?v=0.2.67"></script>
+<script src="assets/js/screens/world-map-fx.js?v=0.2.67"></script>
+<script src="assets/js/progression/skilltree.js?v=0.2.67"></script>
+<script src="assets/js/progression/workshop-ui.js?v=0.2.67"></script>
+<script src="assets/js/screens/settings-events.js?v=0.2.67"></script>
+<script src="assets/js/core/story-debug.js?v=0.2.67"></script>
+<script src="assets/js/core/loop-boot.js?v=0.2.67"></script>
 </body>
 </html>

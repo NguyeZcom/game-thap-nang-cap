@@ -807,26 +807,24 @@ function updateMonsters(dt){
    let sp=m.speed*m.slowF*(m.buffSpeed||1);
    if(m.boss)sp*=1+0.18*((m.phase||1)-1);
    let mvx=(tx-m.x)/d,mvy=(ty-m.y)/d;
-   /* VÒNG QUA TƯỜNG THÀNH (0.2.2): mục tiêu ở phía bên kia
-      Lâu Đài thì đi tiếp tuyến quanh tường thay vì đâm thẳng
-      vào tường rồi kẹt bu đông không đánh được ai. Chỉ áp
-      khi đoạn đường thật sự cắt vòng tường và quái còn ở
-      ngoài vòng dừng của mục tiêu. */
+   /* VÒNG QUA TƯỜNG THÀNH: chỉ kích hoạt khi quái thật sự
+      áp sát tường thành (dcNow < wallR + 55), còn ngoài xa
+      thì đi thẳng một mạch vào mục tiêu, không đi vòng ra
+      2 bên mép bản đồ. */
    if(targetKind!=="castle"&&!m.boss){
     const wallR=m.giant?150:104;
-    const ex=tx-m.x,ey=ty-m.y,segLen2=ex*ex+ey*ey||1;
-    const tt=clamp(((CX-m.x)*ex+(CY-m.y)*ey)/segLen2,0,1);
-    const nearX=m.x+ex*tt,nearY=m.y+ey*tt;
     const dcNow=Math.hypot(m.x-CX,m.y-CY)||1;
-    if(tt>0.02&&tt<0.98&&
-     Math.hypot(CX-nearX,CY-nearY)<wallR+20&&dcNow>wallR-6){
-     const rx=(m.x-CX)/dcNow,ry=(m.y-CY)/dcNow;
-     let side=Math.sign(rx*(ty-CY)-ry*(tx-CX));
-     if(!side)side=(m.wob||0)>Math.PI?-1:1;
-     /* tiếp tuyến hướng về phía mục tiêu + hơi ép ra ngoài
-        để giữ khoảng cách với tường */
-     mvx=-ry*side+rx*0.35;mvy=rx*side+ry*0.35;
-     const ml=Math.hypot(mvx,mvy)||1;mvx/=ml;mvy/=ml;
+    if(dcNow<wallR+55&&dcNow>wallR-6){
+     const ex=tx-m.x,ey=ty-m.y,segLen2=ex*ex+ey*ey||1;
+     const tt=clamp(((CX-m.x)*ex+(CY-m.y)*ey)/segLen2,0,1);
+     const nearX=m.x+ex*tt,nearY=m.y+ey*tt;
+     if(tt>0.02&&tt<0.98&&Math.hypot(CX-nearX,CY-nearY)<wallR+14){
+      const rx=(m.x-CX)/dcNow,ry=(m.y-CY)/dcNow;
+      let side=Math.sign(rx*(ty-CY)-ry*(tx-CX));
+      if(!side)side=(m.wob||0)>Math.PI?-1:1;
+      mvx=-ry*side+rx*0.12;mvy=rx*side+ry*0.12;
+      const ml=Math.hypot(mvx,mvy)||1;mvx/=ml;mvy/=ml;
+     }
     }
    }
    m.x+=mvx*sp*dt;m.y+=mvy*sp*dt;

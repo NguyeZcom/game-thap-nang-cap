@@ -494,10 +494,8 @@ function powerCardOptions(){
    const left=magnetCardRemaining();
    tag=tr("CARD_TAG_POWER");
   }else if(c.key==="castleBow"){
-   const lv=G.castleBowLevel||1;
-   const step=c.powerScale||1;
-   title=c.name+" Lv"+fmtDecimal(lv)+" → Lv"+fmtDecimal(lv+step);
-   lvText=tr("CARD_BOW_LEVEL",{a:fmtDecimal(lv),b:fmtDecimal(lv+step)});
+   title=c.name;
+   lvText="";
   }
   const exclusive=c.exclusive||(c.id==="p_nova"?3:0);
   /* PHẨM CHẤT THUỘC VỀ NỘI DUNG THẺ (0.1.103, Ngài chốt):

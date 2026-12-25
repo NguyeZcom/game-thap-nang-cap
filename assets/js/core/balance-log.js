@@ -46,6 +46,16 @@ function appendRunLog(){
   while(logs.length>1){logs.shift();
    try{localStorage.setItem(RUN_LOG_KEY,JSON.stringify(logs));break}catch(e2){}}
  }
+ /* Khi test trên máy (localhost/127.0.0.1), tự gửi ngầm JSON báo cáo
+    về dev_server.py để lưu thẳng ra reports/local-latest-report.json */
+ try{
+  if(typeof location!=="undefined"&&
+   (location.hostname==="localhost"||location.hostname==="127.0.0.1")&&
+   typeof buildBalanceReportJson==="function"){
+   const payload=JSON.stringify(buildBalanceReportJson("auto_local"));
+   fetch("/__local_report",{method:"POST",headers:{"Content-Type":"application/json"},body:payload}).catch(()=>{});
+  }
+ }catch(e){}
  return logs;
 }
 function runLogStats(){

@@ -15,6 +15,7 @@ const AU={ctx:null,master:null,sfxBus:null,musicBus:null,
  musicTimer:0,step:0,noiseBuf:null,
  /* trạng thái nhạc nền theo khúc (0.1.67) */
  bgmContext:null,bgmSource:null,bgmGain:null,bgmTrackKey:null,
+ bgmHtml:null,bgmHtmlTrack:null,
  bgmStartedAt:0,bgmStartOffset:0,bgmLoopDur:0,bgmGainTarget:0,
  bgmBuffers:{},bgmLoading:{},bgmPositions:{},bgmToken:0,
  victoryUntil:0};
@@ -64,6 +65,7 @@ function applyAudioVolumes(instant){
   else bus.gain.setTargetAtTime(val,t,0.06);};
  set(AU.sfxBus,sfxVolLevel()/5);
  set(AU.musicBus,0.8*musicVolLevel()/5);
+ if(typeof syncHtmlBgmVolume==="function")syncHtmlBgmVolume();
 }
 function busFor(bus){
  if(bus==="music")return save.settings.music?AU.musicBus:null;
@@ -341,12 +343,45 @@ function loadBgmBuffer(track){
   .catch(err=>{delete AU.bgmLoading[key];throw err});
  return AU.bgmLoading[key];
 }
+function syncHtmlBgmVolume(){
+ if(!AU.bgmHtml||!AU.bgmHtmlTrack)return;
+ const on=!!(save&&save.settings&&save.settings.music);
+ AU.bgmHtml.volume=on?clamp(AU.bgmHtmlTrack.gain*bgmDuckFactor()*0.8*musicVolLevel()/5,0,1):0;
+}
+function stopHtmlBgm(){
+ if(!AU.bgmHtml)return;
+ try{
+  if(AU.bgmTrackKey&&Number.isFinite(AU.bgmHtml.currentTime))
+   AU.bgmPositions[AU.bgmTrackKey]=AU.bgmHtml.currentTime;
+  AU.bgmHtml.pause();
+ }catch(e){}
+ AU.bgmHtml=null;AU.bgmHtmlTrack=null;
+}
+function startHtmlBgm(contextName,track){
+ stopHtmlBgm();
+ const key=bgmTrackKey(track);
+ const url=(typeof assetURL==="function")?assetURL(track.src):track.src;
+ const el=new Audio(url);
+ el.loop=!!track.loop;
+ AU.bgmHtml=el;AU.bgmHtmlTrack=track;AU.bgmTrackKey=key;
+ syncHtmlBgmVolume();
+ const savedPos=track.loop?(AU.bgmPositions[key]||0):0;
+ if(savedPos>0){
+  el.addEventListener("loadedmetadata",()=>{
+   try{if(el.duration&&savedPos<el.duration)el.currentTime=savedPos}catch(e){}
+  },{once:true});
+ }
+ const p=el.play();
+ if(p&&p.catch)p.catch(()=>{});
+}
 function bgmPosition(){
+ if(AU.bgmHtml)return AU.bgmHtml.currentTime||0;
  if(!AU.bgmSource||!AU.ctx)return AU.bgmPositions[AU.bgmTrackKey]||0;
  const pos=AU.bgmStartOffset+(AU.ctx.currentTime-AU.bgmStartedAt);
  return AU.bgmLoopDur>0?pos%AU.bgmLoopDur:pos;
 }
 function stopBgmSource(fade){
+ stopHtmlBgm();
  if(!AU.bgmSource)return;
  const src=AU.bgmSource,gain=AU.bgmGain;
  if(AU.bgmTrackKey)AU.bgmPositions[AU.bgmTrackKey]=bgmPosition();
@@ -414,6 +449,7 @@ function setBgmContext(contextName){
  if(AU.bgmContext===contextName){
   /* cùng khúc: chỉ chỉnh gain (menu<->đầu trận cùng bản nhạc,
      tạm dừng nhỏ lại), không khởi động lại bài */
+  if(AU.bgmHtml){syncHtmlBgmVolume();return}
   if(AU.bgmGain){
    const target=track.gain*bgmDuckFactor();
    if(Math.abs(target-AU.bgmGainTarget)>0.001){
@@ -425,10 +461,14 @@ function setBgmContext(contextName){
  }
  AU.bgmContext=contextName;
  const token=++AU.bgmToken;
+ const isFileProto=typeof location!=="undefined"&&location.protocol==="file:";
  /* nạp sẵn bài trận chính ngay từ menu/đầu trận để tới
     wave 3 chuyển khúc liền mạch, không hụt chờ tải file */
- if(contextName==="menu"||contextName==="intro")
+ if(!isFileProto&&(contextName==="menu"||contextName==="intro"))
   loadBgmBuffer(BGM_TRACKS.battle).catch(()=>{});
+ if(AU.bgmHtml&&AU.bgmTrackKey===key){
+  AU.bgmHtmlTrack=track;syncHtmlBgmVolume();return;
+ }
  if(AU.bgmSource&&AU.bgmTrackKey===key){
   /* menu <-> đầu trận cùng một bản: giữ nguyên vị trí đang phát */
   const target=track.gain*bgmDuckFactor();
@@ -442,16 +482,24 @@ function setBgmContext(contextName){
   if(track.synth==="victory")playVictoryJingle();
   return;
  }
+ if(isFileProto){
+  startHtmlBgm(contextName,track);
+  return;
+ }
  loadBgmBuffer(track).then(buffer=>{
   if(token!==AU.bgmToken||AU.bgmContext!==contextName||
    !save.settings.music)return;
   startBgmSource(contextName,track,buffer);
- }).catch(()=>{});
+ }).catch(()=>{
+  if(token!==AU.bgmToken||AU.bgmContext!==contextName||
+   !save.settings.music)return;
+  startHtmlBgm(contextName,track);
+ });
 }
 function updateBgmContext(force){
  if(!AU.ctx)return;
  const want=save.settings.music?desiredBgmContext():null;
- if(force||want!==AU.bgmContext||AU.bgmGain)
+ if(force||want!==AU.bgmContext||AU.bgmGain||AU.bgmHtml)
   setBgmContext(want);
 }
 /* synth Boss riêng (tạm, chờ file Boss): ostinato trầm nhanh
@@ -501,7 +549,7 @@ function updateMusic(dt){
 /* móc kiểm chứng: khúc nhạc đang phát, vị trí, gain */
 function bgmState(){
  return{context:AU.bgmContext,track:AU.bgmTrackKey,
-  playing:!!AU.bgmSource,position:bgmPosition(),
-  loopDur:AU.bgmLoopDur,gain:AU.bgmGain?AU.bgmGain.gain.value:0,
+  playing:!!(AU.bgmSource||(AU.bgmHtml&&!AU.bgmHtml.paused)),position:bgmPosition(),
+  loopDur:AU.bgmLoopDur,gain:AU.bgmGain?AU.bgmGain.gain.value:(AU.bgmHtml?AU.bgmHtml.volume:0),
   musicVol:musicVolLevel(),musicOn:!!save.settings.music};
 }

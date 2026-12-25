@@ -28,25 +28,20 @@ function drawAuraRing(x,y,rx,color,tsec,strong){
  ctx.stroke();
  ctx.restore();
 }
-/* Kích thước Tướng chuẩn hoá theo chiều cao THÂN THẬT
-   trong khung 256 (đo alpha khung idle đầu tiên) và chiều
-   cao thân đích Lv1 từng vai: Sát Thủ 128, Cung Thủ 136,
-   Pháp Sư Băng 136, Pháp Sư Lửa 138, Kiếm Sĩ 140, Mục Sư
-   140, Khiên Binh 146, Rồng Con 146, Golem 152, Kỵ Sĩ 154.
-   Tăng êm mỗi cấp +4,5%: Lv3 x1,09, Lv5 x1,18, Lv7 x1,27,
-   Lv9 x1,36; Tiến hoá (Lv10 mặc định, sớm hơn theo nút
-   312) x1,66 so Lv1, thân khoảng 212-255px. Không còn
-   Lv11. Giữ đúng tỉ lệ ảnh, neo chân anchorY như cũ. */
-const MINION_BODY={swordsman:[221,140],shieldbearer:[209,146],
- archer:[196,136],pyromancer:[207,138],cryomancer:[196,136],
- assassin:[196,128],knight:[181,154],priest:[203,140],
- golem:[196,152],dragon:[190,146]};
+/* Kích thước Tướng chuẩn hoá theo chiều cao thân thật:
+   Lv1 to hơn quái thường (46-62px) nhưng nhỏ hơn Lâu Đài/Tháp
+   (66-80px tùy vai), tăng đều +5%/cấp, Tiến hoá Lv10 x1,70
+   (~112-136px, ngang cỡ Tháp phụ Tiến hoá). */
+const MINION_BODY={swordsman:[221,72],shieldbearer:[209,76],
+ archer:[196,70],pyromancer:[207,71],cryomancer:[196,70],
+ assassin:[196,66],knight:[181,80],priest:[203,72],
+ golem:[196,80],dragon:[190,76]};
 function minionGrowth(level){
  const lv=Math.max(1,level||1);
  const maxLv=typeof minionMaxLevel==="function"
   ?minionMaxLevel():10;
- if(lv>=maxLv)return 1.66;
- return 1+0.045*Math.min(lv-1,8);
+ if(lv>=maxLv)return 1.70;
+ return 1+0.05*Math.min(lv-1,8);
 }
 function minionBodyH(id,level){
  const b=MINION_BODY[id]||[196,136];

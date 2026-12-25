@@ -391,8 +391,15 @@
    & reset goldRun, nút quay lại Bản Đồ đúng ngữ cảnh, mây
    che trên tàu/cá, tắt hạt khi reducedMotion, ẩn debugApi ở
    bản thường), và UI (HUD hiện đúng mã tháp, màu sát thương
-   Tháp Sét xanh-cam đúng luật, dòng gợi ý mobile ngang). */
-const GAME_VERSION="0.2.66";
+   Tháp Sét xanh-cam đúng luật, dòng gợi ý mobile ngang).
+   0.2.67: sửa click/double-click tháp trên Bản Đồ, nút quay lại
+   và thống kê cộng dồn bằng icon + dấu check hoàn thành; giữ
+   con trỏ khi tạm dừng/mở Cài Đặt; hỗ trợ nhạc nền & PVFX khi
+   mở file://; chuẩn hóa thẻ chọn (bỏ Lv lẻ và dòng thừa);
+   cân chỉnh kích cỡ Tướng, cân bằng sát thương Tháp Băng/Chấn,
+   đường đi quái thẳng hơn, AI Tướng cơ động hơn, máu rương
+   bản đồ theo bậc, sửa banner rương khổng lồ {tier}. */
+const GAME_VERSION="0.2.67";
 /* 0.1.105 (Ngài chốt "12s" + "2s tối thiểu"): Tướng chết
    về Lâu Đài regen mặc định 12 giây (bỏ mức 20 giây); nút
    311 nhánh Tướng 5 cấp giá 149/499/2999/9999/36963 vàng,

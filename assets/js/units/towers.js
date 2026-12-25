@@ -410,12 +410,16 @@ function updateTowers(dt){
    fx("ice/frost-nova",t.x,t.y,{scale:1.5*projectileVisualMultiplier("tower",t.level),layer:1,alpha:0.9});
    fx("ice/cryo-crystal-ring",t.x,t.y,{scale:1.4*projectileVisualMultiplier("tower",t.level),layer:1,alpha:0.9});
    G.monsters.slice().forEach(m=>{
-    if(!m.dead&&Math.hypot(m.x-t.x,m.y-t.y)<=range)
-     damageMonster(m,dmg,"ice",{
+    if(m.dead)return;
+    const dm=Math.hypot(m.x-t.x,m.y-t.y);
+    if(dm<=range){
+     const hitDmg=dm<=range*0.55?dmg:percentOfInt(dmg,50);
+     damageMonster(m,hitDmg,"ice",{
       slow:isEvolvedTower(t)?0.35:Math.max(0.35,0.62-t.level*0.05),
       slowDur:1.6,
       freeze:isEvolvedTower(t)?0.35:(t.level>=3?0.14:0),
       source:"Tháp · "+def.name,dmgType:def.dmgType});
+    }
    });
    if(G.mapChest&&Math.hypot(G.mapChest.x-t.x,G.mapChest.y-t.y)<=range)
     damageMonster(G.mapChest,dmg,"ice",{source:"Tháp · "+def.name,dmgType:def.dmgType});
@@ -431,11 +435,16 @@ function updateTowers(dt){
    fx("impacts/shockwave-ring",t.x,t.y,{scale:1.3*projectileVisualMultiplier("tower",t.level),layer:1});
    fx("nature/fissure",t.x,t.y,{scale:1.2*projectileVisualMultiplier("tower",t.level),layer:0});
    G.monsters.slice().forEach(m=>{
-    if(!m.dead&&Math.hypot(m.x-t.x,m.y-t.y)<=range)
+    if(m.dead)return;
+    const dm=Math.hypot(m.x-t.x,m.y-t.y);
+    if(dm<=range){
      /* 0.2.50: đòn thường Địa Chấn chỉ sát thương diện rộng
-        quanh tháp, tuyệt đối không knock, không stun */
-     damageMonster(m,dmg,"nature",{
-     source:"Tháp · "+def.name,dmgType:def.dmgType});
+        quanh tháp, tuyệt đối không knock, không stun; rìa xa
+        giảm còn 60% để không quét full sát thương toàn bản đồ */
+     const hitDmg=dm<=range*0.55?dmg:percentOfInt(dmg,60);
+     damageMonster(m,hitDmg,"nature",{
+      source:"Tháp · "+def.name,dmgType:def.dmgType});
+    }
    });
    if(G.mapChest&&Math.hypot(G.mapChest.x-t.x,G.mapChest.y-t.y)<=range)
     damageMonster(G.mapChest,dmg,"nature",{source:"Tháp · "+def.name,dmgType:def.dmgType});

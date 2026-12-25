@@ -789,8 +789,18 @@ function updateMinions(dt){
   }
   if(mn.retreat){
    const rallyA=guard.angle;
-   const rally={x:CX+Math.cos(rallyA)*72,y:CY+Math.sin(rallyA)*72+18};
-   moveMinion(mn,rally.x,rally.y,dt,1.18);
+   let rx=CX+Math.cos(rallyA)*86,ry=CY+Math.sin(rallyA)*86+14;
+   /* Khi đang rút lui mà bị quái đuổi sát (<90px), lượn vòng
+      quanh Lâu Đài trong vùng hồi máu thay vì đứng yên 1 chỗ */
+   const ev=minionEvadeVector(mn,95);
+   if(ev.count>0){
+    const curA=Math.atan2(mn.y-CY,mn.x-CX);
+    const orbitDir=ev.x*(-Math.sin(curA))+ev.y*Math.cos(curA)>=0?1:-1;
+    const nextA=curA+orbitDir*0.55;
+    rx=CX+Math.cos(nextA)*118+ev.x*36;
+    ry=CY+Math.sin(nextA)*118+ev.y*36;
+   }
+   moveMinion(mn,rx,ry,dt,1.22);
    const dCastle=Math.hypot(mn.x-CX,mn.y-CY);
    if(dCastle<165){ /* ở gần tháp: hồi 11% máu tối đa/giây (đã buff x2 từ 5,5%) */
     mn.retreatHealAcc=(mn.retreatHealAcc||0)+mn.maxHp*110/1000*dt;
@@ -957,14 +967,42 @@ function updateMinions(dt){
   if(!target){moveMinion(mn,guard.x,guard.y,dt);return}
   const d=Math.hypot(target.x-mn.x,target.y-mn.y);
   mn.face=target.x>=mn.x?1:-1;
-  /* tướng bắn xa: quái áp sát thì lùi về phía tháp giữ khoảng cách */
-  if(def.range>100&&d<78){
-   const a=Math.atan2(mn.y-CY,mn.x-CX);
-   moveMinion(mn,CX+Math.cos(a)*120,CY+Math.sin(a)*120,dt);
-   if(mn.timer>0)return;
+  /* Tướng bắn xa: chủ động thả diều (kite) khi có quái áp sát
+     (<105px), lượn né cụm quái thay vì đứng im 1 chỗ ăn đòn */
+  if(def.range>100){
+   const ev=minionEvadeVector(mn,105);
+   if(ev.count>0||d<95){
+    const ax=ev.count>0?ev.x:(mn.x-target.x)/(d||1);
+    const ay=ev.count>0?ev.y:(mn.y-target.y)/(d||1);
+    /* trộn thêm hướng vòng cung quanh Lâu Đài để không bị ép vào góc */
+    const ca=Math.atan2(mn.y-CY,mn.x-CX);
+    const txDir=-Math.sin(ca),tyDir=Math.cos(ca);
+    const sgn=(ax*txDir+ay*tyDir)>=0?1:-1;
+    const kx=clamp(mn.x+(ax*0.72+txDir*sgn*0.45)*90,56,W-56);
+    const ky=clamp(mn.y+(ay*0.72+tyDir*sgn*0.45)*90,80,H-56);
+    moveMinion(mn,kx,ky,dt,1.15);
+    if(mn.timer>0)return;
+   }else if(d>minionRange(mn)){
+    const dest=minionApproachPoint(mn,target,idx);
+    moveMinion(mn,dest.x,dest.y,dt,chosen.priority?1.08:1);
+    return;
+   }
   }else if(d>minionRange(mn)){
    const dest=minionApproachPoint(mn,target,idx);
    moveMinion(mn,dest.x,dest.y,dt,chosen.priority?1.08:1);
+   return;
+  }else if(mn.timer>0){
+   /* Tướng cận chiến chờ nhịp đánh: bị >=2 quái bu sát thì
+      lách vòng quanh mục tiêu cho linh hoạt, tránh đứng yên làm bao cát */
+   const ev=minionEvadeVector(mn,56);
+   if(ev.count>=2){
+    const ang=Math.atan2(mn.y-target.y,mn.x-target.x);
+    const sgn=(ev.x*(-Math.sin(ang))+ev.y*Math.cos(ang))>=0?1:-1;
+    const keep=Math.max(26,Math.min(minionRange(mn)*0.82,42));
+    const sx=target.x+Math.cos(ang+sgn*0.65)*keep+ev.x*14;
+    const sy=target.y+Math.sin(ang+sgn*0.65)*keep+ev.y*14;
+    moveMinion(mn,sx,sy,dt,0.92);
+   }
    return;
   }
   if(mn.timer>0)return;
@@ -1025,11 +1063,32 @@ function updateMinions(dt){
   }
  });
 }
+function minionEvadeVector(mn,nearR){
+ let ex=0,ey=0,count=0;
+ for(const m of G.monsters){
+  if(m.dead)continue;
+  const dx=mn.x-m.x,dy=mn.y-m.y;
+  const d=Math.hypot(dx,dy);
+  if(d<nearR){
+   count++;
+   const w=(nearR-d)/nearR+0.25;
+   if(d>0.5){ex+=dx/d*w;ey+=dy/d*w}
+   else{const a=(mn.guardAngle||0)+count;ex+=Math.cos(a);ey+=Math.sin(a)}
+  }
+ }
+ const len=Math.hypot(ex,ey)||1;
+ return{x:count?ex/len:0,y:count?ey/len:0,count};
+}
 function moveMinion(mn,tx,ty,dt,speedMul){
+ tx=clamp(tx,44,Math.max(80,W-44));
+ ty=clamp(ty,68,Math.max(100,H-44));
  const dx=tx-mn.x,dy=ty-mn.y,d=Math.hypot(dx,dy);
  if(d<6)return;
  const sp=mn.def.speed*(speedMul||1);
  mn.x+=dx/d*Math.min(d,sp*dt);mn.y+=dy/d*Math.min(d,sp*dt);
+ /* không để Tướng bị kẹt trong tâm Lâu Đài */
+ const dc=Math.hypot(mn.x-CX,mn.y-CY);
+ if(dc<72&&dc>0.1){mn.x=CX+(mn.x-CX)/dc*72;mn.y=CY+(mn.y-CY)/dc*72}
  mn.face=dx>=0?1:-1;mn.wob=(mn.wob||0)+dt*9;
  mn.stepT-=dt;
  if(mn.stepT<=0){mn.stepT=0.42;

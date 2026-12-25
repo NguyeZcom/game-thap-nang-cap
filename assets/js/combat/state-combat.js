@@ -596,7 +596,7 @@ function killMonster(m){
    fxPool("coin",m.x,m.y-44,{scale:1.5,layer:3});
    sfx("card");
    if(typeof banner==="function")
-    banner(tr("BANNER_GIANT_CHEST"));
+    banner(tr("BANNER_GIANT_CHEST",{tier:chest.tierName}));
    logEvent("giant_chest",{detail:m.def.name+
     " khổng lồ rơi rương "+chest.tierName+" + "+goldVal+
     " vàng + "+fmtN(xpVal)+" EXP"});
