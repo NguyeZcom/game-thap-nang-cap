@@ -43,6 +43,11 @@ function iconImg(name){if(!ICON_IMG[name])ICON_IMG[name]=loadImg("assets/icons/"
    Pixel Grove (PG_MONSTERS); Tiny Swords chỉ còn Boss lancer */
 const TS_UNITS=[];
 const TS_LANCERS=["boss"];
+/* Boss mới màn 1-2 và 1-3: dùng trực tiếp bộ Tiny Swords có sẵn (đủ animation idle/run/attack) */
+const TS_BOSS_MAP={boss_1_2:"ogre",boss_1_3:"bomber"};
+Object.values(TS_BOSS_MAP).forEach(tsId=>{
+ tsImg(tsId+"-idle");tsImg(tsId+"-run");tsImg(tsId+"-attack");
+});
 TS_UNITS.forEach(id=>{tsImg(id+"-idle");tsImg(id+"-run");tsImg(id+"-attack")});
 TS_LANCERS.forEach(id=>{tsImg(id+"-idle");tsImg(id+"-run");
  ["Right","DownRight","Down","UpRight","Up"].forEach(d=>tsImg(id+"-attack-"+d))});
@@ -117,11 +122,9 @@ const PG_MONSTERS={
 Object.keys(PG_MONSTERS).forEach(id=>{
  const alias=PG_MONSTERS[id].alias;
  if(alias){
+  /* 12 chủng mới màn 1-2/1-3 kế thừa kích thước khung từ chủng gốc
+     nhưng nạp 36 file atlas riêng biệt (id / id-elite / id-giant). */
   Object.assign(PG_MONSTERS[id],PG_MONSTERS[alias],{alias:alias});
-  IMG["pg_"+id]=IMG["pg_"+alias];
-  IMG["pg_"+id+"_elite"]=IMG["pg_"+alias+"_elite"];
-  IMG["pg_"+id+"_giant"]=IMG["pg_"+alias+"_giant"];
-  return;
  }
  IMG["pg_"+id]=loadImg("assets/chars/pg/"+id+".png");
  IMG["pg_"+id+"_elite"]=loadImg("assets/chars/pg/"+id+"-elite.png");
@@ -402,6 +405,19 @@ function drawChar(id,x,y,o){
    const oo=o.outline===false?o:
     Object.assign({},o,{outline:HERO_OUTLINE});
    blitFrame(img,f*fs,row*fs,fs,fs,-w/2,-cfg.anchorY*s,w,w,oo,id,c);
+  }
+ }else if(TS_BOSS_MAP[id]){
+  const tsId=TS_BOSS_MAP[id],fs=192,feetY=136;
+  const img=tsImg(tsId+"-"+(anim==="attack"?"attack":anim==="run"?"run":"idle"));
+  if(img.complete&&img.naturalWidth){
+   const frames=img._frames||(img._frames=Math.max(1,Math.round(img.naturalWidth/fs)));
+   let f;
+   if(anim==="attack")f=Math.min(frames-1,Math.floor((o.prog||0)*frames));
+   else f=Math.floor(t*(anim==="run"?10:7)+(o.phase||0))%frames;
+   /* Khung 192 nhỏ hơn khung lancer 320 của Giã Gạo Vương -> nhân 1.48 để to ngang tầm Boss */
+   const bs=s*1.48,w=fs*bs,h=fs*bs;
+   c.translate(x,y);if(o.flip)c.scale(-1,1);
+   blitFrame(img,f*fs,0,fs,fs,-w/2,-feetY*bs,w,h,o,tsId,c);
   }
  }else if(TS_UNITS.includes(id)||TS_LANCERS.includes(id)){
   const lancer=TS_LANCERS.includes(id),fs=lancer?320:192,feetY=lancer?198:136;

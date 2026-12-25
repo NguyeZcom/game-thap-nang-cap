@@ -145,8 +145,8 @@ const CASTLE_BOW_TIER2_COSTS=[1998,5686,15994,44260,119999,
 const MOUSE_BASE_DMG=25;
 const MOUSE_TIER_VALS=[
  [29,31,37,53,71,91,119,151,181,222],
- [105,105,109,117,131,146,163,186,215,251],
- [4508,4508,4673,5016,5613,6259,7005,7967,9249,10765]];
+ [105,112,121,132,145,161,180,202,226,251],
+ [4508,4760,5080,5480,5980,6600,7380,8320,9450,10765]];
 const MOUSE_TIER_COSTS=[
  [333,1053,3332,10533,33333,53535,88686,138296,222222,333333]
   .map(coins=>({coins})),
@@ -821,7 +821,7 @@ function towerDmgPctFor(def){
 function towerHpPctFor(def){
  const rc=G&&G.cardMul?G.cardMul:{};
  return 100+treeFx().towerHpPct[towerTierKey(def)]
-  +15*(G?(G.subTowerHpPicks||0):0)+20*(rc.towerDmgPicks||0)
+  +15*(G?(G.subTowerHpPicks||0):0)
   +(rc.castleHpTowerPercent||0);
 }
 /* Giáp cộng thẳng cho mọi tháp cùng phân cấp, đúng số cố định

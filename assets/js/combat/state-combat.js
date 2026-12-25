@@ -307,7 +307,7 @@ function guardPos(i,n){
 }
 /* ---------------- SÁT THƯƠNG / GIẾT / EXP ---------------- */
 function addText(x,y,txt,color,size){
- if(G.texts.length>60)G.texts.shift();
+ if(G.texts.length>42)G.texts.shift();
  G.texts.push({x,y,txt,color:color||"#fff",size:size||15,t:0});
 }
 /* ----- HAI LOẠI SÁT THƯƠNG (0.1.14) -----
@@ -615,18 +615,22 @@ function spawnPickup(kind,val,x,y){
  /* hạt gần nhau tự gộp thành hạt lớn (0.1.55, quái x3):
     trên 150 hạt thì gộp vào hạt cùng loại gần nhất trong
     120px; trên 260 hạt gộp vào hạt gần nhất bất kể xa */
- if(G.orbs.length>150){
-  let best=null,bd=120*120;
-  for(const o of G.orbs){if(o.kind!==kind||o.done||o.state==="fly")continue;
+ /* Gộp orb khi đông (kể cả khi đang bay về bằng Nam Châm)
+    để tránh 300-600 viên cùng bay gây tụt FPS mà vẫn giữ
+    nguyên 100% giá trị vàng và EXP. */
+ if(G.orbs.length>90){
+  let best=null,bd=110*110;
+  for(const o of G.orbs){if(o.kind!==kind||o.done)continue;
    const d=dist2(x,y,o.x,o.y);if(d<bd){bd=d;best=o}}
   if(best){best.val=Math.round((best.val+val)*100)/100;
    best.life=Math.max(best.life,35);return best}
  }
- if(G.orbs.length>260){
+ if(G.orbs.length>180){
   let best=null,bd=1e18;
-  for(const o of G.orbs){if(o.kind!==kind||o.done||o.state==="fly")continue;
+  for(const o of G.orbs){if(o.kind!==kind||o.done)continue;
    const d=dist2(x,y,o.x,o.y);if(d<bd){bd=d;best=o}}
-  if(best){best.val+=val;best.life=Math.max(best.life,35);return best}
+  if(best){best.val=Math.round((best.val+val)*100)/100;
+   best.life=Math.max(best.life,35);return best}
  }
  const a=rand(0,Math.PI*2),sp=rand(35,105);
  const o={x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-55,t:0,age:0,life:50,

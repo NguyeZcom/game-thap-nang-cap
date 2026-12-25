@@ -128,6 +128,15 @@ window.__worldMapView=function(){
 function defaultWorldMapProgress(){
  return{unlocked:false,seeded:false,desertRevealPending:false,stages:{}};
 }
+function worldStageBossName(stageId){
+ if(typeof BOSSES!=="undefined"&&Array.isArray(BOSSES)){
+  const b=BOSSES.find(x=>x.stageId===stageId);
+  if(b)return b.titleName||b.name;
+ }
+ if(stageId==="1-2")return "Chiến Tướng Giáp Đỏ";
+ if(stageId==="1-3")return "Quỷ Vương Thuốc Nổ";
+ return "Giã Gạo Vương";
+}
 function normalizeWorldMapProgress(raw){
  const out=defaultWorldMapProgress();
  if(!raw||typeof raw!=="object"||Array.isArray(raw))return out;
@@ -152,7 +161,7 @@ function normalizeWorldMapProgress(raw){
    gold:Math.floor(cleanStatNum(s.gold)),
    gems:Math.floor(cleanStatNum(s.gems)),
    shards:Math.floor(cleanStatNum(s.shards)),
-   boss:typeof s.boss==="string"&&s.boss?s.boss:"Giã Gạo Vương",
+   boss:typeof s.boss==="string"&&s.boss?s.boss:worldStageBossName(def.id),
    seeded:!!s.seeded,
   };
   if(out.stages[def.id].completed&&def.id==="1-1")out.unlocked=true;
@@ -265,7 +274,7 @@ function recordWorldMapRun(g){
  const beforeMap1=worldMap1Completed();
  const rec=wm.stages[def.id]||{completed:false,completions:0,attempts:0,
   bestSeconds:null,totalSeconds:0,gold:0,gems:0,shards:0,
-  boss:"Giã Gạo Vương",seeded:false};
+  boss:worldStageBossName(def.id),seeded:false};
  const seconds=Math.max(1,Math.ceil(Number(g.time)||0));
  /* Cộng dồn trọn vẹn mọi lượt chơi (thắng/thua/thoát) ở tháp này */
  rec.attempts=Math.floor(cleanStatNum(rec.attempts))+1;
@@ -284,7 +293,7 @@ function recordWorldMapRun(g){
   rec.completions=Math.floor(cleanStatNum(rec.completions))+1;
   rec.bestSeconds=rec.bestSeconds==null?seconds
    :Math.min(rec.bestSeconds,seconds);
-  rec.boss="Giã Gạo Vương";
+  rec.boss=(g.boss&&g.boss.def&&(g.boss.def.titleName||g.boss.def.name))||worldStageBossName(def.id);
   if(def.id==="1-1")wm.unlocked=true;
  }
  wm.stages[def.id]=rec;
@@ -354,7 +363,7 @@ function worldStageTooltipHTML(def){
    html+='<div class="world-tip-line"></div>';
    html+='<div class="world-tip-row world-tip-boss">'+
     '<span class="world-tip-stat"><span class="wt-ic">'+WM_SVG_SKULL+"</span>"+
-    escHTML(trSource(rec.boss||"Giã Gạo Vương"))+"</span></div>";
+    escHTML(trSource(rec.boss||worldStageBossName(def.id)))+"</span></div>";
   }else{
    html+='<div class="world-tip-line"></div>';
    html+='<div class="world-tip-row world-tip-muted">'+escHTML(tr("WORLD_NOT_COMPLETED"))+"</div>";

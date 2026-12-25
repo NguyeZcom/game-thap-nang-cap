@@ -642,7 +642,7 @@ function startBossIntro(def){
  const overlay=$("bossIntro");
  if(!overlay||!G||G.over)return false;
  const img=$("bossIntroImg");
- if(img)img.src=assetURL("assets/ts/boss-idle.png");
+ if(img)img.src=assetURL((def&&def.img)||"assets/ts/boss-idle.png");
  const stageEl=$("bossIntroStage"),nameEl=$("bossIntroName");
  if(stageEl)stageEl.textContent=tr("BOSS_INTRO_STAGE",{n:G.stage});
  if(nameEl)nameEl.textContent=def.name;
@@ -747,8 +747,16 @@ function startUnitIntroQueue(onDone){
  next();
  return true;
 }
+function bossDefForStage(){
+ const sid=G&&G.worldStageId?G.worldStageId:null;
+ if(sid){
+  const exact=BOSSES.find(b=>b.stageId===sid);
+  if(exact)return exact;
+ }
+ return BOSSES[(Math.max(1,(G&&G.stage)||1)-1)%BOSSES.length];
+}
 function spawnBoss(){
- const def=BOSSES[(G.stage-1)%BOSSES.length];
+ const def=bossDefForStage();
  /* Sức bền Boss CỐ ĐỊNH theo màn/độ khó (Ngài chốt vĩnh
     viễn 24/12/2026): pool gốc trong BOSSES, chỉ nhân hệ số
     màn và bậc độ khó. Tuyệt đối không cân theo sức mạnh hay

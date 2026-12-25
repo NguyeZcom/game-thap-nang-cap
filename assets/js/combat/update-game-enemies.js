@@ -928,26 +928,30 @@ function bossShoot(m,dt,tx,ty,targetKind,target){
  const bs=m.phaseScale||1;
  m.shootT-=dt;
  if(m.shootT>0)return;
- m.shootT=2.4;
+ const isLich=m.def&&m.def.id==="boss_1_3";
+ const isTyrant=m.def&&m.def.id==="boss_1_2";
+ m.shootT=isLich?2.0:2.4;
  const pctHit=!!m.shootFlip;m.shootFlip=!m.shootFlip;
  const phase=m.phase||1;
- G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx,ty:ty-30,speed:265,
+ const mainFx=isTyrant?"poison/acid-spit":"shadow/shadow-bolt";
+ const sideFx=isTyrant?"poison/toxic-cloud":"projectiles/shadow-bolt-flight";
+ G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx,ty:ty-30,speed:isLich?285:265,
   bossAoeR:118,impactX:tx,impactY:ty,
   dmg:percentOfInt(m.dmg,150),
   towerDmg:percentOfInt(m.dmg,Math.round(150*bossTowerBasicMul())),
   pctMaxHp:pctHit?bossTowerShotPct(m,false):0,dead:false,
   targetKind:targetKind||"castle",targetRef:target,attacker:m,
-  fxInst:fx("shadow/shadow-bolt",m.x,m.y-44*bs,
+  fxInst:fx(mainFx,m.x,m.y-44*bs,
    {scale:(pctHit?1.2:0.95)*bs,layer:2,loop:true,life:3})});
- if(m.phase>=2)for(let i=-1;i<=1;i+=2)
-  G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx+i*80,ty:ty-16,speed:255,
+ if(m.phase>=2||isLich)for(let i=-1;i<=1;i+=2)
+  G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx+i*80,ty:ty-16,speed:isLich?275:255,
    bossAoeR:96,impactX:tx+i*80,impactY:ty,
    dmg:percentOfInt(m.dmg,115),
    towerDmg:percentOfInt(m.dmg,Math.round(115*bossTowerBasicMul())),
    pctMaxHp:pctHit?bossTowerShotPct(m,true):0,dead:false,
    targetKind:targetKind||"castle",targetRef:target,attacker:m,
-   fxInst:fx("projectiles/shadow-bolt-flight",m.x,m.y-44*bs,{scale:0.8*bs,layer:2,loop:true,life:3})});
- fx("shadow/shadow-burst",m.x,m.y-48*bs,{scale:0.9*bs,layer:2});
+   fxInst:fx(sideFx,m.x,m.y-44*bs,{scale:0.8*bs,layer:2,loop:true,life:3})});
+ fx(isTyrant?"poison/toxic-cloud":"shadow/shadow-burst",m.x,m.y-48*bs,{scale:0.9*bs,layer:2});
 }
 /* Boss lao vòng quanh lâu đài sang góc tấn công khác (0.1.33):
    đi theo cung tròn quanh lâu đài nên không cắt xuyên qua thành,
@@ -985,16 +989,20 @@ function bossDashStep(m,dt,tx,ty,targetKind,target){
 function bossLockTowers(m){
  const towers=Object.values(G.towers).filter(t=>t.hp>0);
  if(!towers.length)return false;
+ const dur=(m.def&&m.def.lockDur)||10;
+ const bName=(m.def&&(m.def.titleName||m.def.name))||"Giã Gạo Vương";
  towers.forEach(t=>{
-  t.lockT=10;t.beamTarget=null;t.beamTargets=null;
+  t.lockT=dur;t.beamTarget=null;t.beamTargets=null;
   fx("shadow/void-rift",t.x,t.y-40,{scale:1.1,layer:3});
   fx("shadow/shadow-burst",t.x,t.y-34,{scale:1.1,layer:3});
-  addText(t.x,t.y-92,tr("FLOAT_TOWERS_LOCKED",{n:10}),"#ff7ac4",15);
+  addText(t.x,t.y-92,tr("FLOAT_TOWERS_LOCKED",{n:dur}),"#ff7ac4",15);
  });
- banner(tr("BANNER_BOSS_LOCK_TOWERS"));
+ if(m.def&&m.def.id&&m.def.id!=="boss")
+  banner(tr("BANNER_BOSS_LOCK_GENERIC",{boss:trSource(bName),n:dur}));
+ else banner(tr("BANNER_BOSS_LOCK_TOWERS"));
  sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?6:0);
- logEvent("boss_lock",{detail:"Giã Gạo Vương khóa "+towers.length+
-  " tháp phụ trong 10 giây"});
+ logEvent("boss_lock",{detail:bName+" khóa "+towers.length+
+  " tháp phụ trong "+dur+" giây"});
  return true;
 }
 /* KỸ NĂNG BOSS: DẬM AOE: gồng 0,85 giây với vòng
@@ -1046,7 +1054,35 @@ function bossStomp(m){
   }
   fx("impacts/shockwave-ring",mn.x,mn.y-16,{scale:0.9,layer:2});
  }
- logEvent("boss_stomp",{detail:"Giã Gạo Vương dậm AOE bán kính "+
+ /* Kỹ năng đặc trưng thêm khi dậm cho Boss 1-2 và 1-3 */
+ if(m.def&&m.def.special==="thorns"){
+  /* Bạo Chúa Rừng Sâu: bắn 3 loạt gai độc tỏa quạt về phía Lâu Đài */
+  const baseA=Math.atan2(CY-m.y,CX-m.x);
+  for(let k=-1;k<=1;k++){
+   const a=baseA+k*0.36;
+   const tx=m.x+Math.cos(a)*300,ty=m.y+Math.sin(a)*300;
+   G.eProjectiles.push({x:m.x,y:m.y-36*bs,tx,ty,speed:255,
+    bossAoeR:86,impactX:tx,impactY:ty,
+    dmg:percentOfInt(m.dmg,110),
+    towerDmg:percentOfInt(m.dmg,Math.round(110*bossTowerBasicMul())),
+    pctMaxHp:0,dead:false,targetKind:"castle",attacker:m,
+    fxInst:fx("poison/acid-spit",m.x,m.y-36*bs,{scale:0.95*bs,layer:2,loop:true,life:2.5})});
+  }
+ }else if(m.def&&m.def.special==="barrage"){
+  /* Vua Xương Ngai Đen: vòng 8 cầu hắc ám tỏa 360 độ */
+  for(let k=0;k<8;k++){
+   const a=(Math.PI*2/8)*k;
+   const tx=m.x+Math.cos(a)*280,ty=m.y+Math.sin(a)*280;
+   G.eProjectiles.push({x:m.x,y:m.y-42*bs,tx,ty,speed:240,
+    bossAoeR:76,impactX:tx,impactY:ty,
+    dmg:percentOfInt(m.dmg,95),
+    towerDmg:percentOfInt(m.dmg,Math.round(95*bossTowerBasicMul())),
+    pctMaxHp:0,dead:false,targetKind:"castle",attacker:m,
+    fxInst:fx("projectiles/shadow-bolt-flight",m.x,m.y-42*bs,{scale:0.85*bs,layer:2,loop:true,life:2.6})});
+  }
+ }
+ const bName=(m.def&&(m.def.titleName||m.def.name))||"Giã Gạo Vương";
+ logEvent("boss_stomp",{detail:bName+" dậm AOE bán kính "+
   r+": trúng "+towersHit+" tháp, đẩy lùi "+heroesHit+" Tướng"+
   (aoe.castle?", trúng Lâu Đài":"")+
   (aoe.count===1?", đơn mục tiêu x1,65":"")});

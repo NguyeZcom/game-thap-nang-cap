@@ -398,8 +398,16 @@
    mở file://; chuẩn hóa thẻ chọn (bỏ Lv lẻ và dòng thừa);
    cân chỉnh kích cỡ Tướng, cân bằng sát thương Tháp Băng/Chấn,
    đường đi quái thẳng hơn, AI Tướng cơ động hơn, máu rương
-   bản đồ theo bậc, sửa banner rương khổng lồ {tier}. */
-const GAME_VERSION="0.2.67";
+   bản đồ theo bậc, sửa banner rương khổng lồ {tier}.
+   0.2.68: thêm 2 Boss Tiny Swords cho màn 1-2 (Chiến Tướng
+   Giáp Đỏ) & 1-3 (Quỷ Vương Thuốc Nổ) kèm kỹ năng riêng,
+   tách 48 sprite riêng cho 12 quái màn 1-2/1-3; sửa lỗi đứng
+   sát thương chuột Lv1->Lv2 nút 215 (105->112) & 313
+   (4508->4760) và bỏ +20% máu tháp thừa ở towerHpPctFor;
+   tối ưu FPS (gộp orb Nam Châm, bỏ shadowBlur, gom font text,
+   hạn chế ctx.filter PVFX); thanh icon nâng cấp #permBar gọn
+   5 icon/hàng. */
+const GAME_VERSION="0.2.68";
 /* 0.1.105 (Ngài chốt "12s" + "2s tối thiểu"): Tướng chết
    về Lâu Đài regen mặc định 12 giây (bỏ mức 20 giây); nút
    311 nhánh Tướng 5 cấp giá 149/499/2999/9999/36963 vàng,

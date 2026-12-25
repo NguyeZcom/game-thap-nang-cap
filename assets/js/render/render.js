@@ -1205,10 +1205,14 @@ function drawEvoGallery(tsec){
    span giữa hai đường, hai đầu dừng trước khoảng trống mép
    đường. cx,cy là tâm vòng sân. */
 function trapArcBand(cx,cy,r,width,color,alpha,a0,a1,blur){
+ ctx.strokeStyle=color;
+ if(blur){
+  ctx.beginPath();ctx.ellipse(cx,cy,r,r,0,a0,a1);
+  ctx.globalAlpha=alpha*0.26;ctx.lineWidth=width+blur*0.85;ctx.stroke();
+ }
  ctx.beginPath();ctx.ellipse(cx,cy,r,r,0,a0,a1);
- ctx.strokeStyle=color;ctx.globalAlpha=alpha;ctx.lineWidth=width;
- ctx.shadowColor=blur?color:"transparent";ctx.shadowBlur=blur||0;
- ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;
+ ctx.globalAlpha=alpha;ctx.lineWidth=width;
+ ctx.stroke();ctx.globalAlpha=1;
 }
 /* răng tam giác dọc cung, mũi hướng ra mép sân */
 function trapArcTeeth(cx,cy,count,rBase,rTip,span,color,dark,alpha){
@@ -1552,23 +1556,25 @@ function render(dt){
       const jit=Math.sin(tsec*2.3+k*1.9+i*2.7)*2; /* uốn êm, không giật nhấp nháy */
       const mx=(px+qx)/2+Math.cos(a)*(jit*3.4+lv*1.6),
        my=(py+qy)/2+Math.sin(a)*(jit*3.4+lv*1.6);
+      ctx.lineJoin="round";
+      ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(mx,my);ctx.lineTo(qx,qy);
+      ctx.strokeStyle="rgba(199,125,255,.34)";
+      ctx.lineWidth=2+lv*0.7+glow*0.65;ctx.stroke();
       ctx.strokeStyle="rgba(255,255,255,.98)";
-      ctx.lineWidth=2+lv*0.7;ctx.lineJoin="round";
-      ctx.shadowColor="#c77dff";ctx.shadowBlur=glow;
-      ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(mx,my);
-      ctx.lineTo(qx,qy);ctx.stroke();ctx.shadowBlur=0;
+      ctx.lineWidth=2+lv*0.7;ctx.stroke();
      }else if(placed.type==="light"){
       const sr=(4.5+lv*1.5)*(0.8+0.35*Math.sin(tsec*4+k*2.1));
       ctx.save();ctx.translate(px,py);ctx.rotate(tsec*1.4+k);
+      ctx.fillStyle="rgba(255,217,77,.28)";
+      ctx.beginPath();ctx.arc(0,0,sr*1.35,0,7);ctx.fill();
       ctx.fillStyle="rgba(255,243,196,.96)";
-      ctx.shadowColor="#ffd94d";ctx.shadowBlur=glow;
       ctx.beginPath();
       for(let q=0;q<8;q++){
        const aa=q*Math.PI/4,rad=q%2?sr*0.42:sr;
        const vx=Math.cos(aa)*rad,vy=Math.sin(aa)*rad;
        if(q===0)ctx.moveTo(vx,vy);else ctx.lineTo(vx,vy);
       }
-      ctx.closePath();ctx.fill();ctx.restore();ctx.shadowBlur=0;
+      ctx.closePath();ctx.fill();ctx.restore();
      }
     }
     ctx.globalAlpha=1;
@@ -1713,27 +1719,29 @@ function render(dt){
   }
  }
  drawFx(ctx,0);
- /* vàng + EXP rơi trên đất: phát sáng, nảy nhẹ, nhấp nháy khi sắp hết hạn */
+ /* vàng + EXP rơi trên đất: phát sáng, nảy nhẹ, mờ dần khi sắp hết hạn */
+ const drawOrbTrails=G.orbs.length<=75;
+ const orbFont="800 11px 'Libertinus Sans',sans-serif";
+ let orbFontSet=false;
  for(const o of G.orbs){
   if(o.done)continue;
   /* vệt sáng sau món đồ đang bị nam châm hút bay về lâu đài:
-     chấm mờ dần theo đúng đường cong đã bay qua */
-  if(o.state==="fly"&&o.trail&&o.trail.length){
-   ctx.save();
-   o.trail.forEach((t,i)=>{
-    const f=(i+1)/o.trail.length;
+     tự ẩn khi >75 viên trên sân để giữ 60 FPS ổn định */
+  if(drawOrbTrails&&o.state==="fly"&&o.trail&&o.trail.length){
+   ctx.fillStyle=o.kind==="gold"?"#ffd94d":"#67e8f9";
+   const tl=o.trail.length;
+   for(let i=0;i<tl;i++){
+    const pt=o.trail[i],f=(i+1)/tl;
     ctx.globalAlpha=0.10+0.30*f;
-    ctx.fillStyle=o.kind==="gold"?"#ffd94d":"#67e8f9";
-    ctx.beginPath();
-    ctx.arc(t.x,t.y-10,2+5*f,0,7);ctx.fill();
-   });
-   ctx.restore();
+    ctx.beginPath();ctx.arc(pt.x,pt.y-10,2+5*f,0,7);ctx.fill();
+   }
+   ctx.globalAlpha=1;
   }
   const bob=o.state==="fly"?0:Math.sin(tsec*5+o.phase)*3;
   /* đồ sắp hết hạn mờ dần êm một chiều, không nhấp nháy */
   const blink=o.state==="ground"&&o.life<6
    ?0.35+0.65*clamp(o.life/6,0,1):1;
-  ctx.save();ctx.globalAlpha=blink;
+  if(blink<0.999)ctx.globalAlpha=blink;
   const glowR=o.kind==="gold"?24:22;
   drawGlow(o.x,o.y-10+bob,glowR,glowR,o.kind==="gold"
    ?["rgba(255,220,80,.85)","rgba(255,255,255,0)"]
@@ -1753,14 +1761,14 @@ function render(dt){
    ctx.lineTo(o.x-4,o.y-12+bob);ctx.closePath();ctx.fill();
   }
   if(o.val>=5){
-   ctx.font="800 11px 'Libertinus Sans',sans-serif";ctx.textAlign="center";
+   if(!orbFontSet){ctx.font=orbFont;ctx.textAlign="center";orbFontSet=true}
    ctx.lineWidth=3;ctx.strokeStyle="rgba(0,0,0,.6)";
    const label="+"+fmtN(o.val);
    ctx.strokeText(label,o.x,o.y-30+bob);
    ctx.fillStyle=o.kind==="gold"?"#ffe27a":"#a5f3fc";
    ctx.fillText(label,o.x,o.y-30+bob);
   }
-  ctx.restore();
+  if(blink<0.999)ctx.globalAlpha=1;
  }
  /* ô xây trống: chỉ hiện slot đã mở (đầu trận 2 slot trên/dưới) */
  const placing=G.state==="placing"&&G.placing&&!G.placing.trap;
@@ -1773,11 +1781,11 @@ function render(dt){
    const pulse=0.7+Math.sin(tsec*2.4)*0.22;
    const slotR=hover?50:42;
    if(hover){
-    /* Vòng ngoài sáng rõ đúng vùng sẽ nhận cú bấm. */
-    ctx.shadowColor="rgba(255,190,40,.95)";ctx.shadowBlur=18;
+    /* Vòng ngoài sáng rõ đúng vùng sẽ nhận cú bấm (không dùng shadowBlur). */
+    ctx.strokeStyle="rgba(255,190,40,.35)";ctx.lineWidth=12;
+    ctx.beginPath();ctx.arc(center.x,center.y,SLOT_HIT_RADIUS-4,0,7);ctx.stroke();
     ctx.strokeStyle="#fff3c4";ctx.lineWidth=4;
     ctx.beginPath();ctx.arc(center.x,center.y,SLOT_HIT_RADIUS-4,0,7);ctx.stroke();
-    ctx.shadowBlur=0;
    }
    ctx.fillStyle=hover?"rgba(255,190,40,.68)":"rgba(255,170,0,"+(0.3*pulse+0.14)+")";
    ctx.beginPath();ctx.arc(center.x,center.y,slotR,0,7);ctx.fill();
@@ -2181,12 +2189,15 @@ function render(dt){
   ctx.drawImage(sunOverlayCache.canvas,0,0,W,H);
   ctx.restore();
  }
- /* chữ sát thương */
- ctx.textAlign="center";
+ /* chữ sát thương: gom thiết lập stroke + chỉ đổi font khi đổi cỡ */
+ ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(0,0,0,.55)";
+ let lastTextSize=-1;
  for(const t of G.texts){
   ctx.globalAlpha=1-t.t/1.15;
-  ctx.font="800 "+t.size+"px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
-  ctx.lineWidth=4;ctx.strokeStyle="rgba(0,0,0,.55)";
+  if(t.size!==lastTextSize){
+   ctx.font="800 "+t.size+"px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
+   lastTextSize=t.size;
+  }
   ctx.strokeText(t.txt,t.x,t.y);ctx.fillStyle=t.color;ctx.fillText(t.txt,t.x,t.y);
  }
  ctx.globalAlpha=1;

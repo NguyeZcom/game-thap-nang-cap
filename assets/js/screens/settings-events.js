@@ -618,11 +618,12 @@ function renderBook(tab){
  else if(bookTab==="quai")
   MONSTERS.filter(m=>bookOpenedLevel("monsters",m.id)>=1)
    .forEach(m=>grid.appendChild(bookCard(
-    "assets/chars/pg/"+(m.sprite||m.id)+"-portrait.png",m.name,
+    "assets/chars/pg/"+m.id+"-portrait.png",m.name,
     (m.code?m.code+" · ":"")+"Wave "+m.fromWave)));
  else if(bookTab==="boss")
   BOSSES.filter(b=>bookOpenedLevel("bosses",b.id)>=1)
-   .forEach(b=>grid.appendChild(bookCard(null,b.name,"Boss")));
+   .forEach(b=>grid.appendChild(bookCard(b.img||null,b.name,
+    b.stageId?"Boss "+b.stageId:"Boss")));
  else{
   /* Nâng Cấp: chỉ hệ nào đã có ít nhất một nút được nâng
      mới hiện; Nhân Phẩm chỉ hiện khi nút 003 đã mở.

@@ -108,7 +108,14 @@ const BOSSES=[
  /* vàng gốc Boss 130 -> 85 ở v0.2.42 cùng tối ưu tổng vàng
     trận: rơi thực tế còn nhân 1,6 lúc spawn, hệ số kích
     thước, % vàng người chơi và hệ số vàng pha Boss x0,68 */
- {id:"boss",name:"GIÃ GẠO VƯƠNG",pool:120000,speed:40,dmg:20,xp:80,gold:85,scale:7.5},
+ {id:"boss",stageId:"1-1",name:"GIÃ GẠO VƯƠNG",titleName:"Giã Gạo Vương",
+  pool:120000,speed:40,dmg:20,xp:80,gold:85,scale:7.5,lockDur:10},
+ {id:"boss_1_2",stageId:"1-2",name:"CHIẾN TƯỚNG GIÁP ĐỎ",titleName:"Chiến Tướng Giáp Đỏ",
+  pool:135000,speed:44,dmg:22,xp:100,gold:100,scale:7.8,lockDur:7,
+  img:"assets/ts/boss_1_2-portrait.png",special:"thorns"},
+ {id:"boss_1_3",stageId:"1-3",name:"QUỶ VƯƠNG THUỐC NỔ",titleName:"Quỷ Vương Thuốc Nổ",
+  pool:155000,speed:48,dmg:25,xp:125,gold:120,scale:8.0,lockDur:9,
+  img:"assets/ts/boss_1_3-portrait.png",special:"barrage"},
 ];
 /* Thẻ sức mạnh: key = khóa áp dụng trong applyPowerCard().
    code = mã thẻ Sheet tab 4001 - Thẻ (4001-4032, thẻ cơ bản 4134-4158).

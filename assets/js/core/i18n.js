@@ -644,6 +644,10 @@ TRANSLATION_ROWS.push(
  ["Rương Quái","Rương Quái","Chestling"],
  ["GIÃ GẠO VƯƠNG","GIÃ GẠO VƯƠNG","RICE-POUNDING KING"],
  ["Giã Gạo Vương","Giã Gạo Vương","Rice-Pounding King"],
+ ["CHIẾN TƯỚNG GIÁP ĐỎ","CHIẾN TƯỚNG GIÁP ĐỎ","CRIMSON WARLORD"],
+ ["Chiến Tướng Giáp Đỏ","Chiến Tướng Giáp Đỏ","Crimson Warlord"],
+ ["QUỶ VƯƠNG THUỐC NỔ","QUỶ VƯƠNG THUỐC NỔ","BOMBARDIER KING"],
+ ["Quỷ Vương Thuốc Nổ","Quỷ Vương Thuốc Nổ","Bombardier King"],
  /* thẻ sức mạnh */
  ["Sát Thương Chuột +20%","Sát Thương Chuột +20%","Mouse Damage +20%"],
  ["Rê chuột gây sát thương mạnh hơn","Rê chuột gây sát thương mạnh hơn","Mouse hover deals more damage"],
@@ -1039,6 +1043,7 @@ TRANSLATION_ROWS.push(
  ["BANNER_GIANT_MONSTER","Quái khổng lồ xuất hiện!","A giant monster appears!"],
  ["BANNER_ELITE_PACK","Bầy tinh anh bao vây!","An elite pack surrounds you!"],
  ["BANNER_BOSS_LOCK_TOWERS","Giã Gạo Vương khóa tháp 10 giây!","Rice-Pounding King locks your towers for 10 seconds!"],
+ ["BANNER_BOSS_LOCK_GENERIC","{boss} khóa tháp {n} giây!","{boss} locks your towers for {n} seconds!"],
  ["FLOAT_STOMP","DẬM!","STOMP!"],
  ["Thành Tựu","Thành Tựu","Achievements"],
  ["Tháp","Tháp","Towers"],
