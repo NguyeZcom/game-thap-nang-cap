@@ -272,6 +272,7 @@ function shadow(x,y,w,alpha,targetCtx){
    chạy lại trên từng sprite mỗi khung hình, đông quái là phần
    nặng nhất của render. Nay khung nào cũng chỉ drawImage. */
 const tintFrameCache=new Map();
+const outlinedFrameCache=new Map();
 function tintedFrame(img,sx,sy,sw,sh,mode){
  const key=img.src+"|"+sx+","+sy+","+sw+","+sh+"|"+mode;
  const hit=tintFrameCache.get(key);
@@ -317,14 +318,39 @@ function blitFrame(img,sx,sy,sw,sh,dx,dy,dw,dh,o,id,targetCtx){
  /* VIỀN TRẮNG TƯỚNG (0.1.98): bóng silhouette trắng vẽ lệch
     8 hướng sau sprite, đệm sẵn từng khung; đủ dày/mượt để
     Tướng nổi bật trên nền sân, không rách, không dính nền */
- if(o&&o.outline){
-  const sil=tintedFrame(img,sx,sy,sw,sh,"silhouette:"+o.outline);
+ if(o&&o.outline&&!CHAR_FILTER[id]){
+  /* viền trắng ghép sẵn một lần cho mỗi khung và cỡ vẽ:
+     trước đây mỗi Tướng vẽ silhouette 8 hướng cộng sprite
+     mỗi khung, Tướng to rõ hơn thì 10 Tướng Tiến hoá kéo
+     FPS xuống. Nay đệm ảnh đã có viền, mỗi khung chỉ còn
+     một drawImage, hình viền giữ nguyên y hệt. */
   const k=Math.max(2,dw*0.030);
-  c.save();c.globalAlpha*=0.92;
-  for(const[ox,oy]of[[-k,0],[k,0],[0,-k],[0,k],
-    [-k*0.72,-k*0.72],[k*0.72,-k*0.72],[-k*0.72,k*0.72],[k*0.72,k*0.72]])
-   c.drawImage(sil,dx+ox,dy+oy,dw,dh);
-  c.restore();
+  const key=img.src+"|"+sx+","+sy+","+sw+","+sh+"|"+
+   o.outline+"|"+Math.round(dw)+"x"+Math.round(dh);
+  let comp=outlinedFrameCache.get(key);
+  if(comp){outlinedFrameCache.delete(key);
+   outlinedFrameCache.set(key,comp)}
+  else{
+   const sil=tintedFrame(img,sx,sy,sw,sh,
+    "silhouette:"+o.outline);
+   comp=document.createElement("canvas");
+   comp.width=Math.ceil(dw+k*2);
+   comp.height=Math.ceil(dh+k*2);
+   const x=comp.getContext("2d");
+   x.globalAlpha=0.92;
+   for(const[ox,oy]of[[-k,0],[k,0],[0,-k],[0,k],
+     [-k*0.72,-k*0.72],[k*0.72,-k*0.72],
+     [-k*0.72,k*0.72],[k*0.72,k*0.72]])
+    x.drawImage(sil,k+ox,k+oy,dw,dh);
+   x.globalAlpha=1;
+   x.drawImage(img,sx,sy,sw,sh,k,k,dw,dh);
+   outlinedFrameCache.set(key,comp);
+   if(outlinedFrameCache.size>220)
+    outlinedFrameCache.delete(
+     outlinedFrameCache.keys().next().value);
+  }
+  c.drawImage(comp,dx-k,dy-k);
+  return;
  }
  if(CHAR_FILTER[id]){
   c.drawImage(tintedFrame(img,sx,sy,sw,sh,CHAR_FILTER[id]),
@@ -358,7 +384,9 @@ function drawChar(id,x,y,o){
    c.drawImage(img,sx,sy,cfg.fw,cfg.fh,-cfg.ax*s*pulse,-cfg.ay*s*pulse,dw,dh);
   }
  }else if(NEW_CHARS[id]){
-  const stageLv=(o.level||1)>=10?10:1;
+  const evoLv=typeof minionMaxLevel==="function"
+   ?minionMaxLevel():10;
+  const stageLv=(o.level||1)>=evoLv?10:1;
   const img=IMG["hero_"+id+"_lv"+stageLv],fs=256,cfg=NEW_CHARS[id];
   if(img&&img.complete&&img.naturalWidth){
    let row,f;
@@ -1096,14 +1124,22 @@ function drawTowerFx(t,x,baseY,w,h,tsec){
    Lv1-9 dạng thường, không đổi hình/hào quang ở Lv5;
    Lv10 Tiến hoá (to vượt trội, vòng kép vàng, hào quang/
    cánh/phân thân theo loại, mảnh vỡ bay quanh, cột sáng).
-   Tướng Lv11 giữ hình Tiến hoá ở kích thước siêu to. Skill
-   Lv5/Lv10 giữ nguyên, chỉ bỏ mốc đổi hình Lv5. */
+   Tướng Tiến hoá đúng Lv10 mặc định (Lv9/Lv8/Lv7 khi nâng
+   Tiến Hoá Sớm), cấp tối đa là cấp Tiến hoá. Skill Lv5 và
+   bản mạnh Tiến hoá giữ nguyên, chỉ bỏ mốc đổi hình Lv5. */
 const ELEMENT_COLORS={nature:"#57e389",fire:"#ff7a3c",ice:"#6fd3ff",
  lightning:"#c77dff",shadow:"#b45cff",holy:"#ffe27a",wind:"#7dd3fc",
  arcane:"#f0abfc",physical:"#ffd94d"};
-function unitStage(level){return (level||1)>=10?2:0}
-function unitStageLabel(level){
- return unitStage(level)===2?trSource("Tiến hoá Lv10")
+function unitStage(level,kind){
+ const evoLv=kind==="minion"&&
+  typeof minionMaxLevel==="function"?minionMaxLevel():10;
+ return (level||1)>=evoLv?2:0;
+}
+function unitStageLabel(level,kind){
+ const evoLv=kind==="minion"&&
+  typeof minionMaxLevel==="function"?minionMaxLevel():10;
+ return unitStage(level,kind)===2
+  ?trSource("Tiến hoá Lv"+evoLv)
   :trSource("Chưa tiến hoá");
 }
 /* Assets Tướng 2 mốc Lv1/Lv10: ảnh nền trong suốt trong
@@ -1123,8 +1159,10 @@ const MINION_EVO_ASSETS=[
  "assets/chars/evo/dragon-lv1.webp","assets/chars/evo/dragon-lv10.webp"];
 MINION_EVO_ASSETS.forEach(p=>{IMG["evo_"+p]=loadImg(p)});
 function minionEvoAsset(id,level){
+ const evoLv=typeof minionMaxLevel==="function"
+  ?minionMaxLevel():10;
  return "assets/chars/evo/"+id+"-lv"+
-  ((level||1)>=10?10:1)+".webp";
+  ((level||1)>=evoLv?10:1)+".webp";
 }
 function unitElementColor(def){
  return (def&&def.evo&&def.evo.color)||
@@ -1158,7 +1196,7 @@ function drawStageRing(x,y,rx,color,tsec,stage){
 /* trang trí Tiến hoá Lv10 của Tướng, vẽ TRƯỚC sprite (sau lưng) */
 function drawMinionStageFx(mn,x,y,s,tsec,anim){
  const evolved=typeof isEvolvedMinion==="function"&&isEvolvedMinion(mn);
- const stage=evolved?2:unitStage(mn.level);
+ const stage=evolved?2:unitStage(mn.level,"minion");
  if(!stage)return;
  const def=mn.def,color=unitElementColor(def);
  const auraR=104*Math.max(0.72,s/0.62)+Math.sin(tsec*4+x)*7;

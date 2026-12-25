@@ -57,10 +57,10 @@ function updateProjectiles(dt){
    /* ĐẠN XUYÊN THẤU (0.1.106, Ngài chốt): đạn Tướng tay dài
       Lv3+ xuyên tiếp các quái xếp sau mục tiêu đầu theo hướng
       bay, đủ pierceLeft mục tiêu nữa (Lv3 xuyên thêm 1, mỗi
-      cấp thêm +1, Lv11 xuyên thêm 9, trúng tổng 10 mục tiêu).
+      cấp thêm +1, Lv10 xuyên thêm 8, trúng tổng 9 mục tiêu).
       Không giới hạn khoảng cách xuyên: quái xếp hàng thưa
       vẫn xuyên đủ số mục tiêu theo cấp (bản đầu giới hạn
-      520px nên Lv11 chỉ trúng 9 mục tiêu khi quái cách nhau
+      520px nên đạn chỉ trúng ít mục tiêu khi quái cách nhau
       từ 60px). Hành lang xuyên nới dần theo khoảng cách để
       hàng quái sau mục tiêu không bị lệch hướng đạn cắt mất.
       Sát thương mục tiêu xuyên thứ i còn
@@ -421,11 +421,11 @@ function trapEffectDuration(level){
  return 2+clamp(Math.floor(level||1),1,5);
 }
 function trapDmg(def,level){
- return Math.max(1,Math.round(skillDamage(def.dmg,null)*trapMul(level)));
+ return Math.max(1,Math.round(def.dmg*trapMul(level)));
 }
 /* đốt của bẫy mỗi giây: cao hơn giữa cố định và % máu tối đa */
 function trapDotFlat(def,level){
- return Math.round(skillDamage(def.dot||0,null)*trapMul(level));
+ return Math.round((def.dot||0)*trapMul(level));
 }
 function trapDotPct(def,level){return (def.pct||0)*trapMul(level)}
 function trapDotDps(def,level,monster){
@@ -513,7 +513,7 @@ function updateTraps(dt){
    const slowPct=Math.min(28,20+2*(trap.level-1));
    const f=1-(m.boss?slowPct/2:slowPct)/100;
    const dur=trapEffectDuration(trap.level);
-   damageMonster(m,dmg,"ice",{slow:f,slowDur:dur,source:src,dmgType:trap.def.dmgType});
+   damageMonster(m,dmg,"ice",{slow:f,slowDur:1,source:src,dmgType:trap.def.dmgType});
    if(!m.dead){m.frostT=Math.max(m.frostT||0,dur);
     m.frostDps=Math.max(m.frostDps||0,trapDotFlat(trap.def,trap.level));
     m.trapFrostPct=Math.max(m.trapFrostPct||0,trapDotPct(trap.def,trap.level));
@@ -558,7 +558,7 @@ function updateTraps(dt){
    if(hadBuff&&!m.boss){
     m.buffArmor=0;m.buffSpeed=1;m.buffT=0;
     fx("holy/divine-beam",m.x,m.y-24,{scale:0.95,layer:2});
-    damageMonster(m,Math.round(skillDamage(42,null)*mul),"holy",
+    damageMonster(m,Math.round(42*mul),"holy",
      {pierce:true,source:src,dmgType:trap.def.dmgType});
    }else{damageMonster(m,dmg,"holy",{source:src,dmgType:trap.def.dmgType});
     if(!m.dead){m.burnT=Math.max(m.burnT,trapEffectDuration(trap.level));

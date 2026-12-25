@@ -323,8 +323,9 @@ function spawnMonster(defId,atX,atY,opts){
   Math.random()<(eliteCfg?eliteCfg.eliteRate:0.052);
  const eliteAlive=eliteRoll
   ?G.monsters.reduce((n,o)=>n+(o.elite&&!o.dead?1:0),0):0;
+ const eliteCap=eliteCfg?eliteCfg.eliteCap:12;
  if(!opts.eliteLight&&!opts.giant&&
-    (opts.elite||(eliteRoll&&eliteAlive<12))){
+    (opts.elite||(eliteRoll&&eliteAlive<eliteCap))){
   const waveElite=!!opts.eliteWave;
   const mul=waveElite?4:6;
   const total=hp*mul;
@@ -775,7 +776,7 @@ function spawnBoss(){
  const boss={def,x,y,hp,maxHp:hp,armor:maxArmor,maxArmor,elite:false,
   speed:def.speed*diff,dmg:baseDmg,baseDmg,
   trapBaseDmg:Math.ceil(16*Math.pow(1.25,G.stage-1)*diff*
-   (G.stage===1?1.3:1)),
+   (G.stage===1?1.3:1)*(bossCfg?bossCfg.globalMul:1)),
   xp:def.xp*1.4*Math.pow(1.3,G.stage-1),gold:def.gold*1.6*Math.pow(1.28,G.stage-1),
   armorPercent:0,flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,burnT:0,burnDps:0,frostT:0,frostDps:0,
   poisonT:0,poisonDps:0,atkT:0,shootT:1.2,dead:false,wob:0,emoteT:6,boss:true,

@@ -125,7 +125,6 @@ const TRANSLATION_ROWS=[
  ["UNIT_INTRO_TOWER","THÁP LV10 · TIẾN HOÁ","LV10 TOWER · EVOLUTION"],
  ["UNIT_INTRO_HERO","TƯỚNG LV10 · TIẾN HOÁ","LV10 HERO · EVOLUTION"],
  ["CHEST_TIER_NAME","Rương {tier}","{tier} Chest"],
- ["CHEST_NAME","Rương","Chest"],
  ["REWARD_BTN_ARIA_UNOPENED","Mở rương, đang có {n} rương","Open chest, {n} chests available"],
  ["BANNER_GIANT_CHEST","Rương từ quái khổng lồ!","Chest from the giant monster!"],
  /* ---------- cây kỹ năng Chơi Thua Vào Đây ---------- */

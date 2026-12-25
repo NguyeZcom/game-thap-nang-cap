@@ -351,9 +351,10 @@ function updateTowers(dt){
   const range=towerRange(t),dmg=towerDmg(t);
   if(def.behavior==="beam"){
    const evo=isEvolvedTower(t);
+   const maxBeam=t.level>=5?5:1;
    const targets=G.monsters.filter(m=>!m.dead&&
      Math.hypot(m.x-t.x,m.y-t.y)<=range)
-    .sort((a,b)=>dist2(a.x,a.y,t.x,t.y)-dist2(b.x,b.y,t.x,t.y)).slice(0,5);
+    .sort((a,b)=>dist2(a.x,a.y,t.x,t.y)-dist2(b.x,b.y,t.x,t.y)).slice(0,maxBeam);
    const target=targets[0]||null;
    if(target){
     if(t.beamTarget===target)t.beamT+=dt;else{t.beamTarget=target;t.beamT=0}
@@ -379,10 +380,10 @@ function updateTowers(dt){
       cho lâu đài, mọi tháp phụ và Tướng, nhịp 1,0 giây */
    t.timer=def.rate;towerAttackAnim(t,0.42,null);
    healTower(healAmountFor(18,t.level));
-   G.healShieldMax=Math.max(G.healShieldMax||0,
-    Math.ceil(G.maxHp*0.40));
-   G.shield=Math.min(Math.max(castleShieldMax(),G.healShieldMax),
-    (G.shield||0)+healAmountFor(16,t.level));
+   if(castleShieldUnlocked()){
+    G.shield=Math.min(castleShieldMax(),
+     (G.shield||0)+healAmountFor(16,t.level));
+   }
    for(const tid in G.towers){const st=G.towers[tid];
     if(st!==t)st.hp=Math.min(st.maxHp,st.hp+healAmountFor(32,t.level));
     st.armor=Math.min(st.maxArmor||0,
@@ -457,7 +458,27 @@ function updateTowers(dt){
    let vx=target.x+odx*150,vy=target.y+ody*150;
    const td=Math.hypot(vx-t.x,vy-t.y);
    if(td<230){vx=t.x+(vx-t.x)/(td||1)*230;vy=t.y+(vy-t.y)/(td||1)*230}
-   vx=clamp(vx,50,W-50);vy=clamp(vy,70,H-50);
+   const pushAwayFromTower=(px,py)=>{
+    let x=clamp(px,50,W-50),y=clamp(py,70,H-50);
+    let d=Math.hypot(x-t.x,y-t.y);
+    if(d<230){
+     /* nếu bị kẹp biên gần tháp, dịch sang hai phía vuông góc hướng ra biên */
+     const a0=Math.atan2(y-t.y,x-t.x);
+     for(let step=1;step<=12;step++){
+      for(const sgn of [1,-1]){
+       const a=a0+sgn*step*(Math.PI/12);
+       const cx=clamp(t.x+Math.cos(a)*230,50,W-50);
+       const cy=clamp(t.y+Math.sin(a)*230,70,H-50);
+       const cd=Math.hypot(cx-t.x,cy-t.y);
+       if(cd>d){x=cx;y=cy;d=cd}
+       if(d>=225)return{x,y};
+      }
+     }
+    }
+    return{x,y};
+   };
+   const vPos=pushAwayFromTower(vx,vy);
+   vx=vPos.x;vy=vPos.y;
    /* ném quả bóng trọng lực vòng cung, chạm đất lún xuống tạo hố;
       thời gian hố kéo dài +0,5 giây mỗi cấp, phạm vi to dần */
    if(!G.fxWaves)G.fxWaves=[];
@@ -466,16 +487,15 @@ function updateTowers(dt){
    for(let i=0;i<holes;i++){
     let hx=vx,hy=vy;
     if(i){ /* hố thứ hai lệch ngang phía ngoài, không về chân tháp */
-     hx=clamp(vx-ody*rand(90,150)*(Math.random()<0.5?-1:1)+odx*40,50,W-50);
-     hy=clamp(vy+odx*rand(90,150)*(Math.random()<0.5?-1:1)+ody*40,70,H-50);
-     const hd=Math.hypot(hx-t.x,hy-t.y);
-     if(hd<230){hx=t.x+(hx-t.x)/(hd||1)*230;hy=t.y+(hy-t.y)/(hd||1)*230;
-      hx=clamp(hx,50,W-50);hy=clamp(hy,70,H-50)}
+     const hPos=pushAwayFromTower(
+      vx-ody*rand(90,150)*(Math.random()<0.5?-1:1)+odx*40,
+      vy+odx*rand(90,150)*(Math.random()<0.5?-1:1)+ody*40);
+     hx=hPos.x;hy=hPos.y;
     }
     G.fxWaves.push({kind:"voidBall",x:hx,y:hy,
      fromX:t.x,fromY:t.y-70,t:-i*0.22,dur:0.72,
      r:big?185+11*(t.level-5):135+8*t.level,
-     holeDur:big?5:1.7+0.5*(t.level-1),
+     holeDur:big?5+0.5*(t.level-5):1.7+0.5*(t.level-1),
      dps:big?dmg*1.6:dmg,doubleBlast:t.level>=10&&Math.random()<0.5,
      visualMul:projectileVisualMultiplier("tower",t.level),
      big:big,source:"Tháp · "+def.name});
@@ -648,8 +668,7 @@ function castleShieldTreeLv(){
  return (typeof nodeLv==="function")?nodeLv("102"):0;
 }
 function castleShieldUnlocked(){
- return castleShieldTreeLv()>0||((G&&G.shieldBonusMax)||0)>0||
-  ((G&&G.healShieldMax)||0)>0;
+ return castleShieldTreeLv()>0||((G&&G.shieldBonusMax)||0)>0;
 }
 function castleShieldStats(){
  const fx=typeof treeFx==="function"?treeFx():{shieldMax:0};
@@ -662,7 +681,7 @@ function castleShieldMax(){
  if(!castleShieldUnlocked())return 0;
  const tree=castleShieldStats().max;
  const bonus=(G&&G.shieldBonusMax)||0;
- return Math.max((tree>0?tree:0)+bonus,(G&&G.healShieldMax)||0);
+ return (tree>0?tree:0)+bonus;
 }
 function castleShieldRegen(){
  const st=castleShieldStats();

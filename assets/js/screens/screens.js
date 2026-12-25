@@ -76,12 +76,28 @@ function continueStage(){
  if(typeof cancelBossIntro==="function")cancelBossIntro();
  if(typeof cancelUnitIntro==="function")cancelUnitIntro();
  if(typeof recordPlayerRunStarted==="function")recordPlayerRunStarted();
- /* thắng boss: đánh tiếp màn khó hơn, giữ tháp/tướng/cấp, chọn thẻ đầu màn */
- G.stage++;G.worldStageId=(typeof WORLD_MAP_STAGES!=="undefined"?(WORLD_MAP_STAGES.find(x=>x.stage===G.stage)||{}).id:null)||null;G.stageIntroPending=true;G.wave=1;G.waveTime=0;G.waveDur=15;
- G.encircleTimer=30;G.encircleCount=0;G.portalTimer=18;
+ /* thắng boss: đánh tiếp tháp kế tiếp theo đúng thứ tự WORLD_MAP_STAGES,
+    giữ tháp/tướng/cấp, reset vàng trận để không cộng lặp vàng màn trước */
+ let nextDef=null;
+ if(typeof WORLD_MAP_STAGES!=="undefined"&&WORLD_MAP_STAGES.length){
+  const curIdx=WORLD_MAP_STAGES.findIndex(x=>x.id===G.worldStageId);
+  if(curIdx>=0&&curIdx+1<WORLD_MAP_STAGES.length)nextDef=WORLD_MAP_STAGES[curIdx+1];
+  else if(curIdx>=0)nextDef=WORLD_MAP_STAGES[curIdx];
+ }
+ if(nextDef){
+  G.worldStageId=nextDef.id;
+  G.stage=nextDef.id.indexOf("1-")===0?1:nextDef.stage;
+ }else{
+  G.stage++;G.worldStageId=null;
+ }
+ G.stageIntroPending=true;G.wave=1;G.waveTime=0;
+ G.waveDur=(typeof WORLD_STAGE_CONFIG!=="undefined"&&G.worldStageId&&WORLD_STAGE_CONFIG[G.worldStageId])
+  ?WORLD_STAGE_CONFIG[G.worldStageId].bossTime/9:(G.stage===1?180/9:15);
+ G.encircleTimer=20;G.encircleCount=0;G.portalTimer=18;
  G.portal=null;G.portals=[];G.encircleQueue=null;G.giantTimer=rand(55,80);G.giantCount=0;
  G.boss=null;G.bossIntroDone=false;
- G.mapChest=null;G.mapChestTimer=rand(18,24);G.coinsEarned=0;G.goldBonus=0;G.goldGroundTotal=0;G.goldGroundCredited=0;
+ G.mapChest=null;G.mapChestTimer=rand(18,24);G.goldRun=0;G.coinsEarned=0;G.goldBonus=0;G.goldGroundTotal=0;G.goldGroundCredited=0;
+ G.earlyGoldStage=0;G.comfortPaid=false;
  G.gemsEarned=0;G.shardsEarned=0;G.logged=false;G.brokenTowers=[];G.restorePending=false;G.restoreOfferChest=null;G.restoreOfferedIds=[];
  G.bossStartTime=null;G.bossKillTime=null;
  G.hp=Math.min(G.maxHp,G.hp+percentOfInt(G.maxHp,110));
@@ -89,7 +105,7 @@ function continueStage(){
  G.monsters=[];G.projectiles=[];G.eProjectiles=[];G.zones=[];G.corpses=[];
  G.pendingPicks++;G.pickContext="start";G.pausedFlag=false;
  initBalanceState(G);G.levelTimes=[]; /* log riêng cho màn tiếp theo */
- logEvent("stage_continue",{detail:"đánh tiếp màn "+G.stage});
+ logEvent("stage_continue",{detail:"đánh tiếp "+(G.worldStageId||("màn "+G.stage))});
  show("summary",false);show("hud",true);
  openLevelUp();updateHud();
 }

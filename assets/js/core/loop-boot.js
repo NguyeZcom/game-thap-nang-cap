@@ -47,22 +47,54 @@ let lastT=performance.now();
    thì nâng lại. Chỉ đổi tối đa một nấc mỗi 3 giây, không đổi
    lối chơi hay kích thước thế giới. */
 const DPR_STEPS=[1,0.85,0.7,0.55];
-let dprStep=0,frameEma=16.7,dprCooldownUntil=0;
-function adaptDpr(now,frameMs){
- if(!graphicsLevel().adapt){if(DPR_SCALE!==1){DPR_SCALE=1;dprStep=0;resize()}return}
- frameEma=frameEma*0.92+Math.min(frameMs,100)*0.08;
- if(now<dprCooldownUntil||screen!=="game"||!G||G.state!=="playing")return;
- if(frameEma>21&&dprStep<DPR_STEPS.length-1){
+let dprStep=0,frameEma=10,dprCooldownUntil=0;
+let dprLastChangeAt=-1e9,dprLightSince=0;
+function adaptDpr(now,workMs){
+ if(!graphicsLevel().adapt){
+  if(DPR_SCALE!==1){
+   DPR_SCALE=1;dprStep=0;dprLastChangeAt=now;dprLightSince=0;
+   resize();
+  }
+  return;
+ }
+ /* 0.2.60: đo THỜI GIAN LÀM VIỆC thật của khung (mô
+    phỏng + vẽ), không đo khoảng cách rAF: màn 60Hz
+    khoảng rAF tối thiểu 16,7ms nên ngưỡng nâng DPR cũ
+    không bao giờ đạt, DPR chỉ hạ dần rồi kẹt ở đáy.
+    Việc nặng hơn 13ms đều thì hạ một nấc, nhẹ dưới
+    7ms đều thì nâng lại một nấc.
+    0.2.65 chống dao động hạ/nâng liên tục (nguyên nhân
+    nháy như F5 Ngài quở): hạ nấc cách nhau tối thiểu
+    4 giây; nâng nấc chỉ khi việc nhẹ dưới 6,5ms liên
+    tục đủ 6 giây VÀ đã qua 12 giây kể từ lần đổi nấc
+    gần nhất, nên cảnh nặng nhẹ xen kẽ ngắn không làm
+    độ phân giải nhảy lên xuống. resize() vẽ lại đồng
+    bộ trong cùng lượt nên đổi nấc không còn khung
+    trống bị trình ra. */
+ frameEma=frameEma*0.92+Math.min(workMs,60)*0.08;
+ const active=(screen==="game"&&G&&G.state==="playing")||
+  (screen==="menu"&&$("upgrades").classList.contains("hidden")&&
+   $("help").classList.contains("hidden")&&
+   $("worldMap").classList.contains("hidden"));
+ if(frameEma<6.5){if(!dprLightSince)dprLightSince=now}
+ else dprLightSince=0;
+ if(now<dprCooldownUntil||!active)return;
+ if(frameEma>13&&dprStep<DPR_STEPS.length-1&&
+    now-dprLastChangeAt>=4000){
   dprStep++;DPR_SCALE=DPR_STEPS[dprStep];
-  dprCooldownUntil=now+3000;frameEma=16.7;resize();
- }else if(frameEma<11.5&&dprStep>0){
+  dprCooldownUntil=now+4000;dprLastChangeAt=now;
+  dprLightSince=0;frameEma=10;resize();
+ }else if(frameEma<6.5&&dprStep>0&&dprLightSince&&
+    now-dprLightSince>=6000&&now-dprLastChangeAt>=12000){
   dprStep--;DPR_SCALE=DPR_STEPS[dprStep];
-  dprCooldownUntil=now+4000;frameEma=16.7;resize();
+  dprCooldownUntil=now+4000;dprLastChangeAt=now;
+  dprLightSince=0;frameEma=10;resize();
  }
 }
+let lastRenderAt=0,renderAcc=0;
 function loop(now){labTick();
  requestAnimationFrame(loop);
- adaptDpr(now,now-lastT);
+ const workStart=performance.now();
  let dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
  updateMusic(dt);
  if(G&&G.hitStop>0){G.hitStop-=dt}
@@ -85,14 +117,39 @@ function loop(now){labTick();
   }
  }
  updateFx(dt); /* hiệu ứng luôn hết hạn đúng giờ, kể cả lúc chọn thẻ/tạm dừng */
- /* cây kỹ năng mở thì không vẽ cảnh menu/trận phía sau nữa:
-    màn cây che kín, vẽ nền chỉ đốt máy làm cây lag (0.2.10) */
- /* Chiến Tích mở cũng dừng vẽ cảnh menu phía sau như cây
-    kỹ năng: cảnh chờ đông quái + thẻ Tướng nhiều ảnh là
-    nguyên nhân mở phần Tướng cực kỳ lag (0.2.44) */
- if($("upgrades").classList.contains("hidden")&&
-    $("help").classList.contains("hidden")&&
-    $("worldMap").classList.contains("hidden"))render(dt);
+ /* CHỈ CẢNH ĐANG HIỆN MỚI VẼ (0.2.60, Ngài chốt tối ưu
+    FPS mọi cảnh):
+    - Cây kỹ năng, Chiến Tích, Bản Đồ, Cài Đặt, Credits
+      che kín màn hình: dừng hẳn vẽ cảnh phía sau.
+    - Chọn thẻ/rương, tạm dừng, tổng kết: cảnh trận phía
+      sau chỉ là nền mờ, vẽ 30 khung/giây là đủ êm, thẻ
+      và nút DOM vẫn mượt 60 khung/giây.
+    - Menu điện thoại dọc: panel phủ kín, cảnh chờ phía
+      sau vẽ 30 khung/giây, dt cộng dồn nên quái/tháp/Tướng
+      vẫn chạy đúng tốc độ.
+    - Trong trận đang đánh: vẽ mọi khung như cũ. */
+ const covered=
+  !$("upgrades").classList.contains("hidden")||
+  !$("help").classList.contains("hidden")||
+  !$("worldMap").classList.contains("hidden")||
+  !$("settings").classList.contains("hidden")||
+  !$("creditsScreen").classList.contains("hidden");
+ if(!covered){
+  const throttle=
+   !$("levelup").classList.contains("hidden")||
+   !$("pause").classList.contains("hidden")||
+   !$("chestOpen").classList.contains("hidden")||
+   !$("summary").classList.contains("hidden")||
+   (screen==="menu"&&typeof isMobileLayout==="function"&&
+    isMobileLayout());
+  renderAcc+=dt;
+  if(!throttle||now-lastRenderAt>=33){
+   lastRenderAt=now;
+   render(Math.min(renderAcc,0.1));
+   renderAcc=0;
+   adaptDpr(now,performance.now()-workStart);
+  }
+ }else renderAcc=0;
 }
 /* ---------------- KHỞI ĐỘNG ---------------- */
 /* RESET TOÀN BỘ NGƯỜI CHƠI CŨ ĐÚNG MỘT LẦN (0.1.41, Ngài
@@ -154,12 +211,16 @@ window.__game={
   mobile:isMobileLayout(),key:mobileViewKey(),
   factor:MOBILE_VIEW_FACTOR[mobileViewKey()]}),
  resize:resize,syncSettings:syncSettings,version:GAME_VERSION,
+ adaptDpr:adaptDpr,
+ dprInfo:()=>({step:dprStep,scale:DPR_SCALE,dpr:DPR,
+  ema:frameEma,lastChangeAt:dprLastChangeAt,
+  lightSince:dprLightSince,cooldownUntil:dprCooldownUntil}),
  bgm:typeof bgmState==="function"?bgmState:null,
  buildBalanceReportJson:buildBalanceReportJson,
  updateGame:typeof updateGame==="function"?updateGame:null,
  damageSubTower:typeof damageSubTower==="function"?damageSubTower:null,
  targetStats:typeof debugTargetStats==="function"?debugTargetStats:null,
- debug:typeof debugApi!=="undefined"?debugApi:null,
+ debug:(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE&&typeof debugApi!=="undefined")?debugApi:null,
  balanceReportJsonText:balanceReportJsonText,
  exportBalanceLog:exportBalanceLog,
  graphics:()=>({key:graphicsKey(),dpr:DPR,fxMax:graphicsLevel().fxMax}),
@@ -175,10 +236,10 @@ window.__game={
  castleLevel:castleLevel,castleForm:castleForm,
  chestLuckLevel:chestLuckLevel,chestTierRates:chestTierRates,
  unitStage:unitStage,unitStageLabel:unitStageLabel,minionScale:minionScale,
- cardGainForTier:cardGainForTier,cardItemTier:cardItemTier,rollCardTier:rollCardTier,
+ cardGainForTier:cardGainForTier,cardItemTier:cardItemTier,finalizeCard:finalizeCard,finalizeAssignedCard:finalizeAssignedCard,cardValidForAssignedTier:cardValidForAssignedTier,
  cardRarityKey:cardRarityKey,
  chestTierDistribution:chestTierDistribution,
- chestOpenDuration:chestOpenDuration,rollCardTier:rollCardTier,
+ chestOpenDuration:chestOpenDuration,
  ultCooldown:ultCooldown,ultDuration:ultDuration,
  trapGeom:trapGeom,trapBandFor:trapBandFor,plazaGeom:plazaGeom,
  slotLayout:slotLayout,slotPos:slotPos,slotRingRadii:slotRingRadii,

@@ -28,27 +28,33 @@ function drawAuraRing(x,y,rx,color,tsec,strong){
  ctx.stroke();
  ctx.restore();
 }
-/* Kích thước Tướng: cấp 1 nhỏ ngang creep, cứ 2 cấp to lên một
-   chút; Lv5 không đổi hình/kích thước mốc, Tiến hoá Lv10
-   nhân thêm x1,45, Lv11 hoá hình siêu to x2,7. */
+/* Kích thước Tướng chuẩn hoá theo chiều cao THÂN THẬT
+   trong khung 256 (đo alpha khung idle đầu tiên) và chiều
+   cao thân đích Lv1 từng vai: Sát Thủ 128, Cung Thủ 136,
+   Pháp Sư Băng 136, Pháp Sư Lửa 138, Kiếm Sĩ 140, Mục Sư
+   140, Khiên Binh 146, Rồng Con 146, Golem 152, Kỵ Sĩ 154.
+   Tăng êm mỗi cấp +4,5%: Lv3 x1,09, Lv5 x1,18, Lv7 x1,27,
+   Lv9 x1,36; Tiến hoá (Lv10 mặc định, sớm hơn theo nút
+   312) x1,66 so Lv1, thân khoảng 212-255px. Không còn
+   Lv11. Giữ đúng tỉ lệ ảnh, neo chân anchorY như cũ. */
+const MINION_BODY={swordsman:[221,140],shieldbearer:[209,146],
+ archer:[196,136],pyromancer:[207,138],cryomancer:[196,136],
+ assassin:[196,128],knight:[181,154],priest:[203,140],
+ golem:[196,152],dragon:[190,146]};
+function minionGrowth(level){
+ const lv=Math.max(1,level||1);
+ const maxLv=typeof minionMaxLevel==="function"
+  ?minionMaxLevel():10;
+ if(lv>=maxLv)return 1.66;
+ return 1+0.045*Math.min(lv-1,8);
+}
+function minionBodyH(id,level){
+ const b=MINION_BODY[id]||[196,136];
+ return b[1]*minionGrowth(level);
+}
 function minionScale(id,level){
- /* 0.1.94 chuẩn hoá thân thật trong khung 256: trước đây mọi
-    Tướng cùng hệ số khung nên Kỵ Sĩ (người+ngựa chỉ chiếm
-    ~135px chiều cao khung) bé tẹo cạnh Khiên Binh/Golem
-    (~195px). Hệ số riêng từng Tướng đưa chiều cao thân Lv1
-    về cùng dải 86-96px: Kỵ Sĩ x0,66, Kiếm Sĩ/Mục Sư/Pháp Sư
-    Lửa nhích lên, Khiên Binh/Golem/Rồng hạ xuống; Sát Thủ vẫn
-    nhỏ nhất, Golem vẫn to nhất đúng vai. Hình Tiến hoá nhân
-    cùng hệ số tăng cấp nên tỉ lệ đồng đều giữ ở mọi cấp. */
- const base={swordsman:0.50,shieldbearer:0.45,archer:0.46,
-  pyromancer:0.48,cryomancer:0.46,assassin:0.44,knight:0.66,
-  priest:0.49,golem:0.49,dragon:0.49}[id]||0.46;
- level=Math.max(1,level||1);
- const maxLv=typeof minionMaxLevel==="function"?minionMaxLevel():11;
- if(level>=maxLv)return base*2.7; /* hình thái tiến hoá siêu to */
- const growth=1+Math.floor((Math.min(level,9)-1)/2)*0.16;
- const stageMul=level>=10?1.45:1;
- return base*growth*stageMul;
+ const b=MINION_BODY[id]||[196,136];
+ return b[1]/b[0]*minionGrowth(level);
 }
 function drawCorpse(c,now){
  const p=(now-c.t0)/750;if(p>=1)return false;
@@ -56,7 +62,8 @@ function drawCorpse(c,now){
  const s=c.boss?1.45*(c.bossScale||1):c.minion?minionScale(c.id,c.level)
   :typeof pgScale==="function"?pgScale({id:c.id,size:c.size},mul)
   :(c.scale||3.2)*0.19;
- shadow(c.x,c.y+2,(c.giant?64:24)*(c.boss?2:1),0.22*(1-p));
+ shadow(c.x,c.y+2,c.minion?minionBodyH(c.id,c.level)*0.34
+  :(c.giant?64:24)*(c.boss?2:1),0.22*(1-p));
  drawChar(c.id,c.x,c.y,{scale:s,anim:"idle",flip:c.flip,fall:p,
   /* xác Tướng giữ đúng hình theo cấp lúc chết:
      Lv1-9 dạng thường, Lv10+ Tiến hoá hào quang */
@@ -66,24 +73,34 @@ function drawCorpse(c,now){
   variant:c.giant?"giant":c.elite?"elite":undefined});
  return true;
 }
-/* Rương bản đồ chưa mở: một hình rương gỗ nâu đai đồng duy
-   nhất, không màu phẩm chất, không tên bậc. Bậc chỉ do 3 thẻ
-   quy định lúc đánh vỡ mở ra. */
+/* Rương bản đồ có BẬC THẬT ngay từ lúc xuất hiện (Ngài
+   chốt vĩnh viễn: THẺ QUY ĐỊNH RƯƠNG, rương Thường trắng
+   xám, Hiếm xanh lá, Sử Thi tím, Huyền Thoại vàng, Thần
+   Thoại 7 màu). Hình, màu và nhãn khớp đúng bậc đã quay
+   lúc xuất hiện; đánh vỡ mở ra vẫn đúng bậc đó, thẻ chỉ
+   được chọn lúc mở và thẻ cao nhất đúng bậc rương. */
+const MAP_CHEST_COLORS={
+ 1:{main:"#c9bfa8",light:"#f2ecdd",dark:"#8a7f68",trim:"#6e7680",gem:"#9aa3ad",glow:"rgba(255,255,255,.55)"},
+ 2:{main:"#2f8f46",light:"#8fe3a0",dark:"#14532d",trim:"#b07d2b",gem:"#19d67c",glow:"rgba(60,255,130,.8)"},
+ 3:{main:"#7c3aed",light:"#e9c6ff",dark:"#3b1470",trim:"#c4b5fd",gem:"#d946ef",glow:"rgba(190,90,255,.92)"},
+ 4:{main:"#f5b921",light:"#fff0a3",dark:"#9a6200",trim:"#8a4b12",gem:"#e11d48",glow:"rgba(255,190,30,.95)"},
+ 5:{main:"#ff4fd8",light:"#ffffff",dark:"#2563eb",trim:"#ffd23c",gem:"#22d3ee",glow:"rgba(255,80,220,.95)"}};
 function drawMapChest(chest,tsec){
+ const tier=clamp(Math.floor(chest.tier||1),1,5);
+ const col=MAP_CHEST_COLORS[tier];
  const bob=Math.sin(tsec*2.6+chest.wob)*3;
  const x=chest.x,y=chest.y+bob;
  const urgent=chest.life<=10;
- const s=1;
  ctx.save();
  drawGlow(x,y-24,64,64,urgent
   ?["rgba(255,90,80,.8)","rgba(255,255,255,0)"]
-  :["rgba(217,164,91,.55)","rgba(255,255,255,0)"]);
+  :[col.glow,"rgba(255,255,255,0)"]);
  shadow(chest.x,chest.y+10,40,0.3);
  ctx.translate(x,y);
  ctx.lineJoin="round";ctx.lineCap="round";
  const ink="#2b1a00";
- /* thân rương gỗ nâu */
- ctx.lineWidth=3.4;ctx.strokeStyle=ink;ctx.fillStyle="#8a5a2b";
+ /* thân rương đúng màu bậc */
+ ctx.lineWidth=3.4;ctx.strokeStyle=ink;ctx.fillStyle=col.main;
  ctx.beginPath();
  ctx.moveTo(-38,-26);ctx.lineTo(38,-26);ctx.lineTo(34,8);
  ctx.quadraticCurveTo(33,14,26,14);ctx.lineTo(-26,14);
@@ -95,7 +112,7 @@ function drawMapChest(chest,tsec){
  ctx.beginPath();ctx.moveTo(-15,-24);ctx.lineTo(-14,12);
  ctx.moveTo(15,-24);ctx.lineTo(14,12);ctx.stroke();
  /* nắp rương */
- ctx.fillStyle="#9c6834";ctx.strokeStyle=ink;ctx.lineWidth=3.4;
+ ctx.fillStyle=col.light;ctx.strokeStyle=ink;ctx.lineWidth=3.4;
  ctx.beginPath();
  ctx.moveTo(-38,-26);ctx.quadraticCurveTo(-36,-54,0,-56);
  ctx.quadraticCurveTo(36,-54,38,-26);ctx.closePath();
@@ -104,31 +121,32 @@ function drawMapChest(chest,tsec){
  ctx.beginPath();
  ctx.moveTo(-32,-30);ctx.quadraticCurveTo(-28,-48,-8,-52);
  ctx.quadraticCurveTo(-22,-44,-24,-30);ctx.closePath();ctx.fill();
- /* đai đồng và khóa đồng */
- ctx.fillStyle="#c9973f";ctx.strokeStyle=ink;ctx.lineWidth=2.8;
+ /* đai và khóa đúng màu bậc, ngọc giữa khóa */
+ ctx.fillStyle=col.trim;ctx.strokeStyle=ink;ctx.lineWidth=2.8;
  ctx.fillRect(-7,-56,14,70);ctx.strokeRect(-7,-56,14,70);
- ctx.fillStyle="#5b3418";
+ ctx.fillStyle=col.dark;
  ctx.beginPath();ctx.roundRect(-40,-32,80,9,4);ctx.fill();ctx.stroke();
- ctx.fillStyle="#d9a45b";ctx.lineWidth=3;
+ ctx.fillStyle=col.trim;ctx.lineWidth=3;
  ctx.beginPath();ctx.roundRect(-10,-34,20,20,5);ctx.fill();ctx.stroke();
- ctx.fillStyle=ink;ctx.beginPath();ctx.arc(0,-27,3.4,0,7);ctx.fill();
- ctx.fillRect(-1.8,-27,3.6,7);
+ ctx.fillStyle=col.gem;ctx.beginPath();ctx.arc(0,-27,3.4,0,7);ctx.fill();
+ ctx.strokeStyle=ink;ctx.lineWidth=1.6;ctx.stroke();
  ctx.restore();
- /* nhãn chỉ ghi Rương, không ghi phẩm chất trước khi mở */
+ /* nhãn ghi đúng tên bậc rương */
  {
-  const label=tr("CHEST_NAME");
+  const label=tr("CHEST_TIER_NAME",
+   {tier:chest.tierName||CHEST_TIERS[tier]});
   ctx.save();
   ctx.font="800 16px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
   ctx.textAlign="center";ctx.textBaseline="middle";
   const tw=ctx.measureText(label).width+22,ly=y+36;
-  ctx.fillStyle="rgba(59,36,18,.86)";ctx.strokeStyle="#c9973f";
+  ctx.fillStyle="rgba(20,26,24,.86)";ctx.strokeStyle=col.trim;
   ctx.lineWidth=2;
   ctx.beginPath();ctx.roundRect(x-tw/2,ly-12,tw,24,12);
   ctx.fill();ctx.stroke();
-  ctx.fillStyle="#ffe9c4";ctx.fillText(label,x,ly+1);
+  ctx.fillStyle=col.light;ctx.fillText(label,x,ly+1);
   ctx.restore();
  }
- hpBar(x,Math.max(92,y-86),104,chest.hp/chest.maxHp,"#d9a45b");
+ hpBar(x,Math.max(92,y-86),104,chest.hp/chest.maxHp,col.trim);
  if(urgent){
   ctx.save();
   ctx.font="900 19px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
@@ -466,13 +484,21 @@ function updateMenuSwarm(dt,cx,cy,now){
   menuSwarm.ctx=canvas.getContext("2d");
  }
  const vw=window.innerWidth,vh=window.innerHeight;
- const dpr=Math.min(2,window.devicePixelRatio||1,
-  graphicsLevel().dprCap);
+ /* 0.2.60: canvas bầy quái menu trần DPR 1,25 trên
+    mobile/tablet, 2 trên máy tính như cũ */
+ const dpr=Math.min(isMobileLayout(vw,vh)?1.25:2,
+  window.devicePixelRatio||1,graphicsLevel().dprCap);
  if(menuSwarm.vw!==vw||menuSwarm.vh!==vh||menuSwarm.dpr!==dpr){
   const resized=menuSwarm.vw>0;
   menuSwarm.vw=vw;menuSwarm.vh=vh;menuSwarm.dpr=dpr;
-  canvas.width=Math.round(vw*dpr);
-  canvas.height=Math.round(vh*dpr);
+  /* 0.2.65 chống nháy: kích thước pixel không đổi thì
+     không gán lại canvas (gán là xóa trắng bitmap);
+     đổi thật thì drawMenuSwarm vẽ lại ngay sau trong
+     cùng khung render nên không có khung trống. */
+  const pw=Math.round(vw*dpr),ph=Math.round(vh*dpr);
+  if(canvas.width!==pw||canvas.height!==ph){
+   canvas.width=pw;canvas.height=ph;
+  }
   menuSwarm.ctx.setTransform(dpr,0,0,dpr,0,0);
   menuSwarm.ctx.imageSmoothingEnabled=false;
   if(resized)for(const m of menuSwarm.monsters){
@@ -1081,7 +1107,7 @@ function drawEvoGallery(tsec){
  if(EVO_GALLERY==="ruong"){
   ctx.fillStyle="#ffe9a8";
   ctx.font="800 40px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
-  ctx.fillText("Rương ghi cấp bậc: hiệu ứng riêng từng bậc",W/2,58);
+  ctx.fillText("Rương có bậc ngay từ lúc xuất hiện",W/2,58);
   const names=["Thường","Hiếm","Sử thi","Huyền thoại","Thần thoại"];
   names.forEach((name,i)=>{
    const cx=W*(i+0.5)/5,cy=H*0.52;
@@ -1117,8 +1143,8 @@ function drawEvoGallery(tsec){
    const bob=def.behavior==="dragon"?Math.sin(tsec*3.2+i)*5*zoom-16*zoom:0;
    const mn={def:def,level:soloLv,x:cx,y:baseY};
    drawMinionStageFx(mn,cx,baseY+bob,sc,tsec,null);
-   shadow(cx,baseY+2,20*(sc/0.44),0.28);
-   drawAuraRing(cx,baseY+4,38*(sc/0.46),
+   shadow(cx,baseY+2,minionBodyH(def.id,soloLv)*zoom*0.34,0.28);
+   drawAuraRing(cx,baseY+4,minionBodyH(def.id,soloLv)*zoom*0.42,
     rarityAuraColor(def,tsec),tsec,soloLv>=10);
    drawChar(def.id,cx,baseY+bob,{scale:sc,anim:"idle",t:tsec,phase:i,level:soloLv});
    ctx.fillStyle="#ffffff";
@@ -1169,8 +1195,8 @@ function drawEvoGallery(tsec){
     const s=minionScale(def.id,lv)*0.94;
     const bob=def.behavior==="dragon"?Math.sin(tsec*3.2)*5-16:0;
     drawMinionStageFx(mn,cx,baseY+bob,s,tsec,null);
-    shadow(cx,baseY+2,20*(s/0.44),0.28);
-    drawAuraRing(cx,baseY+4,38*(s/0.46),
+    shadow(cx,baseY+2,minionBodyH(def.id,lv)*0.94*0.34,0.28);
+    drawAuraRing(cx,baseY+4,minionBodyH(def.id,lv)*0.94*0.42,
      rarityAuraColor(def,tsec),tsec,lv>=10);
     drawChar(def.id,cx,baseY+bob,{scale:s,anim:"idle",t:tsec,phase:r,level:lv});
    }
@@ -1325,13 +1351,16 @@ function render(dt){
      rarityAuraColor(dDef,tsec):"#f1f5f9";
     /* Tướng menu đúng hình thái theo vàng tích lũy: kích
        thước + hào quang Tiến hoá Lv10 như trong trận; menu
-       thu nhẹ Lv10 x0,74 để 6 Tướng không đè kín 4 tháp */
+       thu nhẹ Lv10 x0,88 để 6 Tướng không đè kín 4 tháp,
+       thân Lv10 menu vẫn 187-225px, rõ hơn bản cũ */
     const dScale=minionScale(d.id,d.level)*
-     (d.level>=10?0.74:1);
+     (d.level>=10?0.88:1);
     drawMinionStageFx({def:dDef,level:d.level},d.x,d.y+bob,
      dScale,tsec,null);
-    shadow(d.x,d.y+2,(d.id==="dragon"?20:17)*(dScale/0.46),0.26);
-    drawAuraRing(d.x,d.y+4,38*(dScale/0.46),aura,tsec,d.level>=10);
+    shadow(d.x,d.y+2,minionBodyH(d.id,d.level)*
+     (d.level>=10?0.88:1)*0.34,0.26);
+    drawAuraRing(d.x,d.y+4,minionBodyH(d.id,d.level)*
+     (d.level>=10?0.88:1)*0.42,aura,tsec,d.level>=10);
     /* Tướng chờ đánh thật (0.1.97): đang ra đòn thì chạy
        animation attack đúng tiến trình và lao người về
        phía mục tiêu, hết đòn mới về idle */
@@ -1888,8 +1917,9 @@ function render(dt){
    }
   }else if(e.kind==="clone"){
    const c=e.o,s=minionScale("assassin",c.level);
-   shadow(c.x,c.y+2,17*(s/0.44),0.22);
-   drawAuraRing(c.x,c.y+4,Math.min(90,36*(s/0.46)),"#b45cff",tsec,true);
+   const cBody=minionBodyH("assassin",c.level);
+   shadow(c.x,c.y+2,cBody*0.34,0.22);
+   drawAuraRing(c.x,c.y+4,cBody*0.42,"#b45cff",tsec,true);
    drawChar("assassin",c.x,c.y,{scale:s,anim:"attack",
     prog:1-clamp(c.atkT/1.9,0,1),alpha:0.55,outline:false,
     flip:c.face<0,t:tsec,level:c.level});
@@ -1897,7 +1927,7 @@ function render(dt){
    for(let i=0;i<c.hitsLeft;i++){
     ctx.fillStyle="#d8b4fe";ctx.strokeStyle="rgba(60,20,90,.8)";
     ctx.lineWidth=1.6;ctx.beginPath();
-    ctx.arc(c.x+(i-(c.hitsLeft-1)/2)*13,c.y-118*s,4.6,0,7);
+    ctx.arc(c.x+(i-(c.hitsLeft-1)/2)*13,c.y-cBody-12,4.6,0,7);
     ctx.fill();ctx.stroke();
    }
   }else if(e.kind==="minion"&&!e.o.alive){
@@ -1905,12 +1935,14 @@ function render(dt){
       hiện rõ thân mờ, vòng hồi phục, thanh máu hồi dần và
       đếm ngược giây tới lúc ra lại đầy máu */
    const m=e.o,s=minionScale(m.def.id,m.level);
-   shadow(m.x,m.y+2,17*(s/0.44),0.22);
-   drawAuraRing(m.x,m.y+4,Math.min(90,40*(s/0.46)),"#57b52e",tsec,true);
+   const mBody=minionBodyH(m.def.id,m.level);
+   shadow(m.x,m.y+2,mBody*0.34,0.22);
+   drawAuraRing(m.x,m.y+4,mBody*0.42,"#57b52e",tsec,true);
    drawChar(m.def.id,m.x,m.y,{scale:s,anim:"idle",prog:0,
     alpha:0.55,t:tsec,outline:"#ffffff",level:m.level});
-   const barY=m.y-190*s-14;
-   hpBar(m.x,barY,52,m.maxHp?m.hp/m.maxHp:0,"#57b52e");
+   const barY=m.y-mBody-16;
+   hpBar(m.x,barY,Math.max(52,mBody*0.42),
+    m.maxHp?m.hp/m.maxHp:0,"#57b52e");
    ctx.font="800 15px 'Libertinus Sans',sans-serif";
    ctx.textAlign="center";ctx.lineWidth=3.5;
    ctx.strokeStyle="rgba(0,0,0,.75)";
@@ -1929,22 +1961,25 @@ function render(dt){
    const fly=m.def.behavior==="dragon";
    const bob=fly?Math.sin(tsec*3.2)*5-16:0;
    const s=minionScale(m.def.id,m.level);
+   const bodyH=minionBodyH(m.def.id,m.level);
    const evolved=isEvolvedMinion(m);
-   /* Lv1-9 dạng thường, Lv10+ Tiến hoá (Lv11 hình siêu to) */
+   /* dạng thường tới trước mốc Tiến hoá, Tiến hoá Lv10
+      mặc định hoặc sớm hơn theo nút 312 */
    drawMinionStageFx(m,m.x,m.y+bob,s,tsec,a);
-   shadow(m.x,m.y+2,(fly?20:17)*(s/0.44),fly?0.18:0.28);
+   shadow(m.x,m.y+2,bodyH*(fly?0.38:0.34),fly?0.18:0.28);
    /* 0.1.98: thân viền trắng, vòng chân màu độ hiếm phân bậc */
    const aura=typeof rarityAuraColor==="function"?
     rarityAuraColor(m.def,tsec):"#f1f5f9";
-   drawAuraRing(m.x,m.y+4,Math.min(100,40*(s/0.46)),aura,tsec,
+   drawAuraRing(m.x,m.y+4,bodyH*0.42,aura,tsec,
     m.def.tier==="epic"||m.def.tier==="legend"||m.def.tier==="mythic");
    drawChar(m.def.id,m.x,m.y+bob,Object.assign(a,
     {scale:s,flash:m.flash,t:tsec,outline:"#ffffff",level:m.level}));
-   const barY=m.y-(m.def.behavior==="dragon"?150:190)*s-14;
+   const barY=m.y+bob-bodyH-16;
+   const barW=Math.max(48,bodyH*0.42);
    if(m.maxArmor&&m.armor<m.maxArmor)
-    hpBar(m.x,barY,evolved?76:44,m.armor/m.maxArmor,"#7fb8d8");
-   if(m.hp<m.maxHp)hpBar(m.x,barY+7,evolved?76:44,m.hp/m.maxHp,m.retreat?"#ff9f2e":"#57b52e");
-   if(m.shield>0)hpBar(m.x,barY+14,evolved?76:44,Math.min(1,m.shield/(m.maxHp*0.3)),"#7dd3fc");
+    hpBar(m.x,barY,barW,m.armor/m.maxArmor,"#7fb8d8");
+   if(m.hp<m.maxHp)hpBar(m.x,barY+7,barW,m.hp/m.maxHp,m.retreat?"#ff9f2e":"#57b52e");
+   if(m.shield>0)hpBar(m.x,barY+14,barW,Math.min(1,m.shield/(m.maxHp*0.3)),"#7dd3fc");
    if(m.shieldT>0){ctx.strokeStyle="rgba(120,220,255,.85)";ctx.lineWidth=2.5;
     ctx.beginPath();ctx.arc(m.x,m.y-22,30,0,7);ctx.stroke();
     if(m.def.id==="shieldbearer"&&heroSkillTier(m)>=2){
@@ -1956,7 +1991,7 @@ function render(dt){
     }}
    if(m.bannerT>0){
     /* cờ trận Kỵ Sĩ Lv10 */
-    const bx=m.x-26,by=m.y-118*s+Math.sin(tsec*5)*3;
+    const bx=m.x-bodyH*0.24,by=m.y-bodyH*0.86+Math.sin(tsec*5)*3;
     ctx.strokeStyle="#7c4a21";ctx.lineWidth=3.4;ctx.lineCap="round";
     ctx.beginPath();ctx.moveTo(bx,by+52);ctx.lineTo(bx,by-26);ctx.stroke();
     ctx.fillStyle="#e33f2e";ctx.strokeStyle="rgba(90,20,10,.8)";
@@ -1971,7 +2006,7 @@ function render(dt){
    /* icon cooldown skill riêng của tướng */
    if(m.def.skill&&m.def.skill.cd>0&&heroSkillTier(m)>=1){
     const frac=1-clamp((m.skillCdT||0)/m.def.skill.cd,0,1);
-    const ix=m.x+Math.max(24,46*s),iy=m.y-118*s+bob;
+    const ix=m.x+bodyH*0.34,iy=m.y-bodyH*0.88+bob;
     ctx.fillStyle="rgba(10,18,14,.72)";
     ctx.beginPath();ctx.arc(ix,iy,9,0,7);ctx.fill();
     ctx.strokeStyle=frac>=1?"#ffd94d":"rgba(255,255,255,.45)";ctx.lineWidth=2.4;
@@ -1979,10 +2014,11 @@ function render(dt){
     if(frac>=1){ctx.fillStyle="#ffd94d";
      ctx.beginPath();ctx.arc(ix,iy,2.6,0,7);ctx.fill()}
    }
-   const mStage=evolved?2:unitStage(m.level);
-   for(let i=0;i<Math.min(11,m.level);i++){
-    ctx.fillStyle=mStage===2?"#ffd94d":mStage===1?unitElementColor(m.def):"#ffd94d";
-    ctx.fillRect(m.x-22+i*4,m.y+5,3,4)}
+   const mStage=evolved?2:unitStage(m.level,"minion");
+   const pips=Math.min(10,m.level);
+   for(let i=0;i<pips;i++){
+    ctx.fillStyle="#ffd94d";
+    ctx.fillRect(m.x-(pips*4-1)/2+i*4,m.y+5,3,4)}
   }else{
    const m=e.o;
    const attacking=G.state==="playing"&&(m.atkAnimT||0)>0;
@@ -2088,17 +2124,19 @@ function render(dt){
   const m=G.minions[id];if(m.alive)continue;
   const dx=m.deathX!=null?m.deathX:m.x,dy=m.deathY!=null?m.deathY:m.y;
   const s=minionScale(m.def.id,m.level);
-  shadow(dx,dy+2,17,0.18);
+  const dBody=minionBodyH(m.def.id,m.level);
+  shadow(dx,dy+2,dBody*0.34,0.18);
   drawChar(m.def.id,dx,dy,{scale:s,anim:"idle",alpha:0.32,t:tsec,dir:3,level:m.level});
   const frac=1-clamp(m.respawnT/(m.respawnTotal||12),0,1);
   ctx.fillStyle="rgba(10,18,14,.72)";
-  ctx.beginPath();ctx.arc(dx,dy-66,17,0,7);ctx.fill();
+  const cdY=dy-dBody*0.55;
+  ctx.beginPath();ctx.arc(dx,cdY,17,0,7);ctx.fill();
   ctx.strokeStyle="rgba(255,255,255,.4)";ctx.lineWidth=4;
-  ctx.beginPath();ctx.arc(dx,dy-66,14,0,7);ctx.stroke();
+  ctx.beginPath();ctx.arc(dx,cdY,14,0,7);ctx.stroke();
   ctx.strokeStyle="#57e389";
-  ctx.beginPath();ctx.arc(dx,dy-66,14,-Math.PI/2,-Math.PI/2+frac*Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.arc(dx,cdY,14,-Math.PI/2,-Math.PI/2+frac*Math.PI*2);ctx.stroke();
   ctx.fillStyle="#fff";ctx.font="800 15px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";ctx.textAlign="center";
-  ctx.fillText(Math.ceil(m.respawnT)+"s",dx,dy-61);
+  ctx.fillText(Math.ceil(m.respawnT)+"s",dx,cdY+5);
  }
  /* vệt đường đạn đạo của Cung còn lại sau mũi tên */
  if(G.projectiles)for(const p of G.projectiles){

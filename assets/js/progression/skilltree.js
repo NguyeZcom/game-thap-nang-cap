@@ -1676,7 +1676,11 @@ function drawTreeNow(){
  }
  treeLastSize=sizeKey;
  treeCamStep(performance.now());
- const dpr=Math.min(1.5,window.devicePixelRatio||1);
+ /* 0.2.60: canvas cây trần DPR 1,25 mobile/tablet,
+    1,5 máy tính như cũ */
+ const dpr=Math.min(
+  (typeof isMobileLayout==="function"&&isMobileLayout())?1.25:1.5,
+  window.devicePixelRatio||1);
  const cw=Math.round(r.width*dpr),ch=Math.round(r.height*dpr);
  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
  const c=cv.getContext("2d");
@@ -1881,7 +1885,12 @@ function startTreeAnimation(){
   if(wsTab!=="tree"||$("upgrades").classList.contains("hidden")){
    treeAnimOn=false;return;
   }
-  if(treeRevealActive()||now-lastDraw>=33){
+  /* 0.2.60: cây đứng yên chỉ vẽ lại 15 khung/giây trên
+     mobile/tablet cho nút quan trọng thở nhẹ, kéo/phóng
+     và khai mở đường vẫn vẽ mọi khung qua drawSkillTree */
+  const idleGap=(typeof isMobileLayout==="function"&&
+   isMobileLayout())?66:33;
+  if(treeRevealActive()||now-lastDraw>=idleGap){
    lastDraw=now;drawTreeNow();
   }
   requestAnimationFrame(tick);
@@ -1979,7 +1988,7 @@ function treeNodeLines(n){
     fmtN(Math.min(12,count+1)*2))];
  }
  if(n.kind==="evoEarly"){
-  return[row(tr("TREE_EVO_MILESTONE"),fmtN(10-lv),fmtN(9-lv),
+  return[row(tr("TREE_EVO_MILESTONE"),fmtN(9-lv),fmtN(8-lv),
    tr("UNIT_UPGRADES"))];
  }
  if(n.kind==="chestLuck")return[];

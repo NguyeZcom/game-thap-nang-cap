@@ -38,18 +38,48 @@ let VIEW=1;
    chỉ đổi phần bản đồ nhìn thấy, không đổi vị trí thật của
    cổng so với Lâu Đài và không đổi độ khó. */
 let VIEW_REF=1;
+/* 0.2.65 (Ngài quở game nháy màn hình liên tục như F5):
+   gán canvas.width/canvas.height xóa trắng bitmap ngay lập
+   tức, kể cả gán lại đúng giá trị cũ. Bản cũ adaptDpr chạy
+   SAU render() rồi gọi resize() gán lại canvas, trình duyệt
+   trình khung trống (nền xanh body) một khung trước khung
+   kế tiếp nên nháy như F5 mỗi lần hạ/nâng DPR; sự kiện
+   resize lặp cùng kích thước cũng xóa trắng + dựng lại nền.
+   Luật chống nháy từ bản này:
+   - Kích thước pixel, DPR và tầm nhìn không đổi thì resize()
+     không chạm vào canvas, không dựng lại nền.
+   - Pixel thật sự đổi mới gán canvas, và vẽ lại đồng bộ ngay
+     trong cùng lượt xử lý trước khi trình duyệt trình khung,
+     nên khung trống không bao giờ bị trình ra. */
+let lastResizeKey="";
 function resize(){
  const oldCX=CX,oldCY=CY,hadWorld=W>0&&H>0;
- DPR=Math.min(graphicsLevel().dprCap,window.devicePixelRatio||1)*DPR_SCALE;
  const vw=window.innerWidth,vh=window.innerHeight;
+ /* 0.2.60: trần DPR mobile/tablet hạ xuống cho mượt:
+    cấp RAM 8Gb trần 1,5 thay cho 2 (điện thoại DPR 3
+    trước đây vẽ canvas 780x1688 mỗi khung), cấp Nasa
+    trần 2 thay cho 3, Củ Khoai Tây giữ 1. Máy tính
+    giữ nguyên trần cũ. Tự chỉnh theo FPS thật vẫn hạ
+    tiếp khi máy đuối. */
+ let dprCap=graphicsLevel().dprCap;
+ if(isMobileLayout(vw,vh))
+  dprCap=Math.min(dprCap,graphicsKey()==="nasa"?2:1.5);
+ DPR=Math.min(dprCap,window.devicePixelRatio||1)*DPR_SCALE;
  const baseView=vw<=760?0.76:(vh<=500?0.82:1);
  VIEW_REF=isMobileLayout(vw,vh)
   ?baseView/MOBILE_VIEW_FACTOR.balanced:1;
  VIEW=isMobileLayout(vw,vh)
   ?baseView/MOBILE_VIEW_FACTOR[mobileViewKey()]
   :MOBILE_VIEW_FACTOR.balanced/MOBILE_VIEW_FACTOR[mobileViewKey()];
+ const pw=Math.max(1,Math.round(vw*DPR));
+ const ph=Math.max(1,Math.round(vh*DPR));
+ const key=vw+"x"+vh+"@"+DPR+"/"+VIEW;
+ if(hadWorld&&key===lastResizeKey&&
+    canvas.width===pw&&canvas.height===ph)return;
+ lastResizeKey=key;
  W=vw/VIEW;H=vh/VIEW;CX=W/2;CY=H/2;
- canvas.width=vw*DPR;canvas.height=vh*DPR;
+ const pixelsChanged=canvas.width!==pw||canvas.height!==ph;
+ if(pixelsChanged){canvas.width=pw;canvas.height=ph}
  ctx.setTransform(DPR*VIEW,0,0,DPR*VIEW,0,0);
  ctx.imageSmoothingEnabled=false;
  /* đổi tầm nhìn/xoay màn giữa trận: tâm thế giới dời đi, mọi
@@ -58,6 +88,13 @@ function resize(){
  if(hadWorld&&(CX!==oldCX||CY!==oldCY))
   shiftWorld(CX-oldCX,CY-oldCY);
  rebuildFields();
+ /* canvas vừa bị xóa trắng do đổi kích thước pixel (hoặc tầm
+    nhìn đổi khiến hình cũ sai tỉ lệ): vẽ lại ngay trong cùng
+    lượt này, trình duyệt chỉ trình khung sau khi lượt xử lý
+    kết thúc nên người chơi không thấy khung trống. Lần gọi
+    đầu lúc khởi động chưa có khung nào để giữ, vòng lặp vẽ
+    khung đầu tiên như cũ. */
+ if(hadWorld&&typeof render==="function")render(0);
 }
 function shiftWorld(dx,dy){
  const seen=new Set();
@@ -364,10 +401,16 @@ function damageMonster(m,amount,el,opts){
    magicAmt=percentOfInt(magicAmt,100+m.vulnAmp);
   }else dmg=percentOfInt(dmg,100+m.vulnAmp);
  }
+ const srcName=String(opts.source||"");
+ const isMouseSrc=srcName==="Chiêu chuột"||
+  srcName.indexOf("Hiệu ứng chuột")===0||
+  srcName.indexOf("Hiệu ứng Thiên định")===0;
+ const baseCrit=isMouseSrc?(G.critChancePercent||0)
+  :((G.cardMul&&G.cardMul.crit)||0);
  const critChance=opts.forceCrit?100:opts.noCrit?0:
-  (G.critChancePercent||0)+(opts.critBonusPercent||0);
+  baseCrit+(opts.critBonusPercent||0);
  const crit=Math.random()*100<critChance;
- const critMul=opts.critPercent||G.critPercent||220;
+ const critMul=opts.critPercent||(isMouseSrc?(G.critPercent||220):220);
  if(crit){
   if(dmgType==="mixed"){
    physAmt=percentOfInt(physAmt,critMul);
@@ -430,7 +473,7 @@ function damageMonster(m,amount,el,opts){
   else fxPool("hit",m.x,m.y-16,{scale:0.75,layer:2});
  }
  if(crit||dealt>=40)addText(m.x+rand(-8,8),m.y-44,fmtN(dealt),
-  dmgType==="physical"?"#5ea8ff":dmgType==="mixed"?"#c77dff":"#ff9a3d",crit?20:15);
+  dmgType==="physical"?"#5ea8ff":dmgType==="mixed"?(physAmt>=magicAmt?"#5ea8ff":"#ff9a3d"):"#ff9a3d",crit?20:15);
  if(m.hp<=0)killMonster(m);
 }
 /* Hệ số rơi theo thời gian trận: EXP giữ nguyên luật cũ
@@ -544,8 +587,9 @@ function killMonster(m){
    spawnPickup("gold",Math.max(1,Math.ceil(goldVal/goldParts)),
     m.x+rand(-52,52),m.y-4+rand(-20,20));
   if(typeof queueRewardChest==="function"){
-   /* Không chốt bậc lúc quái khổng lồ chết. Bảo đảm nguồn
-      Hiếm trở lên chỉ xét lúc mở rương, thẻ quy định bậc. */
+   /* Rương quái khổng lồ quay bậc ngay lúc xuất hiện, bảo
+      đảm Hiếm 70% / Sử Thi 25% / Huyền Thoại 5%, hiển thị
+      đúng bậc đó; thẻ chỉ chọn lúc mở. */
    const chest=queueRewardChest("giant",
     {context:"normal"},true);
    fxPool("card",m.x,m.y-70,{scale:1.6,layer:3});
@@ -554,7 +598,7 @@ function killMonster(m){
    if(typeof banner==="function")
     banner(tr("BANNER_GIANT_CHEST"));
    logEvent("giant_chest",{detail:m.def.name+
-    " khổng lồ rơi rương phần thưởng chưa mở + "+goldVal+
+    " khổng lồ rơi rương "+chest.tierName+" + "+goldVal+
     " vàng + "+fmtN(xpVal)+" EXP"});
   }
  }else{

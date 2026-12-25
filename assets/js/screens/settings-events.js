@@ -291,8 +291,8 @@ function pauseTipDataAt(x,y){
    return{ring:mn.alive?{kind:"minion",id:mn.def.id,x:mn.x,y:mn.y,
      r:minionRange(mn)}:null,
     title:mn.def.name+" · Lv"+mn.level+
-     (mn.level>=10&&mn.def.evo?" · "+mn.def.evo.name:""),
-    rows:[[trSource("Tiến hoá"),unitStageLabel(mn.level)],
+     (isEvolvedMinion(mn)&&mn.def.evo?" · "+mn.def.evo.name:""),
+    rows:[[trSource("Tiến hoá"),unitStageLabel(mn.level,"minion")],
      [trSource("Máu"),fmtN(Math.ceil(mn.hp))+" / "+fmtN(mn.maxHp)],
      [trSource("Giáp"),fmtN(Math.ceil(mn.armor||0))+" / "+fmtN(mn.maxArmor||0)],
      [trSource("Sát thương"),mn.def.dmg

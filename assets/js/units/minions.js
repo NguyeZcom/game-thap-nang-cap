@@ -14,8 +14,9 @@
    +510 · +607,5 · +750% (tiến hoá x2 => chuỗi 1.700%).
    Lần nâng k (1-9) cộng (40+10k)x75% của chỉ số gốc; lần
    nâng tiến hoá bù đủ để tổng cộng đúng +750% trên gốc.
-   Nhánh Tiến Hoá Sớm giảm mốc tiến hoá từ 10 xuống 9, 8
-   hoặc 7 lần nâng, vẫn bù đủ tổng +750%.
+   Mặc định Tướng Tiến hoá đúng Lv10 sau 9 lần nâng, cấp
+   tối đa Lv10. Nhánh Tiến Hoá Sớm giảm mốc xuống Lv9, Lv8
+   hoặc Lv7 (8, 7 hoặc 6 lần nâng), vẫn bù đủ tổng +750%.
    Tầm đánh scale theo độ phát triển: tháp +10 tầm/cấp
    (+50 khi biến hình) thì Tướng tay dài +7,5 tầm/cấp
    (+37,5 tiến hoá) = 75%, Tướng cận chiến/tay ngắn chỉ
@@ -34,10 +35,10 @@ const MINION_EVO_TOTAL_PERCENT=750;
 const MINION_POWER_MUL=2;
 function minionEvoThreshold(){
  const early=(typeof skillLv==="function")?skillLv("n312"):0;
- return clamp(10-early,7,10); /* số lần nâng để tiến hoá */
+ return clamp(9-early,6,9); /* số lần nâng để tiến hoá */
 }
 const minionMaxLevel=()=>1+minionEvoThreshold();
-const MINION_MAX_LEVEL=11; /* mốc gốc khi chưa nâng Tiến Hoá Sớm */
+const MINION_MAX_LEVEL=10; /* cấp tối đa mặc định, Tiến hoá Lv10 */
 const minionUpgradePercent=upgradeNo=>(40+10*upgradeNo)*0.75; /* lần 1-9, 75% tháp */
 function minionAddedPercentTotal(level){
  const ups=Math.max(0,Math.floor(level||1)-1);
@@ -259,12 +260,16 @@ function minionApproachPoint(mn,target,idx){
    không hồi chiêu riêng; 8 Tướng còn lại tung skill theo hồi
    chiêu khai trong units-data. */
 function heroSkillTier(mn){
- return (mn.level||1)>=10?2:(mn.level||1)>=5?1:0;
+ /* bản mạnh theo mốc Tiến hoá thật: Lv10 mặc định, hoặc
+    Lv9/Lv8/Lv7 khi đã nâng Tiến Hoá Sớm */
+ return (mn.level||1)>=minionMaxLevel()?2:
+  (mn.level||1)>=5?1:0;
 }
 /* ĐẠN XUYÊN THẤU (0.1.106, Ngài chốt): Tướng tay dài có đạn
    (Cung Thủ, Pháp Sư Lửa, Pháp Sư Băng) từ Lv3 trở lên đạn
    xuyên thêm mục tiêu phía sau: Lv3 xuyên +1, mỗi cấp từ
-   Lv3 xuyên thêm +1 nữa (Lv4 +2, Lv5 +3, ... Lv11 +9).
+   Lv3 xuyên thêm +1 nữa (Lv4 +2, Lv5 +3, ... Lv10 +8,
+   trúng tối đa 9 mục tiêu).
    Sát thương giảm dần 10% mỗi mục tiêu xuyên thấu
    (100/90/80/...), tối thiểu còn 30% sát thương gốc -
    phần chuỗi xuyên nằm ở updateProjectiles. */
@@ -290,7 +295,9 @@ function clearAssassinClones(mn,fxOn){
 /* bóng giả bị đánh: đỡ đúng 2 đòn rồi biến mất */
 function damageAssassinClone(clone,amount,attacker){
  if(!clone||!clone.alive)return;
- clone.hitsLeft--;clone.flash=0.09;
+ /* bóng đỡ đúng 2 đòn bất kể nguồn: quái, Boss AOE, đạn
+    hay vùng bẫy đều qua đây, không sập vòng trận */
+ clone.hitsLeft--;clone.hp=clone.hitsLeft;clone.flash=0.09;
  clone.hitsTaken=(clone.hitsTaken||0)+1;
  fx("shadow/shadow-step",clone.x,clone.y-14,{scale:0.8,layer:2});
  if(clone.hitsLeft<=0){clone.alive=false;
@@ -317,7 +324,9 @@ function assassinEngage(mn,target){
  if(!G.assassinClones)G.assassinClones=[];
  const mkClone=(ox,oy)=>{
   const c={x:target.x+ox,y:target.y+oy,ox:ox,oy:oy,target:target,
-   owner:mn,level:mn.level,alive:true,hitsLeft:2,hitsTaken:0,
+   owner:mn,def:mn.def,id:"assassin",isClone:true,
+   level:mn.level,alive:true,hitsLeft:2,hitsTaken:0,
+   hp:2,maxHp:2,armor:0,maxArmor:0,bossHazardAcc:0,
    atkT:0.45,flash:0,face:target.x>=target.x+ox?1:-1,
    dmgPercent:tier>=2?65:50,born:G.time};
   G.assassinClones.push(c);
@@ -437,7 +446,7 @@ function updateHeroSkillState(dt,list){
   }
   G.assassinClones=G.assassinClones.filter(c=>c.alive);
  }
- /* Khiên Binh Lv10: khiên lớn che Tướng đứng sau (gần lâu đài
+ /* Khiên Binh Tiến hoá: khiên lớn che Tướng đứng sau (gần lâu đài
     hơn Khiên Binh, trong 155px) suốt thời gian dựng khiên */
  const shield=list.find(o=>o.def.id==="shieldbearer"&&o.alive&&
   o.shieldT>0&&heroSkillTier(o)>=2);

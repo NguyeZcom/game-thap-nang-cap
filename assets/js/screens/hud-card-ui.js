@@ -41,13 +41,25 @@ function updateSkillBar(){
   el.btn.classList.toggle("ready",!locked&&remain<=0);
  });
 }
-function updateHud(){updateRewardBtn();
+/* 0.2.60: HUD DOM gộp cập nhật 12 lần/giây khi đang
+   đánh, thay cho ghi chữ/chiều rộng thanh mỗi khung
+   (mỗi bước mô phỏng). Thanh máu/EXP có transition
+   CSS nên vẫn trượt êm. Ngoài lúc đánh (chọn thẻ, tạm
+   dừng, tổng kết) cập nhật ngay như cũ. */
+let lastHudAt=0;
+function updateHud(force){
+ if(!force&&G&&G.state==="playing"&&screen==="game"){
+  const nowHud=performance.now();
+  if(nowHud-lastHudAt<80)return;
+  lastHudAt=nowHud;
+ }
+ updateRewardBtn();
  if(!G)return;
  $("hpfill").style.width=clamp(G.hp/G.maxHp*100,0,100)+"%";
  $("hptext").textContent=Math.ceil(G.hp)+"/"+G.maxHp+(G.shield>0?" +"+Math.ceil(G.shield):"");
  $("lvtext").textContent=G.level;
  $("xpfill").style.width=clamp(G.xp/G.xpNext*100,0,100)+"%";
- $("wavetext").textContent=G.stage+" · "+G.wave;
+ $("wavetext").textContent=(G.worldStageId||G.stage)+" · "+G.wave;
  $("timetext").textContent=fmtT(G.time);
  $("goldtext").textContent=fmtBig(G.goldRun||0);
  $("killtext").textContent=fmtN(G.kills);
@@ -607,12 +619,16 @@ const CHEST_OPEN_SECONDS={1:0.5,2:1.5,3:2.5,4:3.5,5:4.5};
 function chestOpenDuration(tier){
  return CHEST_OPEN_SECONDS[clamp(Math.floor(tier||1),1,5)];
 }
-/* ----- RƯƠNG CHƯA MỞ -----
-   rewardQueue chỉ giữ thứ tự các lượt nhận rương. Rương chưa
-   mở không có bậc, không có thẻ, không có tên phẩm chất.
-   Tới lúc mở mới chọn 3 thẻ và thẻ cao nhất quy định bậc
-   rương. Rương đã mở rồi ẩn xuống giữ nguyên 3 thẻ đã thấy
-   nên lúc đó mới hiện đúng bậc của bộ thẻ đó. */
+/* ----- RƯƠNG CÓ BẬC NGAY TỪ LÚC XUẤT HIỆN -----
+   Ngài chốt vĩnh viễn: THẺ QUY ĐỊNH RƯƠNG. Mọi rương xuất
+   hiện đều có bậc thật quay lúc xuất hiện theo tỉ lệ game
+   và May Mắn, hình màu nhãn hiển thị đúng bậc đó: Thường
+   trắng xám, Hiếm xanh lá, Sử Thi tím, Huyền Thoại vàng,
+   Thần Thoại 7 màu. Rương trắng mở ra vẫn là Thường, bậc
+   không bao giờ đổi khi bấm mở. Thẻ không quy định trước:
+   chỉ lúc mở mới chọn 3 thẻ, ít nhất 1 thẻ đúng bậc rương,
+   2 thẻ còn lại ngẫu nhiên không vượt bậc rương. Rương đã
+   mở rồi ẩn xuống giữ nguyên 3 thẻ đã thấy và bậc rương. */
 let chestSeq=0;
 function syncRewardQueue(){
  if(!G)return;
@@ -620,13 +636,27 @@ function syncRewardQueue(){
  G.rewardPicks=G.rewardQueue.length;
  G.rewardChest=G.rewardQueue[0]||null;
 }
+function rollChestTierForSource(source){
+ /* bậc rương quay ngay lúc xuất hiện: rương quái khổng lồ
+    bảo đảm Hiếm 70% / Sử Thi 25% / Huyền Thoại 5%; mọi
+    nguồn còn lại theo tỉ lệ game và May Mắn Nhân Phẩm */
+ if(source==="giant"){
+  const roll=Math.random();
+  return roll<0.70?2:roll<0.95?3:4;
+ }
+ return rollChestTier();
+}
 function queueRewardChest(source,preset,front){
  if(!G)return null;
  if(!G.rewardQueue)G.rewardQueue=[];
- /* Không chốt bậc, không bốc thẻ lúc rương xuất hiện. Chỉ
-    ghi nguồn và ngữ cảnh để lúc mở mới chọn thẻ theo trạng
-    thái trận lúc đó. */
- const chest={options:null,
+ /* Quay bậc thật ngay lúc rương xuất hiện và hiển thị đúng
+    bậc đó. Thẻ chưa bốc: chỉ lúc mở mới chọn thẻ theo
+    trạng thái trận lúc đó, thẻ cao nhất đúng bậc rương. */
+ const tier=preset&&preset.tier
+  ?clamp(Math.floor(preset.tier),1,5)
+  :rollChestTierForSource(source||"level");
+ const chest={options:null,tier:tier,
+  tierName:CHEST_TIERS[tier],duration:chestOpenDuration(tier),
   context:preset&&preset.context?preset.context:null,
   source:source||"level",
   opened:false,loggedOpen:false};
@@ -646,8 +676,9 @@ function queueRewardChest(source,preset,front){
    Thi thoảng một rương xuất hiện ngẫu nhiên trên bản đồ. Rương có
    máu riêng: phải đánh đủ sát thương (chuột, skill 1-5, tháp phụ,
    tướng, vùng hiệu ứng, bẫy đều tính qua damageMonster) mới vỡ và
-   mở chọn 1 trong 3 thẻ. Rương chưa mở không có bậc và
-   không bốc thẻ trước; thẻ chỉ được chọn lúc đánh vỡ mở ra.
+   mở chọn 1 trong 3 thẻ. Rương bản đồ có bậc thật quay
+   lúc xuất hiện, hình và nhãn đúng bậc; thẻ chỉ được chọn
+   lúc đánh vỡ mở ra, mở ra vẫn đúng bậc đã hiển thị.
    Tần suất: rương đầu sau 18-24 giây, các rương sau cách nhau
    38-52 giây tính từ lúc rương trước vỡ hoặc biến mất, tối đa
    1 rương trên bản đồ, tồn tại 50 giây rồi biến mất.
@@ -668,16 +699,19 @@ function spawnMapChest(){
   if(Math.hypot(x-CX,y-CY)>210)break;
  }
  const hp=mapChestHpFor(G.wave,G.stage,G.level);
+ const tier=rollChestTierForSource("map");
  const chest={isChest:true,def:{id:"mapchest",name:"Rương Bản Đồ",scale:3.4},
-  x,y,hp,maxHp:hp,options:null,
+  x,y,hp,maxHp:hp,options:null,tier:tier,
+  tierName:CHEST_TIERS[tier],duration:chestOpenDuration(tier),
   context:"normal",life:MAP_CHEST_LIFE,totalLife:MAP_CHEST_LIFE,
   flash:0,dead:false,boss:false,armorPercent:0,wob:rand(0,6.28)};
  G.mapChest=chest;
  fxPool("card",x,y-40,{scale:1.3,layer:3});
  fx("ui/loot-beam",x,y-30,{scale:1.2,layer:2});
  sfx("card");
- logEvent("map_chest_spawn",{detail:"rương bản đồ chưa mở"+
-  " xuất hiện, máu "+fmtN(hp)+", wave "+G.wave+" màn "+G.stage});
+ logEvent("map_chest_spawn",{detail:"rương bản đồ "+
+  chest.tierName+" xuất hiện, máu "+fmtN(hp)+
+  ", wave "+G.wave+" màn "+G.stage});
  return chest;
 }
 function damageMapChest(chest,amount,opts){
@@ -706,10 +740,12 @@ function damageMapChest(chest,amount,opts){
  fxPool("coin",chest.x,chest.y-40,{scale:1.4,layer:3});
  fxPool("card",chest.x,chest.y-60,{scale:1.4,layer:3});
  sfx("boom");setTimeout(()=>sfx("level"),200);
- logEvent("map_chest_open",{detail:"đánh vỡ rương bản đồ chưa mở"+
-  " ("+fmtN(chest.maxHp)+" sát thương)"});
- /* vỡ là mở ngay đúng rương này; tới lúc mở mới bốc thẻ */
- const queued=queueRewardChest("map",{context:"normal"},true);
+ logEvent("map_chest_open",{detail:"đánh vỡ rương bản đồ "+
+  chest.tierName+" ("+fmtN(chest.maxHp)+" sát thương)"});
+ /* vỡ là mở ngay đúng rương này, giữ nguyên bậc đã hiển
+    thị từ lúc xuất hiện; tới lúc mở mới bốc thẻ */
+ const queued=queueRewardChest("map",
+  {context:"normal",tier:chest.tier},true);
  if(G.state==="playing"&&!G.chestOpening&&!G.openChest)
   openRewardChest(false,queued);
 }
@@ -727,7 +763,7 @@ function updateMapChest(dt){
    G.mapChestsMissed=(G.mapChestsMissed||0)+1;
    G.mapChestTimer=rand(38,52);
    fxPool("smoke",chest.x,chest.y-24,{scale:1,layer:2});
-   logEvent("map_chest_missed",{detail:"rương bản đồ chưa mở"+
+   logEvent("map_chest_missed",{detail:"rương bản đồ "+chest.tierName+
     " biến mất khi còn "+fmtN(Math.max(0,chest.hp))+
     " máu"});
   }
@@ -857,16 +893,15 @@ function updateRewardBtn(){
  const show=!!G&&screen==="game"&&G.state==="playing"&&!!chest&&!G.over;
  b.classList.toggle("hidden",!show);
  if(show){
-  const opened=!!chest.options&&!!chest.tier;
-  b.className=opened?"tier"+chest.tier:"unopened";
-  b.setAttribute("aria-label",opened?
-   tr("REWARD_BTN_ARIA",{tier:chest.tierName,n:G.rewardPicks}):
-   tr("REWARD_BTN_ARIA_UNOPENED",{n:G.rewardPicks}));
+  /* rương có bậc thật từ lúc xuất hiện: hình, màu và nhãn
+     luôn đúng bậc đó, kể cả trước khi mở */
+  b.className="tier"+chest.tier;
+  b.setAttribute("aria-label",
+   tr("REWARD_BTN_ARIA",{tier:chest.tierName,n:G.rewardPicks}));
   /* số trên huy hiệu = đúng số rương chưa chọn thẻ */
   $("rewardCount").textContent=G.rewardPicks;
   const rt=$("rewardTierText");
-  rt.textContent=opened?
-   tr("CHEST_TIER_NAME",{tier:chest.tierName}):tr("CHEST_NAME");
+  rt.textContent=tr("CHEST_TIER_NAME",{tier:chest.tierName});
   rt.classList.remove("hidden");
  }
 }
@@ -879,25 +914,15 @@ function rollRewardChestOnOpen(chest){
  const context=chest.context||
   (G.picksDone===0?"first":G.picksDone===1?"second":"normal");
  chest.context=context;
- /* Chỉ lúc mở mới chọn thẻ. Rương thường gán bậc độc lập
-    cho 3 thẻ, thẻ cao nhất quy định bậc rương. Rương quái
-    khổng lồ giữ bảo đảm nguồn Hiếm 70% · Sử thi 25% ·
-    Huyền thoại 5%, nhưng cũng chỉ xét lúc mở, không chốt
-    bậc lúc quái chết hay lúc rương xuất hiện. */
- let options;
- if(chest.source==="giant"){
-  const roll=Math.random();
-  const guaranteedTier=roll<0.70?2:roll<0.95?3:4;
-  options=makeCardOptions(context,guaranteedTier);
- }else options=makeCardOptions(context);
- let tier=Math.max(...options.map(c=>cardTierIndex(c)));
+ /* Bậc rương đã quay và hiển thị từ lúc xuất hiện, tuyệt
+    đối không đổi khi mở. Chỉ lúc mở mới chọn thẻ: pool từ
+    Thường tới đúng bậc rương, ít nhất 1 thẻ đúng bậc rương,
+    2 thẻ còn lại ngẫu nhiên theo tỉ lệ game và May Mắn
+    nhưng không vượt bậc rương. */
+ const tier=chest.tier;
+ let options=makeCardOptions(context,tier);
  options=sanitizeStaleRestoreOptions(options,context,tier);
- tier=Math.max(...options.map(c=>cardTierIndex(c)));
  options=offerRestoreIfPending(options,tier,chest);
- tier=Math.max(...options.map(c=>cardTierIndex(c)));
- chest.tier=tier;
- chest.tierName=CHEST_TIERS[tier];
- chest.duration=chestOpenDuration(tier);
  chest.options=options;
  chest.opened=true;chest.openedAtSeconds=Math.ceil(G.time||0);
  if(typeof addPlayerStat==="function")addPlayerStat("chestsOpened",1);
@@ -927,7 +952,7 @@ function openRewardChest(forceInstant,chestRef){
   G.balanceLog.chests.push({
    t:Math.ceil(G.time),tier:chest.tier,tierName:chest.tierName,
    source:chest.source,context:chest.context,
-   forcedTier:null,
+   chestRank:chest.tier,
    duration:instant?0:chest.duration,
    options:chest.options.map(c=>({title:c.title,
     rarity:cardRarityKey(c),tier:cardTierIndex(c),
@@ -1098,15 +1123,14 @@ function shortCardDesc(card){
  return shortCardText(card.desc,46);
 }
 let lastCardOptions=null,lastCardContext=null;
-/* THẺ QUY ĐỊNH RƯƠNG (0.2.37): tên rương lấy theo thẻ phẩm
-   chất cao nhất thật đang hiện, sau mọi thay thẻ cũ/khôi
-   phục/reroll. Không còn rương Huyền thoại toàn thẻ Sử thi
-   hay rương Sử thi toàn thẻ Hiếm. */
+/* THẺ QUY ĐỊNH RƯƠNG: rank rương quay và hiển thị ngay lúc
+   xuất hiện, tiêu đề luôn lấy rank gốc đó, tuyệt đối không
+   gán lại rank theo thẻ. Thẻ cao nhất trong bộ luôn đúng
+   rank rương vì lúc mở bộ thẻ có ít nhất 1 thẻ phẩm chất
+   thật đúng rank. */
 function syncChestTitleFromCards(options){
  if(pickMode!=="reward"||!G||!G.openChest||!options||!options.length)return;
- const tier=Math.max(...options.map(c=>cardTierIndex(c)));
- G.openChest.tier=tier;
- G.openChest.tierName=CHEST_TIERS[tier];
+ const tier=G.openChest.tier;
  const tierKey=TIER_RARITY[tier]||"common";
  const parts=tr("CARD_CHEST_TITLE",{tier:"\u0001"}).split("\u0001");
  $("lvTitle").innerHTML=escHTML(parts[0]||"")+
@@ -1136,11 +1160,10 @@ function renderCardOptions(options,context){
  const wrap=$("cards");wrap.innerHTML="";
  options.forEach(card=>{
   const b=document.createElement("button");
-  /* viền + nhãn góc theo phẩm chất THẬT của thẻ (0.1.103),
-     không theo bậc rương và không theo phân cấp đơn vị mới:
-     Gọi Sát Thủ Lv1/Tháp Cung Lv1 trong rương Hiếm đều
-     Thường không nhãn, chỉ Khiên Năng Lượng/bẫy mới Hiếm
-     (0.1.104, Ngài chốt) */
+  /* Viền + nhãn góc theo bậc đã chốt của chính thẻ: lượt
+     không phải rương giữ phẩm chất gốc, rương thật hiện bậc
+     được gán lúc mở, thẻ gốc cao hơn bậc gán giữ khung gốc.
+     Không nhuộm cả 3 thẻ thành rank rương. */
   const rarityKey=cardRarityKey(card);
   b.className="card r-"+rarityKey;
   /* 0.1.102 (Ngài chốt): viền màu phẩm chất + nhãn phẩm chất

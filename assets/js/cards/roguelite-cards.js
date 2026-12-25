@@ -68,7 +68,7 @@ function minionCardOptions(){
   if(!G.minionUnlocks.includes(m.id))return false;
   /* full slot Tướng: không còn thẻ Tướng mới, chỉ nâng Tướng cũ */
   if(!G.minions[m.id]&&ownedM>=G.minionCap)return false;
-  /* Tướng đã tiến hoá (cấp 11) không nâng thêm được nữa */
+  /* Tướng đã Tiến hoá không nâng thêm được nữa */
   if(G.minions[m.id]&&G.minions[m.id].level>=minionMaxLevel())return false;
   if(m.rare&&!G.minions[m.id]&&(G.level<4&&G.wave<3))return false;
   return true;
@@ -203,8 +203,7 @@ function restoreCardOptions(chestTier,offerKey){
   out.push({kind:"restoreAll",def:first.def,level:firstLv,
    brokenList:allList,
    offeredIds:allList.map(b=>b.def.id),
-   rarity:unitTierKey(first.def),
-   tier:chestTier,baseTier:chestTier,
+   rarity:unitTierKey(first.def),tier:chestTier,baseTier:chestTier,
    title:allList.length===broken.length
     ?tr("CARD_RESTORE_ALL_TITLE")
     :tr("CARD_RESTORE_N_TITLE",
@@ -229,7 +228,7 @@ function injectRestoreOptions(options,chestTier,offerKey){
  const restore=restoreCardOptions(chestTier,offerKey);
  if(!restore.length)return options;
  /* giữ thẻ bậc cao nhất của rương, thẻ khôi phục thay thẻ còn lại */
- const hero=options.reduce((a,c)=>(c.tier||1)>(a.tier||1)?c:a,options[0]);
+ const hero=options.reduce((a,c)=>cardTierIndex(c)>cardTierIndex(a)?c:a,options[0]);
  const rest=options.filter(c=>c!==hero);
  const out=[hero,...rest.slice(0,Math.max(0,2-restore.length)),...restore];
  return out.slice(0,3);
@@ -315,13 +314,13 @@ function sanitizeStaleRestoreOptions(options,context,chestTier){
  const stale=c=>{
   if(c.kind==="restore"){
    const cur=brokenById.get(c.def.id);
-   return !chestTier||c.tier!==chestTier||!cur||
+   return !chestTier||cardTierIndex(c)!==chestTier||!cur||
     cur!==c.broken||freeCount<1||
     c.level!==restoreRebuildLevel(cur);
   }
   if(c.kind==="restoreAll"){
    const list=c.brokenList||[];
-   return !chestTier||c.tier!==chestTier||!list.length||
+   return !chestTier||cardTierIndex(c)!==chestTier||!list.length||
     list.length>freeCount||
     list.some(b=>brokenById.get(b.def.id)!==b);
   }
@@ -447,9 +446,9 @@ function powerCardMaxed(def){
  return !!(def&&def.maxPicks&&powerCardPickCount(def)>=def.maxPicks);
 }
 function thanThongUnlockedCount(){
- /* 0.2.27: nhánh Thần Thông đã xóa khỏi cây; Thiên Kiếp
-    là ô Thần Thông mặc định mở nên thẻ 4005 vẫn xuất hiện */
- return 1;
+ /* 0.2.66: nhánh Thần Thông đã xóa khỏi cây và SKILLS_1_5_ENABLED=false
+    nên không còn mở thẻ 4005/4138 trong trận */
+ return (typeof SKILLS_1_5_ENABLED!=="undefined"&&SKILLS_1_5_ENABLED)?1:0;
 }
 function powerCardEligible(c){
  if(powerCardMaxed(c))return false;
@@ -525,69 +524,34 @@ function powerCardOptions(){
   };
  });
 }
-/* ----- HỆ THẺ THEO BẬC/CẤP + PHÂN CẤP -----
-   PHẨM CHẤT THUỘC VỀ TỪNG THẺ (0.1.103, Ngài chốt): viền và
-   nhãn góc thẻ lấy đúng phẩm chất nội dung thẻ (đơn vị mới
-   theo phân cấp từng tháp/Tướng, bẫy Hiếm cố định, thẻ đặc biệt Sử
-   Thi/Huyền Thoại/Thần Thoại theo bảng dữ liệu). Rương KHÔNG
-   nhuộm phẩm chất mọi thẻ thành bậc rương nữa: trước đây
-   rollCardTier ghi đè rarity = bậc rương nên rương Hiếm ra
-   3 thẻ đều Hiếm kể cả Tháp Cung Lv1. Rương chỉ quyết định
-   (1) phân phối: pool từ Thường tới bậc rương, thẻ phẩm
-   chất cao hơn bậc rương không vào bộ bốc; (2) gán bậc
-   cho từng thẻ khi mở: ít nhất 1 thẻ 100% bậc rương, cấp
-   cộng theo bậc gán Thường/Hiếm +1, Sử thi +2, Huyền
-   thoại +3, Thần thoại +4 (xem cardGainForTier).
-   card.tier là bậc phẩm chất thật của chính thẻ sau cấp
-   cộng, bậc rương là card.tier cao nhất trong 3 thẻ.
-   Áp dụng cho tháp, Tướng, bẫy đoạn cung, cung lâu đài và thẻ sức
-   mạnh; thẻ hiếm riêng từng bậc vẫn tồn tại song song, rương
-   cao không phải lúc nào cũng là cộng cấp.
-   TỈ LỆ BẬC (0.1.15 giảm rương xịn đầu game): mỗi thẻ quay bậc
-   theo cấp nút Rương May Mắn trong Chơi Thua Vào Đây (0–10 cấp),
-   bậc rương là thẻ cao nhất trong 3 thẻ.
-   Tỉ lệ mỗi thẻ đầu game (chưa nâng): Trắng 88 · Lá 10 ·
-   Tím 1,6 · Vàng 0,35 · Bảy Màu 0,05 (%) → rương Trắng ~68%,
-   Lá ~26%, Tím ~5,1%, Vàng ~0,7%, Bảy Màu ~0,2%.
-   Tỉ lệ mỗi thẻ tối đa (Rương May Mắn cấp 10): Trắng 50 ·
-   Lá 30 · Tím 13 · Vàng 5 · Bảy Màu 2 (%) → rương Trắng
-   ~12,5%, Lá ~38,7%, Tím ~29,2%, Vàng ~13,7%, Bảy Màu ~5,9%.
-   Mỗi cấp nút dịch tỉ lệ đều từ bảng đầu tới bảng tối đa.
-   Thẻ khôi phục tháp vỡ chỉ vào rương đúng bậc tháp (0.1.41)
-   và thẻ hiếm riêng giữ bậc cố định là ngoại lệ đã chốt.
-   SỬA 0.1.28: nguyên nhân rương Tím ra liên tục ở May Mắn 0:
-   trước đây bộ thẻ bốc trước rồi mới quay bậc từng thẻ, mà thẻ
-   Sử thi/Huyền thoại bị ép bậc tối thiểu đúng phân cấp
-   (minTier) và thẻ nâng cấp đơn vị Sử thi đã có giữ nguyên
-   trọng số, không bị hệ số May Mắn. Chỉ cần một thẻ Sử thi
-   lọt vào 3 thẻ là cả rương thành Tím, nên tỉ lệ Tím THẬT
-   ~9% ngay đầu game (gấp đôi bảng 4,686% công bố) và còn cao
-   hơn khi đã sở hữu tháp/Tướng Sử thi; Trắng thật chỉ ~43%
-   thay vì 68,1%. Nay lúc mở mới gán bậc độc lập cho 3 thẻ
-   theo tỉ lệ May Mắn, bậc cao nhất trong 3 thẻ quy định bậc
-   rương, rồi chỉ thẻ có phẩm chất/thẻ hiếm riêng không vượt
-   bậc đó mới được vào bộ thẻ. Không chốt bậc rương lúc rương
-   xuất hiện. Riêng lượt khởi
-   đầu không phải rương, giữ nguyên luật cũ (tối đa một Sử
-   thi trở lên, trọng số đơn vị mới theo May Mắn).
-   Thẻ khôi phục tháp vỡ không ép bậc rương: chỉ rương đúng
-   bậc tháp mới được gắn thẻ (0.1.41). */
-/* CÁCH MỞ RƯƠNG (Ngài chốt 24/12/2026 21:13):
-   Rương tím thì bốc toàn bộ thẻ từ Thường tới Sử thi đủ
-   điều kiện xuất hiện, chọn ngẫu nhiên 3 thẻ, gán ÍT NHẤT
-   1 thẻ 100% Sử thi, 2 thẻ còn lại ngẫu nhiên theo tỉ lệ
-   game/May Mắn. Thẻ được gán bậc nào thì cấp cộng theo
-   đúng bậc gán đó: Thường +1 · Hiếm +1 · Sử thi +2 ·
-   Huyền thoại +3 · Thần thoại +4, lúc đó mới vẽ khung và
-   chữ phẩm chất theo bậc gán (thẻ gốc phẩm chất cao hơn
-   bậc gán thì giữ khung gốc). Ví dụ thẻ Tháp Cung giá trị
-   Thường được gán Sử thi thành Cung +2 cấp, khung tím chữ
-   Sử thi; Khiên Năng Lượng được gán Sử thi cũng +2.
-   Nếu thẻ được gán 100% Sử thi không nâng đủ +2 được, ví
-   dụ Cung đang Lv9, thẻ đó KHÔNG HỢP LỆ: thử gán lần lượt
-   các thẻ còn lại trong bộ 3, cả 3 đều không hợp lệ thì
-   bỏ bộ đó, chọn tiếp 3 thẻ mới. Tuyệt đối không cắt cấp
-   cộng xuống rồi vẫn báo đúng bậc rương. */
+/* ----- QUY ĐỊNH RƯƠNG VÀ THẺ (Ngài chốt, sửa đúng v0.2.64) -----
+   THẺ QUY ĐỊNH RƯƠNG: rương không mở ra 3 thẻ y nhau.
+   Rương tím thì thẻ cao nhất là tím, ví dụ 2 trắng 1 tím,
+   3 tím hoặc 2 tím 1 xanh đều đúng.
+   - Mọi rương có rank thật Thường/Hiếm/Sử Thi/Huyền Thoại/
+     Thần Thoại ngay lúc xuất hiện, hình màu nhãn hiển thị
+     đúng rank đó và không đổi khi mở, ẩn xuống, mở lại,
+     reroll. Rương trắng là Thường, mở ra vẫn Thường.
+   - Thẻ không quy định trước rương: options=null cho tới
+     lúc mở. Lúc mở mới bốc toàn bộ thẻ từ Thường tới đúng
+     rank rương đủ điều kiện xuất hiện, chọn ngẫu nhiên 3 thẻ.
+   - Gán ít nhất 1 thẻ 100% đúng rank rương, 2 thẻ còn lại
+     gán bậc ngẫu nhiên theo tỉ lệ game/May Mắn, không vượt
+     rank rương. Gán bậc chỉ xảy ra trong rương thật lúc mở;
+     lượt khởi đầu/trước Boss không phải rương nên tuyệt đối
+     không quay rank ẩn, không gán bậc, thẻ giữ phẩm chất gốc
+     và cộng 1 cấp. Vì vậy Tháp Pháo khởi đầu là Thường.
+   - Cấp cộng theo bậc được gán: Thường/Hiếm +1, Sử Thi +2,
+     Huyền Thoại +3, Thần Thoại +4. Chốt bậc gán và tính cấp
+     cộng xong mới vẽ khung/chữ phẩm chất. Ví dụ thẻ Cung
+     giá trị Thường được gán Sử Thi thành Cung +2 cấp, khung
+     tím, chữ Sử Thi ở góc. Thẻ gốc cao hơn bậc gán giữ khung
+     gốc. Không nhuộm cả 3 thẻ thành rank rương.
+   - Thẻ được gán rank rương mà không nâng đủ cấp cộng là
+     không hợp lệ, ví dụ Cung +2 khi Cung đang Lv9: thử các
+     thẻ còn lại trong bộ 3, cả 3 đều không hợp lệ thì bỏ bộ
+     đó và chọn tiếp 3 thẻ mới. Không cắt cấp cộng, không hạ
+     rank rương, không giữ tên rương cao hơn thẻ cao nhất. */
 function cardItemTier(card){
  return clamp(card.baseTier||card.minTier||1,1,5);
 }
@@ -610,19 +574,15 @@ function cardRarityKey(card){
  else if(card.kind==="minion"&&card.exclusive)
   base=card.rarity||"legend";
  else base=unitTierKey(card.def);
- /* KHUNG THEO BẬC ĐƯỢC GÁN KHI MỞ RƯƠNG (Ngài chốt
-    24/12/2026 21:13): thẻ chưa gán bậc hiện phẩm chất gốc;
-    thẻ đã gán hiện đúng bậc gán, trừ thẻ gốc cao hơn bậc
-    gán thì giữ gốc. card.tier là bậc khung thật đã chốt
-    lúc gán, không suy ngược từ cấp cộng nữa vì thẻ Thường
-    gán Hiếm và gán Thường đều +1 nhưng khung khác nhau. */
+ /* Thẻ chưa gán bậc hiện phẩm chất gốc. Thẻ trong rương
+    thật đã chốt bậc gán lúc mở thì hiện đúng bậc gán, trừ
+    thẻ gốc cao hơn bậc gán thì giữ khung gốc. */
  const order=["common","rare","epic","legend","mythic"];
  if(card.tier)return order[clamp(Math.floor(card.tier),1,5)-1];
  return order.includes(base)?base:"common";
 }
-/* cấp cộng theo bậc ĐƯỢC GÁN: Thường/Hiếm +1, Sử thi +2,
-   Huyền thoại +3, Thần thoại +4 (Cung Thường gán Sử thi
-   thành +2, Khiên Hiếm gán Sử thi thành +2) */
+/* cấp cộng theo bậc ĐƯỢC GÁN trong rương thật: Thường/Hiếm
+   +1, Sử Thi +2, Huyền Thoại +3, Thần Thoại +4 */
 function cardGainForTier(cardTier,itemTier){
  return Math.max(1,clamp(Math.floor(cardTier||1),1,5)-1);
 }
@@ -631,10 +591,12 @@ function cardTierIndex(card){
  return Math.max(1,order.indexOf(cardRarityKey(card))+1);
 }
 function cardBaseTierIndex(card){
- const tier=card.tier,gain=card.gain;
- delete card.tier;card.gain=1;
+ const tier=card.tier,gain=card.gain,assignedTier=card.assignedTier;
+ delete card.tier;delete card.assignedTier;card.gain=1;
  const base=cardTierIndex(card);
- if(tier!=null)card.tier=tier;card.gain=gain;return base;
+ if(tier!=null)card.tier=tier;
+ if(assignedTier!=null)card.assignedTier=assignedTier;
+ card.gain=gain;return base;
 }
 /* trần cấp cộng thật của thẻ: đơn vị không vượt cấp tối đa,
    bẫy và nam châm không vượt cấp 5. Dùng cả khi chọn thẻ
@@ -658,18 +620,14 @@ function cardGainCap(card){
  }
  return Infinity;
 }
-/* THẺ CÓ HỢP LỆ VỚI BẬC ĐƯỢC GÁN KHÔNG (Ngài chốt
-   24/12/2026 21:13): phải nâng đủ trọn cấp cộng của bậc
-   gán. Cung Lv9 gán Sử thi cần +2, vượt Lv10 nên không
-   hợp lệ, phải pick thẻ khác, không cắt xuống +1. Thẻ
-   tiến hoá Tướng Lv10 lên Lv11 là thẻ Huyền thoại cố định
-   +1, hợp lệ khi gán Huyền thoại/Thần thoại. */
+/* Thẻ hợp lệ với bậc được gán khi nâng đủ trọn cấp cộng
+   của bậc đó. Cung Lv9 gán Sử Thi cần +2 nên không hợp lệ.
+   Thẻ khôi phục và thẻ Tiến Hoá cố định +1 chỉ hợp lệ khi
+   phẩm chất gốc của chúng không thấp hơn bậc được gán. */
 function cardValidForAssignedTier(card,assignedTier){
  const assigned=clamp(Math.floor(assignedTier||1),1,5);
  if(card.kind==="restore"||card.kind==="restoreAll")
   return cardBaseTierIndex(card)>=assigned;
- if(card.maxTier&&assigned>card.maxTier&&
-  cardBaseTierIndex(card)<assigned)return false;
  if(card.exclusive&&cardBaseTierIndex(card)>=assigned)
   return cardGainCap(card)>=1;
  return cardGainForTier(assigned,cardItemTier(card))<=
@@ -689,9 +647,11 @@ function chestTierRates(luck){
  return CHEST_TIER_RATES_START.map((v,i)=>
   v+(CHEST_TIER_RATES_MAX[i]-v)*t);
 }
-/* phân bố bậc RƯƠNG theo cấp may mắn: suy từ bậc cao nhất
-   trong 3 thẻ được gán độc lập lúc mở rương. Không quay bậc
-   rương trước, không chốt bậc khi rương xuất hiện. */
+/* phân bố bậc RƯƠNG theo cấp may mắn, quay ngay lúc rương
+   xuất hiện và hiển thị đúng bậc đó. Phân bố giữ đúng bảng
+   tỉ lệ game: bậc cao nhất trong 3 lần quay độc lập theo
+   tỉ lệ thẻ, nên Thường/Hiếm/Sử Thi/Huyền Thoại/Thần Thoại
+   đều xuất hiện đúng tỉ lệ đã công bố. */
 function chestTierDistribution(luck){
  const rates=chestTierRates(luck);
  let cum=0,prev=0;const out=[];
@@ -708,54 +668,40 @@ function rollChestTier(luck){
  for(let i=0;i<5;i++){r-=dist[i];if(r<0)return i+1}
  return 5;
 }
-/* bậc gán ngẫu nhiên cho từng thẻ lúc mở: quay độc lập theo
-   tỉ lệ game/May Mắn. Bậc cao nhất trong 3 thẻ quy định bậc
-   rương; 2 thẻ còn lại có thể Thường tới đúng bậc đó. */
+/* Lượt không phải rương: không quay rank, không gán bậc,
+   thẻ giữ phẩm chất gốc và cộng đúng 1 cấp. */
+function finalizeCard(card,gainCap){
+ delete card.tier;delete card.assignedTier;
+ card.rarity=cardRarityKey(card);
+ card.gain=Math.min(1,cardGainCap(card),gainCap||Infinity);
+ return card;
+}
+/* Bậc gán ngẫu nhiên cho 2 thẻ còn lại trong rương thật,
+   theo tỉ lệ game/May Mắn và không vượt rank rương. */
 function rollIndividualCardTier(chestTier){
- const cap=clamp(chestTier||1,1,5);
+ const cap=clamp(Math.floor(chestTier||1),1,5);
  const rates=chestTierRates();
  const total=rates.slice(0,cap).reduce((a,b)=>a+b,0);
  let r=Math.random()*total;
  for(let i=0;i<cap;i++){r-=rates[i];if(r<0)return i+1}
  return cap;
 }
-function rollAssignedCardTier(){
- const rates=chestTierRates();
- let r=Math.random()*100;
- for(let i=0;i<5;i++){r-=rates[i];if(r<0)return i+1}
- return 5;
-}
-function rollCardTier(card,forcedTier){
+/* Chốt bậc gán của một thẻ trong rương thật, tính cấp cộng
+   rồi mới chốt khung/chữ phẩm chất. Hàm này chỉ được gọi
+   khi mở/reroll một rương có rank thật đã hiển thị. */
+function finalizeAssignedCard(card,assignedTier){
+ const assigned=clamp(Math.floor(assignedTier||1),1,5);
  if(card.kind==="restore"||card.kind==="restoreAll"){
   card.assignedTier=cardBaseTierIndex(card);
-  card.gain=1;card.tier=card.assignedTier;
+  card.tier=card.assignedTier;card.gain=1;
   card.rarity=cardRarityKey(card);return card;
  }
- let tier;
- if(forcedTier)tier=forcedTier;
- else{
-  const rates=chestTierRates();
-  const r=Math.random()*100;
-  tier=5;let cum=0;
-  for(let i=0;i<5;i++){cum+=rates[i];if(r<cum){tier=i+1;break}}
- }
- tier=clamp(Math.floor(tier),1,5);
- /* trần bậc lượt khởi đầu: thẻ khác tối đa Hiếm khi đã có
-    một đơn vị Sử thi, trừ thẻ gốc đã Sử thi trở lên */
- if(card.maxTier&&cardBaseTierIndex(card)<tier)
-  tier=Math.min(tier,card.maxTier);
- /* chốt bậc gán rồi mới tính cấp cộng và vẽ khung: gán Sử
-    thi thì +2, khung tím, chữ Sử thi ở góc. Thẻ tiến hoá
-    cố định +1. makeCardOptions đã loại thẻ không nâng đủ
-    cấp cộng của bậc gán trước khi tới đây. */
- card.assignedTier=tier;
- let gain=(card.exclusive&&cardBaseTierIndex(card)>=tier)
-  ?1:cardGainForTier(tier,cardItemTier(card));
- gain=Math.min(gain,cardGainCap(card));
- card.gain=gain;
- card.tier=Math.max(cardBaseTierIndex(card),tier);
+ card.assignedTier=assigned;
+ card.gain=(card.exclusive&&cardBaseTierIndex(card)>=assigned)
+  ?1:cardGainForTier(assigned,cardItemTier(card));
+ card.tier=Math.max(cardBaseTierIndex(card),assigned);
  card.rarity=cardRarityKey(card);
- if(gain>1)retitleGainCard(card);
+ if(card.gain>1)retitleGainCard(card);
  return card;
 }
 function retitleGainCard(card){
@@ -831,47 +777,28 @@ function weightedPick(list,exclude){
    phân cấp/May Mắn như cũ, không trùng đúng một thẻ hai lần
    trong cùng lượt. CỐ ĐỊNH DUY NHẤT: thẻ khôi phục tháp vỡ,
    chỉ gắn vào rương ĐÚNG BẬC tháp qua offerRestoreIfPending(). */
-function makeCardOptions(context,forcedTier){
- /* THẺ QUY ĐỊNH RƯƠNG: lúc mở mới gán bậc độc lập cho 3 thẻ
-    theo tỉ lệ game/May Mắn, bậc cao nhất trong 3 thẻ là bậc
-    rương. forcedTier chỉ dùng khi rương ĐÃ mở rồi reroll giữ
-    đúng bậc thẻ đã quy định, hoặc nguồn quái khổng lồ bảo
-    đảm bậc tối thiểu và cũng chỉ xét lúc mở. Lượt khởi đầu
-    không phải rương nên giữ trần bốc thẻ riêng của lượt đó. */
- let assignedTiers=null;
- let chestTier;
- if(forcedTier)chestTier=clamp(Math.floor(forcedTier),1,5);
- else if(context==="start")chestTier=rollChestTier();
- else{
-  assignedTiers=[rollAssignedCardTier(),rollAssignedCardTier(),
-   rollAssignedCardTier()];
-  chestTier=Math.max(...assignedTiers);
- }
- /* Một lượt bốc: pool là TOÀN BỘ thẻ từ Thường tới đúng bậc
-    rương đủ điều kiện xuất hiện (rương tím: Thường, Hiếm,
-    Sử thi), chọn ngẫu nhiên 3 thẻ, mỗi ô quay nhóm tháp/
-    Tướng/sức mạnh đều nhau 1/3, trong nhóm theo trọng số
-    phân cấp/May Mắn, không trùng thẻ. */
- const pickThree=()=>{
+function makeCardOptions(context,chestRank){
+ /* chestRank là rank THẬT của rương đã hiển thị từ lúc xuất
+    hiện. Trống nghĩa là lượt không phải rương: tuyệt đối
+    không quay rank ẩn và không gán bậc lên thẻ. Có chestRank
+    mới được gán bậc lúc mở đúng quy định Ngài chốt. */
+ const isChest=chestRank!=null;
+ const rank=isChest?clamp(Math.floor(chestRank),1,5):null;
+ const pickThree=firstFilter=>{
   let T=towerCardOptions(),M=minionCardOptions(),P=powerCardOptions();
   if(context==="start")P=P.filter(c=>!c.exclusive||c.exclusive<=2);
-  if(!Object.keys(G.towers).length&&!Object.keys(G.minions).length)
+  if(!Object.keys(G.towers).length&&!Object.keys(G.minions).length&&
+   rank!==5)
    P=P.filter(c=>c.def.key!=="warlord");
-  const eligible=c=>cardItemTier(c)<=chestTier&&
-   (!c.exclusive||c.exclusive<=chestTier);
+  /* Rương: pool toàn bộ thẻ phẩm chất gốc từ Thường tới
+     đúng rank rương đủ điều kiện xuất hiện. Tính hợp lệ của
+     cấp cộng xét theo bậc sẽ gán ở bước sau, không loại thẻ
+     Cung Thường khỏi rương Sử Thi. Không phải rương: thẻ
+     exclusive Sử Thi trở lên không xuất hiện. */
+  const eligible=c=>isChest
+   ?cardBaseTierIndex(c)<=rank&&(!c.exclusive||c.exclusive<=rank)
+   :!c.exclusive||c.exclusive<=2;
   T=T.filter(eligible);M=M.filter(eligible);P=P.filter(eligible);
-  const boost=c=>{
-   const mt=c.minTier||1;
-   if(c.exclusive===chestTier)c.weight=(c.weight||1)*10;
-   else if(chestTier>=3&&mt>=3&&c.kind!=="power")
-    c.weight=(c.weight||1)*10;
-   else if(chestTier===2&&mt===2&&
-    (c.kind!=="power"||c.def.key==="trap"||c.def.key==="magnet"))
-    c.weight=(c.weight||1)*3;
-   if(chestTier>=4&&(c.exclusive>=4||mt>=4))
-    c.weight=(c.weight||1)*6;
-  };
-  T.forEach(boost);M.forEach(boost);P.forEach(boost);
   const pools={tower:T,minion:M,power:P};
   const exclude=new Set(),out=[];
   let startEpicPicked=false;
@@ -880,143 +807,99 @@ function makeCardOptions(context,forcedTier){
    return (context==="start"&&startEpicPicked&&kind!=="power")
     ?pool.filter(c=>unitTier(c.def).minTier<3):pool;
   };
-  const pickOne=extraExclude=>{
+  const pickOne=(extraExclude,filter)=>{
    const ex=new Set([...exclude,...(extraExclude||[])]);
    const groups=Object.keys(pools).filter(kind=>
-    poolFor(kind).some(c=>!ex.has(c.kind+":"+c.def.id)));
+    poolFor(kind).some(c=>!ex.has(c.kind+":"+c.def.id)&&
+     (!filter||filter(c))));
    if(!groups.length)return null;
    const kind=groups[Math.floor(Math.random()*groups.length)];
-   return weightedPick(poolFor(kind),ex);
+   const pool=filter?poolFor(kind).filter(filter):poolFor(kind);
+   return weightedPick(pool,ex);
   };
   for(let slot=0;slot<3;slot++){
-   const card=pickOne();
+   const card=pickOne(null,slot===0?firstFilter:null);
    if(!card)break;
    out.push(card);exclude.add(card.kind+":"+card.def.id);
    if(context==="start"&&(card.kind==="tower"||card.kind==="minion")&&
     !card.level&&unitTier(card.def).minTier>=3)
     startEpicPicked=true;
   }
-  if(context==="start"){
-   const epicUnits=out.filter(c=>(c.kind==="tower"||c.kind==="minion")&&
-    unitTier(c.def).minTier>=3);
-   if(epicUnits.length===1)
-    out.forEach(c=>{if(c!==epicUnits[0])c.maxTier=2});
-  }
-  return {out,pools,exclude,pickOne,
-   setStartEpic:v=>{startEpicPicked=v}};
+  return {out,pools,exclude,pickOne};
  };
- /* GÁN BẬC ĐÚNG CÁCH NGÀI CHỐT: ít nhất 1 thẻ 100% đúng bậc
-    rương, 2 thẻ còn lại ngẫu nhiên theo tỉ lệ game/May Mắn.
-    Thẻ được gán bậc rương mà không nâng đủ cấp cộng của
-    bậc đó (Cung Lv9 gán Sử thi cần +2) là không hợp lệ:
-    thử lần lượt cả 3 thẻ trong bộ, cả 3 đều không hợp lệ
-    thì bỏ bộ, chọn tiếp 3 thẻ mới. Thẻ còn lại được gán
-    bậc ngẫu nhiên mà không hợp lệ cũng pick lại thẻ khác
-    cho ô đó, không cắt cấp cộng, không hạ bậc thẻ bảo đảm. */
- /* Nếu toàn bộ pool không còn thẻ nào nâng đủ cấp cộng của
-    bậc cao nhất đã gán, bậc rương hạ xuống bậc cao nhất mà
-    thẻ thật nâng đủ được. Tên rương vẫn do thẻ thật quy
-    định, không giữ tên bậc cao hơn thẻ cao nhất. */
- const probe=pickThree();
- const probeCards=[...probe.pools.tower,...probe.pools.minion,
-  ...probe.pools.power];
- while(chestTier>1&&!probeCards.some(c=>
-  cardValidForAssignedTier(c,chestTier))){
-  chestTier--;
-  if(assignedTiers)
-   assignedTiers=assignedTiers.map(t=>Math.min(t,chestTier));
- }
- let chosen=null,chosenTiers=null,lastPick=null;
- for(let attempt=0;attempt<200&&!chosen;attempt++){
-  const pick=pickThree();lastPick=pick;
-  const out=pick.out;
-  if(!out.length)break;
-  const order=out.map((c,i)=>i).sort(()=>Math.random()-0.5);
-  let guaranteed=-1;
-  for(const i of order){
-   if(cardValidForAssignedTier(out[i],chestTier)){
-    guaranteed=i;break;
+ let chosen=null;
+ if(!isChest){
+  chosen=pickThree().out;
+  chosen.forEach(c=>finalizeCard(c,1));
+ }else{
+  /* Chọn ngẫu nhiên 3 thẻ rồi gán ít nhất 1 thẻ 100% đúng
+     rank rương. Thẻ bảo đảm không nâng đủ cấp cộng thì thử
+     lần lượt các thẻ còn lại; cả 3 đều không hợp lệ thì bỏ
+     bộ và chọn tiếp 3 thẻ mới. Hai thẻ còn lại gán bậc ngẫu
+     nhiên theo tỉ lệ game/May Mắn, không vượt rank rương;
+     thẻ còn lại không hợp lệ với bậc gán cũng pick lại. */
+  let chosenTiers=null,probe=null;
+  for(let attempt=0;attempt<200&&!chosen;attempt++){
+   const pick=pickThree();probe=pick;
+   const out=pick.out;
+   if(out.length<3)continue;
+   const order=out.map((c,i)=>i).sort(()=>Math.random()-0.5);
+   let guaranteed=-1;
+   for(const i of order){
+    if(cardValidForAssignedTier(out[i],rank)){
+     guaranteed=i;break;
+    }
    }
-  }
-  if(guaranteed<0)continue; /* cả 3 không hợp lệ: bốc bộ mới */
-  let tiers;
-  if(assignedTiers){
-   const rest=[...assignedTiers];
-   rest.splice(rest.indexOf(chestTier),1);
-   tiers=out.map((c,i)=>i===guaranteed?chestTier:rest.shift());
-  }else{
-   tiers=out.map((c,i)=>i===guaranteed?chestTier:
-    Math.min(rollIndividualCardTier(chestTier),c.maxTier||chestTier));
-  }
-  let ok=true;
-  for(let i=0;i<out.length;i++){
-   if(i===guaranteed)continue;
-   let tries=0;
-   while(!cardValidForAssignedTier(out[i],tiers[i])&&tries<50){
-    tries++;
-    const oldKey=out[i].kind+":"+out[i].def.id;
-    pick.exclude.delete(oldKey);
-    const replacement=pick.pickOne();
-    if(!replacement){pick.exclude.add(oldKey);break}
-    out[i]=replacement;
-    pick.exclude.add(replacement.kind+":"+replacement.def.id);
-    if(!assignedTiers)
-     tiers[i]=Math.min(rollIndividualCardTier(chestTier),
-      replacement.maxTier||chestTier);
+   if(guaranteed<0)continue;
+   const tiers=out.map((c,i)=>i===guaranteed?rank:
+    rollIndividualCardTier(rank));
+   let ok=true;
+   for(let i=0;i<out.length;i++){
+    if(i===guaranteed)continue;
+    let tries=0;
+    while(!cardValidForAssignedTier(out[i],tiers[i])&&tries<50){
+     tries++;
+     const oldKey=out[i].kind+":"+out[i].def.id;
+     pick.exclude.delete(oldKey);
+     const replacement=pick.pickOne();
+     if(!replacement){pick.exclude.add(oldKey);break}
+     out[i]=replacement;
+     pick.exclude.add(replacement.kind+":"+replacement.def.id);
+     tiers[i]=rollIndividualCardTier(rank);
+    }
+    if(!cardValidForAssignedTier(out[i],tiers[i]))ok=false;
    }
-   if(!cardValidForAssignedTier(out[i],tiers[i]))ok=false;
+   if(!ok)continue;
+   chosen=out;chosenTiers=tiers;
   }
-  if(!ok)continue; /* bộ này không hợp lệ: bốc bộ 3 mới */
-  chosen=out;chosenTiers=tiers;
- }
- if(!chosen){
-  /* Dựng bộ hợp lệ trực tiếp từ pool đã kiểm tra: thẻ bảo
-     đảm đúng bậc rương luôn có mặt, không hạ bậc rương. */
-  const used=new Set(),out=[],tiers=[];
-  const take=(tier,filter)=>{
-   const card=probeCards.find(c=>
-    !used.has(c.kind+":"+c.def.id)&&
-    cardValidForAssignedTier(c,tier)&&(!filter||filter(c)));
-   if(!card)return null;
-   used.add(card.kind+":"+card.def.id);
-   out.push(card);tiers.push(tier);return card;
-  };
-  const guaranteedCard=take(chestTier);
-  let restTiers;
-  if(assignedTiers){
-   restTiers=[...assignedTiers];
-   restTiers.splice(restTiers.indexOf(chestTier),1);
-  }else restTiers=[rollIndividualCardTier(chestTier),
-   rollIndividualCardTier(chestTier)];
-  const startEpic=context==="start"&&guaranteedCard&&
-   (guaranteedCard.kind==="tower"||guaranteedCard.kind==="minion")&&
-   !guaranteedCard.level&&unitTier(guaranteedCard.def).minTier>=3;
-  restTiers.forEach(tier=>{
-   let t=tier;
-   while(t>1&&!probeCards.some(c=>
-    !used.has(c.kind+":"+c.def.id)&&
-    cardValidForAssignedTier(c,t)&&
-    !(startEpic&&(c.kind==="tower"||c.kind==="minion")&&
-      unitTier(c.def).minTier>=3)))t--;
-   take(t,c=>!(startEpic&&(c.kind==="tower"||c.kind==="minion")&&
-    unitTier(c.def).minTier>=3));
-  });
-  while(out.length<3&&take(1)){}
-  if(context==="start"){
-   const epicUnits=out.filter(c=>(c.kind==="tower"||c.kind==="minion")&&
-    unitTier(c.def).minTier>=3);
-   if(epicUnits.length===1)
-    out.forEach(c=>{if(c!==epicUnits[0])c.maxTier=2});
+  if(!chosen){
+   /* Dựng trực tiếp từ pool hợp lệ khi bốc ngẫu nhiên không
+      ra bộ đủ điều kiện: 1 thẻ gán đúng rank rương trước,
+      rồi điền các thẻ còn lại và gán bậc ngẫu nhiên. */
+   const all=[...probe.pools.tower,...probe.pools.minion,
+    ...probe.pools.power];
+   const used=new Set(),out=[],tiers=[];
+   const take=(tier,filter)=>{
+    const pool=all.filter(c=>
+     !used.has(c.kind+":"+c.def.id)&&
+     cardValidForAssignedTier(c,tier)&&(!filter||filter(c)));
+    if(!pool.length)return null;
+    const card=weightedPick(pool,new Set());
+    used.add(card.kind+":"+card.def.id);
+    out.push(card);tiers.push(tier);return card;
+   };
+   take(rank);
+   while(out.length<3){
+    let tier=rollIndividualCardTier(rank);
+    while(tier>1&&!all.some(c=>
+     !used.has(c.kind+":"+c.def.id)&&
+     cardValidForAssignedTier(c,tier)))tier--;
+    if(!take(tier))break;
+   }
+   chosen=out;chosenTiers=tiers;
   }
-  chosen=out;chosenTiers=tiers;
+  chosen.forEach((c,i)=>finalizeAssignedCard(c,chosenTiers[i]));
  }
- chosen.forEach((c,i)=>{
-  c.maxTier=Math.min(c.maxTier||chestTier,chestTier);
-  rollCardTier(c,chosenTiers[i]);
- });
- /* KHÔNG chèn thẻ khôi phục lúc bốc thẻ: thẻ khôi phục chỉ
-    gắn vào rương ĐÚNG BẬC tháp mở đầu tiên sau khi tháp vỡ
-    qua offerRestoreIfPending(), giữ nguyên thẻ bảo đảm */
  if(G&&chosen.some(c=>c.kind==="power"&&c.def.id==="p_magnet"))
   G.magnetCardOffers=magnetCardOffers()+1;
  return chosen.sort(()=>Math.random()-0.5);
@@ -1282,21 +1165,15 @@ function summonMinion(def,gain){
   existing.maxArmor=minionMaxArmor(def,existing.level);
   existing.armor=existing.maxArmor;
   fx("arcane/magic-circle",existing.x,existing.y,{scale:1.2,layer:0});
-  if(oldLv<10&&existing.level>=10){
+  if(!wasEvolved&&existing.level>=minionMaxLevel()){
    fx("ui/loot-beam",existing.x,existing.y-40,{scale:2.1,layer:3});
    fxPool("levelup",existing.x,existing.y-30,{scale:2.1,layer:3});
    addText(existing.x,existing.y-104,
-    "TIẾN HOÁ Lv10 · "+def.name,"#ffd94d",20);
-   logEvent("minion_evolve",{detail:def.name+" tiến hoá Lv10"});
+    "TIẾN HOÁ Lv"+existing.level+" · "+def.name,"#ffd94d",20);
+   logEvent("minion_evolve",{detail:def.name+
+    " tiến hoá Lv"+existing.level});
    if(typeof queueUnitIntro==="function")queueUnitIntro("minion",def);
    G.shake=Math.max(G.shake,save.settings.shake?6:0);
-  }
-  if(!wasEvolved&&existing.level>=minionMaxLevel()){
-   fx("ui/loot-beam",existing.x,existing.y-40,{scale:1.8,layer:3});
-   fxPool("levelup",existing.x,existing.y-30,{scale:1.8,layer:3});
-    logEvent("minion_evolve",{detail:def.name+" tiến hoá thành "+
-    (def.evo?def.evo.name:def.name)});
-   G.shake=Math.max(G.shake,save.settings.shake?5:0);
   }
   if(typeof markBookOpened==="function")markBookOpened("heroes",def.id,existing.level);
   sfx("summon");return existing;
@@ -1313,8 +1190,8 @@ function summonMinion(def,gain){
   shieldT:0,stealthT:0,patrolT:rand(2,4),patrolA:0,patrolR:0,
   dashT:0,dashDx:0,dashDy:0,dashMul:1,orbitA:rand(0,6.28),stepT:0,buffT:rand(3,7)};
  G.minions[def.id]=mn;
- if(startLv>=10){addText(mn.x,mn.y-104,
-  "TIẾN HOÁ Lv10 · "+def.name,"#ffd94d",20);
+ if(startLv>=minionMaxLevel()){addText(mn.x,mn.y-104,
+  "TIẾN HOÁ Lv"+startLv+" · "+def.name,"#ffd94d",20);
   if(typeof queueUnitIntro==="function")queueUnitIntro("minion",def)}
  fx("arcane/portal-summon",mn.x,mn.y-10,{scale:1.35,layer:2});
  fx("arcane/magic-circle",mn.x,mn.y,{scale:1.1,layer:0});
@@ -1496,7 +1373,7 @@ function applyCard(card,slotIdx){
  G.picksDone++;
  if(typeof addPlayerStat==="function")addPlayerStat("cardsPicked",1);
  if(G.balanceLog)G.balanceLog.cards.push({t:Math.ceil(G.time),
-  title:card.title,rarity:cardRarityKey(card),tier:card.tier||1,
+  title:card.title,rarity:cardRarityKey(card),tier:cardTierIndex(card),
   gain:card.gain||1,kind:card.kind,
   code:card.def&&card.def.code?card.def.code:null,
   powerScale:card.def&&card.def.powerScale?card.def.powerScale:1,

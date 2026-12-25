@@ -697,7 +697,7 @@ function normalizeRunForJson(raw,options){
      tierNameVi:typeof chest.tierName==="string"?chest.tierName:null,
      source:typeof chest.source==="string"?chest.source:"unknown",
      context:typeof chest.context==="string"?chest.context:null,
-     forcedTier:jsonInt(chest.forcedTier,null),
+     chestRank:jsonInt(chest.chestRank,null),
      openingDurationSeconds:jsonNum(chest.duration,null),
      options:(Array.isArray(chest.options)?chest.options:[])
       .map(option=>{

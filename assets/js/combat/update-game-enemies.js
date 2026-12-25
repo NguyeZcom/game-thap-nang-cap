@@ -20,15 +20,14 @@ function nearestMonster(x,y,range){
 /* ĐẠN ĐẠO TO HƠN (0.2.38, Ngài chốt): mọi đạn bay của Tháp,
    Tướng và Cung Lâu Đài phóng to rõ rệt theo cấp nguồn bắn.
    Tháp Lv1 x1,55 -> Lv10 x2,225; Tướng Lv1 x1,65 -> Lv5
-   x2,05 -> Lv10 x2,90 -> Lv11 x3,08, nên đạn Tướng Lv10 to
+   x2,05 -> Lv10 x2,90, nên đạn Tướng Lv10 to
    gấp 1,76 lần đạn Tướng Lv1 và gấp 2,90 lần kích thước cũ.
    Chỉ đổi hình đạn/hiệu ứng trúng, không đổi sát thương. */
 function projectileVisualMultiplier(kind,level){
  const lv=Math.max(1,Number(level)||1);
  if(kind==="hero"){
   if(lv<=5)return 1.65+0.10*(lv-1);
-  if(lv<=10)return 2.05+0.17*(lv-5);
-  return 3.08;
+  return 2.05+0.17*(Math.min(lv,10)-5);
  }
  if(kind==="castle")return 1.60+0.06*(Math.min(15,lv)-1);
  return 1.55+0.075*(Math.min(10,lv)-1);
@@ -271,7 +270,7 @@ function updateGame(dt){
    const chest=queueRewardChest("timed");
    fxPool("card",CX,CY-92,{scale:1.15,layer:3});
    sfx("card");
-   logEvent("chest_queue",{detail:"rương phần thưởng chưa mở"+
+   logEvent("chest_queue",{detail:"rương "+chest.tierName+
     " tự động sau 30 giây, đang chờ "+G.rewardPicks+" rương"});
   }
  }
@@ -440,7 +439,7 @@ function updateGame(dt){
    fx("wind/wind-gust",CX,CY-30,{scale:1.6,layer:2});
    G.monsters.slice().forEach(m=>{
     if(!m.dead&&Math.hypot(m.x-CX,m.y-CY)<230)
-     damageMonster(m,skillDamage(26,null)*G.nova,"wind",{knock:64,stun:0.5,source:"Sóng xung kích",dmgType:"physical"});
+     damageMonster(m,26*G.nova,"wind",{knock:64,stun:0.5,source:"Sóng xung kích",dmgType:"physical"});
    });
    sfx("boom");
   }

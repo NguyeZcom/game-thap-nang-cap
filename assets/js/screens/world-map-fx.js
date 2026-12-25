@@ -10,7 +10,30 @@
   var fx = { grass: true, sand: true, snow: true, volcano: true, demon: true, sea: true, boats: true };
   var running = false; var cloudState = {desert:1,snow:1,volcano:1,demon:1}; var revealStart = 0;
   var t = 0; // animation clock, seconds; freezes while paused
-  var W = 0, H = 0, U = 1; // css px size, U = W/1000 scale unit
+  /* 0.2.60 TỐI ƯU FPS BẢN ĐỒ: W/H là kích thước ẢNH bản
+     đồ đang hiển thị (cover full màn, kéo pan), canvas
+     chỉ bằng khung nhìn và vẽ lệch theo view. Hạt ngoài
+     khung nhìn bị cắt bỏ, mật độ hạt phụ giảm trên màn
+     nhỏ, mây vẽ sẵn một lần rồi dán lại, vòng vẽ chỉ
+     chạy khi bản đồ đang mở. */
+  var W = 0, H = 0, U = 1; // map css px size, U = W/1000
+  var view = {x:0,y:0,mapW:0,mapH:0,vw:0,vh:0};
+  var vis = {x0:0,y0:0,x1:1,y1:1}; // vùng ảnh đang thấy, 0..1
+  var dpr = 1, stride = 1, viewDirty = true;
+  var isOpen = false, rafId = 0, lastDraw = 0;
+  var reducedMotion = !!(window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function updateVis(){
+    if(!view.mapW||!view.mapH){vis={x0:0,y0:0,x1:1,y1:1};return;}
+    var mx=90/view.mapW,my=90/view.mapH;
+    vis={x0:-view.x/view.mapW-mx,y0:-view.y/view.mapH-my,
+      x1:(-view.x+view.vw)/view.mapW+mx,
+      y1:(-view.y+view.vh)/view.mapH+my};
+  }
+  function inVis(nx,ny){return nx>=vis.x0&&nx<=vis.x1&&ny>=vis.y0&&ny<=vis.y1;}
+  function regionVis(x0,y0,x1,y1){
+    return x1>=vis.x0&&x0<=vis.x1&&y1>=vis.y0&&y0<=vis.y1;
+  }
 
   /* ---------- deterministic random so the layout is stable ---------- */
   function mulberry32(seed) {
@@ -174,18 +197,40 @@
     ctx.closePath();
     ctx.clip();
   }
+  /* Vệt sáng mềm: sprite gradient vẽ sẵn theo màu, dán
+     lại mỗi khung thay cho createRadialGradient mới.
+     Hàng chục vệt mỗi khung trước đây là phần nặng
+     nhất của cảnh biển/khói/sương. */
+  var softSprites = {};
   function softDot(x, y, r, rgbaInner) {
-    var g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, rgbaInner);
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, 6.2832);
-    ctx.fill();
+    if (r <= 0) return;
+    if (x + r < -view.x || x - r > -view.x + view.vw ||
+        y + r < -view.y || y - r > -view.y + view.vh) return;
+    var m = /rgba\((\d+),(\d+),(\d+),([\d.]+)\)/.exec(rgbaInner);
+    if (!m) return;
+    var alpha = parseFloat(m[4]);
+    if (alpha <= 0.003) return;
+    var key = m[1] + "," + m[2] + "," + m[3];
+    var sp = softSprites[key];
+    if (!sp) {
+      sp = document.createElement("canvas");
+      sp.width = sp.height = 128;
+      var sc = sp.getContext("2d");
+      var g = sc.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, "rgba(" + key + ",1)");
+      g.addColorStop(1, "rgba(" + key + ",0)");
+      sc.fillStyle = g;
+      sc.fillRect(0, 0, 128, 128);
+      softSprites[key] = sp;
+    }
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(sp, x - r, y - r, r * 2, r * 2);
+    ctx.globalAlpha = 1;
   }
 
   /* ---------- 1. grass wind ---------- */
   function drawGrass() {
+    if (!regionVis(0, 0.42, 0.37, 0.94)) return;
     ctx.save();
     clipPoly(GRASS_POLY);
     ctx.lineCap = "round";
@@ -208,7 +253,7 @@
       ctx.quadraticCurveTo(x + len * 0.6, y + 1 * U, x + len * 1.05, y + 7 * U);
       ctx.stroke();
     });
-    leaves.forEach(function (l) {
+    leaves.forEach(function (l, i) { if (i % stride) return;
       var x = (0.008 + ((l.x0 + t * l.speed) % 0.325)) * W;
       var y = (l.y0 + Math.sin(t * 0.9 + l.phase) * 0.009) * H;
       ctx.save();
@@ -222,7 +267,7 @@
       ctx.restore();
     });
     ctx.globalAlpha = 1;
-    pollen.forEach(function (p) {
+    pollen.forEach(function (p, i) { if (i % stride) return;
       var x = (0.008 + ((p.x0 + t * p.speed) % 0.325)) * W;
       var y = (p.y0 + Math.sin(t * 0.7 + p.phase) * 0.007) * H;
       var a = 0.30 + 0.28 * (0.5 + 0.5 * Math.sin(t * 1.1 + p.phase));
@@ -236,6 +281,7 @@
 
   /* ---------- 2. desert wind: slow, sparse, gentle swirls ---------- */
   function drawSand() {
+    if (!regionVis(0.27, 0.65, 0.69, 1)) return;
     ctx.save();
     clipPoly(DESERT_POLY);
     ctx.lineCap = "round";
@@ -264,7 +310,7 @@
       ctx.stroke();
     });
     // sparse individual grains
-    sandGrains.forEach(function (gr) {
+    sandGrains.forEach(function (gr, i) { if (i % stride) return;
       var x = (0.29 + ((gr.x0 + t * gr.speed) % 0.36)) * W;
       var y = (gr.y0 + Math.sin(t * 0.9 + gr.phase) * 0.005) * H;
       var a = 0.28 + 0.20 * Math.sin(t * 1.4 + gr.phase);
@@ -318,9 +364,10 @@
 
   /* ---------- 3. light snow ---------- */
   function drawSnow() {
+    if (!regionVis(0.37, 0.32, 0.84, 0.78)) return;
     ctx.save();
     clipPoly(SNOW_POLY);
-    flakes.forEach(function (f) {
+    flakes.forEach(function (f, i) { if (i % stride) return;
       var prog = ((f.y0 + t * f.fall) % 0.42);
       var y = (0.34 + prog) * H;
       var x = (f.x0 + prog * 0.03 + Math.sin(t * f.sway + f.phase) * 0.006) * W;
@@ -334,6 +381,7 @@
 
   /* ---------- 4. volcano smoke + embers ---------- */
   function drawVolcano() {
+    if (!regionVis(0.27, -0.05, 0.65, 0.40)) return;
     var glowA = 0.10 + 0.035 * Math.sin(t * 6.2832 / 3.5);
     softDot(0.452 * W, 0.062 * H, 42 * U, "rgba(255,120,40," + glowA.toFixed(3) + ")");
     EMITTERS.forEach(function (e) {
@@ -346,7 +394,7 @@
         softDot(x, y, r, "rgba(205,208,214," + a.toFixed(3) + ")");
       });
     });
-    embers.forEach(function (em) {
+    embers.forEach(function (em, i) { if (i % stride) return;
       var age = ((t / em.life) + em.off) % 1;
       var x = (em.e.x + Math.sin(age * 9 + em.phase) * 0.006 + age * 0.008) * W;
       var y = (em.e.y - age * em.rise) * H;
@@ -360,6 +408,7 @@
 
   /* ---------- 5. demon purple mist ---------- */
   function drawDemon() {
+    if (!regionVis(0.66, -0.05, 0.97, 0.40)) return;
     var pulse = 0.85 + 0.15 * Math.sin(t * 6.2832 / 4);
     mistPuffs.forEach(function (m) {
       var a = m.angle + t * 0.03;
@@ -368,7 +417,7 @@
       var alpha = 0.16 * pulse * (0.8 + 0.2 * Math.sin(t * 0.8 + m.phase));
       softDot(x, y, m.r * U, "rgba(150,80,230," + alpha.toFixed(3) + ")");
     });
-    demonMotes.forEach(function (m) {
+    demonMotes.forEach(function (m, i) { if (i % stride) return;
       var age = ((t / m.life) + m.off) % 1;
       var x = (0.815 + m.side * m.dist + Math.sin(age * 6 + m.phase) * 0.006) * W;
       var y = (0.30 - age * 0.14) * H;
@@ -384,17 +433,17 @@
   function drawSea() {
     ctx.lineCap = "round";
     // drifting light patches under the surface
-    caustics.forEach(function (c) {
+    caustics.forEach(function (c, i) { if (i % stride) return;
       var x = (((c.x + t * c.speed) % 1.04) - 0.02) * W;
       var y = (c.y + Math.sin(t * 0.5 + c.phase) * 0.008) * H;
-      if (inLand(x / W, y / H, 1.0)) return;
+      if (!inVis(x / W, y / H) || inLand(x / W, y / H, 1.0)) return;
       var a = 0.10 + 0.07 * Math.sin(t * 0.9 + c.phase);
       softDot(x, y, c.r * U, "rgba(170,245,255," + Math.max(0.03, a).toFixed(3) + ")");
     });
     // wave crests travelling across the water
-    waveCrests.forEach(function (wv) {
+    waveCrests.forEach(function (wv, i) { if (i % stride) return;
       var nx = ((wv.x + t * wv.speed) % 1.03) - 0.015;
-      if (inLand(nx, wv.y, 1.02)) return;
+      if (!inVis(nx, wv.y) || inLand(nx, wv.y, 1.02)) return;
       var x = nx * W;
       var y = (wv.y + Math.sin(t * 1.4 + wv.phase) * 0.004) * H;
       var len = wv.len * U;
@@ -414,9 +463,9 @@
       ctx.stroke();
     });
     // bright sparkle streaks drifting with the current
-    sparkles.forEach(function (sp) {
+    sparkles.forEach(function (sp, i) { if (i % stride) return;
       var nx = ((sp.x + t * sp.drift) % 1.03) - 0.015;
-      if (inLand(nx, sp.y, 1.01)) return;
+      if (!inVis(nx, sp.y) || inLand(nx, sp.y, 1.01)) return;
       var k = 0.5 + 0.5 * Math.sin(t * 6.2832 / sp.period + sp.phase);
       var a = sp.alpha * (0.35 + 0.65 * k);
       var x = nx * W;
@@ -430,11 +479,11 @@
       ctx.stroke();
     });
     // foam breathing around every island shore
-    foam.forEach(function (f) {
+    foam.forEach(function (f, i) { if (i % stride) return;
       var breathe = f.factor + 0.018 * Math.sin(t * 1.5 + f.phase);
       var x = (f.e[0] + Math.cos(f.angle) * f.e[2] * breathe) * W;
       var y = (f.e[1] + Math.sin(f.angle) * f.e[3] * breathe) * H;
-      if (x < 0 || x > W || y < 0 || y > H) return;
+      if (!inVis(x / W, y / H)) return;
       var a = 0.16 + 0.26 * (0.5 + 0.5 * Math.sin(t * 1.5 + f.phase));
       ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
       ctx.beginPath();
@@ -457,11 +506,12 @@
   var SEA_SPRITES = {};
   Object.keys(SEA_SPRITE_SRC).forEach(function (name) {
     var img = new Image();
-    img.onload = function () { draw(); };
+    img.onload = function () { if (isOpen) draw(); };
     img.src = SEA_SPRITE_SRC[name];
     SEA_SPRITES[name] = img;
   });
   function drawSprite(name, cx, cy, widthFrac, dir, rot, alpha) {
+    if (!inVis(cx, cy)) return;
     var img = SEA_SPRITES[name];
     if (!img || !img.complete || !img.naturalWidth) return;
     var w = widthFrac * W;
@@ -564,13 +614,13 @@ function polyBounds(poly){
   poly.forEach(function(p){b.x0=Math.min(b.x0,p[0]);b.y0=Math.min(b.y0,p[1]);b.x1=Math.max(b.x1,p[0]);b.y1=Math.max(b.y1,p[1]);});
   return b;
 }
-function cloudPuff(x,y,r,alpha){
-  var g=ctx.createRadialGradient(x,y-r*0.18,r*0.08,x,y,r);
-  g.addColorStop(0,"rgba(255,255,255,"+(0.96*alpha).toFixed(3)+")");
-  g.addColorStop(0.58,"rgba(244,249,255,"+(0.90*alpha).toFixed(3)+")");
-  g.addColorStop(0.84,"rgba(218,232,246,"+(0.62*alpha).toFixed(3)+")");
+function cloudPuff(c,x,y,r,alpha){
+  var g=c.createRadialGradient(x,y-r*0.18,r*0.08,x,y,r);
+  g.addColorStop(0,"rgba(255,255,255,"+(0.94*alpha).toFixed(3)+")");
+  g.addColorStop(0.58,"rgba(244,249,255,"+(0.87*alpha).toFixed(3)+")");
+  g.addColorStop(0.84,"rgba(218,232,246,"+(0.58*alpha).toFixed(3)+")");
   g.addColorStop(1,"rgba(205,225,242,0)");
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();
+  c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();
 }
 function pointInPoly(x,y,poly){
   var inside=false;
@@ -604,16 +654,37 @@ function cloudPuffsFor(region){
   region.puffs=puffs.concat(extra);
   return region.puffs;
 }
+/* Mây từng vùng vẽ SẴN một lần ra canvas riêng rồi dán
+   lại mỗi khung (0.2.60). Trước đây mỗi khung vẽ lại
+   hàng trăm radial gradient của 4 vùng mây, đây là
+   nguyên nhân chính bản đồ tụt xuống dưới 20 FPS trên
+   điện thoại và dưới 10 FPS trên tablet. Cả vùng trôi
+   nhẹ nguyên khối thay cho từng cục mây riêng lẻ. */
+function cloudCanvasFor(region){
+  if(region.canvas)return region.canvas;
+  var b=polyBounds(region.poly),pad=0.05;
+  var bw=(b.x1-b.x0)+pad*2,bh=(b.y1-b.y0)+pad*2;
+  var cv=document.createElement("canvas");
+  cv.width=768;cv.height=Math.max(2,Math.round(768*bh/bw));
+  var c=cv.getContext("2d");
+  var sx=cv.width/bw,sy=cv.height/bh;
+  cloudPuffsFor(region).forEach(function(p){
+    cloudPuff(c,(p.x-(b.x0-pad))*sx,(p.y-(b.y0-pad))*sy,
+      p.r/1000*sx,p.alpha*0.92);
+  });
+  region.canvas=cv;
+  region.cb={x0:b.x0-pad,y0:b.y0-pad,w:bw,h:bh};
+  return cv;
+}
 function drawCloudRegion(region,amount,shift){
   if(amount<=0.01)return;
-  ctx.save();
-  ctx.translate(shift*W,0);
-  cloudPuffsFor(region).forEach(function(p){
-    var x=(p.x+Math.sin(t*0.10+region.seed+p.phase)*0.0018)*W;
-    var y=(p.y+Math.cos(t*0.08+p.phase)*0.0015)*H;
-    cloudPuff(x,y,p.r*U,amount*p.alpha);
-  });
-  ctx.restore();
+  var cv=cloudCanvasFor(region),cb=region.cb;
+  if(!regionVis(cb.x0+shift,cb.y0,cb.x0+shift+cb.w,cb.y0+cb.h))
+    return;
+  var drift=Math.sin(t*0.10+region.seed)*0.0018*W;
+  ctx.globalAlpha=Math.min(1,amount);
+  ctx.drawImage(cv,(cb.x0+shift)*W+drift,cb.y0*H,cb.w*W,cb.h*H);
+  ctx.globalAlpha=1;
 }
 function drawClouds(){
   var desertAmount=cloudState.desert,desertShift=0;
@@ -632,45 +703,94 @@ function drawClouds(){
 
 /* ---------- frame ---------- */
   function draw() {
-    if (!W) return;
-    ctx.clearRect(0, 0, W, H);
-    if (fx.sea) drawSea();
-    if (fx.grass) drawGrass();
-    if (fx.sand) drawSand();
-    if (fx.snow) drawSnow();
-    if (fx.volcano) drawVolcano();
-    if (fx.demon) drawDemon();
+    if (!W || !view.vw) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, view.vw, view.vh);
+    ctx.translate(view.x, view.y);
+    if (!reducedMotion) {
+      if (fx.sea) drawSea();
+      if (fx.grass) drawGrass();
+      if (fx.sand) drawSand();
+      if (fx.snow) drawSnow();
+      if (fx.volcano) drawVolcano();
+      if (fx.demon) drawDemon();
+      if (fx.boats) drawBoats();
+    }
     drawClouds();
-    if (fx.boats) drawBoats();
+    viewDirty = false;
   }
 
   function resize() {
-    var rect = stage.getBoundingClientRect();
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    W = rect.width; H = rect.height; U = W / 1000;
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw();
+    var vw = stage.clientWidth || window.innerWidth;
+    var vh = stage.clientHeight || window.innerHeight;
+    if (!vw || !vh) return;
+    view.vw = vw; view.vh = vh;
+    if (!view.mapW) { view.mapW = vw; view.mapH = vh; }
+    W = view.mapW; H = view.mapH; U = W / 1000;
+    /* DPR canvas hiệu ứng: điện thoại trần 1, tablet
+       trần 1,25, máy tính trần 1,5. Mật độ hạt phụ theo diện tích
+       khung nhìn: điện thoại vẽ 1/3 số hạt biển/tuyết,
+       tablet 1/2, máy tính đủ như cũ. */
+    var coarse = window.matchMedia &&
+      window.matchMedia("(pointer:coarse)").matches;
+    dpr = Math.min(window.devicePixelRatio || 1,
+      vw <= 760 ? 1 : (coarse || vw <= 1100) ? 1.25 : 1.5);
+    var area = vw * vh / (1280 * 720);
+    stride = area >= 0.9 ? 1 : area >= 0.5 ? 2 : 3;
+    var cw = Math.round(vw * dpr), ch = Math.round(vh * dpr);
+    if (canvas.width !== cw || canvas.height !== ch) {
+      canvas.width = cw; canvas.height = ch;
+    }
+    updateVis();
+    if (isOpen) draw();
   }
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
-  window.addEventListener("resize", resize);
-  resize();
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    if (isOpen) resize();
+  }).observe(stage);
+  window.addEventListener("resize", function () {
+    if (isOpen) resize();
+  });
 
+  /* Vòng vẽ CHỈ chạy khi bản đồ đang mở, đóng bản đồ là
+     hủy hẳn requestAnimationFrame. Hiệu ứng môi trường
+     trên mobile/tablet vẽ 30 khung/giây là đủ êm, riêng
+     lúc kéo/phóng bản đồ thì vẽ mọi khung để mây và hạt
+     bám đúng ảnh. Máy tính giữ 60 khung/giây. */
   var last = performance.now();
   function loop(now) {
+    rafId = 0;
+    if (!running) return;
     var dt = Math.min((now - last) / 1000, 0.1);
     last = now;
-    if (running) { t += dt; draw(); }
-    requestAnimationFrame(loop);
+    t += dt;
+    var coarse = window.matchMedia &&
+      window.matchMedia("(pointer:coarse)").matches;
+    var minGap = (coarse || view.vw <= 1100) ? 32 : 0;
+    if (viewDirty || now - lastDraw >= minGap) {
+      lastDraw = now;
+      draw();
+    }
+    rafId = requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
+  function startLoop() {
+    if (rafId || !running) return;
+    last = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
 
   /* ---------- điều khiển từ game ---------- */
 function setRunning(v) {
-  running = !!v;
+  isOpen = !!v;
+  running = !!v && !reducedMotion;
   last = performance.now();
-  if (running) resize(); else draw();
+  if (isOpen) {
+    resize();
+    draw();
+    startLoop();
+  } else if (rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
 }
 window.__worldMapFx = {
   start: function (state) {
@@ -682,11 +802,19 @@ window.__worldMapFx = {
     setRunning(true);
   },
   stop: function () { setRunning(false); },
+  /* khung nhìn từ world-map.js: pan/zoom gọi vào đây,
+     canvas hiệu ứng vẽ lệch theo đúng vị trí ảnh */
+  setView: function (v) {
+    view = {x:v.x, y:v.y, mapW:v.mapW, mapH:v.mapH,
+      vw:v.vw, vh:v.vh};
+    W = view.mapW; H = view.mapH; U = W / 1000;
+    updateVis();
+    viewDirty = true;
+    if (isOpen && reducedMotion) draw();
+    else startLoop();
+  },
   draw: draw,
   resize: resize,
   cloudState: function () { return Object.assign({}, cloudState); }
 };
-if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  running = false;
-}
 })();

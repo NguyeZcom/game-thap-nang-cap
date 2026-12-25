@@ -209,6 +209,9 @@ function initGemIcons(){
   if(!atlas.loaded)return;
   const fr=e.lit[frame%e.lit.length];
   canvases.forEach(cv=>{
+   /* 0.2.60: chỉ vẽ icon Linh Thạch đang hiện (menu
+      hoặc cây kỹ năng), cảnh ẩn không tốn khung vẽ */
+   if(!cv.offsetParent&&cv.getClientRects().length===0)return;
    const ctx=cv.getContext("2d");if(!ctx)return;
    ctx.clearRect(0,0,cv.width,cv.height);
    ctx.imageSmoothingEnabled=false;

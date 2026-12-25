@@ -375,7 +375,24 @@
    0,55 lên 1,6 giây; skill Lv5 gọi 3 viên, Lv10 gọi 5 viên.
    Áp dụng cả trong trận và màn hình chờ, bỏ phun lửa hình
    quạt, vệt cháy fire-wall và vòng lửa Lv10. */
-const GAME_VERSION="0.2.59";
+/* v0.2.64: sửa đúng quy định rương/thẻ Ngài chốt. Rương có
+   rank thật hiển thị từ lúc xuất hiện, thẻ chỉ bốc lúc mở từ
+   pool Thường tới rank rương, gán ít nhất 1 thẻ đúng rank,
+   2 thẻ còn lại ngẫu nhiên theo tỉ lệ/May Mắn, cấp cộng theo
+   bậc gán. Lượt khởi đầu/trước Boss không phải rương nên
+   không quay rank ẩn, không gán bậc, Tháp Pháo giữ Thường. */
+/* v0.2.66: sửa cụm lỗi chiến đấu (trần tinh anh 1-3=16, bẫy
+   Boss nhân hệ số màn, Bẫy Băng chậm đúng 1s, tách chí mạng
+   chuột 006), cụm Tháp/Thẻ (Ánh Sáng <Lv5 đơn mục tiêu, Hồi
+   Phục không tự mở khiên, Hố Đen giữ khoảng cách & tăng thời
+   lượng Lv5-10, chặn thẻ Thần Thông 4005/4138 và bỏ hệ số
+   Thần Thông ở Bẫy/Sóng, thẻ sát thương tháp không cộng máu
+   tháp), cụm Tiến trình/Bản đồ/Debug (continueStage đúng tháp
+   & reset goldRun, nút quay lại Bản Đồ đúng ngữ cảnh, mây
+   che trên tàu/cá, tắt hạt khi reducedMotion, ẩn debugApi ở
+   bản thường), và UI (HUD hiện đúng mã tháp, màu sát thương
+   Tháp Sét xanh-cam đúng luật, dòng gợi ý mobile ngang). */
+const GAME_VERSION="0.2.66";
 /* 0.1.105 (Ngài chốt "12s" + "2s tối thiểu"): Tướng chết
    về Lâu Đài regen mặc định 12 giây (bỏ mức 20 giây); nút
    311 nhánh Tướng 5 cấp giá 149/499/2999/9999/36963 vàng,

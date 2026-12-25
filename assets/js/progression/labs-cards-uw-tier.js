@@ -89,8 +89,7 @@ function statValueAt(def,effLv,opts){
    v=(v>0&&maxHp>0?Math.ceil(maxHp*v/100):0)+(rc.regen||0);break;}
   case "subHp":
    v=v+(inRun?15*(opts.subTowerHpPicks||0):0)
-    +(inRun?20*(rc.towerDmgPicks||0)+
-     (rc.castleHpTowerPercent||0):0);break;
+    +(inRun?(rc.castleHpTowerPercent||0):0);break;
   case "minionHp":
    v=v+(inRun
     ?15*(rc.minionHpBonusPicks||0)+30*(rc.minionHpPicks||0):0);break;

@@ -25,6 +25,105 @@ let worldMapOrigin="menu";
 let worldMapSelectedId=null;
 let worldMapTouchArmedId=null;
 let worldMapBound=false;
+/* KHUNG NHÌN BẢN ĐỒ (0.2.60, Ngài chốt): ảnh 2048x1152
+   phóng cover kín 100dvw x 100dvh mọi hướng màn hình,
+   phần tràn kéo vuốt qua lại, chụm hai ngón hoặc lăn
+   chuột để phóng 1 đến 2,6 lần, quán tính nhẹ khi thả,
+   kẹp biên không bao giờ lộ khoảng trống. Điểm chạm
+   tháp nằm trong lớp thế giới nên bám đúng ảnh; canvas
+   hiệu ứng nhận cùng khung nhìn để mây/hạt bám theo. */
+const WM_IMG_W=2048,WM_IMG_H=1152;
+let wmView={x:0,y:0,z:1,mapW:0,mapH:0,vw:0,vh:0,base:1};
+let wmSuppressClick=false;
+let wmPointers=new Map(),wmDrag=null,wmPinch=null;
+let wmInertiaRaf=0;
+function wmClamp(){
+ wmView.x=Math.min(0,Math.max(wmView.vw-wmView.mapW,wmView.x));
+ wmView.y=Math.min(0,Math.max(wmView.vh-wmView.mapH,wmView.y));
+}
+function wmApply(){
+ const world=$("worldMapWorld");
+ if(world){
+  const wpx=Math.round(wmView.mapW)+"px",
+   hpx=Math.round(wmView.mapH)+"px";
+  if(world.style.width!==wpx)world.style.width=wpx;
+  if(world.style.height!==hpx)world.style.height=hpx;
+  world.style.transform="translate3d("+wmView.x+"px,"+
+   wmView.y+"px,0)";
+ }
+ if(window.__worldMapFx&&window.__worldMapFx.setView)
+  window.__worldMapFx.setView(wmView);
+ const def=WORLD_MAP_STAGES.find(s=>s.id===worldMapSelectedId);
+ if(def)positionWorldMapTip(def);
+}
+function wmLayout(keepCenter){
+ const stage=$("worldMapStage");
+ if(!stage)return;
+ const vw=stage.clientWidth||window.innerWidth;
+ const vh=stage.clientHeight||window.innerHeight;
+ const old=wmView;
+ let cxN=0.5,cyN=0.5;
+ if(keepCenter&&old.mapW>0&&old.vw>0){
+  cxN=(old.vw/2-old.x)/old.mapW;
+  cyN=(old.vh/2-old.y)/old.mapH;
+ }
+ wmView.vw=vw;wmView.vh=vh;
+ wmView.base=Math.max(vw/WM_IMG_W,vh/WM_IMG_H);
+ wmView.mapW=WM_IMG_W*wmView.base*wmView.z;
+ wmView.mapH=WM_IMG_H*wmView.base*wmView.z;
+ if(keepCenter&&old.mapW>0){
+  wmView.x=vw/2-cxN*wmView.mapW;
+  wmView.y=vh/2-cyN*wmView.mapH;
+ }else{
+  /* mở bản đồ: căn giữa tháp kế tiếp chưa hoàn thành */
+  const def=nextIncompleteWorldStage();
+  wmView.x=vw/2-def.x*wmView.mapW;
+  wmView.y=vh/2-def.y*wmView.mapH;
+ }
+ wmClamp();wmApply();
+}
+function wmZoomAt(px,py,newZ){
+ newZ=Math.max(1,Math.min(2.6,newZ));
+ if(Math.abs(newZ-wmView.z)<0.0001)return;
+ const ratio=newZ/wmView.z;
+ wmView.x=px-(px-wmView.x)*ratio;
+ wmView.y=py-(py-wmView.y)*ratio;
+ wmView.z=newZ;
+ wmView.mapW=WM_IMG_W*wmView.base*newZ;
+ wmView.mapH=WM_IMG_H*wmView.base*newZ;
+ wmClamp();wmApply();
+}
+function wmStopInertia(){
+ if(wmInertiaRaf)cancelAnimationFrame(wmInertiaRaf);
+ wmInertiaRaf=0;
+}
+function wmStartInertia(vx,vy){
+ wmStopInertia();
+ vx*=0.8;vy*=0.8;
+ const sp=Math.hypot(vx,vy);
+ if(sp<0.6)return;
+ if(sp>14){vx*=14/sp;vy*=14/sp}
+ const step=()=>{
+  wmInertiaRaf=0;
+  if($("worldMap").classList.contains("hidden"))return;
+  wmView.x+=vx;wmView.y+=vy;
+  const ox=wmView.x,oy=wmView.y;
+  wmClamp();
+  if(wmView.x!==ox)vx=0;
+  if(wmView.y!==oy)vy=0;
+  wmApply();
+  vx*=0.93;vy*=0.93;
+  if(Math.hypot(vx,vy)>=0.3)
+   wmInertiaRaf=requestAnimationFrame(step);
+ };
+ wmInertiaRaf=requestAnimationFrame(step);
+}
+window.__worldMapView=function(){
+ return{x:Math.round(wmView.x),y:Math.round(wmView.y),
+  z:+wmView.z.toFixed(3),mapW:Math.round(wmView.mapW),
+  mapH:Math.round(wmView.mapH),vw:wmView.vw,vh:wmView.vh,
+  pointers:wmPointers.size};
+};
 
 function defaultWorldMapProgress(){
  return{unlocked:false,seeded:false,desertRevealPending:false,stages:{}};
@@ -226,15 +325,32 @@ function worldStageTooltipHTML(def){
  return html;
 }
 function positionWorldMapTip(def){
- const stageEl=$("worldMapStage"),tip=$("worldMapTip");
- if(!stageEl||!tip||tip.classList.contains("hidden"))return;
- const rect=stageEl.getBoundingClientRect();
+ const tip=$("worldMapTip");
+ if(!tip||tip.classList.contains("hidden"))return;
+ if(!wmView.mapW)wmLayout(true);
  const tipW=tip.offsetWidth,tipH=tip.offsetHeight;
- let left=def.x*rect.width-tipW/2;
- let top=(def.y-def.h/2)*rect.height-tipH-14;
- if(top<8)top=(def.y+def.h/2)*rect.height+14;
- left=Math.max(8,Math.min(rect.width-tipW-8,left));
- top=Math.max(8,Math.min(rect.height-tipH-8,top));
+ const tx=wmView.x+def.x*wmView.mapW;
+ const ty=wmView.y+def.y*wmView.mapH;
+ const halfH=def.h/2*wmView.mapH;
+ let left=tx-tipW/2;
+ let top=ty-halfH-tipH-14;
+ if(top<8)top=ty+halfH+14;
+ left=Math.max(8,Math.min(wmView.vw-tipW-8,left));
+ top=Math.max(8,Math.min(wmView.vh-tipH-8,top));
+ /* không bao giờ bị nút Về Menu Chính che: chồng lên
+    nút thì đẩy tooltip xuống dưới nút, hết chỗ thì
+    đẩy sang phải nút */
+ const back=$("btnWorldMapBack");
+ if(back){
+  const br=back.getBoundingClientRect();
+  const stage=$("worldMapStage").getBoundingClientRect();
+  const bl=br.left-stage.left,bt=br.top-stage.top;
+  const brt=bl+br.width,bb=bt+br.height;
+  if(left<brt+6&&left+tipW>bl-6&&top<bb+6&&top+tipH>bt-6){
+   if(bb+8+tipH<=wmView.vh-8)top=bb+8;
+   else left=Math.min(wmView.vw-tipW-8,brt+8);
+  }
+ }
  tip.style.left=left+"px";tip.style.top=top+"px";
 }
 function showWorldStageTip(def){
@@ -276,7 +392,8 @@ function bindWorldMap(){
   const def=WORLD_MAP_STAGES.find(s=>s.id===el.dataset.stageId);
   if(!def)return;
   el.addEventListener("pointerenter",e=>{
-   if(e.pointerType==="mouse")showWorldStageTip(def);
+   if(e.pointerType==="mouse"&&!(wmDrag&&wmDrag.moved))
+    showWorldStageTip(def);
   });
   el.addEventListener("pointerdown",e=>{
    el.dataset.lastPointerType=e.pointerType||"mouse";
@@ -288,6 +405,9 @@ function bindWorldMap(){
   el.addEventListener("blur",hideWorldStageTip);
   el.addEventListener("click",e=>{
    e.preventDefault();e.stopPropagation();
+   /* vừa kéo bản đồ xong: cú chạm kết thúc kéo không
+      được tính là chạm tháp, không vào trận nhầm */
+   if(wmSuppressClick)return;
    const pointerType=el.dataset.lastPointerType||e.pointerType||"mouse";
    const touchLike=pointerType!=="mouse";
    if(touchLike&&worldMapTouchArmedId!==def.id){
@@ -303,15 +423,125 @@ function bindWorldMap(){
   });
  });
  const stageEl=$("worldMapStage");
- if(stageEl)stageEl.addEventListener("pointerdown",e=>{
-  if(e.target===stageEl||e.target===img||e.target.id==="worldMapFx")
-   hideWorldStageTip();
- });
+ if(stageEl){
+  /* KÉO VUỐT + CHỤM PHÓNG (0.2.60): một ngón/chuột kéo
+     pan, hai ngón pinch zoom quanh tâm hai ngón, lăn
+     chuột phóng quanh con trỏ, nhấp đúp phóng/thu.
+     Di chuyển quá 9px mới tính là kéo; chạm ngắn giữ
+     nguyên hành vi chạm tháp hiện tooltip, chạm nữa
+     vào trận. Thả tay khi đang vuốt nhanh thì bản đồ
+     trôi tiếp quán tính nhẹ rồi dừng, luôn kẹp biên. */
+  stageEl.addEventListener("pointerdown",e=>{
+   if(e.target.closest&&e.target.closest("#btnWorldMapBack"))
+    return;
+   wmStopInertia();
+   /* dọn pointer sót của loại khác (thả chuột ngoài màn
+      hình không nhận được pointerup): chụm phóng thật
+      luôn cùng một loại chạm */
+   for(const [pid,pv] of wmPointers)
+    if(pv.type&&e.pointerType&&pv.type!==e.pointerType)
+     wmPointers.delete(pid);
+   if(wmPointers.size===0){wmDrag=null;wmPinch=null}
+   try{stageEl.setPointerCapture(e.pointerId)}catch(err){}
+   wmPointers.set(e.pointerId,{x:e.clientX,y:e.clientY,
+    type:e.pointerType||"mouse"});
+   if(wmPointers.size===1){
+    wmDrag={id:e.pointerId,startX:e.clientX,startY:e.clientY,
+     origX:wmView.x,origY:wmView.y,moved:false,
+     target:e.target,lastX:e.clientX,lastY:e.clientY,
+     lastT:performance.now(),velX:0,velY:0};
+   }else if(wmPointers.size===2){
+    wmDrag=null;wmSuppressClick=true;
+    const pts=[...wmPointers.values()];
+    wmPinch={d:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),
+     cx:(pts[0].x+pts[1].x)/2,cy:(pts[0].y+pts[1].y)/2,
+     z:wmView.z};
+    stageEl.classList.add("dragging");
+   }
+  });
+  stageEl.addEventListener("pointermove",e=>{
+   if(!wmPointers.has(e.pointerId))return;
+   /* chuột đã thả ngoài màn hình: di chuyển lại vào
+      trong mà không còn nút bấm thì kết thúc kéo */
+   if(e.pointerType==="mouse"&&e.buttons===0){
+    endPointer(e);return;
+   }
+   const pv=wmPointers.get(e.pointerId);
+   wmPointers.set(e.pointerId,{x:e.clientX,y:e.clientY,
+    type:pv.type});
+   if(wmPinch&&wmPointers.size>=2){
+    const pts=[...wmPointers.values()];
+    const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+    const cx=(pts[0].x+pts[1].x)/2,cy=(pts[0].y+pts[1].y)/2;
+    wmView.x+=cx-wmPinch.cx;wmView.y+=cy-wmPinch.cy;
+    wmPinch.cx=cx;wmPinch.cy=cy;
+    if(wmPinch.d>0)wmZoomAt(cx,cy,wmPinch.z*d/wmPinch.d);
+    else{wmClamp();wmApply()}
+    return;
+   }
+   if(!wmDrag||wmDrag.id!==e.pointerId)return;
+   const dx=e.clientX-wmDrag.startX,dy=e.clientY-wmDrag.startY;
+   if(!wmDrag.moved&&Math.hypot(dx,dy)>9){
+    wmDrag.moved=true;wmSuppressClick=true;
+    stageEl.classList.add("dragging");
+   }
+   if(!wmDrag.moved)return;
+   const now=performance.now();
+   const dtMs=Math.max(1,now-wmDrag.lastT);
+   wmDrag.velX=wmDrag.velX*0.72+
+    (e.clientX-wmDrag.lastX)/dtMs*16.7*0.28;
+   wmDrag.velY=wmDrag.velY*0.72+
+    (e.clientY-wmDrag.lastY)/dtMs*16.7*0.28;
+   wmDrag.lastX=e.clientX;wmDrag.lastY=e.clientY;
+   wmDrag.lastT=now;
+   wmView.x=wmDrag.origX+dx;wmView.y=wmDrag.origY+dy;
+   wmClamp();wmApply();
+  });
+  const endPointer=e=>{
+   const wasPinch=!!wmPinch;
+   wmPointers.delete(e.pointerId);
+   if(wmPinch&&wmPointers.size<2){
+    wmPinch=null;wmDrag=null;
+    stageEl.classList.remove("dragging");
+    setTimeout(()=>{wmSuppressClick=false},380);
+    return;
+   }
+   if(wasPinch)return;
+   if(!wmDrag||wmDrag.id!==e.pointerId)return;
+   const drag=wmDrag;wmDrag=null;
+   stageEl.classList.remove("dragging");
+   if(drag.moved){
+    wmStartInertia(drag.velX,drag.velY);
+    setTimeout(()=>{wmSuppressClick=false},380);
+   }else if(drag.target===stageEl||drag.target===img||
+    drag.target.id==="worldMapWorld"||
+    drag.target.id==="worldMapFx"){
+    hideWorldStageTip();
+   }
+  };
+  stageEl.addEventListener("pointerup",endPointer);
+  stageEl.addEventListener("pointercancel",endPointer);
+  /* thả tay/chuột ngoài khung bản đồ vẫn kết thúc kéo,
+     không để sót pointer làm hỏng lần chụm phóng sau */
+  window.addEventListener("pointerup",endPointer);
+  window.addEventListener("pointercancel",endPointer);
+  stageEl.addEventListener("wheel",e=>{
+   e.preventDefault();
+   wmStopInertia();
+   wmZoomAt(e.clientX,e.clientY,
+    wmView.z*Math.exp(-e.deltaY*0.0015));
+  },{passive:false});
+  stageEl.addEventListener("dblclick",e=>{
+   if(e.target.closest&&e.target.closest("#btnWorldMapBack"))
+    return;
+   wmZoomAt(e.clientX,e.clientY,wmView.z>1.05?1:1.8);
+  });
+ }
  const back=$("btnWorldMapBack");
  if(back)back.onclick=()=>{sfx("click");closeWorldMap(true)};
  window.addEventListener("resize",()=>{
-  const def=WORLD_MAP_STAGES.find(s=>s.id===worldMapSelectedId);
-  if(def)positionWorldMapTip(def);
+  if(!$("worldMap").classList.contains("hidden"))
+   wmLayout(true);
  });
  window.__worldMapRevealDone=()=>{
   const wm=worldMapProgress();
@@ -325,10 +555,18 @@ function openWorldMap(origin){
  if(!syncWorldMapButtons())return false;
  bindWorldMap();
  worldMapOrigin=origin==="upgrades"?"upgrades":"menu";
+ const backBtn=$("btnWorldMapBack");
+ if(backBtn){
+  backBtn.textContent=worldMapOrigin==="upgrades"
+   ?tr("UPG_TITLE"):tr("BTN_BACK_MENU");
+ }
  screen="worldmap";
  show("menu",false);show("upgrades",false);show("summary",false);
  show("worldMap",true);
  hideWorldStageTip();
+ wmView.z=1;wmSuppressClick=false;
+ wmPointers.clear();wmDrag=null;wmPinch=null;
+ wmLayout(false);
  refreshWorldMapHotspots();
  const wm=worldMapProgress();
  const desertCloud=!worldMap1Completed();
@@ -338,6 +576,8 @@ function openWorldMap(origin){
  return true;
 }
 function closeWorldMap(returnToOrigin){
+ wmStopInertia();
+ wmPointers.clear();wmDrag=null;wmPinch=null;
  if(window.__worldMapFx)window.__worldMapFx.stop();
  hideWorldStageTip();
  show("worldMap",false);
