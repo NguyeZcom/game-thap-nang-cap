@@ -1228,6 +1228,13 @@ function drawMinionStageFx(mn,x,y,s,tsec,anim){
   ctx.fillStyle=g;ctx.fillRect(x-34*s,y-215*s,68*s,215*s);
  }
  drawStageRing(x,y+4,58*s*1.25,color,tsec,stage);
+ if(evolved){
+  /* 2 tinh thể nguyên tố hai bên chân Tiến hoá Lv10 giống Tháp Lv10 */
+  for(const dir of[-1,1])
+   drawStageDiamond(x+dir*52*Math.max(0.75,s/0.55),
+    y-24+Math.sin(tsec*2.8+dir+x*0.01)*4,
+    14,color,0.95);
+ }
  if(def.id==="assassin"){
   /* phân thân bóng hai bên */
   for(const dir of[-1,1])
@@ -1266,22 +1273,32 @@ function drawMinionStageFx(mn,x,y,s,tsec,anim){
    ctx.restore();
   }
  }
- /* ngọc nguyên tố bay quanh thân Tiến hoá: bốn viên */
- const orbs=4;
- for(let i=0;i<orbs;i++){
-  const a=tsec*2.5+i*(Math.PI*2/orbs)+x*0.01;
-  drawStageDiamond(x+Math.cos(a)*56*s,
-   y-92*s+Math.sin(a)*34*s,10*s,
+}
+/* Hào quang lớp trước của Tướng Tiến hoá Lv10 (giống hệt Tháp Lv10):
+   6 mảnh ngọc bay xoay quanh thân + vòng hào quang vàng vương miện 3 tia trên đầu */
+function drawMinionEvoOverlay(mn,x,y,bodyH,tsec){
+ const color=unitElementColor(mn.def);
+ const rx=bodyH*0.56,ry=bodyH*0.24,cy=y-bodyH*0.48;
+ for(let i=0;i<6;i++){
+  const a=tsec*2.3+i*(Math.PI*2/6)+x*0.013;
+  drawStageDiamond(x+Math.cos(a)*rx,cy+Math.sin(a)*ry,8,
    i%2?"#ffd94d":color,0.96);
  }
- {
-  /* hào quang vàng trên đầu */
-  const hy=y-162*s+Math.sin(tsec*2.8+x)*3*s;
-  ctx.save();ctx.strokeStyle="#ffd94d";ctx.lineWidth=3.4;
-  ctx.shadowColor="rgba(255,201,60,.9)";ctx.shadowBlur=12;
-  ctx.beginPath();ctx.ellipse(x,hy,27*s,8.5*s,0,0,7);ctx.stroke();
-  ctx.restore();
+ const hy=y-bodyH-10+Math.sin(tsec*2.8+x)*2.8;
+ ctx.save();
+ ctx.strokeStyle="rgba(255,201,60,.36)";ctx.lineWidth=7.5;
+ ctx.beginPath();ctx.ellipse(x,hy,bodyH*0.28,bodyH*0.08,0,0,7);ctx.stroke();
+ ctx.strokeStyle="#ffd94d";ctx.lineWidth=3.2;
+ ctx.beginPath();ctx.ellipse(x,hy,bodyH*0.28,bodyH*0.08,0,0,7);ctx.stroke();
+ ctx.fillStyle="#ffd94d";
+ for(const off of[-0.18,0,0.18]){
+  ctx.beginPath();
+  ctx.moveTo(x+off*bodyH-5,hy-3);
+  ctx.lineTo(x+off*bodyH,hy-(off?13:19));
+  ctx.lineTo(x+off*bodyH+5,hy-3);
+  ctx.closePath();ctx.fill();
  }
+ ctx.restore();
 }
 /* HẠT NGUYÊN TỐ THEO NHỊP ĐÁNH (0.1.91, Ngài chốt): mỗi loại
    tháp một dấu hiệu tấn công riêng, vẽ theo tiến trình đòn

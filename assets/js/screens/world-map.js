@@ -613,6 +613,12 @@ function openWorldMap(origin){
  }
  screen="worldmap";
  show("menu",false);show("upgrades",false);show("summary",false);
+ show("hud",false);show("pause",false);show("levelup",false);
+ show("permBar",false);show("permTip",false);show("pauseTip",false);
+ show("bosswrap",false);show("dpsBox",false);show("chestOpen",false);
+ if($("placeBar"))$("placeBar").classList.add("hidden");
+ if(typeof hidePermTip==="function")hidePermTip();
+ document.body.classList.remove("playing","paused","placing","place-hover");
  show("worldMap",true);
  hideWorldStageTip();
  wmView.z=1;wmSuppressClick=false;

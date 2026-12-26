@@ -29,19 +29,19 @@ function drawAuraRing(x,y,rx,color,tsec,strong){
  ctx.restore();
 }
 /* Kích thước Tướng chuẩn hoá theo chiều cao thân thật:
-   Lv1 to hơn quái thường (46-62px) nhưng nhỏ hơn Lâu Đài/Tháp
-   (66-80px tùy vai), tăng đều +5%/cấp, Tiến hoá Lv10 x1,70
-   (~112-136px, ngang cỡ Tháp phụ Tiến hoá). */
-const MINION_BODY={swordsman:[221,72],shieldbearer:[209,76],
- archer:[196,70],pyromancer:[207,71],cryomancer:[196,70],
- assassin:[196,66],knight:[181,80],priest:[203,72],
- golem:[196,80],dragon:[190,76]};
+   - Lv1: 82-94px (to hơn quái thường 46-70px)
+   - Lv5 (x1,16): 95-109px (to rõ hơn cả quái tinh anh 60-85px)
+   - Lv10 Tiến hoá (x1,32): 108-124px (~3/4 chiều cao Tháp Lv10 150px) */
+const MINION_BODY={swordsman:[221,86],shieldbearer:[209,90],
+ archer:[196,84],pyromancer:[207,85],cryomancer:[196,84],
+ assassin:[196,82],knight:[181,92],priest:[203,86],
+ golem:[196,94],dragon:[190,88]};
 function minionGrowth(level){
  const lv=Math.max(1,level||1);
  const maxLv=typeof minionMaxLevel==="function"
   ?minionMaxLevel():10;
- if(lv>=maxLv)return 1.70;
- return 1+0.05*Math.min(lv-1,8);
+ if(lv>=maxLv)return 1.32;
+ return 1+0.04*Math.min(lv-1,8);
 }
 function minionBodyH(id,level){
  const b=MINION_BODY[id]||[196,136];
@@ -1977,6 +1977,8 @@ function render(dt){
     m.def.tier==="epic"||m.def.tier==="legend"||m.def.tier==="mythic");
    drawChar(m.def.id,m.x,m.y+bob,Object.assign(a,
     {scale:s,flash:m.flash,t:tsec,outline:"#ffffff",level:m.level}));
+   if(evolved&&typeof drawMinionEvoOverlay==="function")
+    drawMinionEvoOverlay(m,m.x,m.y+bob,bodyH,tsec);
    const barY=m.y+bob-bodyH-16;
    const barW=Math.max(48,bodyH*0.42);
    if(m.maxArmor&&m.armor<m.maxArmor)

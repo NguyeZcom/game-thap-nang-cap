@@ -420,8 +420,12 @@
    & Tháp chuẩn 3 trụ Thủ/Công/Tốc, giá Tháp theo tier 1x/1.5x/
    2.25x; Sát Thương Chuột 004 lên 30 cấp (Lv30=11.000); xóa
    sạch chữ cơ chế nội bộ khỏi UI; giftcode nguyez100k; cập
-   nhật skill-preview.html xem Skill Chuột + Tướng/Tháp Lv5-10. */
-const GAME_VERSION="0.2.70";
+   nhật skill-preview.html xem Skill Chuột + Tướng/Tháp Lv5-10.
+   0.2.71: nâng kích thước Tướng (Lv5 to hơn quái, Lv10 ≈ 3/4
+   tháp kèm hào quang tiến hóa); sửa lỗi #permBar đè Cây Kỹ
+   Năng sau trận; tăng +30% tổng thể vàng & chia bậc 1-1/1-2/
+   1-3; Linh Thạch chuẩn tỉ lệ 15:1; ghi Bậc vào tên nút. */
+const GAME_VERSION="0.2.71";
 /* 0.1.105 (Ngài chốt "12s" + "2s tối thiểu"): Tướng chết
    về Lâu Đài regen mặc định 12 giây (bỏ mức 20 giây); nút
    311 nhánh Tướng 5 cấp giá 149/499/2999/9999/36963 vàng,

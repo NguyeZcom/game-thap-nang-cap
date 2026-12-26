@@ -34,9 +34,9 @@ const STAGE1_DIFF_MUL=1.3;
    thường (tinh anh/khổng lồ suy theo) và sức bền/sát thương
    Boss tạm thời, trong lúc chờ Ngài chọn Boss riêng. */
 const WORLD_STAGE_CONFIG={
- "1-1":{globalMul:1,timeScaleMul:1,bossTime:180,eliteRate:0.052,eliteCap:12,bossNormalSpawn:false},
- "1-2":{globalMul:1.25,timeScaleMul:1.15,bossTime:210,eliteRate:0.052,eliteCap:12,bossNormalSpawn:true},
- "1-3":{globalMul:1.50,timeScaleMul:1.25,bossTime:245,eliteRate:0.078,eliteCap:16,bossNormalSpawn:true},
+ "1-1":{globalMul:1,timeScaleMul:1,goldMul:1,bossTime:180,eliteRate:0.052,eliteCap:12,bossNormalSpawn:false},
+ "1-2":{globalMul:1.25,timeScaleMul:1.15,goldMul:1.25,bossTime:210,eliteRate:0.052,eliteCap:12,bossNormalSpawn:true},
+ "1-3":{globalMul:1.50,timeScaleMul:1.25,goldMul:1.55,bossTime:245,eliteRate:0.078,eliteCap:16,bossNormalSpawn:true},
 };
 function worldStageConfig(){
  const id=G&&G.worldStageId;

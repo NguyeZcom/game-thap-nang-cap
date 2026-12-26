@@ -280,7 +280,7 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
    costs:goldCosts([99,299,599,999,1999]),
    effLabel:"An Ủi Vàng Bậc 1"});
  treeNode("019","chung","An Ủi Linh Thạch Bậc 1","icons/p_gem.svg",-2880,-1440,
-  {vals:[2,5,10,22,40],kind:"comfortGem",max:5,
+  {vals:[2,4,7,15,27],kind:"comfortGem",max:5,
    costs:goldCosts([199,599,1299,2499,4999]),
    effLabel:"An Ủi Linh Thạch Bậc 1"});
  treeLink("009","013");treeLink("013","019");
@@ -2255,15 +2255,13 @@ function treeCostHTML(n,action,maxed){
    "</div>").join("")+
   "</div>";
 }
-/* 0.2.36 (Ngài chốt): "Bậc 2 ghi ở dưới, không phải trên":
-   tên nút có hậu tố Bậc N thì tách Bậc N xuống dòng riêng
-   ngay dưới tên trong tooltip, không để chữ Bậc dính cuối
-   dòng trên rồi số rơi xuống dòng dưới một mình. */
+/* Nút có Bậc ghi trực tiếp Bậc N ngay trong tên nút (nowrap để
+   chữ Bậc và số không bao giờ bị tách sang hai dòng). */
 function treeNameHTML(name){
  const m=String(name).match(/^(.*?)\s+(Bậc \d+)$/);
  if(!m)return '<div class="tdname">'+kwHTML(name)+"</div>";
- return '<div class="tdname">'+kwHTML(m[1])+"</div>"+
-  '<div class="tdtier">'+kwHTML(m[2])+"</div>";
+ return '<div class="tdname">'+kwHTML(m[1])+
+  ' <span style="white-space:nowrap">'+kwHTML(m[2])+"</span></div>";
 }
 function treeTooltipHTML(n){
  if(!treeNodeVisible(n))return "";

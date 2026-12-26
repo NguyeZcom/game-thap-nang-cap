@@ -120,7 +120,11 @@ function continueStage(){
  G.pendingPicks++;G.pickContext="start";G.pausedFlag=false;
  initBalanceState(G);G.levelTimes=[]; /* log riêng cho màn tiếp theo */
  logEvent("stage_continue",{detail:"đánh tiếp "+(G.worldStageId||("màn "+G.stage))});
+ screen="game";
+ document.body.classList.remove("paused","placing","place-hover");
+ document.body.classList.add("playing");
  show("summary",false);show("hud",true);
+ if(typeof renderPermBar==="function")renderPermBar();
  openLevelUp();updateHud();
 }
 /* Thưởng cuối trận vào kho đúng một lần, dù thua, thắng, hay
@@ -157,9 +161,14 @@ function awardRunGold(countRun){
     (trước x6), hạ Boss +110 (trước +180); thắng màn 1 nhận
     150 thay cho 240, phần giảm chính nằm ở vàng rơi sau
     giây 90 trong killMonster */
- G.goldBonus=Math.ceil(G.wave*4+G.bossKills*110+(G.stage-1)*30);
+ const stCfg=typeof worldStageConfig==="function"?worldStageConfig():null;
+ const stageGoldMul=stCfg&&stCfg.goldMul?stCfg.goldMul:1;
+ const gGoldMul=typeof GLOBAL_GOLD_MUL!=="undefined"?GLOBAL_GOLD_MUL:1.30;
+ G.goldBonus=Math.ceil((G.wave*4+G.bossKills*110+(G.stage-1)*30)*gGoldMul*stageGoldMul);
  G.coinsEarned=Math.ceil(G.goldRun||0)+G.goldGroundCredited+G.goldBonus;
- G.gemsEarned=Math.ceil(Math.min(10,G.wave)*3+G.bossKills*35+(G.comfortGems||0));
+ const baseGems=Math.ceil(Math.min(10,G.wave)*3+G.bossKills*35);
+ const ratioGems=Math.ceil((G.coinsEarned||0)/15);
+ G.gemsEarned=Math.max(baseGems,ratioGems)+Math.ceil(G.comfortGems||0);
  /* Đá đỏ: màn 1 chỉ rớt khi hạ Boss (1-1: 1, 1-2: 1, 1-3: 2,
     cày lại Boss vẫn nhận); từ màn 2+ cộng thêm đá đỏ rớt từ tinh anh. */
  let bossShards=0;
@@ -193,8 +202,10 @@ function gameOver(victory){
  if(G.balanceLog)G.balanceLog.result=victory?"thắng boss":"lâu đài sụp đổ";
  logEvent("run_end",{detail:victory?"thắng boss":"lâu đài sụp đổ ở wave "+G.wave+
   " sau "+fmtT(G.time)});
- document.body.classList.remove("placing","place-hover");
- show("dpsBox",false);
+ document.body.classList.remove("playing","paused","placing","place-hover");
+ show("dpsBox",false);show("permBar",false);show("permTip",false);show("pauseTip",false);show("bosswrap",false);
+ if($("placeBar"))$("placeBar").classList.add("hidden");
+ if(typeof hidePermTip==="function")hidePermTip();
  const totalWave=(G.stage-1)*10+Math.min(10,G.wave);
  if(totalWave>(save.recordWave||0))save.recordWave=totalWave;
  save.recordStage=Math.max(save.recordStage||0,G.stage);

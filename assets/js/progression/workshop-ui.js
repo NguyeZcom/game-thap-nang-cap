@@ -29,8 +29,16 @@ function renderWorkshop(){
 function openUpgrades(){
  /* nền giả giấy full khung (pickTreeBackground giữ để sau này
     thêm ảnh nền vào danh sách là random như cũ) */
+ screen="upgrades";
  pickTreeBackground();
- show("menu",false);show("summary",false);show("worldMap",false);show("upgrades",true);
+ show("menu",false);show("summary",false);show("worldMap",false);
+ show("hud",false);show("pause",false);show("levelup",false);
+ show("permBar",false);show("permTip",false);show("pauseTip",false);
+ show("bosswrap",false);show("dpsBox",false);show("chestOpen",false);
+ if($("placeBar"))$("placeBar").classList.add("hidden");
+ if(typeof hidePermTip==="function")hidePermTip();
+ document.body.classList.remove("playing","paused","placing","place-hover");
+ show("upgrades",true);
  if(window.__worldMapFx)window.__worldMapFx.stop();
  if(typeof syncWorldMapButtons==="function")syncWorldMapButtons();
  renderWorkshop();

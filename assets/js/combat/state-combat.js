@@ -509,6 +509,7 @@ function hiddenDropMul(){
 function hiddenGoldChanceMul(){
  return Math.min(1.30,hiddenDropMul());
 }
+const GLOBAL_GOLD_MUL=1.30;
 const GOLD_TIME_VALUE_ANCHORS=[[0,1],[60,1],[90,0.90],[150,0.74],[180,0.68]];
 function goldTimeValueMul(t){
  const time=Math.max(0,t==null?(G?G.time:0):t);
@@ -581,9 +582,11 @@ function killMonster(m){
     (typeof HORDE_GOLD_CHANCE_MUL!=="undefined"?
      HORDE_GOLD_CHANCE_MUL:1),0,1))*hiddenGoldChanceMul());
  const goldDrops=Math.random()<goldChance;
+ const stCfg=typeof worldStageConfig==="function"?worldStageConfig():null;
+ const stageGoldMul=stCfg&&stCfg.goldMul?stCfg.goldMul:1;
  const goldVal=goldDrops?Math.max(1,Math.ceil(
   m.gold*sizeGoldMul*Number(G.goldPercent)/100*
-  goldTimeValueMul()*lv10Gold)):0;
+  goldTimeValueMul()*lv10Gold*GLOBAL_GOLD_MUL*stageGoldMul)):0;
  if(m.giant){
   /* khổng lồ chết: vàng + EXP tung thành nhiều hạt quanh
      xác cho đã tay, cộng 1 rương Hiếm trở lên chắc chắn

@@ -181,7 +181,7 @@ function showPermTip(def,stacks,anchor){
 }
 function renderPermBar(){
  const bar=$("permBar");if(!bar)return;
- if(!G||screen!=="game"){bar.classList.add("hidden");
+ if(!G||G.over||screen!=="game"){bar.classList.add("hidden");
   bar.innerHTML="";permBarSig="";hidePermTip();return}
  const entries=Object.entries(G.permCards||{})
   .map(([id,v])=>({def:POWER_CARDS.find(c=>c.id===id),stacks:v.stacks||0}))
