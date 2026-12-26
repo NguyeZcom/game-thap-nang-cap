@@ -92,13 +92,18 @@ h1,h2,h3,h4,.baloo{font-family:var(--font-title)}
 .bar{height:14px;background:rgba(0,0,0,.55);border-radius:7px;overflow:hidden;border:1px solid rgba(255,255,255,.25);flex:1}
 .bar>i{display:block;height:100%;background:linear-gradient(180deg,#ff8a7a,#e33f2e);width:100%;transition:width .18s}
 #xpbar>i{background:linear-gradient(180deg,#b6f09a,#57b52e)}
-#bosswrap{position:absolute;top:56px;left:50%;transform:translateX(-50%);width:min(640px,86vw);text-align:center}
-#bosswrap .bar{height:18px}
-#bosswrap .bar>i{background:linear-gradient(180deg,#e08aff,#8b2fc9)}
-#bosswrap .bar.armorbar{height:12px;margin-bottom:3px}
-#bosswrap .bar.armorbar>i{background:linear-gradient(180deg,#bfe6ff,#4a90c2)}
-#bosslayers{font-size:13px;font-weight:800;color:#d8f2ff;text-shadow:0 2px 3px rgba(0,0,0,.8)}
-#bossname{font-family:var(--font-title);font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.5);font-size:19.5px}
+#bosswrap{position:absolute;top:54px;left:50%;transform:translateX(-50%);width:min(680px,88vw);text-align:center}
+#bosswrap .bar{position:relative;height:28px;border-radius:999px;border:2.5px solid rgba(255,217,77,.85);border-image:none!important;background:rgba(16,10,14,.88);box-shadow:0 4px 16px rgba(0,0,0,.55);overflow:hidden}
+#bosswrap .bar>i{background:linear-gradient(180deg,#ff6b6b 0%,#e11d48 52%,#9f1239 100%);border-radius:999px}
+#bosswrap .bar:not(.armorbar)::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+ background:
+  linear-gradient(90deg,transparent calc(25% - 1.5px),rgba(255,255,255,.78) calc(25% - 1.5px),rgba(255,255,255,.78) calc(25% + 1.5px),transparent calc(25% + 1.5px)),
+  linear-gradient(90deg,transparent calc(50% - 1.5px),rgba(255,255,255,.88) calc(50% - 1.5px),rgba(255,255,255,.88) calc(50% + 1.5px),transparent calc(50% + 1.5px)),
+  linear-gradient(90deg,transparent calc(75% - 1.5px),rgba(255,255,255,.78) calc(75% - 1.5px),rgba(255,255,255,.78) calc(75% + 1.5px),transparent calc(75% + 1.5px))}
+#bosswrap .bar.armorbar{height:12px;margin-bottom:4px;border:1.5px solid rgba(191,230,255,.72)}
+#bosswrap .bar.armorbar>i{background:linear-gradient(180deg,#bfe6ff,#4a90c2);border-radius:999px}
+#bosslayers{font-size:13.5px;font-weight:800;color:#ffe4e6;text-shadow:0 2px 3px rgba(0,0,0,.85);margin-top:2px}
+#bossname{font-family:var(--font-title);font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.65);font-size:21px;color:#ffd94d;margin-bottom:3px}
 /* ---------- GIỚI THIỆU BOSS + ĐƠN VỊ LV10 (0.2.42, Ngài chốt) ----------
    Boss xuất hiện thì DỪNG game 5 giây, ảnh Boss chạy ra từ
    bên phải và hiện TOÀN THÂN trong khung, không cắt thân,
@@ -111,82 +116,118 @@ h1,h2,h3,h4,.baloo{font-family:var(--font-title)}
    ra từ bên trái hiện toàn thân kèm tên tiến hoá + tính năng;
    nhiều đơn vị cùng lên Lv10 thì xếp hàng giới thiệu lần lượt. */
 #bossIntro{position:fixed;inset:0;z-index:26;overflow:hidden;pointer-events:auto;
- background:linear-gradient(90deg,rgba(10,6,18,.08) 0,rgba(10,6,18,.28) 52%,rgba(32,4,18,.72) 100%)}
+ display:flex;align-items:center;justify-content:center;gap:clamp(18px,3.2vw,44px);padding:24px 32px;
+ background:radial-gradient(ellipse at center,rgba(44,6,22,.82) 0,rgba(14,6,20,.58) 58%,rgba(8,4,14,.32) 100%)}
 #bossIntro.hidden{display:none!important}
-#bossIntroArt{position:absolute;right:4dvh;bottom:15dvh;
- width:23dvh;height:50dvh;overflow:visible;pointer-events:none;
- filter:drop-shadow(-18px 14px 18px rgba(0,0,0,.55))}
+#bossIntroArt{position:relative;flex:none;
+ width:28dvh;height:46dvh;overflow:hidden;pointer-events:none;
+ filter:drop-shadow(0 16px 22px rgba(0,0,0,.62))}
 #bossIntroArt:before{content:"";position:absolute;left:50%;top:52%;
  width:34dvh;height:34dvh;transform:translate(-50%,-50%);border-radius:50%;
- background:radial-gradient(circle,rgba(255,64,64,.42) 0,rgba(139,47,201,.24) 42%,transparent 70%)}
-#bossIntroImg{position:absolute;left:-38.333dvh;top:-16dvh;
- width:1280dvh;height:106.667dvh;max-width:none;image-rendering:pixelated}
-#bossIntroText{position:absolute;right:calc(27dvh + 22px);top:35dvh;
- max-width:calc(100vw - 27dvh - 44px);text-align:right;color:#fff;pointer-events:none}
+ background:radial-gradient(circle,rgba(255,64,64,.44) 0,rgba(139,47,201,.26) 44%,transparent 70%)}
+#bossIntroImg{position:absolute;left:-34.8dvh;top:-14.5dvh;
+ width:1178dvh;height:98dvh;max-width:none;image-rendering:pixelated}
+#bossIntroArt.portrait{width:38dvh;height:48dvh;overflow:visible}
+#bossIntroArt.portrait #bossIntroImg{left:0;top:0;inset:0;width:100%;height:100%;
+ object-fit:contain;object-position:50% 85%;image-rendering:auto}
+#bossIntroText{position:relative;flex:0 1 auto;
+ max-width:min(580px,54vw);text-align:right;color:#fff;pointer-events:none}
 #bossIntroStage{font-family:var(--font-title);
- font-size:clamp(15px,2.4vw,24px);font-weight:800;letter-spacing:0;color:#ffb3a7;
+ font-size:clamp(15px,2.2vw,24px);font-weight:800;letter-spacing:0;color:#ffb3a7;
  text-shadow:0 2px 0 #000,0 0 18px rgba(255,64,64,.8)}
 #bossIntroName{font-family:var(--font-title);
- font-size:clamp(42px,8vw,96px);line-height:.98;font-weight:800;color:#ffd94d;
- text-shadow:0 4px 0 #6b1400,0 0 30px rgba(255,90,40,.75);white-space:nowrap}
-#bossIntroLine{margin-top:8px;font-size:clamp(14px,2vw,21px);font-weight:700;
+ font-size:clamp(34px,5.5vw,76px);line-height:1.02;font-weight:800;color:#ffd94d;
+ text-shadow:0 4px 0 #6b1400,0 0 30px rgba(255,90,40,.75);white-space:normal}
+#bossIntroLine{margin-top:8px;font-size:clamp(14px,1.8vw,20px);font-weight:700;
  color:#ffe9e4;text-shadow:0 2px 3px #000}
 #bossIntro.show #bossIntroArt{animation:bossIntroArt 5s cubic-bezier(.16,.84,.24,1) both}
 #bossIntro.show #bossIntroText{animation:bossIntroText 5s cubic-bezier(.16,.84,.24,1) both}
 @keyframes bossIntroArt{
- 0%{transform:translateX(150%);opacity:0}
- 14%,88%{transform:translateX(0);opacity:1}
- 100%{transform:translateX(18%);opacity:0}}
+ 0%{transform:translateX(80px) scale(.86);opacity:0}
+ 14%,88%{transform:translateX(0) scale(1);opacity:1}
+ 100%{transform:translateX(20px) scale(.96);opacity:0}}
 @keyframes bossIntroText{
- 0%{transform:translateX(72px);opacity:0}
- 18%,88%{transform:translateX(0);opacity:1}
- 100%{transform:translateX(28px);opacity:0}}
+ 0%{transform:translateX(-60px) scale(.94);opacity:0}
+ 18%,88%{transform:translateX(0) scale(1);opacity:1}
+ 100%{transform:translateX(-18px);opacity:0}}
 #unitIntro{position:fixed;inset:0;z-index:26;overflow:hidden;pointer-events:auto;
- background:linear-gradient(270deg,rgba(10,18,10,.08) 0,rgba(18,24,10,.28) 52%,rgba(42,32,4,.72) 100%)}
+ display:flex;align-items:center;justify-content:center;gap:clamp(18px,3.2vw,44px);padding:24px 32px;
+ background:radial-gradient(ellipse at center,rgba(46,34,6,.80) 0,rgba(16,22,12,.56) 58%,rgba(10,16,10,.30) 100%)}
 #unitIntro.hidden{display:none!important}
-#unitIntroArt{position:absolute;left:4dvh;bottom:13dvh;
- width:34dvh;height:54dvh;pointer-events:none;
- filter:drop-shadow(18px 14px 18px rgba(0,0,0,.55))}
+#unitIntroArt{position:relative;flex:none;
+ width:34dvh;height:48dvh;pointer-events:none;
+ filter:drop-shadow(0 16px 22px rgba(0,0,0,.60))}
 #unitIntroArt:before{content:"";position:absolute;left:50%;top:52%;
- width:38dvh;height:38dvh;transform:translate(-50%,-50%);border-radius:50%;
- background:radial-gradient(circle,rgba(255,217,77,.46) 0,rgba(87,227,137,.24) 42%,transparent 70%)}
+ width:36dvh;height:36dvh;transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(circle,rgba(255,217,77,.48) 0,rgba(87,227,137,.24) 44%,transparent 70%)}
 #unitIntroImg{position:absolute;inset:0;width:100%;height:100%;
- object-fit:contain;object-position:50% 100%}
-#unitIntroText{position:absolute;left:calc(38dvh + 22px);top:33dvh;
- max-width:calc(100vw - 38dvh - 44px);text-align:left;color:#fff;pointer-events:none}
+ object-fit:contain;object-position:50% 85%}
+#unitIntroText{position:relative;flex:0 1 auto;
+ max-width:min(580px,54vw);text-align:left;color:#fff;pointer-events:none}
 #unitIntroStage{font-family:var(--font-title);
- font-size:clamp(15px,2.4vw,24px);font-weight:800;letter-spacing:0;color:#ffe9a8;
+ font-size:clamp(15px,2.2vw,24px);font-weight:800;letter-spacing:0;color:#ffe9a8;
  text-shadow:0 2px 0 #000,0 0 18px rgba(255,217,77,.8)}
 #unitIntroName{font-family:var(--font-title);
- font-size:clamp(42px,8vw,92px);line-height:.98;font-weight:800;color:#ffd94d;
- text-shadow:0 4px 0 #6b4a00,0 0 30px rgba(255,217,77,.75)}
-#unitIntroLine{margin-top:8px;font-size:clamp(14px,2vw,21px);font-weight:700;
+ font-size:clamp(34px,5.5vw,76px);line-height:1.02;font-weight:800;color:#ffd94d;
+ text-shadow:0 4px 0 #6b4a00,0 0 30px rgba(255,217,77,.75);white-space:normal}
+#unitIntroLine{margin-top:8px;font-size:clamp(14px,1.8vw,20px);font-weight:700;
  color:#fff7dd;text-shadow:0 2px 3px #000}
 #unitIntro.show #unitIntroArt{animation:unitIntroArt 3.5s cubic-bezier(.16,.84,.24,1) both}
 #unitIntro.show #unitIntroText{animation:unitIntroText 3.5s cubic-bezier(.16,.84,.24,1) both}
 @keyframes unitIntroArt{
- 0%{transform:translateX(-150%);opacity:0}
- 16%,86%{transform:translateX(0);opacity:1}
- 100%{transform:translateX(-18%);opacity:0}}
+ 0%{transform:translateX(-80px) scale(.86);opacity:0}
+ 16%,86%{transform:translateX(0) scale(1);opacity:1}
+ 100%{transform:translateX(-20px) scale(.96);opacity:0}}
 @keyframes unitIntroText{
- 0%{transform:translateX(-72px);opacity:0}
- 20%,86%{transform:translateX(0);opacity:1}
- 100%{transform:translateX(-28px);opacity:0}}
+ 0%{transform:translateX(60px) scale(.94);opacity:0}
+ 20%,86%{transform:translateX(0) scale(1);opacity:1}
+ 100%{transform:translateX(18px);opacity:0}}
+#giantIntro{position:fixed;inset:0;z-index:25;overflow:hidden;pointer-events:none;
+ display:flex;align-items:center;justify-content:center;gap:clamp(16px,2.8vw,36px);padding:20px 28px;
+ background:radial-gradient(ellipse at center,rgba(48,30,4,.62) 0,rgba(18,14,6,.28) 54%,transparent 100%)}
+#giantIntro.hidden{display:none!important}
+#giantIntroArt{position:relative;flex:none;
+ width:26dvh;height:36dvh;pointer-events:none;
+ filter:drop-shadow(0 14px 20px rgba(0,0,0,.62))}
+#giantIntroArt:before{content:"";position:absolute;left:50%;top:52%;
+ width:30dvh;height:30dvh;transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(circle,rgba(255,217,77,.55) 0,rgba(240,140,0,.28) 45%,transparent 72%)}
+#giantIntroImg{position:absolute;inset:0;width:100%;height:100%;
+ object-fit:contain;object-position:50% 80%;image-rendering:pixelated}
+#giantIntroText{position:relative;flex:0 1 auto;
+ max-width:min(540px,56vw);text-align:left;color:#fff;pointer-events:none}
+#giantIntroStage{font-family:var(--font-title);
+ font-size:clamp(14px,2vw,22px);font-weight:800;color:#ffe27a;
+ text-shadow:0 2px 0 #000,0 0 18px rgba(255,190,40,.85)}
+#giantIntroName{font-family:var(--font-title);
+ font-size:clamp(30px,4.8vw,64px);line-height:1.04;font-weight:800;color:#ffd94d;
+ text-shadow:0 4px 0 #6b3b00,0 0 26px rgba(255,175,30,.80);white-space:normal}
+#giantIntroLine{margin-top:6px;font-size:clamp(13px,1.7vw,19px);font-weight:700;
+ color:#fff5d6;text-shadow:0 2px 3px #000}
+#giantIntro.show #giantIntroArt{animation:unitIntroArt 2.6s cubic-bezier(.16,.84,.24,1) both}
+#giantIntro.show #giantIntroText{animation:unitIntroText 2.6s cubic-bezier(.16,.84,.24,1) both}
 @media (max-width:760px){
- #bossIntroArt{right:2dvh;bottom:18dvh;width:19.32dvh;height:42dvh}
- #bossIntroImg{left:-32.2dvh;top:-13.44dvh;width:1075.2dvh;height:89.6dvh}
- #bossIntroText{top:29dvh;right:calc(21.32dvh + 12px);
-  max-width:calc(100vw - 21.32dvh - 24px)}
- #bossIntroName{font-size:clamp(34px,11vw,54px)}
+ #bossIntro{flex-direction:column-reverse;gap:12px;padding:18px 16px}
+ #bossIntroArt{width:22dvh;height:36dvh}
+ #bossIntroImg{left:-27.3dvh;top:-11.4dvh;width:922dvh;height:76.7dvh}
+ #bossIntroArt.portrait{width:32dvh;height:36dvh}
+ #bossIntroText{max-width:92vw;text-align:center}
+ #bossIntroName{font-size:clamp(30px,9vw,50px)}
  #bossIntroLine{font-size:14px;line-height:1.35}
- #unitIntroArt{left:2dvh;bottom:16dvh;width:27dvh;height:44dvh}
- #unitIntroText{top:27dvh;left:calc(29dvh + 12px);
-  max-width:calc(100vw - 29dvh - 24px)}
- #unitIntroName{font-size:clamp(34px,11vw,54px)}
- #unitIntroLine{font-size:14px;line-height:1.35}}
+ #unitIntro{flex-direction:column;gap:12px;padding:18px 16px}
+ #unitIntroArt{width:28dvh;height:36dvh}
+ #unitIntroText{max-width:92vw;text-align:center}
+ #unitIntroName{font-size:clamp(30px,9vw,50px)}
+ #unitIntroLine{font-size:14px;line-height:1.35}
+ #giantIntro{flex-direction:column;gap:10px;padding:16px}
+ #giantIntroArt{width:22dvh;height:28dvh}
+ #giantIntroText{max-width:92vw;text-align:center}
+ #giantIntroName{font-size:clamp(26px,8vw,44px)}
+ #giantIntroLine{font-size:13.5px;line-height:1.35}}
 @media (prefers-reduced-motion:reduce){
  #bossIntro.show #bossIntroArt,#bossIntro.show #bossIntroText,
- #unitIntro.show #unitIntroArt,#unitIntro.show #unitIntroText{animation:none}}
+ #unitIntro.show #unitIntroArt,#unitIntro.show #unitIntroText,
+ #giantIntro.show #giantIntroArt,#giantIntro.show #giantIntroText{animation:none}}
 /* nút tạm dừng: góc trên bên phải mọi bản (PC 0.1.47 đưa từ
    góc trái dưới lên), hình TRÒN đúng nghĩa: rộng bằng cao,
    không đệm ngang làm dẹt như trước */
@@ -1422,7 +1463,8 @@ button,.mbtn,.card,.skill,.iconbtn{cursor:url(assets/ui/cursor-hand.png) 8 4,poi
  border-image:url(assets/ui/paper-dark.png) 44 55 43 55 fill/12px stretch}
 .bar{height:22px;background:#3a2417;border:8px solid transparent;border-radius:0;
  border-image:url(assets/ui/bar-base.png) 24 24 24 24 fill/8px stretch;overflow:hidden}
-#bosswrap .bar{height:24px}
+#bosswrap .bar{height:28px}
+#bosswrap .bar.armorbar{height:12px}
 .skill{background:url(assets/ui/btn-square-blue.png) center/100% 100% no-repeat;
  border:none;border-radius:0;box-shadow:none;image-rendering:pixelated}
 .skill.ready{background-image:url(assets/ui/btn-square-red.png);
@@ -1890,8 +1932,12 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
  box-shadow:inset 0 0 0 999px rgba(147,51,234,.15),0 0 26px rgba(147,51,234,.55),0 12px 28px rgba(0,0,0,.45)}
 .card.r-legend{outline-color:#e8a400;
  box-shadow:inset 0 0 0 999px rgba(255,180,0,.16),0 0 26px rgba(255,180,0,.55),0 12px 28px rgba(0,0,0,.45)}
-.card.r-mythic{outline-color:#bf5af2;
- box-shadow:inset 0 0 0 999px rgba(191,90,242,.15),0 0 30px rgba(191,90,242,.65),0 12px 28px rgba(0,0,0,.45)}
+.card.r-mythic{outline:none;position:relative;
+ box-shadow:inset 0 0 0 999px rgba(255,240,255,.10),0 0 28px rgba(255,107,107,.35),0 0 38px rgba(77,184,255,.35),0 12px 28px rgba(0,0,0,.45)}
+.card.r-mythic::after{content:"";position:absolute;inset:-23px;border-radius:10px;padding:6px;pointer-events:none;z-index:4;
+ background:linear-gradient(125deg,#ff3b30,#ff9500,#ffcc00,#34c759,#0a84ff,#5e5ce6,#bf5af2,#ff3b30);
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude}
 /* nhãn phẩm chất góc thẻ (0.1.103, Ngài chốt): chỉ chữ đơn
    giản đúng màu, hơi nghiêng, KHÔNG bọc vòng/khung; dời ra
    trái trên; chữ dài Huyền Thoại/Thần Thoại xuống 2 dòng,
@@ -1904,7 +1950,8 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
 .rarity-corner.rarity-rare{color:#137333}
 .rarity-corner.rarity-epic{color:#7c3aed}
 .rarity-corner.rarity-legend{color:#b45309}
-.rarity-corner.rarity-mythic{color:#c026d3}
+.rarity-corner.rarity-mythic{background:linear-gradient(90deg,#e11d48,#f97316,#eab308,#16a34a,#0284c7,#4f46e5,#a855f7);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
 .card-icon{width:148px;height:148px;flex:none;display:flex;
  align-items:center;justify-content:center}
 .card .card-icon img{width:100%;height:100%;object-fit:contain;
@@ -2895,6 +2942,16 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
   </div>
 </div>
 
+<!-- GIỚI THIỆU QUÁI TINH ANH ĐẶC CẤP (GIỮA MÀN HÌNH, KHÔNG CHẶN THAO TÁC) -->
+<div id="giantIntro" class="hidden" role="status" aria-live="polite" aria-label="Quái tinh anh đặc cấp xuất hiện">
+  <div id="giantIntroArt" aria-hidden="true"><img id="giantIntroImg" alt=""></div>
+  <div id="giantIntroText">
+    <div id="giantIntroStage">QUÁI TINH ANH ĐẶC CẤP</div>
+    <div id="giantIntroName"></div>
+    <div id="giantIntroLine">Hào quang vàng · Rơi Rương Hiếm trở lên</div>
+  </div>
+</div>
+
 <!-- MENU CHÍNH -->
 <div id="menu" class="overlay">
   <div class="panel" id="menupanel">
@@ -2951,7 +3008,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
     <button class="mbtn" id="btnSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span data-i18n="MENU_SETTINGS">Cài Đặt</span></button>
     <button class="mbtn" id="btnCredits"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="12" width="32" height="40" rx="4" fill="#f6ecd7" /><circle cx="16" cy="14" r="5" fill="#9c6a3c" /><circle cx="48" cy="14" r="5" fill="#9c6a3c" /><circle cx="16" cy="50" r="5" fill="#9c6a3c" /><circle cx="48" cy="50" r="5" fill="#9c6a3c" /><path d="M23 24L41 24" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 32L41 32" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 40L35 40" fill="none" stroke="#b09a72" stroke-width="3"/></g></svg></span><span data-i18n="MENU_CREDITS">Credits</span></button>
     <button class="mbtn danger" id="btnExit"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span data-i18n="MENU_EXIT">Bạn Sợ À?</span></button>
-    <div class="versionline"><span class="version-badge" id="menuVersion">v0.2.71</span></div>
+    <div class="versionline"><span class="version-badge" id="menuVersion">v0.2.72</span></div>
   </div>
   <canvas id="menuSwarm" aria-hidden="true"></canvas>
 </div>
@@ -3042,7 +3099,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
   <div class="toggle giftrow"><span data-i18n="SETTINGS_GIFT_CODE">Gift Code</span><div class="giftctl"><input id="giftCodeInput" type="text" data-i18n-placeholder="SETTINGS_GIFT_PLACEHOLDER" placeholder="Nhập Gift Code" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-aria-label="SETTINGS_GIFT_CODE" aria-label="Gift Code"><button id="btnGiftCode" data-i18n="SETTINGS_GIFT_CLAIM">Nhận</button></div><div class="giftmsg hidden" id="giftCodeMsg" role="status" aria-live="polite"></div></div>
   <div class="toggle"><span data-i18n="SETTINGS_REPORT">Báo cáo trận đấu</span><button id="btnSettingsLogJson" data-i18n="SETTINGS_REPORT_EXPORT">Xuất (.json)</button></div>
   <div class="toggle"><span data-i18n="SETTINGS_RESET_RUN">Reset lần chơi</span><button id="btnResetRun" class="dangerbtn" data-i18n="SETTINGS_RESET_BTN">Reset…</button></div>
-  <div class="toggle"><span></span><span class="version-badge" id="settingsVersion">v0.2.71</span></div>
+  <div class="toggle"><span></span><span class="version-badge" id="settingsVersion">v0.2.72</span></div>
   <div class="rowbtns"><button class="mbtn primary" data-close="settings" data-i18n="COMMON_DONE">Xong</button></div>
 </div></div>
 
@@ -3188,34 +3245,34 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 /* 0.1.71: font Chim Bien da nhung base64 trong CSS (UVNChimBienNguyeZ0171), khong tai file ngoai. Chi kich hoat nap som de menu hien dung net ngay tu dau. */
 if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');}
 </script>
-<script src="assets/js/core/i18n.js?v=0.2.71"></script>
-<script src="assets/js/core/core-save.js?v=0.2.71"></script>
-<script src="assets/js/data/balance-workshop.js?v=0.2.71"></script>
-<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.71"></script>
-<script src="assets/pvfx/manifest.js?v=0.2.71"></script>
-<script src="assets/js/effects/pvfx.js?v=0.2.71"></script>
-<script src="assets/js/audio/audio.js?v=0.2.71"></script>
-<script src="assets/js/render/graphics.js?v=0.2.71"></script>
-<script src="assets/js/data/units-data.js?v=0.2.71"></script>
-<script src="assets/js/data/registry.js?v=0.2.71"></script>
-<script src="assets/js/combat/state-combat.js?v=0.2.71"></script>
-<script src="assets/js/core/balance-log.js?v=0.2.71"></script>
-<script src="assets/js/units/enemies.js?v=0.2.71"></script>
-<script src="assets/js/skills/skills.js?v=0.2.71"></script>
-<script src="assets/js/cards/roguelite-cards.js?v=0.2.71"></script>
-<script src="assets/js/combat/update-game-enemies.js?v=0.2.71"></script>
-<script src="assets/js/units/towers.js?v=0.2.71"></script>
-<script src="assets/js/units/minions.js?v=0.2.71"></script>
-<script src="assets/js/combat/projectiles-zones.js?v=0.2.71"></script>
-<script src="assets/js/render/render.js?v=0.2.71"></script>
-<script src="assets/js/screens/hud-card-ui.js?v=0.2.71"></script>
-<script src="assets/js/screens/screens.js?v=0.2.71"></script>
-<script src="assets/js/screens/world-map.js?v=0.2.71"></script>
-<script src="assets/js/screens/world-map-fx.js?v=0.2.71"></script>
-<script src="assets/js/progression/skilltree.js?v=0.2.71"></script>
-<script src="assets/js/progression/workshop-ui.js?v=0.2.71"></script>
-<script src="assets/js/screens/settings-events.js?v=0.2.71"></script>
-<script src="assets/js/core/story-debug.js?v=0.2.71"></script>
-<script src="assets/js/core/loop-boot.js?v=0.2.71"></script>
+<script src="assets/js/core/i18n.js?v=0.2.72"></script>
+<script src="assets/js/core/core-save.js?v=0.2.72"></script>
+<script src="assets/js/data/balance-workshop.js?v=0.2.72"></script>
+<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.72"></script>
+<script src="assets/pvfx/manifest.js?v=0.2.72"></script>
+<script src="assets/js/effects/pvfx.js?v=0.2.72"></script>
+<script src="assets/js/audio/audio.js?v=0.2.72"></script>
+<script src="assets/js/render/graphics.js?v=0.2.72"></script>
+<script src="assets/js/data/units-data.js?v=0.2.72"></script>
+<script src="assets/js/data/registry.js?v=0.2.72"></script>
+<script src="assets/js/combat/state-combat.js?v=0.2.72"></script>
+<script src="assets/js/core/balance-log.js?v=0.2.72"></script>
+<script src="assets/js/units/enemies.js?v=0.2.72"></script>
+<script src="assets/js/skills/skills.js?v=0.2.72"></script>
+<script src="assets/js/cards/roguelite-cards.js?v=0.2.72"></script>
+<script src="assets/js/combat/update-game-enemies.js?v=0.2.72"></script>
+<script src="assets/js/units/towers.js?v=0.2.72"></script>
+<script src="assets/js/units/minions.js?v=0.2.72"></script>
+<script src="assets/js/combat/projectiles-zones.js?v=0.2.72"></script>
+<script src="assets/js/render/render.js?v=0.2.72"></script>
+<script src="assets/js/screens/hud-card-ui.js?v=0.2.72"></script>
+<script src="assets/js/screens/screens.js?v=0.2.72"></script>
+<script src="assets/js/screens/world-map.js?v=0.2.72"></script>
+<script src="assets/js/screens/world-map-fx.js?v=0.2.72"></script>
+<script src="assets/js/progression/skilltree.js?v=0.2.72"></script>
+<script src="assets/js/progression/workshop-ui.js?v=0.2.72"></script>
+<script src="assets/js/screens/settings-events.js?v=0.2.72"></script>
+<script src="assets/js/core/story-debug.js?v=0.2.72"></script>
+<script src="assets/js/core/loop-boot.js?v=0.2.72"></script>
 </body>
 </html>

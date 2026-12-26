@@ -145,7 +145,7 @@ function newRun(stage){
      giữ 15 giây/wave */
   stage:stage||1,tier:1,wave:1,waveTime:0,
   waveDur:(stage||1)===1?180/9:15,time:0,state:"pick",
-  hp:300,maxHp:300,shield:0,shieldBonusMax:0,towerShieldBonusMax:0,towerShieldPercent:0,teamInvulnT:0,powerCardPicks:{},permCards:{},shieldRegenDelay:0,armor:0,regen:0,regenPct:0,
+  hp:450,maxHp:450,shield:0,shieldBonusMax:0,towerShieldBonusMax:0,towerShieldPercent:0,teamInvulnT:0,powerCardPicks:{},permCards:{},shieldRegenDelay:0,armor:0,regen:0,regenPct:0,
   level:1,xp:0,xpNext:xpNextFor(1),pendingPicks:1,rewardPicks:0,pickContext:"start",picksDone:0,pausedFlag:false,
   goldRun:0,goldBonus:0,kills:0,coinsEarned:0,gemsEarned:0,shardsEarned:0,shardsRun:0,comfortGems:0,bossKills:0,
   castleBowLevel:1,castleBowTimer:0.6,brokenTowers:[],restorePending:false,restoreOfferChest:null,restoreOfferedIds:[],logged:false,

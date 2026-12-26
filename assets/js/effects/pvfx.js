@@ -152,7 +152,7 @@ function buildFxPools(){
    dưới đây. Linh Thạch dùng ambient/crystal-glow. */
 const UNIT_VFX={
  tower:{
-  archer:["projectiles/arrow-impact","projectiles/holy-lance-impact"],
+  archer:["projectiles/arrow-flight","projectiles/arrow-impact","projectiles/holy-lance-impact"],
   cannon:["smoke/gunpowder-smoke","explosions/small-explosion",
    "explosions/cluster-bomb","explosions/big-explosion",
    "explosions/shrapnel-blast"],
@@ -175,7 +175,7 @@ const UNIT_VFX={
    "melee/whirlwind-cyclone-slash"],
   shieldbearer:["scifi/plasma-impact",
    "holy/aegis-ward","holy/shield-bubble"],
-  archer:["projectiles/arrow-impact","projectiles/holy-lance-impact"],
+  archer:["projectiles/arrow-flight","projectiles/arrow-impact","projectiles/holy-lance-impact"],
   pyromancer:["fire/fire-cast","projectiles/fireball-flight",
    "explosions/fire-nova","fire/meteor-strike","fire/fire-pillar"],
   cryomancer:["ice/ice-cast","projectiles/water-bolt-flight",
@@ -271,7 +271,7 @@ function updateFx(dt){
   if(f.follow){
    /* mục tiêu gắn kèm chết/bị phá thì hiệu ứng xóa theo */
    if(f.follow.dead||f.follow.alive===false){f.dead=true;continue}
-   f.x=f.follow.x;f.y=f.follow.y-(f.follow.fxDy||0);
+   f.x=f.follow.x;f.y=f.follow.y-(f.follow.fxDy||0)+(f.follow.fxArcY||0);
   }
   if(f.t>=f.life)f.dead=true;
  }

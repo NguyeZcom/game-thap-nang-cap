@@ -21,6 +21,7 @@ function menuStats(){
 function toMenu(){
  if(typeof cancelBossIntro==="function")cancelBossIntro();
  if(typeof cancelUnitIntro==="function")cancelUnitIntro();
+ if(typeof cancelGiantIntro==="function")cancelGiantIntro();
  screen="menu";G=null;fxInstances=[];ringFx=null;
  show("menu",true);show("hud",false);show("upgrades",false);show("summary",false);
  show("pause",false);show("levelup",false);show("permBar",false);show("permTip",false);document.body.classList.remove("paused");show("bosswrap",false);show("exitScreen",false);show("dpsBox",false);show("chestOpen",false);show("creditsScreen",false);show("worldMap",false);
@@ -31,6 +32,7 @@ function toMenu(){
 function startRun(stage,worldStageId){
  if(typeof cancelBossIntro==="function")cancelBossIntro();
  if(typeof cancelUnitIntro==="function")cancelUnitIntro();
+ if(typeof cancelGiantIntro==="function")cancelGiantIntro();
  audioInit();
  const wsId=worldStageId||((stage||1)===1?"1-1":null);
  /* Màn 1-1/1-2/1-3 cùng nền chỉ số màn 1, độ khó riêng
@@ -89,6 +91,7 @@ function startRun(stage,worldStageId){
 function continueStage(){
  if(typeof cancelBossIntro==="function")cancelBossIntro();
  if(typeof cancelUnitIntro==="function")cancelUnitIntro();
+ if(typeof cancelGiantIntro==="function")cancelGiantIntro();
  if(typeof recordPlayerRunStarted==="function")recordPlayerRunStarted();
  /* thắng boss: đánh tiếp tháp kế tiếp theo đúng thứ tự WORLD_MAP_STAGES,
     giữ tháp/tướng/cấp, reset vàng trận để không cộng lặp vàng màn trước */
@@ -166,7 +169,7 @@ function awardRunGold(countRun){
  const gGoldMul=typeof GLOBAL_GOLD_MUL!=="undefined"?GLOBAL_GOLD_MUL:1.30;
  G.goldBonus=Math.ceil((G.wave*4+G.bossKills*110+(G.stage-1)*30)*gGoldMul*stageGoldMul);
  G.coinsEarned=Math.ceil(G.goldRun||0)+G.goldGroundCredited+G.goldBonus;
- const baseGems=Math.ceil(Math.min(10,G.wave)*3+G.bossKills*35);
+ const baseGems=Math.ceil((Math.min(10,G.wave)*3+G.bossKills*35)*stageGoldMul);
  const ratioGems=Math.ceil((G.coinsEarned||0)/15);
  G.gemsEarned=Math.max(baseGems,ratioGems)+Math.ceil(G.comfortGems||0);
  /* Đá đỏ: màn 1 chỉ rớt khi hạ Boss (1-1: 1, 1-2: 1, 1-3: 2,
@@ -196,6 +199,7 @@ function gameOver(victory){
  if(!G||G.over)return;
  if(typeof cancelBossIntro==="function")cancelBossIntro();
  if(typeof cancelUnitIntro==="function")cancelUnitIntro();
+ if(typeof cancelGiantIntro==="function")cancelGiantIntro();
  G.over=true;G.victory=victory;G.state=victory?"victory":"over";
  /* thắng trận: khe jingle riêng, hết jingle tự về nhạc menu */
  if(victory&&typeof onVictoryMusic==="function")onVictoryMusic();

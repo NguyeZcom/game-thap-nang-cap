@@ -205,7 +205,7 @@ function balanceLogObject(){
   exportedAt:new Date().toISOString(),
   startedAt:G.balanceLog?G.balanceLog.startedAt:null,
   result:G.balanceLog?G.balanceLog.result:null,
-  stage:G.stage,wave:G.wave,timeSeconds:Math.ceil(G.time),
+  stage:G.stage,worldStageId:G.worldStageId||null,wave:G.wave,timeSeconds:Math.ceil(G.time),
   level:G.level,kills:G.kills,castleHp:Math.ceil(G.hp),castleMaxHp:G.maxHp,
   castleShield:Math.ceil(G.shield||0),
   castleShieldMax:typeof castleShieldMax==="function"
@@ -633,6 +633,7 @@ function normalizeRunForJson(raw,options){
    bossDurationSeconds:jsonInt(raw.bossDurationSeconds,null)},
   progress:{
    stage:jsonInt(raw.stage,null),
+   worldStageId:typeof raw.worldStageId==="string"?raw.worldStageId:null,
    waveRaw:waveRaw,
    waveDisplay:waveRaw===null?null:Math.min(10,Math.max(1,waveRaw)),
    towerLevel:jsonInt(raw.level,null),

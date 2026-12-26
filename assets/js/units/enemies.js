@@ -35,8 +35,8 @@ const STAGE1_DIFF_MUL=1.3;
    Boss tạm thời, trong lúc chờ Ngài chọn Boss riêng. */
 const WORLD_STAGE_CONFIG={
  "1-1":{globalMul:1,timeScaleMul:1,goldMul:1,bossTime:180,eliteRate:0.052,eliteCap:12,bossNormalSpawn:false},
- "1-2":{globalMul:1.25,timeScaleMul:1.15,goldMul:1.25,bossTime:210,eliteRate:0.052,eliteCap:12,bossNormalSpawn:true},
- "1-3":{globalMul:1.50,timeScaleMul:1.25,goldMul:1.55,bossTime:245,eliteRate:0.078,eliteCap:16,bossNormalSpawn:true},
+ "1-2":{globalMul:1.25,timeScaleMul:1.15,goldMul:1.35,bossTime:210,eliteRate:0.052,eliteCap:12,bossNormalSpawn:true},
+ "1-3":{globalMul:1.50,timeScaleMul:1.25,goldMul:1.75,bossTime:245,eliteRate:0.078,eliteCap:16,bossNormalSpawn:true},
 };
 function worldStageConfig(){
  const id=G&&G.worldStageId;
@@ -388,7 +388,8 @@ function spawnGiantMonster(){
   {scale:2.4,layer:2});
  fxPool("warn",clamp(x,60,W-60),clamp(y,80,H-60),{scale:1.8,layer:3});
  sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?6:0);
- banner(tr("BANNER_GIANT_MONSTER"));
+ if(typeof showGiantIntro==="function")showGiantIntro(def);
+ else banner(tr("BANNER_GIANT_MONSTER"));
  return mon;
 }
 /* ----- ĐỢT BẦY TINH ANH MỖI 20 GIÂY (0.2.38, Ngài chốt
@@ -629,6 +630,29 @@ function bossAoeAmount(amount,count){
    Timer gắn với đúng trận + đúng Boss đó: thoát về menu hay
    bắt đầu trận mới trong 5 giây thì timer cũ không kéo trận
    mới chạy. */
+let giantIntroTimer=null;
+function hideGiantIntro(){
+ const o=$("giantIntro");
+ if(o){o.classList.add("hidden");o.classList.remove("show")}
+}
+function cancelGiantIntro(){
+ if(giantIntroTimer){clearTimeout(giantIntroTimer);giantIntroTimer=null}
+ hideGiantIntro();
+}
+function showGiantIntro(def){
+ const overlay=$("giantIntro");
+ if(!overlay||!G||G.over||!def)return false;
+ const img=$("giantIntroImg");
+ if(img)img.src=assetURL("assets/chars/pg/"+def.id+"-portrait.png");
+ const nameEl=$("giantIntroName");
+ if(nameEl)nameEl.textContent=(def.name||"Quái").toUpperCase()+" KHỔNG LỒ";
+ overlay.classList.remove("hidden","show");
+ void overlay.offsetWidth;
+ overlay.classList.add("show");
+ if(giantIntroTimer)clearTimeout(giantIntroTimer);
+ giantIntroTimer=setTimeout(()=>{giantIntroTimer=null;hideGiantIntro()},2600);
+ return true;
+}
 let bossIntroTimer=null;
 function hideBossIntro(){
  const o=$("bossIntro");
@@ -641,8 +665,10 @@ function cancelBossIntro(){
 function startBossIntro(def){
  const overlay=$("bossIntro");
  if(!overlay||!G||G.over)return false;
- const img=$("bossIntroImg");
- if(img)img.src=assetURL((def&&def.img)||"assets/ts/boss-idle.png");
+ const img=$("bossIntroImg"),art=$("bossIntroArt");
+ const imgSrc=(def&&def.img)||"assets/ts/boss-idle.png";
+ if(art)art.classList.toggle("portrait",imgSrc.indexOf("boss-idle.png")<0);
+ if(img)img.src=assetURL(imgSrc);
  const stageEl=$("bossIntroStage"),nameEl=$("bossIntroName");
  if(stageEl)stageEl.textContent=tr("BOSS_INTRO_STAGE",{n:G.stage});
  if(nameEl)nameEl.textContent=def.name;

@@ -998,6 +998,9 @@ function damageSubTower(t,amount,opts){
  if(t.invulnT>0||(G.teamInvulnT||0)>0)return;
  /* Thiên Mệnh 4025: bất tử
     toàn đội 5 giây (0.2.4) */
+ /* Giảm 22% sát thương quái thường lên Tháp phụ ở giai đoạn trước Boss
+    để tháp cấp cao không vỡ quá sớm trước Wave 9. */
+ if(!opts.fromBoss&&G.wave<10)amount=Math.max(1,Math.ceil(amount*0.78));
  amount=Math.ceil(amount);
  if(t.shield>0){const ab=Math.min(t.shield,amount);
   t.shield-=ab;amount-=ab;if(amount<=0)return}

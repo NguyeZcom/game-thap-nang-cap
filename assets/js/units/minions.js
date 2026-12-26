@@ -107,13 +107,39 @@ function minionRespawnTime(){
  return Math.max(2,base-((G&&G.respawnCut)||0));
 }
 function minionLeash(){return clamp(Math.min(W,H)*0.44,250,400)}
-/* điểm canh: hướng được giao + tuần tra chậm, đổi vị trí vài giây một lần */
+/* Tìm tháp phụ đang bị đánh liên tục / bị vây cần Tướng sang cover */
+function findDistressedTower(){
+ const towers=Object.values(G.towers||{}).filter(t=>t&&t.hp>0);
+ if(!towers.length)return null;
+ let best=null,bestScore=0;
+ for(const t of towers){
+  const recentHit=(G.time-(t.lastHitT||-99))<=2.5;
+  const nearby=G.monsters.filter(m=>!m.dead&&Math.hypot(m.x-t.x,m.y-t.y)<=155);
+  if(!nearby.length)continue;
+  const hpRatio=t.hp/Math.max(1,t.maxHp);
+  if(!recentHit&&hpRatio>=0.82&&nearby.length<3)continue;
+  const score=(1-hpRatio)*140+(recentHit?65:0)+nearby.length*22;
+  if(score>bestScore){bestScore=score;best={t,nearby,hpRatio,recentHit,score}}
+ }
+ return best;
+}
+/* điểm canh: hướng được giao + tuần tra chậm, đổi vị trí vài giây một lần;
+   nếu có tháp phụ đang bị đánh liên tục, điểm canh tự dồn sang cover tháp đó */
 function minionGuardPoint(mn,idx,n){
  /* portal đang mở: điểm canh dồn về hướng portal, tỏa nhẹ theo
     thứ tự tướng để không chồng nhau một điểm */
  if(G.portal){
   const a=G.portal.angle+(idx-(n-1)/2)*0.34;
   const r=clamp(Math.min(W,H)*0.235,84,190)+66;
+  return{x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,angle:a};
+ }
+ const hot=findDistressedTower();
+ if(hot&&hot.t){
+  const ta=Math.atan2(hot.t.y-CY,hot.t.x-CX);
+  const spread=(idx-(n-1)/2)*0.26;
+  const a=ta+spread;
+  const baseR=Math.hypot(hot.t.x-CX,hot.t.y-CY);
+  const r=mn.def&&mn.def.range>100?Math.max(76,baseR-18):baseR+34;
   return{x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,angle:a};
  }
  const a=-Math.PI/2+(idx+0.5)*(Math.PI*2/Math.max(4,n))
@@ -180,6 +206,21 @@ function chooseMinionTarget(mn,guard,seekRange,list){
  if(castleAttackers.length){
   const target=pickDistributed(castleAttackers,mn.x,mn.y);
   if(target)return{target,priority:true,castleGuard:true};
+ }
+ /* ƯU TIÊN COVER THÁP PHỤ ĐANG BỊ ĐÁNH LIÊN TỤC:
+    khi một tháp bị quái bu đập trong khi tháp/hướng khác rỗi,
+    Tướng (đặc biệt là Cung Thủ / tầm xa) chủ động cơ động sang
+    bắn dọn đám quái quanh tháp bị đánh thay vì đứng yên bên rỗi. */
+ const hotTower=findDistressedTower();
+ if(hotTower&&hotTower.nearby.length){
+  /* chỉ giữ vị trí hiện tại nếu ngay cạnh Tướng cũng đang có 1 tháp khác bị đánh */
+  const ownHot=Object.values(G.towers||{}).some(t=>
+   t&&t!==hotTower.t&&t.hp>0&&(G.time-(t.lastHitT||-99))<=2.5&&
+   Math.hypot(t.x-mn.x,t.y-mn.y)<=180);
+  if(!ownHot){
+   const target=pickDistributed(hotTower.nearby,hotTower.t.x,hotTower.t.y);
+   if(target)return{target,priority:true,towerCover:hotTower.t};
+  }
  }
  /* portal quái: ưu tiên tấn công quái từ portal / hướng portal,
     kể cả tướng đang canh hướng đối diện (trừ quái đã áp sát lâu
@@ -926,7 +967,7 @@ function updateMinions(dt){
       o.hasteT=Math.max(o.hasteT||0,3);
      }});
     G.monsters.slice().forEach(m=>{
-     if(!m.dead&&Math.hypot(m.x-mn.x,m.y-mn.y)<52&&!mn.dashHit.has(m)){
+     if(!m.dead&&Math.hypot(m.x-mn.x,m.y-mn.y)<68&&!mn.dashHit.has(m)){
       mn.dashHit.add(m);
       fx("melee/heavy-cleave",m.x,m.y-18,{scale:1.15,layer:2,flip:mn.face<0});
       /* hất quái sang hai bên đường lao (Lv5+) */
@@ -954,9 +995,25 @@ function updateMinions(dt){
     sfx("arrow");
     return;
    }
+   if(mn.meleeCd>0)mn.meleeCd-=dt;
    if(target){
-    const dest=minionApproachPoint(mn,target,idx);
-    moveMinion(mn,dest.x,dest.y,dt,1.05);
+    const dTo=Math.hypot(target.x-mn.x,target.y-mn.y);
+    /* Trong lúc chờ hồi lao, Kỵ Sĩ vẫn chém lan cận chiến các quái áp sát */
+    if(dTo<=72&&(mn.meleeCd||0)<=0){
+     mn.meleeCd=0.95;mn.face=target.x>=mn.x?1:-1;
+     fx("melee/heavy-cleave",target.x,target.y-18,{scale:1.05,layer:2,flip:mn.face<0});
+     const cleaveDmg=percentOfInt(dmg,75);
+     G.monsters.slice().forEach(m=>{
+      if(!m.dead&&Math.hypot(m.x-target.x,m.y-target.y)<=78)
+       damageMonster(m,m===target?cleaveDmg:percentOfInt(cleaveDmg,80),def.el,
+        {source:"Tướng · "+def.name,dmgType:def.dmgType});
+     });
+     if(target.isChest)damageMonster(target,cleaveDmg,def.el,{source:"Tướng · "+def.name,dmgType:def.dmgType});
+     sfx("hit");
+    }else{
+     const dest=minionApproachPoint(mn,target,idx);
+     moveMinion(mn,dest.x,dest.y,dt,1.05);
+    }
    }else moveMinion(mn,guard.x,guard.y,dt);
    return;
   }
@@ -1022,9 +1079,11 @@ function updateMinions(dt){
     if(target.isChest)damageMonster(target,dmg,"nature",{source:"Tướng · "+def.name,dmgType:def.dmgType});
     G.shake=Math.max(G.shake,save.settings.shake?3:0);sfx("boom");
    }else{
+    const cleaveR=def.behavior==="melee"?(heroSkillTier(mn)>=2?120:82):(heroSkillTier(mn)>=2?96:58);
+    const cleavePct=def.behavior==="melee"?80:60;
     G.monsters.slice().forEach(m=>{
-     if(!m.dead&&Math.hypot(m.x-target.x,m.y-target.y)<=(heroSkillTier(mn)>=2?96:58))
-      damageMonster(m,m===target?dmg:percentOfInt(dmg,60),def.el,
+     if(!m.dead&&Math.hypot(m.x-target.x,m.y-target.y)<=cleaveR)
+      damageMonster(m,m===target?dmg:percentOfInt(dmg,cleavePct),def.el,
        {critBonusPercent:heroSkillTier(mn)>=2?25:0,source:"Tướng · "+def.name,dmgType:def.dmgType});
     });
     if(target.isChest)damageMonster(target,dmg,def.el,{source:"Tướng · "+def.name,dmgType:def.dmgType});

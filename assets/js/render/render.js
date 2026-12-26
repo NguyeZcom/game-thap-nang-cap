@@ -414,7 +414,7 @@ function menuShotVfx(sh){
  const id=sh.def&&sh.def.id;
  if(sh.source==="tower"){
   switch(id){
-   case "archer":return{flight:"projectiles/arrow-impact",
+   case "archer":return{flight:"projectiles/arrow-flight",
     flightScale:1.05,ballistic:true,
     impact:[{id:"projectiles/holy-lance-impact",scale:1.05}]};
    case "cannon":return{flight:"smoke/gunpowder-smoke",
@@ -449,7 +449,7 @@ function menuShotVfx(sh){
    flightScale:1.15,impact:[{id:"melee/greatsword-sweep",scale:1.15}]};
   case "shieldbearer":return{flight:"scifi/plasma-impact",
    flightScale:1.05,impact:[{id:"scifi/plasma-impact",scale:1.2}]};
-  case "archer":return{flight:"projectiles/arrow-impact",
+  case "archer":return{flight:"projectiles/arrow-flight",
    flightScale:1,ballistic:true,
    impact:[{id:"projectiles/holy-lance-impact",scale:1}]};
   case "pyromancer":return{flight:"projectiles/fireball-flight",

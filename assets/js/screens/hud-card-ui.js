@@ -63,9 +63,8 @@ function updateHud(force){
  $("timetext").textContent=fmtT(G.time);
  $("goldtext").textContent=fmtBig(G.goldRun||0);
  $("killtext").textContent=fmtN(G.kills);
- /* giản lược A lên B toàn bộ (0.1.31): HUD chỉ hiện số hiện
-    có, không lộ giới hạn tối đa kiểu 2/12 */
- $("miniontext").textContent=Object.keys(G.minions).length;
+ /* HUD: Tướng hiện dạng hiện_có/tối_đa (vd 0/4), Tháp giữ 1 số gọn */
+ $("miniontext").textContent=Object.keys(G.minions).length+"/"+(G.minionCap||4);
  if($("towertext"))$("towertext").textContent=
   Object.keys(G.towers).length;
  /* tooltip cụm số gọn: hover/chạm mới đọc, ghi số đầy đủ */
@@ -89,8 +88,8 @@ function updateHud(force){
   $("bossarmorfill").style.width=clamp(
    (G.boss.armor||0)/Math.max(1,G.boss.maxArmor||1)*100,0,100)+"%";
   $("bossfill").style.width=clamp(G.boss.hp/G.boss.maxHp*100,0,100)+"%";
-  $("bossname").textContent=tr("BOSS_PHASE",
-   {n:G.boss.phase||1});
+  const bName=(G.boss.def&&(G.boss.def.titleName||G.boss.def.name))||"Boss";
+  $("bossname").textContent=bName+" · Máu x4";
   /* giáp/máu chỉ còn số, không chữ giải thích */
   $("bosslayers").textContent=fmtN(Math.ceil(G.boss.armor||0))+
    "/"+fmtN(G.boss.maxArmor||0)+" · "+fmtN(Math.ceil(G.boss.hp))+

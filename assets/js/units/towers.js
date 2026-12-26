@@ -674,7 +674,7 @@ function updateCastleBow(dt){
   const dmg=i<pool.length?st.dmg:percentOfInt(st.dmg,60);
   fireProjectile(CX+(i-(st.arrows-1)/2)*(st.arrows>6?9:14),bowY,target,
    {dmg,el:"nature",speed:520,ballistic:true,
-    projFx:"projectiles/arrow-impact",
+    projFx:"projectiles/arrow-flight",
     hitFx:"projectiles/holy-lance-impact",projKind:"castle",projLevel:st.level,source:"Lâu đài · Cung",dmgType:"physical"});
  }
 }

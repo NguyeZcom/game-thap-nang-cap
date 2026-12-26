@@ -91,17 +91,22 @@ function updateProjectiles(dt){
    p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt;
    if(p.fxInst){
     if(p.ballistic){
-     /* Cung: arrow-impact bay theo đường đạn đạo vòng cung,
-        mũi tên xoay theo tiếp tuyến, vệt cong còn lại phía sau */
-     const k=clamp(1-d/Math.max(1,p.dist0||d),0,1);
-     const arcH=clamp((p.dist0||d)*0.22,26,86);
+     /* Cung: mũi tên bay theo đường đạn đạo vòng cung, đầu mũi
+        tên luôn xoay đúng theo vector vận tốc tiếp tuyến (vx,vy)
+        trên mọi hướng bắn (trái/phải/lên/xuống). */
+     const dist0=Math.max(1,p.dist0||d);
+     const k=clamp(1-d/dist0,0,1);
+     const arcH=clamp(dist0*0.18,20,68);
      const arcY=-Math.sin(k*Math.PI)*arcH;
+     const vx=dx/d*p.speed;
+     const vy=dy/d*p.speed-Math.cos(k*Math.PI)*Math.PI*arcH*(p.speed/dist0);
+     p.fxArcY=arcY;
      p.fxInst.x=p.x;p.fxInst.y=p.y+arcY;
-     p.fxInst.rot=Math.atan2(dy,dx)-
-      Math.cos(k*Math.PI)*Math.PI*arcH/Math.max(1,p.dist0||d);
+     p.fxInst.rot=Math.atan2(vy,vx);
      p.trail.push({x:p.x,y:p.y+arcY});
      if(p.trail.length>16)p.trail.shift();
     }else{
+     p.fxArcY=0;
      p.fxInst.x=p.x;p.fxInst.y=p.y;
      p.fxInst.rot=Math.atan2(dy,dx);
     }

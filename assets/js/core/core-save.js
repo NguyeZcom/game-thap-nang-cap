@@ -424,8 +424,14 @@
    0.2.71: nâng kích thước Tướng (Lv5 to hơn quái, Lv10 ≈ 3/4
    tháp kèm hào quang tiến hóa); sửa lỗi #permBar đè Cây Kỹ
    Năng sau trận; tăng +30% tổng thể vàng & chia bậc 1-1/1-2/
-   1-3; Linh Thạch chuẩn tỉ lệ 15:1; ghi Bậc vào tên nút. */
-const GAME_VERSION="0.2.71";
+   1-3; Linh Thạch chuẩn tỉ lệ 15:1; ghi Bậc vào tên nút.
+   0.2.72: sửa hướng bay & sprite mũi tên; căn giữa intro Boss,
+   Tiến hoá Lv10 & thêm intro Quái Tinh Anh Đặc Cấp; tăng máu
+   Lâu Đài 450 & độ bền Tháp phụ; buff Kiếm Sĩ/Kỵ Sĩ; tài nguyên
+   1-3 > 1-2 > 1-1; AI Tướng cover tháp bị đánh; viền 7 màu thẻ
+   Thần Thoại; HUD Tướng 0/4; thanh máu Boss đỏ x4 vạch 25%;
+   AI Boss năng động & cân đối AOE dậm. */
+const GAME_VERSION="0.2.72";
 /* 0.1.105 (Ngài chốt "12s" + "2s tối thiểu"): Tướng chết
    về Lâu Đài regen mặc định 12 giây (bỏ mức 20 giây); nút
    311 nhánh Tướng 5 cấp giá 149/499/2999/9999/36963 vàng,
