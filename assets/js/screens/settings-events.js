@@ -657,6 +657,12 @@ function bindUI(){
  document.querySelectorAll("[data-book-tab]").forEach(b=>b.onclick=()=>{sfx("click");renderBook(b.dataset.bookTab)});
  $("btnSettings").onclick=()=>{audioInit();sfx("click");openSettings("menu")};
  $("btnCredits").onclick=()=>{audioInit();sfx("click");show("creditsScreen",true)};
+ const openChangelog=()=>{audioInit();sfx("click");if(typeof renderChangelog==="function")renderChangelog();show("changelogScreen",true)};
+ ["menuVersion","settingsVersion"].forEach(id=>{
+  const el=$(id);if(!el)return;
+  el.onclick=openChangelog;
+  el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openChangelog()}};
+ });
  $("btnExit").onclick=()=>{audioInit();sfx("click");askExit()};
  $("btnUpPlay").onclick=()=>{sfx("click");startNextIncompleteRun()};
  $("btnUpMenu").onclick=()=>{sfx("click");toMenu()};
@@ -829,6 +835,7 @@ function bindUI(){
    else if(G&&G.openChest&&!$("levelup").classList.contains("hidden")&&
     typeof deferRewardChest==="function"&&deferRewardChest()){}
    else if(!$("help").classList.contains("hidden"))show("help",false);
+   else if(!$("changelogScreen").classList.contains("hidden"))show("changelogScreen",false);
    else if(!$("creditsScreen").classList.contains("hidden"))show("creditsScreen",false);
    else if(!$("confirmReset").classList.contains("hidden")){
     cancelResetHold();show("confirmReset",false)}

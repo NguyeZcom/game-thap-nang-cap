@@ -430,8 +430,82 @@
    Lâu Đài 450 & độ bền Tháp phụ; buff Kiếm Sĩ/Kỵ Sĩ; tài nguyên
    1-3 > 1-2 > 1-1; AI Tướng cover tháp bị đánh; viền 7 màu thẻ
    Thần Thoại; HUD Tướng 0/4; thanh máu Boss đỏ x4 vạch 25%;
-   AI Boss năng động & cân đối AOE dậm. */
-const GAME_VERSION="0.2.72";
+   AI Boss năng động & cân đối AOE dậm.
+   0.2.73: Lịch Sử Cập Nhật khi bấm nút phiên bản; cân bằng giá
+   Mở Slot Tháp (3->4 gap 4 đá đỏ + vàng + linh thạch); VFX
+   Thiên định Kiếm đường chém liền mạch toàn map & Thiên Thủ có
+   cú lực chậm; tách nền sạch 14/30 ảnh Tướng & tăng cỡ Tướng;
+   tối ưu bảng DPS; máu gốc Lâu Đài 1.000; sửa đạn AOE Boss văng
+   xuyên trụ; Boss 1-2/1-3 5 phase & thưởng Đá Đỏ từng phase. */
+const GAME_VERSION="0.2.73";
+/* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
+   Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
+const VERSION_CHANGELOG=[
+ {version:"0.2.73",time:"26/12/2026 23:07",items:[
+  "Click vào nút phiên bản ở Menu / Cài Đặt để xem Lịch Sử Cập Nhật kèm ngày giờ",
+  "Cân bằng lại giá Mở Slot Tháp (từ 3 lên 4 là bước gap 4 Đá Đỏ + 29.999 Vàng + 2.999 Linh Thạch)",
+  "Nâng cấp VFX Thiên định Kiếm (đường kiếm quang liền mạch toàn bản đồ) và Thiên Thủ (ấn chưởng giáng chậm có cú lực)",
+  "Tách nền sạch toàn bộ ảnh Tướng Lv5 / Lv10 bị lem nền và nâng kích thước Tướng cân đối hơn",
+  "Tối ưu bảng DPS trong trận và Tổng Kết (gọn mắt, ẩn số 0 thừa)",
+  "Nâng máu gốc Lâu Đài lên 1.000 và sửa lỗi đạn AOE Boss văng xuyên trụ vào Lâu Đài",
+  "Boss màn 1-2 & 1-3 nâng lên 5 phase (Máu x5, vạch 20%); phá phase Boss nhận Đá Đỏ (+0,5/phase; màn 1-1 phá 2 phase nhận +1)"
+ ]},
+ {version:"0.2.72",time:"26/12/2026 22:32",items:[
+  "Sửa mũi tên Tháp Cung / Cung Thủ / Cung Lâu Đài bay đúng hướng và ghim thẳng vào quái",
+  "Dời thông báo Boss & Tiến Hoá Lv10 vào chính giữa màn hình; thêm thông báo Quái Tinh Anh Đặc Cấp",
+  "Tăng máu Lâu Đài (450) và độ bền Tháp phụ; buff sát thương & chém lan cho Kiếm Sĩ, Kỵ Sĩ",
+  "Tài nguyên phân bậc rõ 1-3 > 1-2 > 1-1; AI Tướng chủ động chạy sang cover tháp đang bị đánh",
+  "Viền & nhãn thẻ Thần Thoại 7 màu cầu vồng; HUD Tướng dạng hiện có/tối đa; thanh máu Boss đỏ x4 có vạch 25%",
+  "AI Boss năng động hơn, đổi góc & ra đòn thường xuyên hơn, cân đối sát thương và tầm dậm AOE"
+ ]},
+ {version:"0.2.71",time:"26/12/2026 21:55",items:[
+  "Tăng kích thước Tướng (Lv5 to hơn quái, Lv10 bằng 3/4 tháp kèm hào quang tiến hoá)",
+  "Sửa lỗi thanh icon nâng cấp trong trận đè lên Cây Kỹ Năng sau khi kết thúc trận",
+  "Tăng +30% tổng thể lượng vàng mỗi trận và chia thưởng theo màn 1-1 / 1-2 / 1-3",
+  "Chuẩn hoá tỉ lệ Linh Thạch cuối trận về 15:1 so với Vàng; ghi Bậc trực tiếp vào tên nút"
+ ]},
+ {version:"0.2.70",time:"26/12/2026 15:52",items:[
+  "Mở rộng nội dung Đá Đỏ (Boss 1-1/1-2/1-3 cho 1/1/2 đá, tinh anh màn 2+ có tỉ lệ rớt)",
+  "Thêm nút Khởi Công Kiên Cố, Tự Phục Hồi Tháp, Rương Khởi Đầu, Phẩm Chất Rương Khởi Đầu, An Ủi Linh Thạch Bậc 1",
+  "Chuẩn hoá nhánh Tướng & Tháp 3 trụ Thủ / Công / Tốc; gom Sát Thương Chuột thành 1 nút 30 cấp",
+  "Thêm trang xem nhanh kỹ năng skill-preview.html và giftcode mới"
+ ]},
+ {version:"0.2.69",time:"26/12/2026 11:30",items:[
+  "Tháp Ánh Sáng tăng số mục tiêu theo cấp (Lv1: 3 → Lv10: 20 mục tiêu)",
+  "Sửa nền thẻ Thần Thoại và hiển thị phẩm chất rương 7 màu"
+ ]},
+ {version:"0.2.68",time:"25/12/2026 20:15",items:[
+  "Thêm 2 Boss mới cho màn 1-2 (Chiến Tướng Giáp Đỏ) và 1-3 (Quỷ Vương Thuốc Nổ) cùng 12 chủng quái mới",
+  "Tối ưu hiệu năng FPS trận đông quái; xếp gọn thanh icon nâng cấp 5 icon mỗi hàng"
+ ]}
+];
+function renderChangelog(){
+ const list=$("changelogList");if(!list)return;
+ list.innerHTML="";
+ VERSION_CHANGELOG.forEach((entry,idx)=>{
+  const item=document.createElement("div");
+  item.className="cl-item"+(idx===0?" latest":"");
+  const head=document.createElement("div");
+  head.className="cl-head";
+  const ver=document.createElement("span");
+  ver.className="cl-ver";
+  ver.textContent="v"+entry.version+(idx===0?" · Mới nhất":"");
+  const tm=document.createElement("span");
+  tm.className="cl-time";
+  tm.textContent=entry.time;
+  head.appendChild(ver);head.appendChild(tm);
+  item.appendChild(head);
+  const ul=document.createElement("ul");
+  ul.className="cl-list";
+  (entry.items||[]).forEach(txt=>{
+   const li=document.createElement("li");
+   li.textContent=txt;
+   ul.appendChild(li);
+  });
+  item.appendChild(ul);
+  list.appendChild(item);
+ });
+}
 /* 0.1.105 (Ngài chốt "12s" + "2s tối thiểu"): Tướng chết
    về Lâu Đài regen mặc định 12 giây (bỏ mức 20 giây); nút
    311 nhánh Tướng 5 cấp giá 149/499/2999/9999/36963 vàng,

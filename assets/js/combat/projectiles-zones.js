@@ -135,7 +135,8 @@ function updateProjectiles(dt){
        chỉ trúng đúng 1 mục tiêu thì đòn nhân 1,65 */
     const aoe=bossAoeTargets(
      p.impactX==null?p.tx:p.impactX,
-     p.impactY==null?p.ty:p.impactY,p.bossAoeR,48);
+     p.impactY==null?p.ty:p.impactY,p.bossAoeR,12);
+    const hasAliveTower=Object.values(G.towers||{}).some(t=>t&&t.hp>0);
     fx("impacts/shockwave-ring",p.tx,p.ty+18,
      {scale:p.bossAoeR/72,layer:2});
     for(const mn of aoe.minions)
@@ -145,10 +146,12 @@ function updateProjectiles(dt){
      damageAssassinClone(c,bossAoeAmount(p.dmg,aoe.count),p.attacker);
     for(const t of aoe.towers)
      damageSubTower(t,bossAoeAmount(pctDmg(t.maxHp,true),aoe.count),
-      {dmgType:"magic"});
-    if(aoe.castle)
-     damageTower(bossAoeAmount(pctDmg(G.maxHp,false),aoe.count),
+      {dmgType:"magic",fromBoss:true});
+    if(aoe.castle){
+     const rawCastle=bossAoeAmount(pctDmg(G.maxHp,false),aoe.count);
+     damageTower(hasAliveTower?Math.max(1,Math.ceil(rawCastle*0.25)):rawCastle,
       p.x,p.y,{dmgType:"magic"});
+    }
    }
    /* đạn quái thường nhắm tướng/tháp đã ngã/bị phá thì tan tại chỗ, không tự chuyển sang đánh lâu đài */
    else if(p.targetKind==="clone"&&p.targetRef&&p.targetRef.alive)damageAssassinClone(p.targetRef,p.dmg,p.attacker);

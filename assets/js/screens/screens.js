@@ -13,7 +13,7 @@ function menuStats(){
  if($("menuRecord"))$("menuRecord").textContent=recTxt;
  $("menuCoins").textContent=fmtBig(save.coins);
  if($("menuGems"))$("menuGems").textContent=fmtBig(save.gems||0);
- if($("menuShards"))$("menuShards").textContent=fmtBig(save.shards||0);
+ if($("menuShards"))$("menuShards").textContent=(save.shards||0)%1?fmtDecimal(save.shards||0):fmtBig(save.shards||0);
  if($("menuLuck"))$("menuLuck").textContent=chestLuckLevel();
  currencyPills();
  if(typeof syncWorldMapButtons==="function")syncWorldMapButtons();
@@ -180,11 +180,11 @@ function awardRunGold(countRun){
   else if(G.worldStageId==="1-3")bossShards=2;
   else bossShards=Math.max(1,G.stage||1);
  }
- G.shardsEarned=Math.ceil((G.shardsRun||0)+bossShards);
+ G.shardsEarned=Math.round(((G.shardsRun||0)+bossShards)*10)/10;
  save.coins+=G.coinsEarned;
  addLifetimeGold(G.coinsEarned); /* tổng tích lũy, tiêu không giảm */
  save.gems=(save.gems||0)+G.gemsEarned;
- save.shards=(save.shards||0)+G.shardsEarned;
+ save.shards=Math.round(((save.shards||0)+G.shardsEarned)*10)/10;
  if(typeof addEarnedResources==="function")
   addEarnedResources({gems:G.gemsEarned,shards:G.shardsEarned});
  if(typeof recordPlayerRunFinished==="function")

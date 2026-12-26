@@ -61,7 +61,7 @@ const STATS=[
  {id:"range",source:"tree",icon:"p_radius",color:"#4da3ff",name:"Phạm Vi Vòng Chuột",
   val:eff=>eff,fmt:v=>fmtN(v)},
  {id:"castleHp",source:"tree",icon:"p_towerhp",color:"#4da3ff",name:"Máu Lâu Đài",
-  val:eff=>percentOfInt(300,100+eff),fmt:v=>fmtBig(v)},
+  val:eff=>percentOfInt(1000,100+eff),fmt:v=>fmtBig(v)},
  /* Hồi máu nút 106: eff là % máu tối đa/giây (0,5 -> 3),
     statValueAt đổi ra máu/giây theo máu tối đa hiện tại */
  {id:"regen",source:"tree",icon:"p_regen",color:"#57e389",name:"Hồi Máu Lâu Đài",

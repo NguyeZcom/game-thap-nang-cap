@@ -15,7 +15,7 @@ function currencyPills(){
   ?Math.round(v||0).toLocaleString("vi-VN"):fmtBig(v);
  $("curCoins").textContent=full(save.coins);
  if($("curGems"))$("curGems").textContent=full(save.gems||0);
- if($("curShards"))$("curShards").textContent=full(save.shards||0);
+ if($("curShards"))$("curShards").textContent=(save.shards||0)%1?fmtDecimal(save.shards||0):full(save.shards||0);
 }
 function renderWorkshop(){
  menuStats();currencyPills();

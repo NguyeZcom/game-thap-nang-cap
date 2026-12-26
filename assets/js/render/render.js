@@ -29,19 +29,19 @@ function drawAuraRing(x,y,rx,color,tsec,strong){
  ctx.restore();
 }
 /* Kích thước Tướng chuẩn hoá theo chiều cao thân thật:
-   - Lv1: 82-94px (to hơn quái thường 46-70px)
-   - Lv5 (x1,16): 95-109px (to rõ hơn cả quái tinh anh 60-85px)
-   - Lv10 Tiến hoá (x1,32): 108-124px (~3/4 chiều cao Tháp Lv10 150px) */
-const MINION_BODY={swordsman:[221,86],shieldbearer:[209,90],
- archer:[196,84],pyromancer:[207,85],cryomancer:[196,84],
- assassin:[196,82],knight:[181,92],priest:[203,86],
- golem:[196,94],dragon:[190,88]};
+   - Lv1: 92-104px (to hơn quái thường)
+   - Lv5 (x1,20): 110-125px (to rõ hơn cả quái tinh anh)
+   - Lv10 Tiến hoá (x1,48): 136-154px (thân người thật ~3/4 Tháp Lv10) */
+const MINION_BODY={swordsman:[221,98],shieldbearer:[209,98],
+ archer:[196,92],pyromancer:[207,94],cryomancer:[196,94],
+ assassin:[196,92],knight:[181,100],priest:[203,94],
+ golem:[196,104],dragon:[190,96]};
 function minionGrowth(level){
  const lv=Math.max(1,level||1);
  const maxLv=typeof minionMaxLevel==="function"
   ?minionMaxLevel():10;
- if(lv>=maxLv)return 1.32;
- return 1+0.04*Math.min(lv-1,8);
+ if(lv>=maxLv)return 1.48;
+ return 1+0.05*Math.min(lv-1,8);
 }
 function minionBodyH(id,level){
  const b=MINION_BODY[id]||[196,136];
@@ -2157,6 +2157,125 @@ function render(dt){
   ctx.restore();
  }
  drawFx(ctx,1);drawFx(ctx,2);
+ /* Hiệu ứng Canvas tùy biến có cú lực chậm cho Thiên Thủ & Thiên định Kiếm:
+    - Thiên Thủ: ấn bàn tay khổng lồ giáng xuống + 2 vòng sóng chấn động + vết nứt tỏa tia
+    - Thiên định Kiếm: 2 đường kiếm quang liền mạch xuyên suốt toàn bản đồ + sao lóe tại tâm */
+ if(G.mouseVfx&&G.mouseVfx.length){
+  ctx.save();
+  for(const v of G.mouseVfx){
+   const p=clamp(v.t/Math.max(0.01,v.dur),0,1);
+   if(v.kind==="thienDinh"){
+    const cx=v.x,cy=v.y,ah=Math.max(18,v.armHalf||44);
+    /* Pha 1 (0..0.18): tụ lực mảnh -> Pha 2 (0.18..0.48): bùng kiếm quang dày -> Pha 3 (0.48..1): thu mảnh & tan dần */
+    let widthMul,alpha;
+    if(p<0.18){
+     const k=p/0.18;
+     widthMul=0.14+0.86*k*k;
+     alpha=0.55+0.45*k;
+    }else if(p<0.48){
+     const k=(p-0.18)/0.30;
+     widthMul=1.08-0.22*k;
+     alpha=1;
+    }else{
+     const k=(p-0.48)/0.52;
+     widthMul=Math.max(0.08,0.86*(1-k*0.85));
+     alpha=Math.pow(1-k,1.35);
+    }
+    const drawCrossBeam=(wPx,color,aMul)=>{
+     ctx.globalAlpha=clamp(alpha*aMul,0,1);
+     ctx.fillStyle=color;
+     ctx.fillRect(0,cy-wPx*0.5,W,wPx);
+     ctx.fillRect(cx-wPx*0.5,0,wPx,H);
+    };
+    const baseW=ah*1.35*widthMul;
+    /* 3 lớp ánh sáng liền mạch suốt toàn map: ngoài hổ phách -> giữa vàng chói -> lõi trắng vàng sắc lẹm */
+    drawCrossBeam(baseW*1.55,"rgba(255,155,35,0.42)",1);
+    drawCrossBeam(baseW*0.82,"rgba(255,222,92,0.85)",1);
+    drawCrossBeam(Math.max(3,baseW*0.30),"#fffbe6",1);
+    /* 2 viền sắc nét chạy dọc mép đường kiếm ở pha dư chấn */
+    if(p>=0.18&&p<0.85){
+     const edgeA=alpha*0.7;
+     ctx.globalAlpha=edgeA;
+     ctx.strokeStyle="#fff3b0";ctx.lineWidth=1.8;
+     const off=baseW*0.42;
+     ctx.beginPath();
+     ctx.moveTo(0,cy-off);ctx.lineTo(W,cy-off);
+     ctx.moveTo(0,cy+off);ctx.lineTo(W,cy+off);
+     ctx.moveTo(cx-off,0);ctx.lineTo(cx-off,H);
+     ctx.moveTo(cx+off,0);ctx.lineTo(cx+off,H);
+     ctx.stroke();
+    }
+    /* Ngôi sao kiếm quang 4 cánh + vòng chấn động tại giao điểm (cx, cy) */
+    const starR=v.r*(p<0.25?0.6+p*2.6:1.25-p*0.45);
+    ctx.globalAlpha=clamp(alpha*0.95,0,1);
+    ctx.fillStyle="#fffbe6";
+    ctx.beginPath();
+    for(let i=0;i<8;i++){
+     const ang=i*Math.PI/4;
+     const rad=(i%2===0)?starR:starR*0.18;
+     const px=cx+Math.cos(ang)*rad,py=cy+Math.sin(ang)*rad;
+     if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    }
+    ctx.closePath();ctx.fill();
+    /* Vòng tròn kiếm khí mở rộng từ tâm */
+    const ringR=v.r*(0.35+0.95*Math.pow(p,0.55));
+    ctx.globalAlpha=clamp((1-p)*0.85,0,1);
+    ctx.strokeStyle="#ffe27a";ctx.lineWidth=Math.max(2,7*(1-p));
+    ctx.beginPath();ctx.arc(cx,cy,ringR,0,Math.PI*2);ctx.stroke();
+   }else if(v.kind==="thienThu"){
+    const cx=v.x,cy=v.y,r=v.r||90;
+    /* Pha rơi nặng (0..0.22): ấn chưởng giáng từ trên cao xuống mặt đất;
+       Pha nện & dư chấn (0.22..1): sóng chấn động 2 lớp + vết nứt đất + ấn bàn tay rực sáng mờ dần */
+    const impactK=clamp(p/0.22,0,1);
+    const fade=p<0.22?1:Math.pow(1-(p-0.22)/0.78,1.25);
+    const dropY=p<0.22?(1-impactK*impactK)*-135:0;
+    const scaleK=p<0.22?(1.45-0.45*impactK*impactK):(1+0.08*Math.sin(Math.min(1,(p-0.22)/0.16)*Math.PI));
+    if(p>=0.16){
+     const wp=clamp((p-0.16)/0.84,0,1);
+     /* 2 vòng sóng xung kích tỏa chậm có lực */
+     ctx.globalAlpha=clamp((1-wp)*0.85,0,1);
+     ctx.strokeStyle="#ffb52e";ctx.lineWidth=Math.max(2,10*(1-wp));
+     ctx.beginPath();ctx.arc(cx,cy,r*(0.35+0.95*Math.pow(wp,0.5)),0,Math.PI*2);ctx.stroke();
+     ctx.globalAlpha=clamp((1-wp)*0.55,0,1);
+     ctx.strokeStyle="#fff3b0";ctx.lineWidth=Math.max(1.5,5*(1-wp));
+     ctx.beginPath();ctx.arc(cx,cy,r*(0.2+0.78*Math.pow(wp,0.65)),0,Math.PI*2);ctx.stroke();
+     /* Vết nứt đất tỏa tia giữ lại trong pha dư chấn */
+     ctx.globalAlpha=clamp(fade*0.78,0,1);
+     ctx.strokeStyle="#4a280a";ctx.lineWidth=3.2;
+     ctx.beginPath();
+     for(let i=0;i<8;i++){
+      const a=i*Math.PI/4+0.2;
+      const r1=r*0.24,r2=r*(0.62+((i%2)*0.24));
+      ctx.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);
+      ctx.lineTo(cx+Math.cos(a+0.09)*r2*0.68,cy+Math.sin(a+0.09)*r2*0.68);
+      ctx.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);
+     }
+     ctx.stroke();
+    }
+    /* Ấn bàn tay thần phát sáng vàng kim */
+    ctx.save();
+    ctx.translate(cx,cy+dropY);
+    ctx.scale(scaleK,scaleK);
+    ctx.globalAlpha=clamp(fade*0.82,0,1);
+    const pr=r*0.44;
+    ctx.fillStyle="rgba(255,190,45,0.34)";
+    ctx.strokeStyle="#ffe9a8";ctx.lineWidth=3.2;
+    /* lòng bàn tay */
+    ctx.beginPath();ctx.ellipse(0,pr*0.22,pr*0.72,pr*0.62,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    /* 5 ngón tay tỏa lực */
+    const fingers=[[-0.78,0.12,-0.55,0.62],[-0.42,-0.58,-0.16,0.78],[-0.08,-0.74,0,0.88],[0.26,-0.64,0.14,0.82],[0.58,-0.42,0.32,0.68]];
+    for(const [fx0,fy0,rot,len] of fingers){
+     ctx.save();
+     ctx.translate(pr*fx0,pr*fy0);
+     ctx.rotate(rot);
+     ctx.beginPath();ctx.ellipse(0,-pr*len*0.42,pr*0.17,pr*len*0.52,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+     ctx.restore();
+    }
+    ctx.restore();
+   }
+  }
+  ctx.restore();
+ }
  /* phủ màu chu kỳ một ngày: sáng sớm vàng dịu từ phía Đông
     (phải), trưa trong sáng, chiều tà ấm cam từ phía Tây (trái)
     rồi dịu tối rất nhẹ ở wave cuối, không tối khó nhìn */

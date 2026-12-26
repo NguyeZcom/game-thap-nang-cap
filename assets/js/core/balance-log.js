@@ -161,33 +161,37 @@ function renderDpsPanel(force){
  G.dpsUiT=0.5;
  const rows=dpsRows();
  const totalDps=rows.reduce((a,r)=>a+r.dps,0);
- /* tổng DPS: số vật lý xanh dương, số phép cam, không ghi chữ */
+ /* tổng DPS: ẩn số 0 thừa, chỉ hiện loại sát thương thực có */
  const tot=$("dpsTotal");tot.innerHTML="";
  const mkNum=(cls,val)=>{const s=document.createElement("span");
   s.className=cls;s.textContent=val;return s};
- tot.append(mkNum("dmg-phys",fmtBig(rows.typeDps?rows.typeDps.physical:0)),
-  document.createTextNode(" · "),
-  mkNum("dmg-magic",fmtBig(rows.typeDps?rows.typeDps.magic:0)));
+ const pDps=rows.typeDps?rows.typeDps.physical:0;
+ const mDps=rows.typeDps?rows.typeDps.magic:0;
+ if(pDps>0&&mDps>0){
+  tot.append(mkNum("dmg-phys",fmtBig(pDps)),document.createTextNode(" + "),mkNum("dmg-magic",fmtBig(mDps)));
+ }else if(mDps>0){
+  tot.append(mkNum("dmg-magic",fmtBig(mDps)));
+ }else{
+  tot.append(mkNum("dmg-phys",fmtBig(pDps)));
+ }
  const wrap=$("dpsRows");
  if(!rows.length){
   wrap.innerHTML='<div class="dpsempty">-</div>';
   return;
  }
  const max=Math.max(...rows.map(r=>r.total),1);
- wrap.innerHTML=rows.slice(0,14).map(r=>
+ wrap.innerHTML=rows.slice(0,12).map(()=>
   '<div class="dpsrow"><span class="src"></span><span class="num"></span>'+
   '<span class="dpsbar"><i class="phys"></i><i class="magic"></i></span></div>'
  ).join("");
  [...wrap.children].forEach((el,i)=>{
   const r=rows[i];
-  /* tên nguồn tô màu theo loại chiếm đa số; thanh chia đoạn
-     xanh dương (vật lý) / cam (phép) đúng tỉ lệ, không ghi chữ */
   const src=el.querySelector(".src");
   src.textContent=(i+1)+". "+displaySourceName(r.source);
   src.className="src "+(r.type==="physical"?"dmg-phys":
    r.type==="mixed"?"dmg-mixed":"dmg-magic");
-  el.querySelector(".num").textContent=fmtBig(r.dps)+" · "+fmtBig(r.total)+
-   " · "+fmtN(r.pct)+"%"+(r.kills?" · "+fmtN(r.kills):"");
+  el.querySelector(".num").textContent=fmtBig(r.dps)+"/s · "+fmtBig(r.total)+
+   " ("+fmtN(r.pct)+"%)"+(r.kills?" · 💀"+fmtN(r.kills):"");
   const w=Math.max(2,r.total/max*100);
   const pw=r.total?r.physical/r.total*w:0;
   el.querySelector(".dpsbar i.phys").style.width=pw+"%";
@@ -459,12 +463,16 @@ function renderBalanceReport(){
    (i+1)+". "+displaySourceName(d.source));
   srcEl.appendChild(nameEl);top.appendChild(srcEl);
   const numEl=mk("span","num");
-  numEl.append(mk("span","dmg-phys",fmtN(d.physical||0)),
-   document.createTextNode(" · "),
-   mk("span","dmg-magic",fmtN(d.magic||0)),
-   document.createTextNode(" · "+
-    tr("DPS_AVG",{n:fmtN(d.avgDps)})+" · "+
-    fmtN(d.pct)+"%"+(d.kills?" · "+fmtN(d.kills)+" kill":"")));
+  const phys=d.physical||0,mag=d.magic||0;
+  if(phys>0&&mag>0){
+   numEl.append(mk("span","dmg-phys",fmtBig(phys)),document.createTextNode(" + "),mk("span","dmg-magic",fmtBig(mag)));
+  }else if(mag>0){
+   numEl.append(mk("span","dmg-magic",fmtBig(mag)));
+  }else{
+   numEl.append(mk("span","dmg-phys",fmtBig(phys)));
+  }
+  numEl.append(document.createTextNode(" · "+fmtBig(d.avgDps)+"/s · "+
+   fmtN(d.pct)+"%"+(d.kills?" · 💀"+fmtN(d.kills):"")));
   top.appendChild(numEl);
   const bar=mk("div","logbar");
   const w=Math.max(2,d.total/maxTotal*100);

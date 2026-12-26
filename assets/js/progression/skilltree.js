@@ -397,7 +397,18 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
  });
  treeNode("213","towers","Mở Slot Tháp","icons/p_fortify.svg",1440,480,
   {vals:[3,4,5,6,7,8,9,10,11,12],kind:"slot",important:true,
-   costs:[{coins:4999,gems:999,shards:1}].concat(shardCosts([2,3,4,5,6,7,8,9,10])),
+   costs:[
+    {coins:4999,gems:999,shards:1},
+    {coins:29999,gems:2999,shards:4},
+    {coins:79999,gems:6999,shards:9},
+    {coins:179999,gems:14999,shards:16},
+    {coins:399999,gems:29999,shards:26},
+    {coins:799999,gems:59999,shards:40},
+    {coins:1599999,gems:119999,shards:58},
+    {coins:2999999,gems:219999,shards:80},
+    {coins:5999999,gems:399999,shards:110},
+    {coins:9999999,gems:699999,shards:150}
+   ],
    lines:["Mở thêm ô tháp và ô Tướng"]});
  treeNode("214","towers","Tháp Cung Khởi Đầu","towers/tower-archer.webp",1920,480,
   {vals:[1,2,3],kind:"startArcher",important:true,max:3,

@@ -89,7 +89,9 @@ function updateHud(force){
    (G.boss.armor||0)/Math.max(1,G.boss.maxArmor||1)*100,0,100)+"%";
   $("bossfill").style.width=clamp(G.boss.hp/G.boss.maxHp*100,0,100)+"%";
   const bName=(G.boss.def&&(G.boss.def.titleName||G.boss.def.name))||"Boss";
-  $("bossname").textContent=bName+" · Máu x4";
+  const bPhases=(G.boss.def&&G.boss.def.phases)||4;
+  $("bossname").textContent=bName+" · Máu x"+bPhases;
+  const bw=$("bosswrap");if(bw)bw.classList.toggle("p5",bPhases>=5);
   /* giáp/máu chỉ còn số, không chữ giải thích */
   $("bosslayers").textContent=fmtN(Math.ceil(G.boss.armor||0))+
    "/"+fmtN(G.boss.maxArmor||0)+" · "+fmtN(Math.ceil(G.boss.hp))+

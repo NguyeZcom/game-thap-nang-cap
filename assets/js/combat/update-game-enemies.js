@@ -185,20 +185,23 @@ function applyMouseEffects(){
  if(rolled.thienThu){
   const radius=G.mouseRadius*fxTree.thienThuSizeMul;
   const dmg=percentOfInt(baseDmg,fxTree.thienThuDmgPct);
-  /* Thiên Thủ: mẫu PVFX có sẵn ghép thành bàn tay thần giáng
-     xuống. Vòng cảnh báo đúng bán kính vùng, chưởng lớn ở tâm,
-     nện đất + sóng xung kích + hố va chạm ở mặt đất. Kích
-     thước mọi lớp theo bán kính thật của vòng chuột x size. */
+  /* Thiên Thủ: giáng chưởng chậm có độ nặng cú lực (1,45s),
+     ấn bàn tay rơi từ trên cao nện đất + sóng chấn động 2 lớp
+     + vết nứt lưu lại mặt đất. */
+  if(!G.mouseVfx)G.mouseVfx=[];
+  G.mouseVfx.push({kind:"thienThu",x:mouse.x,y:mouse.y,r:radius,t:0,dur:1.45});
+  if(G.mouseVfx.length>12)G.mouseVfx.shift();
   fx("telegraphs/aoe-circle-warn",mouse.x,mouse.y,
-   {scale:radius*2/96,layer:1,alpha:0.85});
-  fx("melee/palm-strike-burst",mouse.x,mouse.y-radius*0.35,
-   {scale:radius*1.7/53,layer:3});
+   {scale:radius*2/96,layer:1,alpha:0.75,rate:0.55,life:1.1});
+  fx("melee/palm-strike-burst",mouse.x,mouse.y-radius*0.32,
+   {scale:radius*1.85/53,layer:3,rate:0.46,life:1.4});
   fx("impacts/ground-slam",mouse.x,mouse.y,
-   {scale:radius*2/128,layer:2});
+   {scale:radius*2.15/128,layer:2,rate:0.45,life:1.45});
   fx("impacts/shockwave-ring",mouse.x,mouse.y,
-   {scale:radius*2/109,layer:2});
-  fx("impacts/crater-impact",mouse.x,mouse.y+radius*0.18,
-   {scale:radius*1.5/89,layer:1,alpha:0.9});
+   {scale:radius*2.2/109,layer:2,rate:0.48,life:1.35});
+  fx("impacts/crater-impact",mouse.x,mouse.y+radius*0.16,
+   {scale:radius*1.65/89,layer:1,alpha:0.92,rate:0.38,life:1.85});
+  G.shake=Math.max(G.shake,save.settings.shake?6:0);
   sfx("boom");
   let stunFx=0;
   G.monsters.slice().forEach(m=>{
@@ -219,32 +222,23 @@ function applyMouseEffects(){
   const radius=G.mouseRadius*fxTree.thienDinhSizeMul;
   const armHalf=radius/2;
   const dmg=percentOfInt(baseDmg,fxTree.thienDinhDmgPct);
-  /* Thiên định Kiếm: mẫu PVFX có sẵn ghép thành đại kiếm
-     thánh giáng xuống tâm chuột. Vòng chữ thập đúng vùng,
-     kiếm thánh rơi ở tâm, chém đại kiếm ngang + dọc (xoay
-     90 độ) phủ vùng tròn, vệt kiếm sáng dọc 2 rạch tới mép
-     màn hình. divine-beam có trong manifest nhưng khung hẹp
-     46px, không hợp đại kiếm nên không dùng nữa. */
+  /* Thiên định Kiếm: đại kiếm thánh giáng chậm có cú lực (1,5s),
+     2 đường kiếm quang liền mạch xuyên suốt toàn bản đồ (ngang + dọc)
+     với 3 lớp hào quang + dư chấn kiếm khí, không còn vệt rời rạc. */
+  if(!G.mouseVfx)G.mouseVfx=[];
+  G.mouseVfx.push({kind:"thienDinh",x:mouse.x,y:mouse.y,r:radius,armHalf:armHalf,t:0,dur:1.50});
+  if(G.mouseVfx.length>12)G.mouseVfx.shift();
   fx("telegraphs/aoe-cross-warn",mouse.x,mouse.y,
-   {scale:radius*2/103,layer:1,alpha:0.85});
+   {scale:radius*2/103,layer:1,alpha:0.75,rate:0.55,life:1.15});
   fx("holy/holy-sword-fall",mouse.x,mouse.y-radius*0.25,
-   {scale:radius*1.9/92,layer:3});
+   {scale:radius*2.05/92,layer:3,rate:0.44,life:1.55});
   fx("melee/greatsword-sweep",mouse.x,mouse.y,
-   {scale:radius*2.2/87,layer:3});
+   {scale:radius*2.25/87,layer:3,rate:0.48,life:1.25});
   fx("melee/greatsword-sweep",mouse.x,mouse.y,
-   {scale:radius*2.2/87,layer:3,rot:Math.PI/2});
+   {scale:radius*2.25/87,layer:3,rot:Math.PI/2,rate:0.48,life:1.25});
   fx("holy/radiant-burst",mouse.x,mouse.y,
-   {scale:radius*1.4/69,layer:2,alpha:0.9});
-  /* rạch ngang/dọc tới mép màn hình: vệt kiếm dọc 2 đường,
-     bề ngang vệt theo armHalf của rạch thật */
-  const step=Math.max(90,radius);
-  const slashScale=Math.max(0.8,armHalf*2/54);
-  for(let x=mouse.x%step;x<=W;x+=step)
-   fx("melee/blade-beam-slash",x,mouse.y,
-    {scale:slashScale,layer:2});
-  for(let y=mouse.y%step;y<=H;y+=step)
-   fx("melee/blade-beam-slash",mouse.x,y,
-    {scale:slashScale,layer:2,rot:Math.PI/2});
+   {scale:radius*1.55/69,layer:2,alpha:0.92,rate:0.46,life:1.45});
+  G.shake=Math.max(G.shake,save.settings.shake?5:0);
   sfx("crit");
   G.monsters.slice().forEach(m=>{
    if(m.dead)return;
@@ -274,6 +268,10 @@ function updateGame(dt){
  if(G.teamInvulnT>0)G.teamInvulnT=Math.max(0,G.teamInvulnT-dt);
  updateEarlyGoldAndComfort();
  for(const id in G.skillCd)if(G.skillCd[id]>0)G.skillCd[id]-=dt;
+ if(G.mouseVfx&&G.mouseVfx.length){
+  for(const v of G.mouseVfx)v.t+=dt;
+  G.mouseVfx=G.mouseVfx.filter(v=>v.t<v.dur);
+ }
  if(typeof updateUltimates==="function")updateUltimates(dt);
  if(G.regen>0){G.regenAcc=(G.regenAcc||0)+G.regen*dt;
   const whole=Math.floor(G.regenAcc);
@@ -920,9 +918,11 @@ function updateMonsters(dt){
       }else damageSubTower(t,bossAoeAmount(percentOfInt(m.dmg,
        Math.round(145*bossTowerBasicMul())),aoe.count),{dmgType:"physical",fromBoss:true});
      }
-     if(aoe.castle)
-      damageTower(bossAoeAmount(pctHit?percentOfInt(G.maxHp,Math.max(1.5,(2+phase)*0.7))
-       :percentOfInt(m.dmg,85),aoe.count),m.x,m.y,{dmgType:"physical"});
+     if(aoe.castle){
+      const rawC=bossAoeAmount(pctHit?percentOfInt(G.maxHp,Math.max(1.5,(2+phase)*0.7))
+       :percentOfInt(m.dmg,85),aoe.count);
+      damageTower(aliveTowers.length?Math.max(1,Math.ceil(rawC*0.30)):rawC,m.x,m.y,{dmgType:"physical"});
+     }
     }
    }else if(m.atkT<=0){
     m.atkT=m.atkRate||0.85;m.atkAnimT=0.43;
@@ -1126,12 +1126,30 @@ function updateBoss(m,dt){
   m.phaseScale=p>=1?target:
    from+(target-from)*ease+Math.sin(p*Math.PI)*0.16*(target-from);
  }
- /* giai đoạn theo tổng hai lớp giáp + máu còn lại */
- const frac=(m.hp+(m.armor||0))/((m.maxHp||1)+(m.maxArmor||0));
- const newPhase=frac>0.75?1:frac>0.5?2:frac>0.25?3:4;
+ /* giai đoạn theo tổng hai lớp giáp + máu còn lại:
+    màn 1-1 Boss 4 phase (mỗi 25%), màn 1-2 & 1-3 Boss 5 phase (mỗi 20%) */
+ const maxPhase=(m.def&&m.def.phases)||4;
+ const frac=clamp((m.hp+(m.armor||0))/Math.max(1,(m.maxHp||1)+(m.maxArmor||0)),0,1);
+ const newPhase=clamp(Math.floor((1-frac)*maxPhase)+1,1,maxPhase);
  if(newPhase>m.phase){
   const oldPhase=m.phase;
   m.phase=newPhase;
+  /* Thưởng Đá Đỏ khi phá phase Boss:
+     - Màn 1-1 (4 phase): 2 phase mới được 1 đá (phá mốc 50% -> +1, tối đa 1 + 1 thịt Boss)
+     - Màn 1-2 / 1-3 / Map 2+ (5 phase): mỗi phase vỡ +0,5 đá đỏ (4 mốc -> +2, cộng thịt Boss như cũ) */
+  let phaseShardGain=0;
+  const isStage11=(G.worldStageId==="1-1")||(!G.worldStageId&&G.stage===1&&maxPhase===4);
+  if(isStage11){
+   if(oldPhase<3&&newPhase>=3)phaseShardGain=1;
+  }else{
+   phaseShardGain=Math.round((newPhase-oldPhase)*5)/10;
+  }
+  if(phaseShardGain>0){
+   G.shardsRun=Math.round(((G.shardsRun||0)+phaseShardGain)*10)/10;
+   addText(m.x,m.y-72,"+"+fmtDecimal(phaseShardGain)+" Đá Đỏ","#ff5c7c",18);
+   fx("ui/loot-beam",m.x,m.y-24,{scale:1.2,layer:3});
+   logEvent("shard_drop",{detail:"Phá phase Boss: +"+fmtDecimal(phaseShardGain)+" Đá Đỏ"});
+  }
   /* mỗi lần biến hình cộng 25% VÀO BASE GỐC (0.1.38):
      100% -> 125% -> 150% -> 175% của sát thương gốc */
   m.dmg=bossDmgForPhase(m.baseDmg||m.dmg,newPhase);
@@ -1152,7 +1170,8 @@ function updateBoss(m,dt){
   fx("impacts/ground-slam",m.x,m.y+6,{scale:1.6*grow,layer:2});
   if(newPhase>=3)m.armorPercent=30;
   if(newPhase>=4)fx("status/berserk",m.x,m.y-30*grow,{scale:1.4*grow,life:2,layer:3});
-  $("bossname").textContent="Pha "+newPhase;
+  const bTitle=(m.def&&(m.def.titleName||m.def.name))||"Boss";
+  $("bossname").textContent=bTitle+" · Máu x"+maxPhase;
   logEvent("boss_phase",{detail:"Giã Gạo Vương giai đoạn "+oldPhase+" -> "+newPhase+
    ": biến hình kích thước x"+grow+
    ", sát thương "+fmtN(m.dmg)});
