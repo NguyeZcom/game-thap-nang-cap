@@ -125,15 +125,24 @@ function updateEarlyGoldAndComfort(){
  }
  if(!G.comfortPaid&&G.time>=30){
   G.comfortPaid=true;
-  const comfort=typeof treeFx==="function"?treeFx().comfortGold:0;
+  const tfx=typeof treeFx==="function"?treeFx():null;
+  const comfort=tfx?tfx.comfortGold:0;
+  const comfortGem=tfx?tfx.comfortGem:0;
   if(comfort>0){
    G.goldRun=(G.goldRun||0)+comfort;
    if(G.economy){G.economy.goldDropped+=comfort;
     G.economy.goldCollected+=comfort}
    addText(CX,CY-118,"An Ủi +"+fmtN(comfort)+" vàng","#ffd94d",17);
    fxPool("coin",CX,CY-70,{scale:1.3,layer:3});sfx("coin");
-   logEvent("comfort_gold",{detail:"An Ủi sống qua 30 giây: +"+
+   logEvent("comfort_gold",{detail:"An Ủi Vàng sống qua 30 giây: +"+
     comfort+" vàng"});
+  }
+  if(comfortGem>0){
+   G.comfortGems=(G.comfortGems||0)+comfortGem;
+   addText(CX,CY-144,"An Ủi +"+fmtN(comfortGem)+" Linh Thạch","#4dd8ff",17);
+   fxPool("card",CX,CY-84,{scale:1.1,layer:3});sfx("coin");
+   logEvent("comfort_gem",{detail:"An Ủi Linh Thạch sống qua 30 giây: +"+
+    comfortGem+" Linh Thạch"});
   }
  }
 }
@@ -933,8 +942,8 @@ function bossShoot(m,dt,tx,ty,targetKind,target){
  m.shootT=isLich?2.0:2.4;
  const pctHit=!!m.shootFlip;m.shootFlip=!m.shootFlip;
  const phase=m.phase||1;
- const mainFx=isTyrant?"poison/acid-spit":"shadow/shadow-bolt";
- const sideFx=isTyrant?"poison/toxic-cloud":"projectiles/shadow-bolt-flight";
+ const mainFx=isTyrant?"nature/acid-spit":"shadow/shadow-bolt";
+ const sideFx=isTyrant?"nature/poison-cloud":"projectiles/shadow-bolt-flight";
  G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx,ty:ty-30,speed:isLich?285:265,
   bossAoeR:118,impactX:tx,impactY:ty,
   dmg:percentOfInt(m.dmg,150),
@@ -951,7 +960,7 @@ function bossShoot(m,dt,tx,ty,targetKind,target){
    pctMaxHp:pctHit?bossTowerShotPct(m,true):0,dead:false,
    targetKind:targetKind||"castle",targetRef:target,attacker:m,
    fxInst:fx(sideFx,m.x,m.y-44*bs,{scale:0.8*bs,layer:2,loop:true,life:3})});
- fx(isTyrant?"poison/toxic-cloud":"shadow/shadow-burst",m.x,m.y-48*bs,{scale:0.9*bs,layer:2});
+ fx(isTyrant?"nature/poison-cloud":"shadow/shadow-burst",m.x,m.y-48*bs,{scale:0.9*bs,layer:2});
 }
 /* Boss lao vòng quanh lâu đài sang góc tấn công khác (0.1.33):
    đi theo cung tròn quanh lâu đài nên không cắt xuyên qua thành,
@@ -1066,7 +1075,7 @@ function bossStomp(m){
     dmg:percentOfInt(m.dmg,110),
     towerDmg:percentOfInt(m.dmg,Math.round(110*bossTowerBasicMul())),
     pctMaxHp:0,dead:false,targetKind:"castle",attacker:m,
-    fxInst:fx("poison/acid-spit",m.x,m.y-36*bs,{scale:0.95*bs,layer:2,loop:true,life:2.5})});
+    fxInst:fx("nature/acid-spit",m.x,m.y-36*bs,{scale:0.95*bs,layer:2,loop:true,life:2.5})});
   }
  }else if(m.def&&m.def.special==="barrage"){
   /* Vua Xương Ngai Đen: vòng 8 cầu hắc ám tỏa 360 độ */

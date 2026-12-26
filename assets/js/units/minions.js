@@ -67,8 +67,9 @@ function minionRangeFor(def,level){
  const melee=def.range<=100;
  const per=melee?5:7.5;
  const ups=Math.max(0,Math.min(9,(level||1)-1));
- return Math.round(def.range+per*ups+
-  ((level||1)>=minionMaxLevel()?(melee?25:37.5):0));
+ const rangeMul=(100+(typeof treeFx==="function"?(treeFx().minionRangePct||0):0))/100;
+ return Math.round((def.range+per*ups+
+  ((level||1)>=minionMaxLevel()?(melee?25:37.5):0))*rangeMul);
 }
 function minionRange(mn){return minionRangeFor(mn.def,mn.level)}
 /* 0.1.100 (Ngài chốt): Tướng đạt Lv10 chắc chắn Tiến hoá
@@ -704,7 +705,8 @@ function updateMinions(dt){
    }
    return;
   }
-  mn.flash=Math.max(0,mn.flash-dt);mn.timer-=dt;
+  const mRateMul=typeof minionRateMul==="function"?minionRateMul():1;
+  mn.flash=Math.max(0,mn.flash-dt);mn.timer-=dt*mRateMul;
   /* bị Boss dậm đẩy lùi (0.1.38): văng ra xa rồi tắt dần,
      AI vẫn kéo Tướng quay lại vị trí sau khi hết lực đẩy */
   if(mn.kbT>0){

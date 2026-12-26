@@ -61,6 +61,20 @@ function startRun(stage,worldStageId){
   const archerDef=TOWERS.find(t=>t.id==="archer");
   if(archerDef)buildTower(archerDef,null,Math.min(3,startArcherLv));
  }
+ /* Rương Khởi Đầu (017) + Phẩm Chất Rương Khởi Đầu (018):
+    đầu trận cộng thêm 1-3 rương, rương đầu tiên bảo đảm đạt
+    tối thiểu phẩm chất nút 018 (Hiếm/Sử Thi/Huyền Thoại/Thần Thoại),
+    các rương còn lại quay ngẫu nhiên theo Nhân Phẩm bình thường. */
+ if(typeof treeFx==="function"&&typeof queueRewardChest==="function"){
+  const tfx=treeFx();
+  const cnt=Math.max(0,tfx.startChestCount||0);
+  const minTier=tfx.startChestMinTier||0;
+  for(let i=0;i<cnt;i++){
+   const rolled=typeof rollChestTier==="function"?rollChestTier():1;
+   const tier=(i===0&&minTier>=2)?Math.max(rolled,minTier):rolled;
+   queueRewardChest("start",{context:"normal",tier});
+  }
+ }
  buildSkillBar();
  /* DPS một hàng mọi màn: thu gọn sẵn, bấm + mới mở chi tiết */
  const dpsBox=$("dpsBox");
@@ -97,7 +111,7 @@ function continueStage(){
  G.portal=null;G.portals=[];G.encircleQueue=null;G.giantTimer=rand(55,80);G.giantCount=0;
  G.boss=null;G.bossIntroDone=false;
  G.mapChest=null;G.mapChestTimer=rand(18,24);G.goldRun=0;G.coinsEarned=0;G.goldBonus=0;G.goldGroundTotal=0;G.goldGroundCredited=0;
- G.earlyGoldStage=0;G.comfortPaid=false;
+ G.earlyGoldStage=0;G.comfortPaid=false;G.comfortGems=0;G.shardsRun=0;
  G.gemsEarned=0;G.shardsEarned=0;G.logged=false;G.brokenTowers=[];G.restorePending=false;G.restoreOfferChest=null;G.restoreOfferedIds=[];
  G.bossStartTime=null;G.bossKillTime=null;
  G.hp=Math.min(G.maxHp,G.hp+percentOfInt(G.maxHp,110));
@@ -145,8 +159,16 @@ function awardRunGold(countRun){
     giây 90 trong killMonster */
  G.goldBonus=Math.ceil(G.wave*4+G.bossKills*110+(G.stage-1)*30);
  G.coinsEarned=Math.ceil(G.goldRun||0)+G.goldGroundCredited+G.goldBonus;
- G.gemsEarned=Math.ceil(Math.min(10,G.wave)*3+G.bossKills*35);
- G.shardsEarned=G.victory?G.stage:0;
+ G.gemsEarned=Math.ceil(Math.min(10,G.wave)*3+G.bossKills*35+(G.comfortGems||0));
+ /* Đá đỏ: màn 1 chỉ rớt khi hạ Boss (1-1: 1, 1-2: 1, 1-3: 2,
+    cày lại Boss vẫn nhận); từ màn 2+ cộng thêm đá đỏ rớt từ tinh anh. */
+ let bossShards=0;
+ if(G.victory){
+  if(G.worldStageId==="1-1"||G.worldStageId==="1-2")bossShards=1;
+  else if(G.worldStageId==="1-3")bossShards=2;
+  else bossShards=Math.max(1,G.stage||1);
+ }
+ G.shardsEarned=Math.ceil((G.shardsRun||0)+bossShards);
  save.coins+=G.coinsEarned;
  addLifetimeGold(G.coinsEarned); /* tổng tích lũy, tiêu không giảm */
  save.gems=(save.gems||0)+G.gemsEarned;

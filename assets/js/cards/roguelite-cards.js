@@ -1085,8 +1085,15 @@ function buildTower(def,slotIdx,gain){
  const slot=(slotIdx!=null&&free.includes(slotIdx))?slotIdx:free[0];
  if(slot==null)return null;
  const pos=slotPos(slot);
- const startLv=Math.min(TOWER_MAX_LEVEL,gain);
+ const tfx=typeof treeFx==="function"?treeFx():null;
+ let startLv=Math.min(TOWER_MAX_LEVEL,gain);
+ if(!G.firstTowerPlaced&&tfx&&(tfx.firstTowerStartLv||1)>1){
+  startLv=Math.min(TOWER_MAX_LEVEL,Math.max(startLv,tfx.firstTowerStartLv));
+ }
+ G.firstTowerPlaced=true;
+ const invulnSec=(tfx&&tfx.towerBuildInvulnSec)||0;
  const t={def,slot,x:pos.x,y:pos.y,level:startLv,timer:rand(0.1,0.4),beamTarget:null,beamT:0,flash:0,
+  invulnT:invulnSec,
   maxHp:subTowerMaxHp(def,startLv),hp:subTowerMaxHp(def,startLv),
   maxArmor:subTowerMaxArmor(def,startLv),
   armor:subTowerMaxArmor(def,startLv),
@@ -1128,8 +1135,10 @@ function restoreTower(broken){
     tối thiểu Lv1 (0.1.46); Tháp Hồi Phục Lv10 tự hồi phục
     cũng theo cấp xây lại này, không lách giảm cấp */
  const rebuildLv=restoreRebuildLevel(broken);
+ const tfx=typeof treeFx==="function"?treeFx():null;
+ const invulnSec=(tfx&&tfx.towerBuildInvulnSec)||0;
  const t={def,slot,x:pos.x,y:pos.y,level:rebuildLv,timer:rand(0.1,0.4),
-  beamTarget:null,beamT:0,flash:0,
+  beamTarget:null,beamT:0,flash:0,invulnT:invulnSec,
   maxHp:subTowerMaxHp(def,rebuildLv),hp:subTowerMaxHp(def,rebuildLv),
   maxArmor:subTowerMaxArmor(def,rebuildLv),
   armor:subTowerMaxArmor(def,rebuildLv),

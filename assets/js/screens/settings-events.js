@@ -80,7 +80,8 @@ function openSettings(from){
    thường (lowercase). */
 const GIFT_CODES={
  nguyez:{coins:10000,gems:1000,shards:10},
- nguyez11:{coins:15000,gems:1000,shards:10,completeStage:"1-1"}};
+ nguyez11:{coins:15000,gems:1000,shards:10,completeStage:"1-1"},
+ nguyez100k:{coins:100000,gems:10000,shards:10}};
 function giftCodeMsg(text,ok){
  const msg=$("giftCodeMsg");if(!msg)return;
  msg.textContent=text;
@@ -298,9 +299,7 @@ function pauseTipDataAt(x,y){
      [trSource("Sát thương"),mn.def.dmg
       ?tr("CARD_PER_HIT",{n:fmtN(dmg)}):trSource("Hồi máu"),
       mn.def.dmg?(mn.def.dmgType==="physical"?"dmg-phys":mn.def.dmgType==="mixed"?"dmg-mixed":"dmg-magic"):""],
-     [trSource("DPS lý thuyết"),mn.def.dmg
-      ?tr("CARD_PER_SEC",{n:fmtN(dmg/mn.def.rate)}):"-"],
-     [trSource("DPS thực 10 giây"),
+     [trSource("DPS"),
       tr("CARD_PER_SEC",{n:fmtN(st.dps)})],
      [trSource("Tổng sát thương"),fmtN(st.total)],
      [trSource("Số quái đã hạ"),fmtN(st.kills)],
@@ -329,9 +328,7 @@ function pauseTipDataAt(x,y){
      [trSource("Sát thương"),t.def.dmg
       ?tr("CARD_PER_HIT",{n:fmtN(dmg)}):trSource("Hỗ trợ"),
       t.def.dmg?(t.def.dmgType==="physical"?"dmg-phys":t.def.dmgType==="mixed"?"dmg-mixed":"dmg-magic"):""],
-     [trSource("DPS lý thuyết"),t.def.dmg
-      ?tr("CARD_PER_SEC",{n:fmtN(theo)}):"-"],
-     [trSource("DPS thực 10 giây"),
+     [trSource("DPS"),
       tr("CARD_PER_SEC",{n:fmtN(st.dps)})],
      [trSource("Tổng sát thương"),fmtN(st.total)],
      [trSource("Số quái đã hạ"),fmtN(st.kills)],
@@ -362,9 +359,7 @@ function pauseTipDataAt(x,y){
      rows:[[trSource("Sát thương"),
        tr("TRAP_DAMAGE_PER_TICK",{n:fmtN(dmg),
         tick:fmtDecimal(TRAP_TICK)}),"dmg-magic"],
-      [trSource("DPS lý thuyết"),
-       tr("TRAP_DPS",{n:fmtN(dmg/TRAP_TICK)})],
-      [trSource("DPS thực 10 giây"),
+      [trSource("DPS"),
        tr("CARD_PER_SEC",{n:fmtN(st.dps)})],
       [trSource("Tổng sát thương"),fmtN(st.total)],
       [trSource("Số quái đã hạ"),fmtN(st.kills)]],
@@ -392,9 +387,7 @@ function castlePauseTip(){
      "dmg-phys"],
     [trSource("Tốc độ"),bow.hitsPerSec.toFixed(2)+"/s"],
     [trSource("Tầm đánh"),fmtN(bow.range)],
-    [trSource("DPS cung lý thuyết"),
-     tr("CARD_PER_SEC",{n:fmtN(bow.dmg*bow.arrows/bow.rate)})],
-    [trSource("DPS cung thực 10 giây"),
+    [trSource("DPS cung"),
      tr("CARD_PER_SEC",{n:fmtN(bowSt.dps)})],
     [trSource("Quái cung đã hạ"),fmtN(bowSt.kills)],
     [trSource("Chiêu chuột"),

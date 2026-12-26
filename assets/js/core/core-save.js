@@ -411,8 +411,17 @@
    (Thường lên Hiếm +2 cấp, Sử Thi +3, Huyền Thoại +4, Thần
    Thoại +5); sửa mất nền thẻ Thần Thoại (.card.r-mythic dùng
    paper.png) và tách màu nắp rương Thần Thoại; Tháp Ánh Sáng
-   đánh đa mục tiêu tăng theo cấp từ 3 (Lv1) lên 20 (Lv10). */
-const GAME_VERSION="0.2.69";
+   đánh đa mục tiêu tăng theo cấp từ 3 (Lv1) lên 20 (Lv10).
+   0.2.70: content Đá Đỏ (Boss 1-1/1-2/1-3 cho 1/1/2 đá, tinh
+   anh màn 2+ tỉ lệ rớt), giá mở slot 213 Lv1 4999v/999lt/1đ;
+   thêm 219 Khởi Công Kiên Cố, 220 Tự Phục Hồi Tháp (đầy máu
+   hồi Giáp), 017 Rương Khởi Đầu (từ Nhân Phẩm Lv3) & 018 Phẩm
+   Chất Rương Khởi Đầu, 019 An Ủi Linh Thạch Bậc 1; nhánh Tướng
+   & Tháp chuẩn 3 trụ Thủ/Công/Tốc, giá Tháp theo tier 1x/1.5x/
+   2.25x; Sát Thương Chuột 004 lên 30 cấp (Lv30=11.000); xóa
+   sạch chữ cơ chế nội bộ khỏi UI; giftcode nguyez100k; cập
+   nhật skill-preview.html xem Skill Chuột + Tướng/Tháp Lv5-10. */
+const GAME_VERSION="0.2.70";
 /* 0.1.105 (Ngài chốt "12s" + "2s tối thiểu"): Tướng chết
    về Lâu Đài regen mặc định 12 giây (bỏ mức 20 giây); nút
    311 nhánh Tướng 5 cấp giá 149/499/2999/9999/36963 vàng,

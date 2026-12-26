@@ -53,8 +53,9 @@ function towerRangeFor(def,level){
     thế giới cố định, không phụ thuộc VIEW nên chỉnh tầm nhìn
     Gần/Cân bằng/Xa không làm khác biệt thông số tầm đánh. */
  const per=def.id==="quake"?16:def.tier==="epic"?12:10;
+ const rangeMul=(100+(typeof treeFx==="function"?(treeFx().towerRangePct||0):0))/100;
  return Math.ceil((def.range+per*Math.max(0,(level||1)-1)+
-  ((level||1)>=TOWER_MAX_LEVEL?50:0))*1.5);
+  ((level||1)>=TOWER_MAX_LEVEL?50:0))*1.5*rangeMul);
 }
 function towerRange(t){return towerRangeFor(t.def,t.level)}
 /* lượng hồi máu nguyên theo cấp: cùng chuỗi biến hình, nhân 2
@@ -343,6 +344,7 @@ function updateTowers(dt){
   const t=G.towers[id],def=t.def;
   t.hitT=Math.max(0,(t.hitT||0)-dt); /* rung êm khi bị đánh, không chớp */
   t.atkT=Math.max(0,(t.atkT||0)-dt); /* nhịp animation đánh của tháp */
+  t.invulnT=Math.max(0,(t.invulnT||0)-dt); /* bất tử khi đặt/tái tạo (nút 219) */
   /* vị trí ô xây cập nhật theo kích thước màn hình */
   const pos=slotPos(t.slot);t.x=pos.x;t.y=pos.y;
   /* BỊ BOSS KHÓA THÁP (0.1.38): 10 giây không tấn công, không
@@ -353,6 +355,14 @@ function updateTowers(dt){
    if(Math.random()<dt*2)
     fx("shadow/curse",t.x,t.y-40,{scale:0.8,layer:3});
    continue;
+  }
+  /* Tự Phục Hồi Tháp (nút 220): hồi % HP/s, đầy máu thì hồi Giáp */
+  const tRegenPct=typeof treeFx==="function"?(treeFx().towerRegenPct||0):0;
+  if(tRegenPct>0&&t.hp>0){
+   const amt=t.maxHp*(tRegenPct/100)*dt;
+   if(t.hp<t.maxHp)t.hp=Math.min(t.maxHp,t.hp+amt);
+   else if(t.maxArmor>0&&(t.armor||0)<t.maxArmor)
+    t.armor=Math.min(t.maxArmor,(t.armor||0)+amt);
   }
   updateTowerHidden(t,dt);
   /* tốc độ bắn tháp: nút 203 + nút tốc độ theo phân cấp */

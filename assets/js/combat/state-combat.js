@@ -147,7 +147,7 @@ function newRun(stage){
   waveDur:(stage||1)===1?180/9:15,time:0,state:"pick",
   hp:300,maxHp:300,shield:0,shieldBonusMax:0,towerShieldBonusMax:0,towerShieldPercent:0,teamInvulnT:0,powerCardPicks:{},permCards:{},shieldRegenDelay:0,armor:0,regen:0,regenPct:0,
   level:1,xp:0,xpNext:xpNextFor(1),pendingPicks:1,rewardPicks:0,pickContext:"start",picksDone:0,pausedFlag:false,
-  goldRun:0,goldBonus:0,kills:0,coinsEarned:0,gemsEarned:0,shardsEarned:0,bossKills:0,
+  goldRun:0,goldBonus:0,kills:0,coinsEarned:0,gemsEarned:0,shardsEarned:0,shardsRun:0,comfortGems:0,bossKills:0,
   castleBowLevel:1,castleBowTimer:0.6,brokenTowers:[],restorePending:false,restoreOfferChest:null,restoreOfferedIds:[],logged:false,
   cardMul:{mouseDmgPicks:0,mouseSpeedPicks:0,mouseRadius:0,crit:0,
    skillDmgPicks:0,cdrPicks:0,towerDmgPicks:0,minionDmgPicks:0,
@@ -405,12 +405,21 @@ function damageMonster(m,amount,el,opts){
  const isMouseSrc=srcName==="Chiêu chuột"||
   srcName.indexOf("Hiệu ứng chuột")===0||
   srcName.indexOf("Hiệu ứng Thiên định")===0;
+ const isTowerSrc=srcName.indexOf("Tháp · ")===0;
+ const isMinionSrc=srcName.indexOf("Tướng · ")===0;
+ const tfx=typeof treeFx==="function"?treeFx():null;
+ const cardCrit=(G.cardMul&&G.cardMul.crit)||0;
  const baseCrit=isMouseSrc?(G.critChancePercent||0)
-  :((G.cardMul&&G.cardMul.crit)||0);
+  :isTowerSrc?cardCrit+(tfx?tfx.towerCritRate||0:0)
+  :isMinionSrc?cardCrit+(tfx?tfx.minionCritRate||0:0)
+  :cardCrit;
  const critChance=opts.forceCrit?100:opts.noCrit?0:
   baseCrit+(opts.critBonusPercent||0);
  const crit=Math.random()*100<critChance;
- const critMul=opts.critPercent||(isMouseSrc?(G.critPercent||220):220);
+ const critMul=opts.critPercent||(isMouseSrc?(G.critPercent||220)
+  :isTowerSrc?220+(tfx?tfx.towerCritDmgPct||0:0)
+  :isMinionSrc?220+(tfx?tfx.minionCritDmgPct||0:0)
+  :220);
  if(crit){
   if(dmgType==="mixed"){
    physAmt=percentOfInt(physAmt,critMul);
@@ -604,6 +613,19 @@ function killMonster(m){
  }else{
   spawnPickup("xp",xpVal,m.x,m.y-8);
   if(goldDrops)spawnPickup("gold",goldVal,m.x+rand(-14,14),m.y-4);
+ }
+ /* Đá đỏ rớt tỉ lệ thấp từ quái tinh anh thật (3%) / khổng lồ (8%)
+    CHỈ từ màn 2 trở đi (màn 1 chỉ rớt khi hạ Boss). */
+ const isMap2Plus=(G.worldStageId&&!G.worldStageId.startsWith("1-"))||(G.stage||1)>=2;
+ if(isMap2Plus&&!m.boss&&(m.elite||m.giant)){
+  const dropP=m.giant?0.08:0.03;
+  if(Math.random()<dropP){
+   G.shardsRun=(G.shardsRun||0)+1;
+   addText(m.x,m.y-58,"+1 Đá Đỏ","#ff5c7c",17);
+   fx("ui/loot-beam",m.x,m.y-24,{scale:1.1,layer:3});
+   sfx("card");
+   logEvent("shard_drop",{detail:m.def.name+" rớt +1 Đá Đỏ"});
+  }
  }
  if(G.economy){G.economy.xpDropped+=xpVal;
   if(goldDrops)G.economy.goldDropped+=goldVal}
