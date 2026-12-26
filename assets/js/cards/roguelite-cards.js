@@ -1043,8 +1043,9 @@ function towerTransformFx(t){
   (t.def.evo?t.def.evo.name:t.def.name)});
  G.shake=Math.max(G.shake,save.settings.shake?5:0);
 }
-function buildTower(def,slotIdx,gain){
+function buildTower(def,slotIdx,gain,opts){
  gain=Math.max(1,gain||1);
+ opts=opts||{};
  const existing=G.towers[def.id];
  /* CHỐT CHẶN CUỐI (0.1.93): tháp đang vỡ tuyệt đối không
     xây mới bằng đường thường ở Lv1-2, kể cả thẻ cũ lọt qua
@@ -1090,10 +1091,14 @@ function buildTower(def,slotIdx,gain){
  const pos=slotPos(slot);
  const tfx=typeof treeFx==="function"?treeFx():null;
  let startLv=Math.min(TOWER_MAX_LEVEL,gain);
- if(!G.firstTowerPlaced&&tfx&&(tfx.firstTowerStartLv||1)>1){
-  startLv=Math.min(TOWER_MAX_LEVEL,Math.max(startLv,tfx.firstTowerStartLv));
+ /* Trụ Tiên Phong (219): tách hoàn toàn khỏi Tháp Cung khởi đầu (214).
+    Chỉ cộng +1 cấp cho 1/2/3 trụ đầu tiên người chơi tự chọn đặt mới. */
+ const vMax=(tfx&&tfx.vanguardTowerCount)||0;
+ if(!opts.isStartArcher&&vMax>0&&(G.vanguardTowersBoosted||0)<vMax){
+  startLv=Math.min(TOWER_MAX_LEVEL,startLv+1);
+  G.vanguardTowersBoosted=(G.vanguardTowersBoosted||0)+1;
+  addText(pos.x,pos.y-88,"Trụ Tiên Phong +1 cấp","#ffe27a",16);
  }
- G.firstTowerPlaced=true;
  const invulnSec=(tfx&&tfx.towerBuildInvulnSec)||0;
  const t={def,slot,x:pos.x,y:pos.y,level:startLv,timer:rand(0.1,0.4),beamTarget:null,beamT:0,flash:0,
   invulnT:invulnSec,

@@ -439,11 +439,28 @@
    xuyên trụ; Boss 1-2/1-3 5 phase & thưởng Đá Đỏ từng phase.
    0.2.74: sửa dứt điểm máu gốc Lâu Đài 1.000 trong statValueAt;
    tăng cỡ chữ bảng Lịch Sử Cập Nhật, làm dạng click xổ ra và
-   sửa lỗi nút COMMON_BACK. */
-const GAME_VERSION="0.2.74";
+   sửa lỗi nút COMMON_BACK.
+   0.2.75: hệ thống 3 Slot Save góc trên phải Menu (chuyển save
+   cũ vào Slot 3, tự đặt tên hoặc dùng mốc thời gian); bán tháp
+   khi tạm dừng tính theo % máu & chữ chạy tip/trick; sửa & đổi
+   tên Trụ Tiên Phong (tách khỏi Tháp Cung mở đầu); buff các
+   tháp Sử Thi; cân bằng độ khó Map 1 (~1h phá đảo); thống kê
+   Chiến Tích theo từng màn/tháp; sửa chớp ảnh cũ intro quái;
+   tối ưu nén WebP bản đồ & tải trước; thêm demo skill Tháp
+   Ánh Sáng vào skill-preview.html. */
+const GAME_VERSION="0.2.75";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.75",time:"26/12/2026 23:55",items:[
+  "Thêm hệ thống 3 Slot Save ở góc trên bên phải Menu (tự đặt tên hoặc dùng mốc thời gian; toàn bộ save hiện tại được giữ nguyên ở Slot 3)",
+  "Thêm chức năng Bán Tháp khi tạm dừng (giá bán tính theo cấp & tỉ lệ máu còn lại); thanh chữ chạy ngang mẹo chơi khi tạm dừng",
+  "Sửa lỗi và đổi tên nút Trụ Tiên Phong: +1 cấp cho 1 / 2 / 3 tháp đầu tiên người chơi tự xây (tách biệt khỏi Tháp Cung mở đầu)",
+  "Nâng sức mạnh các Tháp Sử Thi (Địa Chấn, Hố Đen, Ánh Sáng, Hồi Phục) và cân bằng lại độ khó Map 1 (mục tiêu ~1 giờ phá đảo)",
+  "Cập nhật Chiến Tích → Thành Tựu: thống kê chi tiết theo từng màn và từng tháp (1-1, 1-2, 1-3)",
+  "Sửa lỗi chớp hình quái cũ khi hiện thông báo Quái Tinh Anh / Boss; nén tối ưu ảnh bản đồ & tải trước để vào màn nhanh hơn",
+  "Cập nhật trang xem nhanh kỹ năng skill-preview.html với bộ skill bị động & chủ động Tháp Ánh Sáng Lv5/Lv10"
+ ]},
  {version:"0.2.74",time:"26/12/2026 23:22",items:[
   "Sửa dứt điểm công thức máu gốc Lâu Đài về chuẩn 1.000 HP (trước đó vẫn bị ghi đè 300)",
   "Nâng cấp bảng Lịch Sử Cập Nhật: cỡ chữ lớn dễ đọc, dạng click vào từng phiên bản mới xổ chi tiết, sửa lỗi hiển thị nút Đóng"
@@ -654,15 +671,56 @@ const DEBUG_MODE=typeof location!=="undefined"&&
  new URLSearchParams(location.search).get("debug")==="1";
 const SAVE_KEY=DEBUG_MODE?"thap-nang-cap-save-debug"
  :"thap-nang-cap-save", SAVE_VERSION=9;
-let save={version:SAVE_VERSION,coins:0,lifetimeGoldEarned:0,gems:0,shards:0,recordWave:0,recordStage:0,runs:0,stats:null,
- meta:{},tree:{},workshop:{},labs:{done:{},queue:null},
- cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},tier:1,maxTier:1,skilltree:{},
- giftCodes:{},worldMap:null,
- settings:{music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,
+const SAVE_SLOTS_META_KEY=SAVE_KEY+"-slots-meta";
+function saveSlotKey(slotId){return SAVE_KEY+"-slot-"+slotId}
+function fmtSlotTimestamp(ts){
+ const d=ts?new Date(ts):new Date();
+ const p=n=>String(n).padStart(2,"0");
+ return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()+" "+p(d.getHours())+":"+p(d.getMinutes());
+}
+function freshSaveTemplate(keepSettings){
+ const baseSet={music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,
   mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,
-  uiScale:"default",language:"vi"}};
+  uiScale:"default",language:"vi"};
+ return{version:SAVE_VERSION,coins:49,starterGold49:true,starterGold50:true,lifetimeGoldEarned:0,gems:0,shards:0,recordWave:0,recordStage:0,runs:0,stats:null,
+  meta:{},tree:{},workshop:{},labs:{done:{},queue:null},
+  cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},tier:1,maxTier:1,skilltree:{},tree58:true,
+  giftCodes:{},worldMap:null,book:null,
+  goldReset0138:true,fullReset0138:true,fullReset0141:true,
+  moneyReset092:true,moneyReset094:true,fullReset095:true,fullReset027:true,
+  settings:Object.assign(baseSet,keepSettings||{})};
+}
+let saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:null}};
+function persistSlotsMeta(){
+ try{localStorage.setItem(SAVE_SLOTS_META_KEY,JSON.stringify(saveSlotsMeta))}catch(e){}
+}
+try{
+ const rawMeta=localStorage.getItem(SAVE_SLOTS_META_KEY);
+ if(rawMeta){
+  const m=JSON.parse(rawMeta);
+  if(m&&typeof m==="object"){
+   saveSlotsMeta.active=[1,2,3].includes(Number(m.active))?Number(m.active):3;
+   saveSlotsMeta.names=Object.assign({1:"",2:"",3:""},m.names||{});
+   saveSlotsMeta.updatedAt=Object.assign({1:null,2:null,3:null},m.updatedAt||{});
+  }
+ }else{
+  /* Lần đầu lên hệ thống 3 Slot: chuyển toàn bộ save hiện tại của người chơi sang Slot 3 */
+  const legacyRaw=localStorage.getItem(SAVE_KEY);
+  if(legacyRaw){
+   localStorage.setItem(saveSlotKey(3),legacyRaw);
+   saveSlotsMeta.updatedAt[3]=Date.now();
+  }
+  saveSlotsMeta.active=3;
+  persistSlotsMeta();
+ }
+}catch(e){}
+let activeSaveSlot=saveSlotsMeta.active||3;
+let save=freshSaveTemplate();save.coins=0;
 let saveMigrated=false,moneyJustReset=false;
-try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
+try{
+ const raw=localStorage.getItem(saveSlotKey(activeSaveSlot))||
+  (activeSaveSlot===3?localStorage.getItem(SAVE_KEY):null);
+ if(raw){const s=JSON.parse(raw);
   if(s&&typeof s==="object"){save=Object.assign(save,s);save.settings=Object.assign({music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,uiScale:"default",language:"vi"},s.settings||{});
    /* cờ phần mở đầu cũ: xóa khỏi save cũ, phần còn lại giữ nguyên */
    if("introSeen" in save||"replayIntro" in save.settings)saveMigrated=true;
@@ -702,8 +760,8 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
    if(s.gems!=null)save.gems=Math.max(0,Math.ceil(Number(s.gems)||0));
    else if(s.version==null||s.version<4)save.gems=0;
    else save.gems=Math.max(0,Math.ceil(Number(s.gems)||0));
-   if(s.shards!=null)save.shards=Math.max(0,Math.ceil(Number(s.shards)||0));
-   else if(s.stones!=null){save.shards=Math.max(0,Math.ceil(Number(s.stones)||0));
+   if(s.shards!=null)save.shards=Math.max(0,Math.round((Number(s.shards)||0)*10)/10);
+   else if(s.stones!=null){save.shards=Math.max(0,Math.round((Number(s.stones)||0)*10)/10);
     saveMigrated=true}
    else save.shards=0;
    delete save.stones;
@@ -799,7 +857,7 @@ try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const s=JSON.parse(raw);
     cleanNum(save.lifetimeGoldEarned),seed);
    if(save.lifetimeGoldEarned!==before)saveMigrated=true;}
   save.gems=cleanNum(save.gems);
-  save.shards=cleanNum(save.shards);
+  save.shards=Math.max(0,Math.round((Number(save.shards)||0)*10)/10);
   save.recordWave=cleanNum(save.recordWave);
   save.recordStage=cleanNum(save.recordStage);
   save.runs=cleanNum(save.runs);
@@ -816,7 +874,119 @@ if(!save.starterGold50&&!save.starterGold49){
 }
 /* ghi ngay save đã đổi tên đá -> mảnh để lần nạp sau không xử lý lại */
 if(saveMigrated)persist();
-function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
+function persist(){
+ try{
+  const str=JSON.stringify(save);
+  localStorage.setItem(saveSlotKey(activeSaveSlot),str);
+  if(activeSaveSlot===3)localStorage.setItem(SAVE_KEY,str);
+  saveSlotsMeta.active=activeSaveSlot;
+  saveSlotsMeta.updatedAt[activeSaveSlot]=Date.now();
+  persistSlotsMeta();
+ }catch(e){}
+}
+function readSaveSlotInfo(slotId){
+ let data=null;
+ try{
+  const raw=localStorage.getItem(saveSlotKey(slotId))||
+   (slotId===3?localStorage.getItem(SAVE_KEY):null);
+  if(raw)data=JSON.parse(raw);
+ }catch(e){}
+ const customName=String((saveSlotsMeta.names&&saveSlotsMeta.names[slotId])||"").trim();
+ const ts=(saveSlotsMeta.updatedAt&&saveSlotsMeta.updatedAt[slotId])||null;
+ const exists=!!(data&&typeof data==="object");
+ const label=customName||(ts?fmtSlotTimestamp(ts):(exists?"Save hiện tại":"Trống"));
+ return{
+  id:slotId,active:activeSaveSlot===slotId,exists,customName,updatedAt:ts,label,
+  coins:exists?Math.floor(Number(data.coins)||0):0,
+  gems:exists?Math.floor(Number(data.gems)||0):0,
+  shards:exists?Math.round((Number(data.shards)||0)*10)/10:0,
+  runs:exists?Math.floor(Number(data.runs)||0):0
+ };
+}
+function applyLoadedSaveObject(s){
+ const base=freshSaveTemplate(save&&save.settings);
+ const merged=Object.assign(base,s||{});
+ merged.settings=Object.assign(base.settings,(s&&s.settings)||{});
+ merged.meta=merged.meta||{};merged.tree=merged.tree||{};merged.workshop=merged.workshop||{};
+ merged.labs=merged.labs||{done:{},queue:null};
+ merged.cards=merged.cards||{owned:{},equipped:[]};
+ merged.uw=merged.uw||{unlocked:{},levels:{}};
+ merged.skilltree=merged.skilltree||{};
+ merged.giftCodes=merged.giftCodes||{};
+ save=merged;
+ if(typeof treeBonusCache!=="undefined")treeBonusCache=null;
+ if(typeof seedWorldMapProgress==="function")seedWorldMapProgress();
+ if(typeof menuStats==="function")menuStats();
+ if(typeof syncWorldMapButtons==="function")syncWorldMapButtons();
+ if(typeof renderSaveSlots==="function")renderSaveSlots();
+}
+function switchSaveSlot(slotId){
+ if(![1,2,3].includes(slotId))return false;
+ if(slotId===activeSaveSlot)return true;
+ persist();
+ activeSaveSlot=slotId;
+ saveSlotsMeta.active=slotId;
+ persistSlotsMeta();
+ let loaded=null;
+ try{
+  const raw=localStorage.getItem(saveSlotKey(slotId))||
+   (slotId===3?localStorage.getItem(SAVE_KEY):null);
+  if(raw)loaded=JSON.parse(raw);
+ }catch(e){}
+ if(loaded&&typeof loaded==="object"){
+  applyLoadedSaveObject(loaded);
+ }else{
+  const fresh=freshSaveTemplate(save&&save.settings);
+  if(typeof defaultBookProgress==="function")fresh.book=defaultBookProgress();
+  if(typeof defaultWorldMapProgress==="function")fresh.worldMap=defaultWorldMapProgress();
+  applyLoadedSaveObject(fresh);
+  persist();
+ }
+ if(typeof renderSaveSlots==="function")renderSaveSlots();
+ return true;
+}
+function saveCurrentIntoSlot(slotId,customName){
+ if(![1,2,3].includes(slotId))return false;
+ const snap=JSON.stringify(save);
+ try{
+  localStorage.setItem(saveSlotKey(slotId),snap);
+  if(slotId===3)localStorage.setItem(SAVE_KEY,snap);
+  if(customName!=null)saveSlotsMeta.names[slotId]=String(customName).trim();
+  saveSlotsMeta.updatedAt[slotId]=Date.now();
+  persistSlotsMeta();
+ }catch(e){}
+ if(typeof renderSaveSlots==="function")renderSaveSlots();
+ return true;
+}
+function renameSaveSlot(slotId,newName){
+ if(![1,2,3].includes(slotId))return false;
+ saveSlotsMeta.names[slotId]=String(newName||"").trim();
+ if(!saveSlotsMeta.updatedAt[slotId]&&readSaveSlotInfo(slotId).exists)
+  saveSlotsMeta.updatedAt[slotId]=Date.now();
+ persistSlotsMeta();
+ if(typeof renderSaveSlots==="function")renderSaveSlots();
+ return true;
+}
+function clearSaveSlot(slotId){
+ if(![1,2,3].includes(slotId))return false;
+ try{
+  localStorage.removeItem(saveSlotKey(slotId));
+  if(slotId===3)localStorage.removeItem(SAVE_KEY);
+  saveSlotsMeta.names[slotId]="";
+  saveSlotsMeta.updatedAt[slotId]=null;
+  persistSlotsMeta();
+ }catch(e){}
+ if(activeSaveSlot===slotId){
+  const fresh=freshSaveTemplate(save&&save.settings);
+  if(typeof defaultBookProgress==="function")fresh.book=defaultBookProgress();
+  if(typeof defaultWorldMapProgress==="function")fresh.worldMap=defaultWorldMapProgress();
+  applyLoadedSaveObject(fresh);
+  persist();
+ }else if(typeof renderSaveSlots==="function"){
+  renderSaveSlots();
+ }
+ return true;
+}
 /* cộng vàng mới nhận vào tổng tích lũy toàn bộ các lần chơi
    (0.1.91): chỉ gọi ở nguồn vàng MỚI (thưởng cuối trận, Gift
    Code), không gọi khi hoàn tiền nâng cấp vì vàng đó đã được

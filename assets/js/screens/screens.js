@@ -17,6 +17,7 @@ function menuStats(){
  if($("menuLuck"))$("menuLuck").textContent=chestLuckLevel();
  currencyPills();
  if(typeof syncWorldMapButtons==="function")syncWorldMapButtons();
+ if(typeof renderSaveSlots==="function")renderSaveSlots();
 }
 function toMenu(){
  if(typeof cancelBossIntro==="function")cancelBossIntro();
@@ -61,7 +62,7 @@ function startRun(stage,worldStageId){
  const startArcherLv=(typeof skillLv==="function")?skillLv("n214"):0;
  if(startArcherLv>0){
   const archerDef=TOWERS.find(t=>t.id==="archer");
-  if(archerDef)buildTower(archerDef,null,Math.min(3,startArcherLv));
+  if(archerDef)buildTower(archerDef,null,Math.min(3,startArcherLv),{isStartArcher:true});
  }
  /* Rương Khởi Đầu (017) + Phẩm Chất Rương Khởi Đầu (018):
     đầu trận cộng thêm 1-3 rương, rương đầu tiên bảo đảm đạt

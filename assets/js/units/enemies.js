@@ -35,8 +35,8 @@ const STAGE1_DIFF_MUL=1.3;
    Boss tạm thời, trong lúc chờ Ngài chọn Boss riêng. */
 const WORLD_STAGE_CONFIG={
  "1-1":{globalMul:1,timeScaleMul:1,goldMul:1,bossTime:180,eliteRate:0.052,eliteCap:12,bossNormalSpawn:false},
- "1-2":{globalMul:1.25,timeScaleMul:1.15,goldMul:1.35,bossTime:210,eliteRate:0.052,eliteCap:12,bossNormalSpawn:true},
- "1-3":{globalMul:1.50,timeScaleMul:1.25,goldMul:1.75,bossTime:245,eliteRate:0.078,eliteCap:16,bossNormalSpawn:true},
+ "1-2":{globalMul:1.15,timeScaleMul:1.08,goldMul:1.35,bossTime:195,eliteRate:0.052,eliteCap:12,bossNormalSpawn:true},
+ "1-3":{globalMul:1.32,timeScaleMul:1.15,goldMul:1.75,bossTime:215,eliteRate:0.070,eliteCap:15,bossNormalSpawn:true},
 };
 function worldStageConfig(){
  const id=G&&G.worldStageId;
@@ -581,19 +581,19 @@ function bossTrapDmg(m){return bossDmgForPhase(m.trapBaseDmg||10,m.phase||1)}
    x2,2. Màn sau cũng tăng so với trước: đập 6/7/8/10, đạn
    chính 4/6/7/9, đạn phụ 3/4/5/6, dậm 10/11/13/15, cơ bản
    x1,25. Không tăng sát thương vào Tướng hay lâu đài. */
-function bossTowerBasicMul(){return G&&G.stage===1?2.2:1.25}
+function bossTowerBasicMul(){return G&&G.stage===1?1.35:1.20}
 function bossTowerMeleePct(m){
  const p=clamp(Math.floor((m&&m.phase)||1),1,4);
- return (G&&G.stage===1?[9,11,13,15]:[6,7,8,10])[p-1];
+ return (G&&G.stage===1?[5,6,8,10]:[5,6,7,9])[p-1];
 }
 function bossTowerShotPct(m,side){
  const p=clamp(Math.floor((m&&m.phase)||1),1,4);
- if(G&&G.stage===1)return (side?[5,6,8,9]:[7,9,11,13])[p-1];
- return (side?[3,4,5,6]:[4,6,7,9])[p-1];
+ if(G&&G.stage===1)return (side?[3,4,5,6]:[4,5,6,8])[p-1];
+ return (side?[3,4,5,6]:[4,5,6,8])[p-1];
 }
 function bossTowerStompPct(m){
  const p=clamp(Math.floor((m&&m.phase)||1),1,4);
- return (G&&G.stage===1?[15,17,19,22]:[10,11,13,15])[p-1];
+ return (G&&G.stage===1?[9,11,13,15]:[8,10,12,14])[p-1];
 }
 /* BOSS ĐÁNH AOE TOÀN BỘ ĐÒN (v0.2.42, Ngài chốt): đập cận
    chiến, đạn chính/phụ, dậm và vùng bẫy Boss đều gây sát
@@ -630,6 +630,32 @@ function bossAoeAmount(amount,count){
    Timer gắn với đúng trận + đúng Boss đó: thoát về menu hay
    bắt đầu trận mới trong 5 giây thì timer cũ không kéo trận
    mới chạy. */
+/* Tải ảnh mới sạch sẽ trước khi mở overlay, tuyệt đối không chớp ảnh cũ */
+let introImgSeq=0;
+function setIntroImageAndShow(img,url,onReady){
+ if(!img){onReady();return}
+ const seq=++introImgSeq;
+ img.dataset.seq=String(seq);
+ if(img.dataset.loadedUrl===url&&img.complete&&img.naturalWidth>0){
+  img.style.visibility="visible";
+  onReady();
+  return;
+ }
+ img.style.visibility="hidden";
+ img.onload=()=>{
+  if(img.dataset.seq!==String(seq))return;
+  img.dataset.loadedUrl=url;
+  img.style.visibility="visible";
+  onReady();
+ };
+ img.onerror=()=>{
+  if(img.dataset.seq!==String(seq))return;
+  img.style.visibility="visible";
+  onReady();
+ };
+ img.removeAttribute("src");
+ img.src=url;
+}
 let giantIntroTimer=null;
 function hideGiantIntro(){
  const o=$("giantIntro");
@@ -643,14 +669,18 @@ function showGiantIntro(def){
  const overlay=$("giantIntro");
  if(!overlay||!G||G.over||!def)return false;
  const img=$("giantIntroImg");
- if(img)img.src=assetURL("assets/chars/pg/"+def.id+"-portrait.png");
  const nameEl=$("giantIntroName");
- if(nameEl)nameEl.textContent=(def.name||"Quái").toUpperCase()+" KHỔNG LỒ";
- overlay.classList.remove("hidden","show");
- void overlay.offsetWidth;
- overlay.classList.add("show");
- if(giantIntroTimer)clearTimeout(giantIntroTimer);
- giantIntroTimer=setTimeout(()=>{giantIntroTimer=null;hideGiantIntro()},2600);
+ const run=G;
+ const url=assetURL("assets/chars/pg/"+def.id+"-portrait.png");
+ setIntroImageAndShow(img,url,()=>{
+  if(G!==run||!G||G.over)return;
+  if(nameEl)nameEl.textContent=(def.name||"Quái").toUpperCase()+" KHỔNG LỒ";
+  overlay.classList.remove("hidden","show");
+  void overlay.offsetWidth;
+  overlay.classList.add("show");
+  if(giantIntroTimer)clearTimeout(giantIntroTimer);
+  giantIntroTimer=setTimeout(()=>{giantIntroTimer=null;hideGiantIntro()},2600);
+ });
  return true;
 }
 let bossIntroTimer=null;
@@ -668,18 +698,20 @@ function startBossIntro(def){
  const img=$("bossIntroImg"),art=$("bossIntroArt");
  const imgSrc=(def&&def.img)||"assets/ts/boss-idle.png";
  if(art)art.classList.toggle("portrait",imgSrc.indexOf("boss-idle.png")<0);
- if(img)img.src=assetURL(imgSrc);
  const stageEl=$("bossIntroStage"),nameEl=$("bossIntroName");
  if(stageEl)stageEl.textContent=tr("BOSS_INTRO_STAGE",{n:G.stage});
  if(nameEl)nameEl.textContent=def.name;
  G.state="bossIntro";
  if(typeof syncPlacingCursor==="function")syncPlacingCursor();
  if(typeof updateRewardBtn==="function")updateRewardBtn();
- overlay.classList.remove("hidden","show");
- void overlay.offsetWidth; /* chạy lại hoạt ảnh từ đầu */
- overlay.classList.add("show");
- if(bossIntroTimer)clearTimeout(bossIntroTimer);
  const run=G,boss=G.boss;
+ setIntroImageAndShow(img,assetURL(imgSrc),()=>{
+  if(G!==run||!G||G.boss!==boss||G.over)return;
+  overlay.classList.remove("hidden","show");
+  void overlay.offsetWidth; /* chạy lại hoạt ảnh từ đầu */
+  overlay.classList.add("show");
+ });
+ if(bossIntroTimer)clearTimeout(bossIntroTimer);
  bossIntroTimer=setTimeout(()=>{
   bossIntroTimer=null;hideBossIntro();
   if(G!==run||!G||G.boss!==boss||G.over)return;
@@ -750,7 +782,6 @@ function startUnitIntroQueue(onDone){
   }
   G.state="unitIntro";
   const img=$("unitIntroImg");
-  if(img)img.src=assetURL(item.img);
   const stageEl=$("unitIntroStage"),nameEl=$("unitIntroName"),
    lineEl=$("unitIntroLine");
   if(stageEl)stageEl.textContent=tr(item.kind==="tower"
@@ -759,9 +790,12 @@ function startUnitIntroQueue(onDone){
   if(lineEl)lineEl.textContent=item.baseName+" — "+item.desc;
   if(typeof syncPlacingCursor==="function")syncPlacingCursor();
   if(typeof updateRewardBtn==="function")updateRewardBtn();
-  overlay.classList.remove("hidden","show");
-  void overlay.offsetWidth; /* chạy lại hoạt ảnh từ đầu */
-  overlay.classList.add("show");
+  setIntroImageAndShow(img,assetURL(item.img),()=>{
+   if(G!==run||!G||G.over)return;
+   overlay.classList.remove("hidden","show");
+   void overlay.offsetWidth; /* chạy lại hoạt ảnh từ đầu */
+   overlay.classList.add("show");
+  });
   sfx("level");
   logEvent("unit_intro",{detail:"giới thiệu "+item.baseName+
    " Tiến hoá Lv10 thành "+item.name+

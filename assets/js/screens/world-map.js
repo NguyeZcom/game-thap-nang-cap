@@ -272,22 +272,23 @@ function recordWorldMapRun(g){
  if(!def)return false;
  const wm=worldMapProgress();
  const beforeMap1=worldMap1Completed();
- const rec=wm.stages[def.id]||{completed:false,completions:0,attempts:0,
-  bestSeconds:null,totalSeconds:0,gold:0,gems:0,shards:0,
+ const rec=wm.stages[def.id]||{completed:false,completions:0,attempts:0,defeats:0,
+  bestSeconds:null,totalSeconds:0,bestWave:0,kills:0,gold:0,gems:0,shards:0,
   boss:worldStageBossName(def.id),seeded:false};
  const seconds=Math.max(1,Math.ceil(Number(g.time)||0));
  /* Cộng dồn trọn vẹn mọi lượt chơi (thắng/thua/thoát) ở tháp này */
  rec.attempts=Math.floor(cleanStatNum(rec.attempts))+1;
  rec.totalSeconds=Math.floor(cleanStatNum(rec.totalSeconds))+seconds;
+ rec.kills=Math.floor(cleanStatNum(rec.kills))+Math.floor(cleanStatNum(g.kills));
+ rec.bestWave=Math.max(Math.floor(cleanStatNum(rec.bestWave)),Math.min(10,Math.floor(cleanStatNum(g.wave))));
  rec.gold=Math.floor(cleanStatNum(rec.gold))+
   Math.floor(cleanStatNum(g.coinsEarned));
  rec.gems=Math.floor(cleanStatNum(rec.gems))+
   Math.floor(cleanStatNum(g.gemsEarned));
- rec.shards=Math.floor(cleanStatNum(rec.shards))+
-  Math.floor(cleanStatNum(g.shardsEarned));
+ rec.shards=Math.round((cleanStatNum(rec.shards)+Math.max(0,Number(g.shardsEarned)||0))*10)/10;
  rec.seeded=false;
  /* Chỉ đánh dấu hoàn thành & mở bản đồ khi thắng Boss (1-1 cần nhận đá đỏ) */
- const validWin=!!g.victory&&(def.id!=="1-1"||Math.floor(Number(g.shardsEarned)||0)>0);
+ const validWin=!!g.victory&&(def.id!=="1-1"||Number(g.shardsEarned||0)>0);
  if(validWin){
   rec.completed=true;
   rec.completions=Math.floor(cleanStatNum(rec.completions))+1;
@@ -295,6 +296,8 @@ function recordWorldMapRun(g){
    :Math.min(rec.bestSeconds,seconds);
   rec.boss=(g.boss&&g.boss.def&&(g.boss.def.titleName||g.boss.def.name))||worldStageBossName(def.id);
   if(def.id==="1-1")wm.unlocked=true;
+ }else if(g.over){
+  rec.defeats=Math.floor(cleanStatNum(rec.defeats))+1;
  }
  wm.stages[def.id]=rec;
  if(!beforeMap1&&worldMap1Completed())
@@ -602,6 +605,13 @@ function bindWorldMap(){
   refreshWorldMapHotspots();
  };
 }
+/* Tải trước ảnh Bản Đồ Thế Giới trong nền để bấm mở là hiện ngay */
+setTimeout(()=>{
+ if(typeof assetURL==="function"){
+  const im=new Image();im.decoding="async";
+  im.src=assetURL("assets/world-map/world-map.webp");
+ }
+},1200);
 function openWorldMap(origin){
  if(!syncWorldMapButtons())return false;
  bindWorldMap();

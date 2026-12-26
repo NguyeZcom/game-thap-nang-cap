@@ -415,11 +415,11 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
    costs:[{coins:999,shards:1},{coins:4999,shards:3},{coins:14999,shards:5}],
    lines:["Đầu trận có sẵn 1 Tháp Cung"]});
  /* 2 nút mới tách từ Mở Slot Tháp (213):
-    - 219 Khởi Công Kiên Cố: trụ đầu Lv2/3/4 + bất tử 3/4/5s khi đặt/tái tạo
+    - 219 Trụ Tiên Phong: 1/2/3 trụ bạn chọn đặt đầu tiên mỗi trụ +1 cấp (tách khỏi Tháp Cung khởi đầu) + bất tử 3/4/5s khi đặt/tái tạo
     - 220 Tự Phục Hồi Tháp: hồi 0.5% -> 5% HP/s, đầy máu hồi Giáp */
- treeNode("219","towers","Khởi Công Kiên Cố","icons/tree/201-stone-wall.svg",1440,960,
-  {vals:[2,3,4],kind:"towerStartBoost",important:true,max:3,
-   costs:RED_TIER3_COSTS,effLabel:"Khởi Công Kiên Cố"});
+ treeNode("219","towers","Trụ Tiên Phong","icons/tree/201-stone-wall.svg",1440,960,
+  {vals:[1,2,3],kind:"towerStartBoost",important:true,max:3,
+   costs:RED_TIER3_COSTS,effLabel:"Trụ Tiên Phong"});
  const TOWER_REGEN_COSTS=[
   {coins:4999,gems:499,shards:1},
   {coins:8999,gems:899,shards:2},
@@ -853,7 +853,7 @@ function treeFx(){
   towerCritRate:v("216"),towerCritDmgPct:v("217"),
   towerRangePct:v("218"),
   slotLv:lv("213"),startArcherLv:lv("214"),
-  firstTowerStartLv:lv("219")>0?v("219"):1,
+  vanguardTowerCount:lv("219")>0?v("219"):0,
   towerBuildInvulnSec:lv("219")>0?(2+lv("219")):0,
   towerRegenPct:v("220"),
   minionDmgPct,
@@ -2130,10 +2130,11 @@ function treeNodeLines(n){
    maxed?null:trSource(tName(next)))];
  }
  if(n.kind==="towerStartBoost"){
-  const lvCur=lv>0?cur:1,lvNext=maxed?lvCur:next;
+  const cntCur=lv>0?cur:0,cntNext=maxed?cntCur:next;
   const invCur=lv>0?(2+lv):0,invNext=maxed?invCur:(2+lv+1);
-  return[row(trSource("Trụ đầu tiên"),"Lv"+lvCur,"Lv"+lvNext),
-   row(trSource("Bất tử khi đặt/tái tạo"),fmtN(invCur),fmtN(invNext),tr("UNIT_SECONDS"))];
+  return[row(trSource("Trụ chọn đầu (+1 cấp)"),fmtN(cntCur),fmtN(cntNext),trSource("trụ")),
+   row(trSource("Bất tử khi đặt/tái tạo"),fmtN(invCur),fmtN(invNext),tr("UNIT_SECONDS")),
+   {text:kwHTML(trSource("Chỉ áp dụng cho trụ bạn chọn đặt mới đầu tiên, không tính Tháp Cung khởi đầu"))}];
  }
  if(n.kind==="towerRegen"){
   return[row(tr("STAT_REGEN"),fmtDecimal(cur,1)+"%",fmtDecimal(next,1)+"%",tr("UNIT_PER_SEC")),

@@ -346,7 +346,9 @@ const PRESETS = {
     { id: "tower_tesla", name: "Tháp Sét — Vùng Tĩnh Điện", desc: "Lv5: sét đánh 3 mục tiêu + vùng tĩnh điện · Lv10: bão sét giật chuỗi toàn vùng.", color: "#a78bfa", pvfx5: ["lightning/lightning-strike", "lightning/storm-field"], pvfx10: ["lightning/lightning-strike", "lightning/chain-lightning", "lightning/storm-field"] },
     { id: "tower_quake", name: "Tháp Địa Chấn — Sóng Chấn Động", desc: "Lv5: sóng đất đẩy lùi mạnh · Lv10: động đất 2 nhịp nứt đất diện rộng.", color: "#d97706", pvfx5: ["impacts/ground-slam", "impacts/shockwave-ring"], pvfx10: ["impacts/ground-slam", "impacts/crater-impact", "impacts/shockwave-ring"] },
     { id: "tower_void", name: "Tháp Hố Đen — Lốc Hút Hư Không", desc: "Lv5: hố đen hút gom quái 5s · Lv10: hố đen 7,5s + nổ sụp đổ cuối giờ.", color: "#c084fc", pvfx5: ["shadow/void-rift", "shadow/shadow-burst"], pvfx10: ["shadow/void-rift", "explosions/arcane-burst", "shadow/shadow-burst"] },
-    { id: "tower_light", name: "Tháp Ánh Sáng — Laze Quét Bản Đồ", desc: "Lv5: tia laze quét ngang/dọc toàn bản đồ · Lv10: chữ thập ánh sáng xoay 2 vòng.", color: "#fde047", pvfx5: ["holy/divine-beam", "holy/radiant-burst"], pvfx10: ["holy/holy-nova", "holy/radiant-burst", "holy/holy-smite"] },
+    { id: "tower_light_passive", name: "Tháp Ánh Sáng — Bị Động: Tia Nảy Ziczac", desc: "Lv5: 30% nảy ziczac sang mục tiêu khác (tăng dần lên 35% ở Lv10); 20% nảy tiếp từ nạn nhân thứ 2; sát thương -15%/mục tiêu, sàn 30%.", color: "#fde047", customLight: "zigzag", pvfx5: ["holy/radiant-burst"], pvfx10: ["holy/radiant-burst", "holy/holy-smite"] },
+    { id: "tower_light_sweep", name: "Tháp Ánh Sáng — Chủ Động A: Quét Trái→Phải & Trên→Dưới", desc: "Ngẫu nhiên kích hoạt: chùm sáng kéo từ mép Trái sang Phải và từ mép Trên xuống Dưới quét sạch toàn bản đồ.", color: "#fde047", customLight: "sweep", pvfx5: ["holy/radiant-burst"], pvfx10: ["holy/holy-nova", "holy/radiant-burst"] },
+    { id: "tower_light_xspin", name: "Tháp Ánh Sáng — Chủ Động B: Chữ X Xoay 360° (6s)", desc: "Ngẫu nhiên kích hoạt: chữ X ánh sáng kéo dài tới mép bản đồ, xoay theo chiều kim đồng hồ 1 vòng trọn vẹn trong 6 giây.", color: "#fde047", customLight: "xspin", pvfx5: ["holy/radiant-burst"], pvfx10: ["holy/holy-nova", "holy/radiant-burst"] },
     { id: "tower_heal", name: "Tháp Hồi Phục — Thánh Quang Tái Tạo", desc: "Lv5: sóng hồi máu toàn đội · Lv10: tự động khôi phục tháp đã vỡ.", color: "#86efac", pvfx5: ["holy/healing-circle", "holy/holy-heal"], pvfx10: ["holy/resurrect", "holy/healing-rain", "holy/holy-nova"] }
   ]
 };
@@ -358,7 +360,7 @@ const state = {
     thienThu: "palm_gold",
     thienDinh: "sword_holy_cross",
     heroSkill: "hero_swordsman",
-    towerSkill: "tower_light"
+    towerSkill: "tower_light_xspin"
   },
   radius: 115,
   speed: 1.0,
@@ -405,6 +407,45 @@ function castSkillAt(skillKey, x, y) {
   const spd = state.speed;
   if (skillKey === "heroSkill" || skillKey === "towerSkill") {
     const isEvo = state.unitLv >= 10;
+    if (preset.customLight) {
+      let chainPts = [];
+      let dur = 1.6;
+      if (preset.customLight === "zigzag") {
+        // Dựng chuỗi nảy ziczac thật qua 4-6 con quái trên sân
+        const sorted = mobs.slice().sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
+        const used = new Set();
+        let cur = sorted[0];
+        const maxChain = isEvo ? 6 : 4;
+        chainPts.push({ x, y, pct: 100 });
+        for (let k = 0; k < maxChain && cur; k++) {
+          used.add(cur);
+          const pct = Math.max(30, 100 - k * 15);
+          chainPts.push({ x: cur.x, y: cur.y, pct, mob: cur });
+          spawnPvfx("holy/radiant-burst", cur.x, cur.y, { scale: 0.85, layer: 3, delay: (0.06 * k) / spd, rate: spd });
+          // Tìm quái gần nhất chưa dính để nảy ziczac
+          let next = null, bd = 1e9;
+          for (const m of mobs) {
+            if (used.has(m)) continue;
+            const d = Math.hypot(m.x - cur.x, m.y - cur.y);
+            if (d < bd) { bd = d; next = m; }
+          }
+          cur = next;
+        }
+        dur = 1.45;
+      } else if (preset.customLight === "sweep") {
+        dur = 2.4;
+        spawnPvfx("holy/radiant-burst", x, y, { scale: 1.5, layer: 3, rate: spd });
+      } else if (preset.customLight === "xspin") {
+        dur = 6.0; // Đúng 1 vòng 360° trong 6 giây
+        spawnPvfx("holy/holy-nova", x, y, { scale: 1.5, layer: 2, rate: spd });
+      }
+      customFx.push({
+        skill: skillKey, preset, x, y, r: r * (isEvo ? 1.2 : 1.0), t: 0, dur,
+        impacted: false, speed: spd, isEvo, customLight: preset.customLight,
+        chainPts, cracks: [], sparks: []
+      });
+      return;
+    }
     const fxList = isEvo ? (preset.pvfx10 || preset.pvfx5 || []) : (preset.pvfx5 || []);
     const mul = isEvo ? 1.38 : 1.0;
     fxList.forEach((id, idx) => {
@@ -595,6 +636,81 @@ function drawCustomEffects(dt) {
     }
     if (t >= fx.dur) { customFx.splice(i, 1); continue; }
 
+    if (fx.customLight) {
+      const p = Math.min(1, fx.t / fx.dur);
+      const drawBeamSeg = (x1, y1, x2, y2, width, alpha) => {
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.globalAlpha = alpha * 0.36 * state.alpha;
+        ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = width * 2.2;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.globalAlpha = alpha * 0.85 * state.alpha;
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = width * 1.1;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.globalAlpha = alpha * state.alpha;
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(2.5, width * 0.42);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.restore();
+      };
+      if (fx.customLight === "zigzag") {
+        const pts = fx.chainPts || [];
+        const fade = p < 0.55 ? 1 : Math.pow(1 - (p - 0.55) / 0.45, 1.3);
+        const visibleSegs = Math.min(pts.length - 1, Math.ceil(p * (pts.length - 1) * 3.2));
+        for (let k = 0; k < visibleSegs; k++) {
+          const a = pts[k], b = pts[k + 1];
+          const w = Math.max(4, (13 - k * 1.6) * (fx.isEvo ? 1.15 : 1));
+          drawBeamSeg(a.x, a.y, b.x, b.y, w, fade);
+          if (b.mob && p < 0.3) b.mob.flash = 0.25;
+          // Hiện nhãn % sát thương nảy (-15% mỗi mục tiêu, sàn 30%)
+          ctx.save();
+          ctx.globalAlpha = fade * state.alpha;
+          ctx.fillStyle = "#fffbeb";
+          ctx.font = "800 13px system-ui,sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(b.pct + "%", b.x, b.y - 22);
+          ctx.restore();
+        }
+      } else if (fx.customLight === "sweep") {
+        const fade = p < 0.82 ? 1 : (1 - p) / 0.18;
+        const sx = p * W;
+        const sy = p * H;
+        const bw = fx.isEvo ? 20 : 14;
+        // Quét dọc Trái -> Phải (đường đứng kéo từ trên xuống dưới, di chuyển từ x=0 -> W)
+        drawBeamSeg(sx, 0, sx, H, bw, fade);
+        // Quét ngang Trên -> Dưới (đường ngang kéo từ trái sang phải, di chuyển từ y=0 -> H)
+        drawBeamSeg(0, sy, W, sy, bw, fade);
+        for (const m of mobs) {
+          if (Math.abs(m.x - sx) < 22 || Math.abs(m.y - sy) < 22) m.flash = 0.22;
+        }
+      } else if (fx.customLight === "xspin") {
+        const fade = p < 0.08 ? p / 0.08 : p > 0.9 ? (1 - p) / 0.1 : 1;
+        // Xoay đúng 1 vòng (2*PI) theo chiều kim đồng hồ trong 6 giây
+        const baseAngle = Math.PI / 4 + p * Math.PI * 2;
+        const len = Math.hypot(W, H);
+        const bw = fx.isEvo ? 18 : 13;
+        for (let arm = 0; arm < 2; arm++) {
+          const ang = baseAngle + arm * (Math.PI / 2);
+          const dx = Math.cos(ang) * len, dy = Math.sin(ang) * len;
+          drawBeamSeg(fx.x - dx, fx.y - dy, fx.x + dx, fx.y + dy, bw, fade);
+          // Kiểm tra quái chạm tia để nháy sáng
+          const ux = Math.cos(ang), uy = Math.sin(ang);
+          for (const m of mobs) {
+            const perp = Math.abs((m.x - fx.x) * uy - (m.y - fx.y) * ux);
+            if (perp < 20) m.flash = 0.18;
+          }
+        }
+        // Lõi ánh sáng xoay ở tâm
+        ctx.save();
+        ctx.globalAlpha = fade * 0.9 * state.alpha;
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(fx.x, fx.y, 26 + Math.sin(fx.t * 8) * 3, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(fx.x, fx.y, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+      continue;
+    }
     if (fx.skill === "heroSkill" || fx.skill === "towerSkill") {
       const p = Math.min(1, t / fx.dur);
       const eo = 1 - Math.pow(1 - p, 3);

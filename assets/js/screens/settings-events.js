@@ -158,7 +158,7 @@ function wipePlayerProgress(){
   book:typeof defaultBookProgress==="function"?defaultBookProgress():null,
   worldMap:typeof defaultWorldMapProgress==="function"?defaultWorldMapProgress():null,
   goldReset0138:true,fullReset0138:true,fullReset0141:true,
-  moneyReset092:true,moneyReset094:true,fullReset095:true,
+  moneyReset092:true,moneyReset094:true,fullReset095:true,fullReset027:true,
   settings});
  delete save.stones;
  if(typeof treeBonusCache!=="undefined")treeBonusCache=null;
@@ -311,19 +311,49 @@ function pauseTipDataAt(x,y){
     desc:""};
   }
  }
+/* Tính giá bán Tháp phụ theo bậc + cấp độ + tỉ lệ máu hiện tại
+   (hpRatio^1.35 để tháp sắp vỡ gần như không có giá, tránh bán né vỡ) */
+function towerSellValue(t){
+ if(!t||!t.def)return 0;
+ const hpRatio=clamp((t.hp||0)/Math.max(1,t.maxHp||1),0,1);
+ if(hpRatio<=0.02)return 0;
+ const base=t.def.tier==="epic"?280:t.def.tier==="rare"?190:120;
+ const lvMul=1+(Math.max(1,t.level||1)-1)*0.75;
+ return Math.max(1,Math.floor(base*lvMul*Math.pow(hpRatio,1.35)));
+}
+function sellTower(towerId){
+ if(!G||G.state!=="paused"||!G.towers||!G.towers[towerId])return false;
+ const t=G.towers[towerId];
+ const gold=towerSellValue(t);
+ if(gold>0){
+  G.goldRun=(G.goldRun||0)+gold;
+  if(G.economy)G.economy.goldCollected=(G.economy.goldCollected||0)+gold;
+ }
+ delete G.towers[towerId];
+ if(typeof addText==="function")
+  addText(t.x,t.y-50,gold>0?("+"+fmtN(gold)+" vàng"):"Đã bán tháp","#ffd94d",17);
+ if(typeof fxPool==="function")fxPool("coin",t.x,t.y-24,{scale:1.2,layer:3});
+ if(typeof sfx==="function")sfx("coin");
+ if(typeof logEvent==="function")
+  logEvent("tower_sell",{detail:"Bán "+t.def.name+" Lv"+t.level+" (máu "+Math.round(t.hp/Math.max(1,t.maxHp)*100)+"%) nhận "+gold+" vàng"});
+ hidePauseTip();
+ if(typeof updateHud==="function")updateHud(true);
+ return true;
+}
  /* tháp phụ */
  for(const id in G.towers){
   const t=G.towers[id];
   if(Math.hypot(x-t.x,y-(t.y-18))<62){
    const src="Tháp · "+t.def.name,st=sourceStats(src);
    const dmg=towerDmg(t);
-   const theo=t.def.behavior==="beam"?dmg*2.2
-    :t.def.behavior==="heal"?0:dmg/t.def.rate;
+   const sellGold=towerSellValue(t);
+   const hpPct=Math.round(clamp((t.hp||0)/Math.max(1,t.maxHp||1),0,1)*100);
    return{ring:{kind:"tower",id:t.def.id,x:t.x,y:t.y,r:towerRange(t)},
+    sellTowerId:id,sellGold:sellGold,
     title:t.def.name+" · Lv"+t.level+
      (isEvolvedTower(t)&&t.def.evo?" · "+t.def.evo.name:""),
     rows:[[trSource("Tiến hoá"),unitStageLabel(t.level)],
-     [trSource("Máu"),fmtN(Math.ceil(t.hp))+" / "+fmtN(t.maxHp)],
+     [trSource("Máu"),fmtN(Math.ceil(t.hp))+" / "+fmtN(t.maxHp)+" ("+hpPct+"%)"],
      [trSource("Giáp"),fmtN(Math.ceil(t.armor||0))+" / "+fmtN(t.maxArmor||0)],
      [trSource("Sát thương"),t.def.dmg
       ?tr("CARD_PER_HIT",{n:fmtN(dmg)}):trSource("Hỗ trợ"),
@@ -334,7 +364,8 @@ function pauseTipDataAt(x,y){
      [trSource("Số quái đã hạ"),fmtN(st.kills)],
      [trSource("Tốc độ"),(((typeof towerRateMulFor==="function"
         ?towerRateMulFor(t.def):1)/t.def.rate).toFixed(2)+"/s")],
-     [trSource("Tầm đánh"),fmtN(towerRange(t))]],
+     [trSource("Tầm đánh"),fmtN(towerRange(t))],
+     ["Giá bán ("+hpPct+"% máu)",fmtN(sellGold)+" vàng"]],
     desc:""};
   }
  }
@@ -401,18 +432,32 @@ function castlePauseTip(){
     [trSource("Tổng số quái đã hạ"),fmtN(G.kills)]],
    desc:""};
 }
-function hidePauseTip(){pauseRangeHover=null;
- const el=$("pauseTip");if(el)el.classList.add("hidden")}
-function showPauseTipAt(clientX,clientY){
+let pauseTipPinned=false;
+function hidePauseTip(){pauseRangeHover=null;pauseTipPinned=false;
+ const el=$("pauseTip");if(el){el.classList.add("hidden");el.classList.remove("pinned")}}
+function showPauseTipAt(clientX,clientY,pin){
  const el=$("pauseTip");if(!el)return;
  if(!G||G.state!=="paused"){hidePauseTip();return}
+ if(!pin&&pauseTipPinned)return;
  const p=toWorld(clientX,clientY);
  const data=pauseTipDataAt(p.x,p.y);
- if(!data){hidePauseTip();return}
+ if(!data){if(pin||!pauseTipPinned)hidePauseTip();return}
+ pauseTipPinned=!!(pin&&data.sellTowerId);
+ el.classList.toggle("pinned",pauseTipPinned);
  pauseRangeHover=data.ring||null;
  el.innerHTML="";
  const name=document.createElement("div");
- name.className="ptname";name.innerHTML=kwHTML(data.title);el.appendChild(name);
+ name.className="ptname";
+ const titleSpan=document.createElement("span");
+ titleSpan.innerHTML=kwHTML(data.title);
+ name.appendChild(titleSpan);
+ if(pauseTipPinned){
+  const cls=document.createElement("button");
+  cls.type="button";cls.className="ptclose";cls.textContent="✕";
+  cls.onclick=e=>{e.stopPropagation();hidePauseTip()};
+  name.appendChild(cls);
+ }
+ el.appendChild(name);
  data.rows.forEach(r=>{
   const row=document.createElement("div");row.className="ptrow";
   const a=document.createElement("span");a.innerHTML=kwHTML(r[0]);
@@ -423,6 +468,20 @@ function showPauseTipAt(clientX,clientY){
  if(data.desc){
   const d=document.createElement("div");
   d.className="ptdesc";d.innerHTML=kwHTML(data.desc);el.appendChild(d);
+ }
+ if(data.sellTowerId){
+  if(pauseTipPinned){
+   const btn=document.createElement("button");
+   btn.type="button";btn.className="ptsell";
+   btn.textContent="💰 Bán Tháp (+"+fmtN(data.sellGold||0)+" vàng)";
+   btn.onclick=e=>{e.stopPropagation();sellTower(data.sellTowerId)};
+   el.appendChild(btn);
+  }else{
+   const hint=document.createElement("div");
+   hint.className="ptsell-hint";
+   hint.textContent="Bấm vào Tháp để mở nút Bán";
+   el.appendChild(hint);
+  }
  }
  el.classList.remove("hidden");
  const w=el.offsetWidth,h=el.offsetHeight;
@@ -570,6 +629,77 @@ function renderBook(tab){
    d.appendChild(sm);d.appendChild(b);stats.appendChild(d);
   });
   body.appendChild(stats);
+  /* Thống kê chi tiết theo từng Màn và từng Tháp của màn */
+  if(typeof WORLD_MAP_STAGES!=="undefined"&&typeof worldMapProgress==="function"){
+   const wm=worldMapProgress();
+   const byStage=new Map();
+   WORLD_MAP_STAGES.forEach(def=>{
+    const mKey=String(def.id||"1-1").split("-")[0]||String(def.stage||1);
+    if(!byStage.has(mKey))byStage.set(mKey,[]);
+    byStage.get(mKey).push(def);
+   });
+   const stageWrap=document.createElement("div");
+   stageWrap.className="achstages";
+   byStage.forEach((defs,mKey)=>{
+    const sec=document.createElement("div");
+    sec.className="achstage-sec";
+    let doneCnt=0,mTime=0,mAtt=0,mWin=0,mGold=0,mGems=0,mShards=0,mKills=0;
+    const rows=defs.map(def=>{
+     const r=(wm.stages&&wm.stages[def.id])||null;
+     const done=!!(r&&r.completed);
+     const att=r?Math.max(Number(r.attempts)||0,Number(r.completions)||0):0;
+     const win=r?(Number(r.completions)||0):0;
+     const tSec=r?(Number(r.totalSeconds)||Number(r.bestSeconds)||0):0;
+     const g=r?(Number(r.gold)||0):0;
+     const gm=r?(Number(r.gems)||0):0;
+     const sh=r?(Number(r.shards)||0):0;
+     const kl=r?(Number(r.kills)||0):0;
+     const bw=r?(Number(r.bestWave)||(done?10:0)):0;
+     if(done)doneCnt++;
+     mTime+=tSec;mAtt+=att;mWin+=win;mGold+=g;mGems+=gm;mShards+=sh;mKills+=kl;
+     return{def,done,att,win,tSec,g,gm,sh,kl,bw};
+    });
+    mShards=Math.round(mShards*10)/10;
+    const hd=document.createElement("div");
+    hd.className="achstage-head";
+    const hTitle=document.createElement("b");
+    hTitle.textContent="Màn "+mKey+" ("+doneCnt+"/"+defs.length+" tháp)";
+    const hSum=document.createElement("span");
+    hSum.textContent="⏱ "+formatPlayDuration(mTime)+" · ⚔ "+fmtN(mAtt)+" ("+fmtN(mWin)+" thắng) · 🪙 "+fmtBig(mGold)+" · 💎 "+fmtBig(mGems)+" · ♦ "+(mShards%1?fmtDecimal(mShards):fmtBig(mShards));
+    hd.appendChild(hTitle);hd.appendChild(hSum);
+    sec.appendChild(hd);
+    const grid=document.createElement("div");
+    grid.className="achstage-grid";
+    rows.forEach(x=>{
+     const card=document.createElement("div");
+     card.className="achstage-card"+(x.done?" done":"");
+     const top=document.createElement("div");
+     top.className="achstage-top";
+     const nm=document.createElement("b");
+     nm.textContent="Tháp "+x.def.id;
+     const badge=document.createElement("span");
+     badge.className="achstage-badge"+(x.done?" ok":"");
+     badge.textContent=x.done?"✓ Hoàn thành":(x.bw>0?"Wave "+x.bw+"/10":"Chưa chơi");
+     top.appendChild(nm);top.appendChild(badge);
+     card.appendChild(top);
+     const meta=document.createElement("div");
+     meta.className="achstage-meta";
+     const shTxt=x.sh%1?fmtDecimal(x.sh):fmtBig(x.sh);
+     meta.innerHTML=
+      "<span>⏱ "+formatPlayDuration(x.tSec)+"</span>"+
+      "<span>⚔ "+fmtN(x.att)+" ("+fmtN(x.win)+" thắng)</span>"+
+      "<span>🪙 "+fmtBig(x.g)+"</span>"+
+      "<span>💎 "+fmtBig(x.gm)+"</span>"+
+      "<span>♦ "+shTxt+"</span>"+
+      (x.kl>0?"<span>💀 "+fmtBig(x.kl)+"</span>":"");
+     card.appendChild(meta);
+     grid.appendChild(card);
+    });
+    sec.appendChild(grid);
+    stageWrap.appendChild(sec);
+   });
+   body.appendChild(stageWrap);
+  }
   const slots=document.createElement("div");slots.className="achslots";
   const achievementRows=typeof playerAchievementRows==="function"
    ?playerAchievementRows():[];
@@ -656,6 +786,77 @@ function bindUI(){
  $("btnHelp").onclick=()=>{audioInit();sfx("click");openBook()};
  document.querySelectorAll("[data-book-tab]").forEach(b=>b.onclick=()=>{sfx("click");renderBook(b.dataset.bookTab)});
  $("btnSettings").onclick=()=>{audioInit();sfx("click");openSettings("menu")};
+let editingSaveSlotId=3;
+function renderSaveSlots(){
+ const bar=$("saveSlotsBar");
+ if(!bar||typeof readSaveSlotInfo!=="function")return;
+ bar.innerHTML='<div class="ss-title">💾 Ô Lưu Dữ Liệu (3 Slot)</div>';
+ [1,2,3].forEach(slotId=>{
+  const info=readSaveSlotInfo(slotId);
+  const card=document.createElement("div");
+  card.className="ss-card"+(info.active?" active":"");
+  card.setAttribute("role","button");
+  card.setAttribute("tabindex","0");
+  const shTxt=info.shards%1?fmtDecimal(info.shards):fmtBig(info.shards);
+  const metaTxt=info.exists
+   ?("🪙 "+fmtBig(info.coins)+" · 💎 "+fmtBig(info.gems)+" · ♦ "+shTxt)
+   :"Bấm để tạo save mới";
+  card.innerHTML=
+   '<div class="ss-info">'+
+    '<div class="ss-top"><span class="ss-num">Slot '+slotId+'</span>'+
+    (info.active?'<span class="ss-badge">Đang dùng</span>':"")+'</div>'+
+    '<div class="ss-name"></div>'+
+    '<div class="ss-meta">'+metaTxt+'</div>'+
+   '</div>';
+  card.querySelector(".ss-name").textContent=info.label;
+  const editBtn=document.createElement("button");
+  editBtn.type="button";editBtn.className="ss-edit";
+  editBtn.title="Đổi tên / Quản lý Slot "+slotId;
+  editBtn.textContent="✎";
+  editBtn.onclick=e=>{e.stopPropagation();openSaveSlotModal(slotId)};
+  card.appendChild(editBtn);
+  const onPick=()=>{
+   audioInit();sfx("click");
+   if(!info.active&&typeof switchSaveSlot==="function")switchSaveSlot(slotId);
+  };
+  card.onclick=onPick;
+  card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onPick()}};
+  bar.appendChild(card);
+ });
+}
+function openSaveSlotModal(slotId){
+ editingSaveSlotId=slotId;
+ const info=readSaveSlotInfo(slotId);
+ if($("saveSlotModalTitle"))$("saveSlotModalTitle").textContent="Quản Lý Slot "+slotId;
+ if($("saveSlotModalInfo"))$("saveSlotModalInfo").textContent=info.exists
+  ?("Hiện có: "+fmtN(info.coins)+" vàng · "+fmtN(info.gems)+" Linh Thạch · "+(info.shards%1?fmtDecimal(info.shards):fmtN(info.shards))+" Đá Đỏ"+(info.updatedAt?" · Cập nhật "+fmtSlotTimestamp(info.updatedAt):""))
+  :"Ô lưu đang trống. Bạn có thể đặt tên hoặc sao chép tiến trình hiện tại vào đây.";
+ if($("saveSlotInput"))$("saveSlotInput").value=info.customName||"";
+ if($("btnSlotCopyHere"))$("btnSlotCopyHere").classList.toggle("hidden",info.active);
+ show("saveSlotModal",true);
+}
+if($("btnSlotUseTime"))$("btnSlotUseTime").onclick=()=>{
+ sfx("click");
+ if($("saveSlotInput"))$("saveSlotInput").value=fmtSlotTimestamp(Date.now());
+};
+if($("btnSlotSaveName"))$("btnSlotSaveName").onclick=()=>{
+ sfx("click");
+ const v=($("saveSlotInput")?$("saveSlotInput").value:"").trim();
+ if(typeof renameSaveSlot==="function")renameSaveSlot(editingSaveSlotId,v);
+ show("saveSlotModal",false);
+};
+if($("btnSlotCopyHere"))$("btnSlotCopyHere").onclick=()=>{
+ sfx("click");
+ const v=($("saveSlotInput")?$("saveSlotInput").value:"").trim();
+ if(typeof saveCurrentIntoSlot==="function")saveCurrentIntoSlot(editingSaveSlotId,v||null);
+ show("saveSlotModal",false);
+};
+if($("btnSlotDelete"))$("btnSlotDelete").onclick=()=>{
+ sfx("click");
+ if(typeof clearSaveSlot==="function")clearSaveSlot(editingSaveSlotId);
+ show("saveSlotModal",false);
+};
+renderSaveSlots();
  $("btnCredits").onclick=()=>{audioInit();sfx("click");show("creditsScreen",true)};
  const openChangelog=()=>{audioInit();sfx("click");if(typeof renderChangelog==="function")renderChangelog();show("changelogScreen",true)};
  ["menuVersion","settingsVersion"].forEach(id=>{
@@ -835,6 +1036,7 @@ function bindUI(){
    else if(G&&G.openChest&&!$("levelup").classList.contains("hidden")&&
     typeof deferRewardChest==="function"&&deferRewardChest()){}
    else if(!$("help").classList.contains("hidden"))show("help",false);
+   else if(!$("saveSlotModal").classList.contains("hidden"))show("saveSlotModal",false);
    else if(!$("changelogScreen").classList.contains("hidden"))show("changelogScreen",false);
    else if(!$("creditsScreen").classList.contains("hidden"))show("creditsScreen",false);
    else if(!$("confirmReset").classList.contains("hidden")){
@@ -865,7 +1067,7 @@ function bindUI(){
  window.addEventListener("pointerdown",e=>{
   if(onBattlefield(e))setMouse(e);
   if(G&&G.state==="paused"&&e.target===canvas)
-   showPauseTipAt(e.clientX,e.clientY);
+   showPauseTipAt(e.clientX,e.clientY,true);
   audioInit();
  },{passive:true});
  canvas.addEventListener("touchmove",e=>{setMouse(e);e.preventDefault()},{passive:false});

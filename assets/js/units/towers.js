@@ -379,7 +379,7 @@ function updateTowers(dt){
    const target=targets[0]||null;
    if(target){
     if(t.beamTarget===target)t.beamT+=dt;else{t.beamTarget=target;t.beamT=0}
-    const ramp=1+Math.min(evo?3:1.6,t.beamT*(evo?0.7:0.45));
+    const ramp=1+Math.min(evo?4.0:2.2,t.beamT*(evo?0.9:0.55));
     /* đánh lan giảm dần theo số mục tiêu, hỗ trợ đủ tới 20 tia ở Lv10 */
     targets.forEach((m,i)=>damageMonster(m,
      dmg*ramp*dt*rateMul*2.2*lightBeamFalloff(i)/100,"holy",
@@ -396,24 +396,27 @@ function updateTowers(dt){
   }
   if(t.timer>0)continue;
   if(def.behavior==="heal"){
-   /* Hồi Phục Sử thi: hồi máu + tạo giáp (trần 40% máu tối đa)
-      cho lâu đài, mọi tháp phụ và Tướng, nhịp 1,0 giây */
+   /* Hồi Phục Sử thi: hồi máu theo % + phẳng & phục hồi Giáp
+      cho lâu đài, mọi tháp phụ (kể cả chính mình) và Tướng */
    t.timer=def.rate;towerAttackAnim(t,0.42,null);
-   healTower(healAmountFor(18,t.level));
+   const pctHeal=0.015+0.0025*t.level;
+   healTower(healAmountFor(32,t.level)+Math.ceil(G.maxHp*pctHeal));
    if(castleShieldUnlocked()){
     G.shield=Math.min(castleShieldMax(),
-     (G.shield||0)+healAmountFor(16,t.level));
+     (G.shield||0)+healAmountFor(28,t.level)+Math.ceil(castleShieldMax()*0.02));
    }
    for(const tid in G.towers){const st=G.towers[tid];
-    if(st!==t)st.hp=Math.min(st.maxHp,st.hp+healAmountFor(32,t.level));
+    const hAmt=healAmountFor(60,t.level)+Math.ceil(st.maxHp*pctHeal);
+    st.hp=Math.min(st.maxHp,st.hp+hAmt);
     st.armor=Math.min(st.maxArmor||0,
-     (st.armor||0)+healAmountFor(22,t.level));
+     (st.armor||0)+healAmountFor(40,t.level)+Math.ceil((st.maxArmor||0)*pctHeal));
     if(Math.random()<0.3)fx("holy/regen-aura",st.x,st.y-34,{scale:0.7,layer:2})}
    for(const mid in G.minions){const mn=G.minions[mid];
     if(!mn.alive)continue;
-    mn.hp=Math.min(mn.maxHp,mn.hp+healAmountFor(36,t.level));
+    const hAmt=healAmountFor(65,t.level)+Math.ceil(mn.maxHp*pctHeal);
+    mn.hp=Math.min(mn.maxHp,mn.hp+hAmt);
     mn.armor=Math.min(mn.maxArmor||0,
-     (mn.armor||0)+healAmountFor(24,t.level));
+     (mn.armor||0)+healAmountFor(45,t.level)+Math.ceil((mn.maxArmor||0)*pctHeal));
     if(Math.random()<0.4)fx("holy/regen-aura",mn.x,mn.y-30,{scale:0.75,layer:2})}
    fx("holy/healing-circle",CX,CY,{scale:1.7,layer:0,alpha:0.8});
    fx("holy/consecrated-ground",t.x,t.y,{scale:1.6,layer:0,alpha:0.9});
@@ -461,7 +464,7 @@ function updateTowers(dt){
      /* 0.2.50: đòn thường Địa Chấn chỉ sát thương diện rộng
         quanh tháp, tuyệt đối không knock, không stun; rìa xa
         giảm còn 60% để không quét full sát thương toàn bản đồ */
-     const hitDmg=dm<=range*0.55?dmg:percentOfInt(dmg,60);
+     const hitDmg=dm<=range*0.55?dmg:percentOfInt(dmg,75);
      damageMonster(m,hitDmg,"nature",{
       source:"Tháp · "+def.name,dmgType:def.dmgType});
     }
@@ -523,9 +526,9 @@ function updateTowers(dt){
     }
     G.fxWaves.push({kind:"voidBall",x:hx,y:hy,
      fromX:t.x,fromY:t.y-70,t:-i*0.22,dur:0.72,
-     r:big?185+11*(t.level-5):135+8*t.level,
-     holeDur:big?5+0.5*(t.level-5):1.7+0.5*(t.level-1),
-     dps:big?dmg*1.6:dmg,doubleBlast:t.level>=10&&Math.random()<0.5,
+     r:big?205+12*(t.level-5):155+9*t.level,
+     holeDur:big?5.5+0.5*(t.level-5):2.0+0.5*(t.level-1),
+     dps:big?dmg*1.9:dmg*1.2,doubleBlast:t.level>=10&&Math.random()<0.5,
      visualMul:projectileVisualMultiplier("tower",t.level),
      big:big,source:"Tháp · "+def.name});
    }
