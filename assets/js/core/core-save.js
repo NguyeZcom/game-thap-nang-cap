@@ -436,11 +436,18 @@
    Thiên định Kiếm đường chém liền mạch toàn map & Thiên Thủ có
    cú lực chậm; tách nền sạch 14/30 ảnh Tướng & tăng cỡ Tướng;
    tối ưu bảng DPS; máu gốc Lâu Đài 1.000; sửa đạn AOE Boss văng
-   xuyên trụ; Boss 1-2/1-3 5 phase & thưởng Đá Đỏ từng phase. */
-const GAME_VERSION="0.2.73";
+   xuyên trụ; Boss 1-2/1-3 5 phase & thưởng Đá Đỏ từng phase.
+   0.2.74: sửa dứt điểm máu gốc Lâu Đài 1.000 trong statValueAt;
+   tăng cỡ chữ bảng Lịch Sử Cập Nhật, làm dạng click xổ ra và
+   sửa lỗi nút COMMON_BACK. */
+const GAME_VERSION="0.2.74";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.74",time:"26/12/2026 23:22",items:[
+  "Sửa dứt điểm công thức máu gốc Lâu Đài về chuẩn 1.000 HP (trước đó vẫn bị ghi đè 300)",
+  "Nâng cấp bảng Lịch Sử Cập Nhật: cỡ chữ lớn dễ đọc, dạng click vào từng phiên bản mới xổ chi tiết, sửa lỗi hiển thị nút Đóng"
+ ]},
  {version:"0.2.73",time:"26/12/2026 23:07",items:[
   "Click vào nút phiên bản ở Menu / Cài Đặt để xem Lịch Sử Cập Nhật kèm ngày giờ",
   "Cân bằng lại giá Mở Slot Tháp (từ 3 lên 4 là bước gap 4 Đá Đỏ + 29.999 Vàng + 2.999 Linh Thạch)",
@@ -485,15 +492,28 @@ function renderChangelog(){
  VERSION_CHANGELOG.forEach((entry,idx)=>{
   const item=document.createElement("div");
   item.className="cl-item"+(idx===0?" latest":"");
-  const head=document.createElement("div");
+  const head=document.createElement("button");
+  head.type="button";
   head.className="cl-head";
+  head.setAttribute("aria-expanded","false");
+  const left=document.createElement("span");
+  left.className="cl-left";
+  const arrow=document.createElement("span");
+  arrow.className="cl-arrow";
+  arrow.textContent="▸";
   const ver=document.createElement("span");
   ver.className="cl-ver";
   ver.textContent="v"+entry.version+(idx===0?" · Mới nhất":"");
+  left.appendChild(arrow);left.appendChild(ver);
   const tm=document.createElement("span");
   tm.className="cl-time";
   tm.textContent=entry.time;
-  head.appendChild(ver);head.appendChild(tm);
+  head.appendChild(left);head.appendChild(tm);
+  head.onclick=()=>{
+   const open=item.classList.toggle("open");
+   head.setAttribute("aria-expanded",open?"true":"false");
+   if(typeof sfx==="function")sfx("click");
+  };
   item.appendChild(head);
   const ul=document.createElement("ul");
   ul.className="cl-list";

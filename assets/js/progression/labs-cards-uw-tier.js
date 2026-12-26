@@ -77,9 +77,8 @@ function statValueAt(def,effLv,opts){
   case "minionDmg":
    v=v+20*(rc.minionDmgPicks||0);break;
   case "castleHp":
-   /* 4006 (0.2.5): +15 điểm % máu Lâu Đài mỗi cấp thẻ, cộng
-      vào % cây trên gốc 300, không cộng phẳng nữa */
-   v=percentOfInt(300,100+effLv+(rc.castleHpPercent||0))
+   /* Máu gốc Lâu Đài 1.000, cộng % cây kỹ năng và thẻ trong trận */
+   v=percentOfInt(1000,100+effLv+(rc.castleHpPercent||0))
     +(rc.castleHpFlat||0);break;
   case "regen":{
    /* nút 106: v là % máu tối đa/giây, đổi ra máu/giây theo
