@@ -788,9 +788,17 @@ function bindUI(){
  $("btnSettings").onclick=()=>{audioInit();sfx("click");openSettings("menu")};
 let editingSaveSlotId=3;
 function renderSaveSlots(){
- const bar=$("saveSlotsBar");
- if(!bar||typeof readSaveSlotInfo!=="function")return;
- bar.innerHTML='<div class="ss-title">💾 Ô Lưu Dữ Liệu (3 Slot)</div>';
+ if(typeof readSaveSlotInfo!=="function")return;
+ const corner=$("saveSlotCorner");
+ const btn=$("btnSaveSlots");
+ if(corner)corner.textContent=String(activeSaveSlot||3);
+ if(btn){
+  const cur=readSaveSlotInfo(activeSaveSlot||3);
+  btn.title="Ô Lưu Dữ Liệu · Đang dùng Slot "+cur.id+" ("+cur.label+")";
+ }
+ const list=$("saveSlotsList");
+ if(!list)return;
+ list.innerHTML="";
  [1,2,3].forEach(slotId=>{
   const info=readSaveSlotInfo(slotId);
   const card=document.createElement("div");
@@ -800,7 +808,7 @@ function renderSaveSlots(){
   const shTxt=info.shards%1?fmtDecimal(info.shards):fmtBig(info.shards);
   const metaTxt=info.exists
    ?("🪙 "+fmtBig(info.coins)+" · 💎 "+fmtBig(info.gems)+" · ♦ "+shTxt)
-   :"Bấm để tạo save mới";
+   :"Ô trống · Bấm để tạo tiến trình mới";
   card.innerHTML=
    '<div class="ss-info">'+
     '<div class="ss-top"><span class="ss-num">Slot '+slotId+'</span>'+
@@ -818,12 +826,19 @@ function renderSaveSlots(){
   const onPick=()=>{
    audioInit();sfx("click");
    if(!info.active&&typeof switchSaveSlot==="function")switchSaveSlot(slotId);
+   show("saveSlotsPopup",false);
   };
   card.onclick=onPick;
   card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onPick()}};
-  bar.appendChild(card);
+  list.appendChild(card);
  });
 }
+if($("btnSaveSlots"))$("btnSaveSlots").onclick=()=>{
+ audioInit();sfx("click");
+ renderSaveSlots();
+if(typeof initBaucua==="function")initBaucua();
+ show("saveSlotsPopup",true);
+};
 function openSaveSlotModal(slotId){
  editingSaveSlotId=slotId;
  const info=readSaveSlotInfo(slotId);
@@ -857,6 +872,7 @@ if($("btnSlotDelete"))$("btnSlotDelete").onclick=()=>{
  show("saveSlotModal",false);
 };
 renderSaveSlots();
+if(typeof initBaucua==="function")initBaucua();
  $("btnCredits").onclick=()=>{audioInit();sfx("click");show("creditsScreen",true)};
  const openChangelog=()=>{audioInit();sfx("click");if(typeof renderChangelog==="function")renderChangelog();show("changelogScreen",true)};
  ["menuVersion","settingsVersion"].forEach(id=>{
@@ -1036,7 +1052,11 @@ renderSaveSlots();
    else if(G&&G.openChest&&!$("levelup").classList.contains("hidden")&&
     typeof deferRewardChest==="function"&&deferRewardChest()){}
    else if(!$("help").classList.contains("hidden"))show("help",false);
+   else if(!$("bcGuideModal").classList.contains("hidden"))show("bcGuideModal",false);
+   else if(!$("bcPoorModal").classList.contains("hidden"))show("bcPoorModal",false);
+   else if(!$("baucuaModal").classList.contains("hidden")){if(typeof bcCloseModal==="function")bcCloseModal()}
    else if(!$("saveSlotModal").classList.contains("hidden"))show("saveSlotModal",false);
+   else if(!$("saveSlotsPopup").classList.contains("hidden"))show("saveSlotsPopup",false);
    else if(!$("changelogScreen").classList.contains("hidden"))show("changelogScreen",false);
    else if(!$("creditsScreen").classList.contains("hidden"))show("creditsScreen",false);
    else if(!$("confirmReset").classList.contains("hidden")){

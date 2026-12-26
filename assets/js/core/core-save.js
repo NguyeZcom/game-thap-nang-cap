@@ -447,11 +447,27 @@
    tháp Sử Thi; cân bằng độ khó Map 1 (~1h phá đảo); thống kê
    Chiến Tích theo từng màn/tháp; sửa chớp ảnh cũ intro quái;
    tối ưu nén WebP bản đồ & tải trước; thêm demo skill Tháp
-   Ánh Sáng vào skill-preview.html. */
-const GAME_VERSION="0.2.75";
+   Ánh Sáng vào skill-preview.html.
+   0.2.76: đưa mini-game Bầu Cua nhà cái Mèo NguyeZ vào Cây Kỹ
+   Năng (nút vuông đồng bộ cao hơn Lâu Đài 2 tầng, mở khi tổng
+   vàng tích lũy >= 30.000); 3 viên xí ngầu 3D 6 mặt xoay 3-5s
+   ngẫu nhiên dừng lệch nhịp; hỗ trợ Vàng & Linh Thạch, nút
+   Lắc tiếp giữ nguyên mức cược, nút thoát "Bạn sợ à?" & bấm
+   ngoài nền; 2 icon Chibi tròn Rồng/Golem + cắt sạch viền lem
+   6 sprite Rồng/Golem trong game; sửa 3 Slot Save thành 1 icon
+   đĩa lưu mở popup và sửa triệt để lỗi dính dữ liệu khi chuyển
+   giữa Slot cũ và Slot mới. */
+const GAME_VERSION="0.2.76";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.76",time:"27/12/2026 00:29",items:[
+  "Sửa hệ thống 3 Slot Save: góc trên phải Menu thu gọn thành 1 icon đĩa lưu cổ điển mở popup chọn 3 slot; sửa triệt để lỗi dính dữ liệu cũ khi chuyển từ Slot 3 sang Slot trống mới",
+  "Thêm mini-game Bầu Cua nhà cái Mèo NguyeZ ngay trên Cây Kỹ Năng (nút vuông đồng bộ icon Mèo NguyeZ cao hơn Lâu Đài 2 tầng, xuất hiện khi tổng vàng tích lũy đạt 30.000)",
+  "Xí ngầu 3D 6 mặt xoay 3–5 giây ngẫu nhiên và dừng lệch nhịp từng viên; hỗ trợ đặt cược bằng Vàng hoặc Linh Thạch (tỉ lệ 15:1), tối thiểu 3 hoặc 7 ván, nút Lắc tiếp giữ nguyên mức cược và nút thoát 'Bạn sợ à?'",
+  "Ô Mèo NguyeZ có animation thái độ mồm mép + bong bóng thoại cà khịa sau kết quả; tạo 2 icon Chibi tròn cho Rồng & Golem đồng bộ phong cách avatar",
+  "Cắt sạch viền nền trắng lem cho toàn bộ sprite Rồng và Golem (Lv1 / Lv5 / Lv10) trong game"
+ ]},
  {version:"0.2.75",time:"26/12/2026 23:55",items:[
   "Thêm hệ thống 3 Slot Save ở góc trên bên phải Menu (tự đặt tên hoặc dùng mốc thời gian; toàn bộ save hiện tại được giữ nguyên ở Slot 3)",
   "Thêm chức năng Bán Tháp khi tạm dừng (giá bán tính theo cấp & tỉ lệ máu còn lại); thanh chữ chạy ngang mẹo chơi khi tạm dừng",
@@ -914,11 +930,27 @@ function applyLoadedSaveObject(s){
  merged.skilltree=merged.skilltree||{};
  merged.giftCodes=merged.giftCodes||{};
  save=merged;
+ if(typeof ensurePlayerStats==="function")ensurePlayerStats(false);
  if(typeof treeBonusCache!=="undefined")treeBonusCache=null;
+ if(typeof resetTreeRevealState==="function")resetTreeRevealState();
  if(typeof seedWorldMapProgress==="function")seedWorldMapProgress();
+ if(typeof syncSettings==="function")syncSettings();
  if(typeof menuStats==="function")menuStats();
  if(typeof syncWorldMapButtons==="function")syncWorldMapButtons();
  if(typeof renderSaveSlots==="function")renderSaveSlots();
+}
+function makeCleanFreshSlotSave(){
+ const fresh=freshSaveTemplate(save&&save.settings);
+ if(typeof defaultPlayerStats==="function")fresh.stats=defaultPlayerStats();
+ if(typeof defaultBookProgress==="function"){
+  fresh.book=defaultBookProgress();
+  fresh.book.seeded=true;
+ }
+ if(typeof defaultWorldMapProgress==="function"){
+  fresh.worldMap=defaultWorldMapProgress();
+  fresh.worldMap.seeded=true;
+ }
+ return fresh;
 }
 function switchSaveSlot(slotId){
  if(![1,2,3].includes(slotId))return false;
@@ -936,9 +968,7 @@ function switchSaveSlot(slotId){
  if(loaded&&typeof loaded==="object"){
   applyLoadedSaveObject(loaded);
  }else{
-  const fresh=freshSaveTemplate(save&&save.settings);
-  if(typeof defaultBookProgress==="function")fresh.book=defaultBookProgress();
-  if(typeof defaultWorldMapProgress==="function")fresh.worldMap=defaultWorldMapProgress();
+  const fresh=makeCleanFreshSlotSave();
   applyLoadedSaveObject(fresh);
   persist();
  }
@@ -977,9 +1007,7 @@ function clearSaveSlot(slotId){
   persistSlotsMeta();
  }catch(e){}
  if(activeSaveSlot===slotId){
-  const fresh=freshSaveTemplate(save&&save.settings);
-  if(typeof defaultBookProgress==="function")fresh.book=defaultBookProgress();
-  if(typeof defaultWorldMapProgress==="function")fresh.worldMap=defaultWorldMapProgress();
+  const fresh=makeCleanFreshSlotSave();
   applyLoadedSaveObject(fresh);
   persist();
  }else if(typeof renderSaveSlots==="function"){

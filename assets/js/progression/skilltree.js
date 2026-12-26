@@ -1769,6 +1769,7 @@ function drawTreeNow(){
  c.drawImage(treeBackgroundCanvas(r.width,r.height,dpr),0,0);
  c.setTransform(dpr,0,0,dpr,0,0);
  const ox=r.width/2+treeView.x,oy=r.height/2+treeView.y,z=treeView.zoom;
+ if(typeof positionSkillBaucuaBtn==="function")positionSkillBaucuaBtn(ox,oy,z,r);
  const nowMs=performance.now();
  const vis=treeVisibleNodes();
  const visIds=new Set(vis.map(n=>n.id));

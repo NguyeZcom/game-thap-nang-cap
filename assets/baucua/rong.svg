@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="bgR" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#15353a"/>
+      <stop offset="100%" stop-color="#091519"/>
+    </radialGradient>
+    <linearGradient id="skinR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3ce6c6"/>
+      <stop offset="55%" stop-color="#19b59e"/>
+      <stop offset="100%" stop-color="#0d8074"/>
+    </linearGradient>
+    <linearGradient id="hornR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff8d6"/>
+      <stop offset="100%" stop-color="#d6b46b"/>
+    </linearGradient>
+    <linearGradient id="fireR" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#ff511a"/>
+      <stop offset="55%" stop-color="#ffae19"/>
+      <stop offset="100%" stop-color="#fff380"/>
+    </linearGradient>
+  </defs>
+  <!-- Circular gaming emblem backdrop matching NguyeZ avatar -->
+  <circle cx="128" cy="128" r="116" fill="url(#bgR)" stroke="#2df2c8" stroke-width="9"/>
+  <circle cx="128" cy="128" r="107" fill="none" stroke="#0d1d21" stroke-width="5"/>
+  <!-- Little chibi wings peeking behind -->
+  <path d="M40 144 C18 118 20 82 48 74 C56 92 68 102 82 110 L68 158 C56 156 46 152 40 144Z" fill="#138c7e" stroke="#131618" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M216 144 C238 118 236 82 208 74 C200 92 188 102 174 110 L188 158 C200 156 210 152 216 144Z" fill="#138c7e" stroke="#131618" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Cute curved ivory horns -->
+  <path d="M84 82 C66 56 68 30 88 22 C86 42 94 56 106 68Z" fill="url(#hornR)" stroke="#131618" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M172 82 C190 56 188 30 168 22 C170 42 162 56 150 68Z" fill="url(#hornR)" stroke="#131618" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Cute chibi ears -->
+  <path d="M74 102 L44 92 L58 122Z" fill="#1cc2aa" stroke="#131618" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M182 102 L212 92 L198 122Z" fill="#1cc2aa" stroke="#131618" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Chubby chibi head -->
+  <path d="M62 126 C62 78 90 58 128 58 C166 58 194 78 194 126 C194 176 168 204 128 204 C88 204 62 176 62 126Z" fill="url(#skinR)" stroke="#131618" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Forehead crest scales -->
+  <path d="M116 64 L128 46 L140 64" fill="#63ffde" stroke="#131618" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Cream chibi chin / belly accent -->
+  <ellipse cx="128" cy="182" rx="44" ry="22" fill="#f7e8b6" stroke="#131618" stroke-width="6"/>
+  <!-- Big glossy chibi eyes -->
+  <ellipse cx="96" cy="128" rx="18" ry="22" fill="#131618"/>
+  <ellipse cx="160" cy="128" rx="18" ry="22" fill="#131618"/>
+  <ellipse cx="96" cy="131" rx="12" ry="15" fill="#ffd84d"/>
+  <ellipse cx="160" cy="131" rx="12" ry="15" fill="#ffd84d"/>
+  <ellipse cx="96" cy="132" rx="7" ry="10" fill="#131618"/>
+  <ellipse cx="160" cy="132" rx="7" ry="10" fill="#131618"/>
+  <circle cx="91" cy="122" r="6" fill="#ffffff"/>
+  <circle cx="155" cy="122" r="6" fill="#ffffff"/>
+  <circle cx="101" cy="138" r="2.6" fill="#ffffff"/>
+  <circle cx="165" cy="138" r="2.6" fill="#ffffff"/>
+  <!-- Rosy cute cheeks -->
+  <ellipse cx="75" cy="150" rx="9" ry="5" fill="#ff7b7b" opacity=".65"/>
+  <ellipse cx="181" cy="150" rx="9" ry="5" fill="#ff7b7b" opacity=".65"/>
+  <!-- Cute snout nostrils & grin with tiny fangs -->
+  <circle cx="118" cy="152" r="3.5" fill="#0d4a44"/>
+  <circle cx="138" cy="152" r="3.5" fill="#0d4a44"/>
+  <path d="M104 166 Q128 184 152 166" fill="#7a1b1b" stroke="#131618" stroke-width="6" stroke-linecap="round"/>
+  <polygon points="112,169 117,178 122,171" fill="#ffffff"/>
+  <polygon points="144,169 139,178 134,171" fill="#ffffff"/>
+  <!-- Little flame spark at bottom right -->
+  <path d="M196 198 C212 184 212 166 200 156 C202 168 194 174 190 172 C194 160 186 150 178 158 C170 170 176 196 196 198Z" fill="url(#fireR)" stroke="#131618" stroke-width="6" stroke-linejoin="round"/>
+</svg>
