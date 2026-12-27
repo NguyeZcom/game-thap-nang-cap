@@ -44,7 +44,11 @@ function towerDamageFor(def,level,percent){
    ?towerDmgPctFor(def):G.towerDmgPercent):percent;
  return percentOfInt(v,pct);
 }
-function towerDmg(t){return towerDamageFor(t.def,t.level)}
+function towerDmg(t){
+ const base=towerDamageFor(t.def,t.level);
+ const mul=typeof desertTowerDmgMul==="function"?desertTowerDmgMul(t.def):1;
+ return mul===1?base:Math.max(1,Math.round(base*mul));
+}
 function towerRangeFor(def,level){
  /* phạm vi rộng ra mỗi cấp để tháp không phế so với Tướng;
     Địa Chấn/Hố Đen Sử thi mở rộng nhanh hơn.
@@ -369,8 +373,9 @@ function updateTowers(dt){
   }
   updateTowerHidden(t,dt);
   /* tốc độ bắn tháp: nút 203 + nút tốc độ theo phân cấp */
-  const rateMul=typeof towerRateMulFor==="function"
-   ?towerRateMulFor(def):1;
+  const rateMul=(typeof towerRateMulFor==="function"
+   ?towerRateMulFor(def):1)*
+   (typeof desertTowerRateMul==="function"?desertTowerRateMul(def):1);
   t.timer-=dt*rateMul;
   const range=towerRange(t),dmg=towerDmg(t);
   if(def.behavior==="beam"){

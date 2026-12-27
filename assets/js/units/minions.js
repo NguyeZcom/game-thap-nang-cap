@@ -71,7 +71,11 @@ function minionRangeFor(def,level){
  return Math.round((def.range+per*ups+
   ((level||1)>=minionMaxLevel()?(melee?25:37.5):0))*rangeMul);
 }
-function minionRange(mn){return minionRangeFor(mn.def,mn.level)}
+function minionRange(mn){
+ const base=minionRangeFor(mn.def,mn.level);
+ const mul=typeof desertHeroRangeMul==="function"?desertHeroRangeMul(mn.def):1;
+ return mul===1?base:Math.max(24,Math.round(base*mul));
+}
 /* 0.1.100 (Ngài chốt): Tướng đạt Lv10 chắc chắn Tiến hoá
    (unitStage/minionEvoAsset cố định theo cấp, không may rủi)
    và có nội tại ẩn x2 vàng + x2 EXP rơi ra khi chính Tướng đó
@@ -91,7 +95,11 @@ function minionDamageFor(def,level,percent){
  return percentOfInt(v,percent==null?G.minionDmgPercent:percent)
   *MINION_POWER_MUL;
 }
-function minionDmg(mn){return minionDamageFor(mn.def,mn.level)}
+function minionDmg(mn){
+ const base=minionDamageFor(mn.def,mn.level);
+ const mul=typeof desertHeroDmgMul==="function"?desertHeroDmgMul(mn.def):1;
+ return mul===1?base:Math.max(1,Math.round(base*mul));
+}
 /* hồi máu thường của Tướng theo cùng chuỗi nâng cấp, nhân 2
    hồi phục rồi nhân tiếp buff sức mạnh x2 (0.1.43) */
 function minionHealAmount(base,level){
@@ -746,7 +754,8 @@ function updateMinions(dt){
    }
    return;
   }
-  const mRateMul=typeof minionRateMul==="function"?minionRateMul():1;
+  const mRateMul=(typeof minionRateMul==="function"?minionRateMul():1)*
+   (typeof desertHeroRateMul==="function"?desertHeroRateMul(mn.def):1);
   mn.flash=Math.max(0,mn.flash-dt);mn.timer-=dt*mRateMul;
   /* bị Boss dậm đẩy lùi (0.1.38): văng ra xa rồi tắt dần,
      AI vẫn kéo Tướng quay lại vị trí sau khi hết lực đẩy */

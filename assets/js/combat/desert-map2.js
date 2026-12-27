@@ -194,11 +194,57 @@ function updateDesertEnvironment(dt){
  }
 }
 
-/* #1 Bão Cát giảm tầm bắn 22% (trừ Tháp Ánh Sáng & Tháp Lửa) */
+/* Môi trường Map 2 Sa Mạc ảnh hưởng chỉ số Tháp & Tướng:
+   - Miễn nhiễm hoàn toàn: Golem, Rồng (tướng), Tháp Ánh Sáng, Tháp Hồi Phục
+   - Liên quan lửa (+20% dmg): Tháp Lửa, Pháp Sư Lửa, Rồng
+   - Trụ Băng, Tướng Băng, Cung Thủ, Tháp Cung, Tháp Pháo: -20% dmg & -20% tốc đánh
+   - Trụ Địa Chấn: +20% phạm vi
+   - Các Tháp & Tướng khác: -20% phạm vi, cộng dồn trừ thêm -20% khi Bão Cát nổi lên (tổng -40%, sàn 50%) */
+const DESERT_EXEMPT_TOWERS=new Set(["light","heal"]);
+const DESERT_EXEMPT_HEROES=new Set(["golem","dragon"]);
+const DESERT_WEAK_TOWERS=new Set(["frost","archer","cannon"]);
+const DESERT_WEAK_HEROES=new Set(["cryomancer","archer"]);
+const DESERT_FIRE_TOWERS=new Set(["flame"]);
+const DESERT_FIRE_HEROES=new Set(["pyromancer","dragon"]);
+
+function desertTowerDmgMul(def){
+ if(!isDesertRun()||!def)return 1;
+ if(DESERT_FIRE_TOWERS.has(def.id))return 1.20;
+ if(DESERT_WEAK_TOWERS.has(def.id))return 0.80;
+ return 1;
+}
+function desertTowerRateMul(def){
+ if(!isDesertRun()||!def)return 1;
+ let mul=DESERT_WEAK_TOWERS.has(def.id)?0.80:1;
+ if(G.mirageHasteT>0)mul*=1.20;
+ return mul;
+}
 function desertTowerRangeMul(def){
- if(!isDesertSandstorm())return 1;
- if(def&&(def.id==="light"||def.id==="flame"))return 1;
- return 0.78;
+ if(!isDesertRun()||!def)return 1;
+ if(DESERT_EXEMPT_TOWERS.has(def.id))return 1;
+ if(def.id==="quake")return 1.20;
+ let pct=80;
+ if(isDesertSandstorm())pct-=20;
+ return Math.max(0.50,pct/100);
+}
+function desertHeroDmgMul(def){
+ if(!isDesertRun()||!def)return 1;
+ if(DESERT_FIRE_HEROES.has(def.id))return 1.20;
+ if(DESERT_WEAK_HEROES.has(def.id))return 0.80;
+ return 1;
+}
+function desertHeroRateMul(def){
+ if(!isDesertRun()||!def)return 1;
+ let mul=DESERT_WEAK_HEROES.has(def.id)?0.80:1;
+ if(G.mirageHasteT>0)mul*=1.20;
+ return mul;
+}
+function desertHeroRangeMul(def){
+ if(!isDesertRun()||!def)return 1;
+ if(DESERT_EXEMPT_HEROES.has(def.id))return 1;
+ let pct=80;
+ if(isDesertSandstorm())pct-=20;
+ return Math.max(0.50,pct/100);
 }
 
 /* #3 Cát Lún & Bão Cát làm chậm Tướng đi bộ */

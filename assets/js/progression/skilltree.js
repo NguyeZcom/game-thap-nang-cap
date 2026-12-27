@@ -143,19 +143,16 @@ const CASTLE_BOW_TIER2_COSTS=[1998,5686,15994,44260,119999,
    đã nâng (Bậc cao thay Bậc thấp, không cộng dồn).
    Tốc độ chuột nút 005 dùng chung mọi Bậc. */
 /* ----- SÁT THƯƠNG CHUỘT (1 bậc duy nhất: nút 004, 30 cấp) -----
-   Dàn đều 30 cấp: Lv1=29 -> Lv30=11.000 (gấp đôi Lv10 cũ 5.500).
-   - Lv1-4 (Early): 29 -> 48, giá 333 -> 10.533 vàng
-   - Lv5-15 (Mid): 65 -> 950, giá 32K -> 650K vàng
-   - Lv16-30 (Late): 1.200 -> 11.000, giá 850K -> 15M vàng */
-const MOUSE_BASE_DMG=25;
+   Base 30, dàn đều 30 cấp: Lv1=45 -> Lv10=1.020 (ngang trụ Lv10 ở Map 2) -> Lv30=36.500. */
+const MOUSE_BASE_DMG=30;
 const MOUSE_DMG_VALS=[
- 29,34,40,48,65,86,112,145,188,240,
- 305,385,485,610,765,960,1200,1500,1870,2320,
- 2870,3520,4280,5150,6100,7100,8100,9100,10050,11000];
+ 45,65,95,135,190,265,370,520,730,1020,
+ 1380,1820,2360,3020,3820,4780,5920,7260,8820,10600,
+ 12600,14800,17200,19800,22500,25200,28000,30800,33600,36500];
 const MOUSE_DMG_COSTS=[
- 333,1053,3332,10533,32000,52000,80000,118000,168000,235000,
- 320000,430000,565000,730000,930000,1180000,1480000,1840000,2260000,2760000,
- 3350000,4050000,4850000,5800000,6900000,8200000,9650000,11300000,13100000,15000000]
+ 333,950,2400,5600,12000,22000,36000,55000,78000,105000,
+ 145000,200000,275000,375000,500000,660000,860000,1120000,1450000,1850000,
+ 2350000,2950000,3700000,4600000,5700000,7000000,8500000,10200000,12200000,14500000]
  .map(coins=>({coins}));
 const MOUSE_TIER_VALS=[MOUSE_DMG_VALS];
 const MOUSE_TIER_COSTS=[MOUSE_DMG_COSTS];
@@ -169,12 +166,12 @@ const ULT_NODE_BASE_COST={coins:6969,gems:300,shards:1};
    cùng kích). Mở 014 (Lv1+) là mở cả 015 lẫn 016 để nâng.
    Size vùng hiệu ứng = size vòng chuột x hệ số theo cấp
    nút hiệu ứng: 1,0 -> 2,0 (1/1,25/1,5/1,75/2). */
-const MOUSE_EFFECT_RATE_VALS=[5,8,13,21,34];
+const MOUSE_EFFECT_RATE_VALS=[2,4,6,8,10];
 const MOUSE_EFFECT_RATE_COSTS=[358,5813,58132,132134,321134];
 const MOUSE_EFFECT_SIZE_MUL=[1,1.25,1.5,1.75,2];
-const THIEN_THU_DMG_PCT=[25,37,50,80,125];
+const THIEN_THU_DMG_PCT=[50,74,100,160,250];
 const THIEN_THU_STUN_SEC=[0.1,0.15,0.2,0.25,0.33];
-const THIEN_DINH_DMG_PCT=[37,50,80,125,189];
+const THIEN_DINH_DMG_PCT=[74,100,160,250,378];
 const THIEN_DINH_COSTS=[375,7508,75080,125189,518937];
 /* tốc độ chuột dùng chung mọi Bậc: gốc 1,25 đòn/giây ở cấp
    đầu (0.1.89, Ngài chốt giảm lại từ 1,6 của 0.1.87), bảng
@@ -239,7 +236,7 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
  treeNode("007","chung","Sát Thương Chí Mạng Chuột","icons/p_nova.svg",-2400,960,
   {vals:TREE_P,fmt:"critDmg",effLabel:"Sát thương chí mạng chuột"});
  treeNode("008","chung","Phạm Vi Vòng Chuột","icons/p_radius.svg",-2880,480,
-  {vals:[75,80,85,92,100,110,122,136,152,170],fmt:"abs",baseVal:72,
+  {vals:[150,160,170,184,200,220,244,272,304,340],fmt:"abs",baseVal:72,
    effLabel:"Phạm vi vòng chuột"});
  treeNode("010","chung","Tăng Tốc Game","icons/p_speed.svg",-2400,-1440,
   {vals:[25,50,75,100],kind:"speedUnlock",important:true,max:4,

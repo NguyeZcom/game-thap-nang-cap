@@ -463,11 +463,25 @@
    Leviathan Cát), 8 cơ chế môi trường (Bão Cát, Chui Cát, Cát
    Lún, Sương Mù Cát, Ốc Đảo Ảo Ảnh, Gió Đổi Hướng, Giáp Cát,
    tài nguyên 1.3-1.8x) + Ụ Cát/Cổng Cát buff Giáp Cát càng về
-   sau càng trâu; reset toàn bộ save cũ 1 lần (giữ cài đặt). */
-const GAME_VERSION="0.2.77";
+   sau càng trâu; reset toàn bộ save cũ 1 lần (giữ cài đặt).
+   0.2.78: môi trường Map 2 Sa Mạc ảnh hưởng trực tiếp chỉ số
+   Tháp & Tướng (Băng/Cung/Pháo -20% dmg & tốc đánh; Địa Chấn
+   +20% phạm vi; Lửa & Rồng +20% dmg; Golem/Rồng/Ánh Sáng/Hồi
+   Phục miễn nhiễm; các đơn vị khác -20% phạm vi cộng dồn -20%
+   trong Bão Cát); giảm tỉ lệ hiệu ứng chuột về max 10% (+2%/cấp)
+   & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
+   Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
+   1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
+const GAME_VERSION="0.2.78";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.78",time:"27/12/2026 12:41",items:[
+  "Môi trường Map 2 Sa Mạc ảnh hưởng chỉ số Tháp & Tướng: Băng / Cung / Pháo giảm 20% sát thương & tốc đánh; Tháp Địa Chấn tăng +20% phạm vi; Lửa & Rồng tăng +20% sát thương; Golem / Rồng / Ánh Sáng / Hồi Phục miễn nhiễm; các đơn vị khác giảm 20% phạm vi (cộng dồn thêm -20% khi Bão Cát nổi lên)",
+  "Giảm tỉ lệ kích hoạt hiệu ứng chuột tối đa còn 10% (+2% mỗi cấp) và bù lại tăng x2 sát thương cho Thiên Thủ & Thiên định Kiếm",
+  "Sửa triệt để lỗi rách hình VFX Thiên Thủ (vẽ liền khối mượt mà, bỏ phóng đại pixel vỡ hình)",
+  "Nâng thang Sát Thương Chuột 30 cấp (gốc 30, Lv10 đạt 1.020 ngang sức trụ Lv10 ở Map 2, max Lv30 đạt 36.500) và tăng x2 Phạm Vi Vòng Chuột"
+ ]},
  {version:"0.2.77",time:"27/12/2026 12:25",items:[
   "Ra mắt Map 2 — Sa Mạc Gió Cát (2-1, 2-2, 2-3) với 10 ảnh nền trận Sa Mạc mới và tỉ lệ tài nguyên gấp 1,3–1,8 lần Map 1",
   "Thêm 18 chủng quái Sa Mạc mới (chui cát, 5 chủng đánh xa, né đòn, phản gai, nổ lửa, tách đôi Golem Cát, Bọ Hung Vàng) và Tinh Anh Map 2 có tỉ lệ rơi Đá Đỏ",

@@ -189,18 +189,11 @@ function applyMouseEffects(){
      ấn bàn tay rơi từ trên cao nện đất + sóng chấn động 2 lớp
      + vết nứt lưu lại mặt đất. */
   if(!G.mouseVfx)G.mouseVfx=[];
-  G.mouseVfx.push({kind:"thienThu",x:mouse.x,y:mouse.y,r:radius,t:0,dur:1.45});
+  G.mouseVfx.push({kind:"thienThu",x:mouse.x,y:mouse.y,r:radius,t:0,dur:1.35});
   if(G.mouseVfx.length>12)G.mouseVfx.shift();
-  fx("telegraphs/aoe-circle-warn",mouse.x,mouse.y,
-   {scale:radius*2/96,layer:1,alpha:0.75,rate:0.55,life:1.1});
-  fx("melee/palm-strike-burst",mouse.x,mouse.y-radius*0.32,
-   {scale:radius*1.85/53,layer:3,rate:0.46,life:1.4});
+  /* Giữ 1 hiệu ứng nện đất vừa phải (trần scale 2.0) tránh vỡ/rách pixel khi vòng chuột to */
   fx("impacts/ground-slam",mouse.x,mouse.y,
-   {scale:radius*2.15/128,layer:2,rate:0.45,life:1.45});
-  fx("impacts/shockwave-ring",mouse.x,mouse.y,
-   {scale:radius*2.2/109,layer:2,rate:0.48,life:1.35});
-  fx("impacts/crater-impact",mouse.x,mouse.y+radius*0.16,
-   {scale:radius*1.65/89,layer:1,alpha:0.92,rate:0.38,life:1.85});
+   {scale:Math.min(2.0,radius/115),layer:1,alpha:0.75,rate:0.55,life:1.1});
   G.shake=Math.max(G.shake,save.settings.shake?6:0);
   sfx("boom");
   let stunFx=0;

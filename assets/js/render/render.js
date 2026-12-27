@@ -2256,25 +2256,50 @@ function render(dt){
      }
      ctx.stroke();
     }
-    /* Ấn bàn tay thần phát sáng vàng kim */
+    /* Ấn bàn tay thần liền khối mượt mà (không chồng nét cắt nhau gây rách hình) */
     ctx.save();
     ctx.translate(cx,cy+dropY);
     ctx.scale(scaleK,scaleK);
-    ctx.globalAlpha=clamp(fade*0.82,0,1);
-    const pr=r*0.44;
-    ctx.fillStyle="rgba(255,190,45,0.34)";
-    ctx.strokeStyle="#ffe9a8";ctx.lineWidth=3.2;
-    /* lòng bàn tay */
-    ctx.beginPath();ctx.ellipse(0,pr*0.22,pr*0.72,pr*0.62,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-    /* 5 ngón tay tỏa lực */
-    const fingers=[[-0.78,0.12,-0.55,0.62],[-0.42,-0.58,-0.16,0.78],[-0.08,-0.74,0,0.88],[0.26,-0.64,0.14,0.82],[0.58,-0.42,0.32,0.68]];
-    for(const [fx0,fy0,rot,len] of fingers){
-     ctx.save();
-     ctx.translate(pr*fx0,pr*fy0);
-     ctx.rotate(rot);
-     ctx.beginPath();ctx.ellipse(0,-pr*len*0.42,pr*0.17,pr*len*0.52,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-     ctx.restore();
-    }
+    const pr=Math.min(r*0.48,145);
+    /* Hào quang tròn vàng kim phía sau */
+    const halo=ctx.createRadialGradient(0,0,pr*0.1,0,0,pr*1.55);
+    halo.addColorStop(0,"rgba(255,236,150,"+(fade*0.58).toFixed(3)+")");
+    halo.addColorStop(0.55,"rgba(255,176,38,"+(fade*0.28).toFixed(3)+")");
+    halo.addColorStop(1,"rgba(255,140,20,0)");
+    ctx.fillStyle=halo;
+    ctx.beginPath();ctx.arc(0,0,pr*1.55,0,Math.PI*2);ctx.fill();
+
+    /* Vẽ 1 khối liền duy nhất: nền vàng rực + viền sáng ngoài, không vẽ viền cắt chéo giữa ngón và lòng bàn tay */
+    ctx.globalAlpha=clamp(fade*0.90,0,1);
+    const drawPalmShape=()=>{
+     ctx.beginPath();
+     ctx.ellipse(0,pr*0.24,pr*0.64,pr*0.54,0,0,Math.PI*2);
+     const fingers=[
+      [-0.66, 0.14,-0.58,0.52,0.16],
+      [-0.36,-0.46,-0.16,0.68,0.15],
+      [-0.06,-0.60, 0.00,0.78,0.16],
+      [ 0.24,-0.52, 0.14,0.72,0.15],
+      [ 0.50,-0.32, 0.30,0.58,0.14]
+     ];
+     for(const [fx0,fy0,rot,len,radW] of fingers){
+      const ex=pr*fx0+Math.sin(rot)*pr*len*0.46;
+      const ey=pr*fy0-Math.cos(rot)*pr*len*0.46;
+      ctx.moveTo(ex+pr*radW,ey);
+      ctx.ellipse(ex,ey,pr*radW,pr*len*0.48,rot,0,Math.PI*2);
+     }
+    };
+    /* Lớp viền ngoài mượt bằng lineWidth lớn vẽ trước, sau đó phủ lõi vàng liền khối đè lên để xóa sạch đường cắt bên trong */
+    ctx.strokeStyle="#fff4bf";ctx.lineWidth=7;ctx.lineJoin="round";
+    drawPalmShape();ctx.stroke();
+    const palmGrad=ctx.createLinearGradient(0,-pr*1.1,0,pr*0.8);
+    palmGrad.addColorStop(0,"#fff6c2");
+    palmGrad.addColorStop(0.55,"#ffbe3b");
+    palmGrad.addColorStop(1,"#e07b12");
+    ctx.fillStyle=palmGrad;
+    drawPalmShape();ctx.fill();
+    /* Pháp ấn tròn phát sáng giữa lòng bàn tay */
+    ctx.strokeStyle="rgba(255,252,224,0.9)";ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(0,pr*0.22,pr*0.24,0,Math.PI*2);ctx.stroke();
     ctx.restore();
    }
   }
