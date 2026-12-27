@@ -23,15 +23,17 @@ function updateProjectiles(dt){
      fxT:0.3,source:p.source,dmgType:p.dmgType});
    }
    if(p.splash){
-    G.monsters.slice().forEach(m=>{
-     if(!m.dead&&Math.hypot(m.x-tx,m.y-(ty+20))<=p.splash)
+    const splashHits=typeof gridQueryRadius==="function"?gridQueryRadius(tx,ty+20,p.splash):G.monsters.slice();
+    for(let si=0;si<splashHits.length;si++){
+     const m=splashHits[si];
+     if(!m.dead&&(m.x-tx)*(m.x-tx)+(m.y-(ty+20))*(m.y-(ty+20))<=p.splash*p.splash)
       damageMonster(m,m===p.target?p.dmg:percentOfInt(p.dmg,65),p.el,
        {slow:p.slow,slowDur:1.8,burn:p.burn,poison:p.poison,
         poisonDur:p.poisonDur,poisonPct:p.poisonPct,poisonPierce:p.poisonPierce,
         stun:p.stunChance&&Math.random()<p.stunChance
          ?(m.boss?(p.stunDur||3)/2:(p.stunDur||3)):0,
         freeze:p.el==="ice"?0.12:0,source:p.source,dmgType:p.dmgType});
-    });
+    }
     if(G.mapChest&&Math.hypot(G.mapChest.x-tx,G.mapChest.y-(ty+20))<=p.splash)
      damageMonster(G.mapChest,p.target===G.mapChest?p.dmg:percentOfInt(p.dmg,65),
       p.el,{source:p.source,dmgType:p.dmgType});
@@ -42,17 +44,16 @@ function updateProjectiles(dt){
      poison:p.poison,poisonDur:p.poisonDur,poisonPct:p.poisonPct,
      poisonPierce:p.poisonPierce,source:p.source,dmgType:p.dmgType});
     /* Độc Lv5+: lan sang quái kề bên */
-    if(p.poisonSpread&&p.target&&!p.target.dead)
-     for(const m of G.monsters){
-      if(m.dead||m===p.target)continue;
-      if(Math.hypot(m.x-p.target.x,m.y-p.target.y)<=p.poisonSpread){
-       m.poisonT=Math.max(m.poisonT,p.poisonDur||5);
-       m.poisonDps=Math.max(m.poisonDps,
-        Math.ceil(m.maxHp*(p.poisonPct||0.015)*0.6));
-       m.poisonPierce=p.poisonPierce;m.poisonSource=p.source;
-       if(Math.random()<0.5)fx("nature/poison-cloud",m.x,m.y-16,{scale:0.6,layer:2});
-      }
-     }
+    if(p.poisonSpread&&p.target&&!p.target.dead&&typeof gridForEachInRadius==="function"){
+     gridForEachInRadius(p.target.x,p.target.y,p.poisonSpread,m=>{
+      if(m===p.target)return;
+      m.poisonT=Math.max(m.poisonT,p.poisonDur||5);
+      m.poisonDps=Math.max(m.poisonDps,
+       Math.ceil(m.maxHp*(p.poisonPct||0.015)*0.6));
+      m.poisonPierce=p.poisonPierce;m.poisonSource=p.source;
+      if(Math.random()<0.5)fx("nature/poison-cloud",m.x,m.y-16,{scale:0.6,layer:2});
+     });
+    }
    }
    /* ĐẠN XUYÊN THẤU (0.1.106, Ngài chốt): đạn Tướng tay dài
       Lv3+ xuyên tiếp các quái xếp sau mục tiêu đầu theo hướng
@@ -204,41 +205,37 @@ function updateZonesTraps(dt){
    }
   }
   if(z.kind==="crack"){
-   for(const m of G.monsters){
-    if(m.dead)continue;
-    if(Math.hypot(m.x-z.x,m.y-z.y)<=z.r){
-     m.slowT=Math.max(m.slowT||0,0.6);
-     m.slowF=Math.min(m.slowF||1,0.65);
-     m.atkSlowT=Math.max(m.atkSlowT||0,0.6);
-     m.atkSlowF=Math.min(m.atkSlowF||1,0.75);
-     m.vulnT=Math.max(m.vulnT||0,0.6);
-     m.vulnAmp=Math.max(m.vulnAmp||0,25);
-    }
-   }
+   gridForEachInRadius(z.x,z.y,z.r,m=>{
+    m.slowT=Math.max(m.slowT||0,0.6);
+    m.slowF=Math.min(m.slowF||1,0.65);
+    m.atkSlowT=Math.max(m.atkSlowT||0,0.6);
+    m.atkSlowF=Math.min(m.atkSlowF||1,0.75);
+    m.vulnT=Math.max(m.vulnT||0,0.6);
+    m.vulnAmp=Math.max(m.vulnAmp||0,25);
+   });
   }
   if(z.kind==="static"){
-   for(const m of G.monsters){
-    if(m.dead)continue;
-    if(Math.hypot(m.x-z.x,m.y-z.y)<=z.r){
-     m.staticT=0.6;m.staticAmp=z.amp;
-     if(Math.random()<dt*3)fx("lightning/chain-lightning",m.x,m.y-18,{scale:0.55,layer:2});
-    }
-   }
+   gridForEachInRadius(z.x,z.y,z.r,m=>{
+    m.staticT=0.6;m.staticAmp=z.amp;
+    if(Math.random()<dt*3)fx("lightning/chain-lightning",m.x,m.y-18,{scale:0.55,layer:2});
+   });
   }
   if(z.dps>0){
-   G.monsters.slice().forEach(m=>{
-    if(m.dead)return;
+   const zScanR=z.kind==="flameRing"?z.r+28:z.r;
+   const zHits=gridQueryRadius(z.x,z.y,zScanR);
+   for(let zi=0;zi<zHits.length;zi++){
+    const m=zHits[zi];
+    if(m.dead)continue;
     const d=Math.hypot(m.x-z.x,m.y-z.y);
     if((z.kind==="void"||z.kind==="voidBig")&&!m.boss&&d<z.r&&d>12){
      const pull=z.pull||120;
      m.x+=(z.x-m.x)/d*pull*dt;m.y+=(z.y-m.y)/d*pull*dt;
     }
-    /* vòng lửa: chỉ biên tròn gây sát thương, ruột rỗng */
     const inZone=z.kind==="flameRing"?Math.abs(d-z.r)<=28:d<=z.r;
     if(inZone)damageMonster(m,z.dps*dt,z.el,{continuous:true,
      burn:z.kind==="fire"||z.kind==="flameRing",
      source:z.source||"Vùng hiệu ứng",dmgType:z.dmgType});
-   });
+   }
    /* vùng mưa tên/cháy/hố đen cũng rút máu rương bản đồ trong vùng */
    if(G.mapChest&&Math.hypot(G.mapChest.x-z.x,G.mapChest.y-z.y)<=z.r)
     damageMonster(G.mapChest,z.dps*dt,z.el,

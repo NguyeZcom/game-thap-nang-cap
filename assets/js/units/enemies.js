@@ -676,13 +676,20 @@ function cancelGiantIntro(){
  if(giantIntroTimer){clearTimeout(giantIntroTimer);giantIntroTimer=null}
  hideGiantIntro();
 }
+function monsterPortraitPath(def){
+ if(!def||!def.id)return "assets/chars/pg/slime-portrait.png";
+ const id=String(def.id);
+ if(id.indexOf("d_")===0)return "assets/chars/desert/"+id+"-portrait.png";
+ if(id.indexOf("f_")===0)return "assets/chars/frost/"+id+"-portrait.png";
+ return "assets/chars/pg/"+id+"-portrait.png";
+}
 function showGiantIntro(def){
  const overlay=$("giantIntro");
  if(!overlay||!G||G.over||!def)return false;
  const img=$("giantIntroImg");
  const nameEl=$("giantIntroName");
  const run=G;
- const url=assetURL("assets/chars/pg/"+def.id+"-portrait.png");
+ const url=assetURL(monsterPortraitPath(def));
  setIntroImageAndShow(img,url,()=>{
   if(G!==run||!G||G.over)return;
   if(nameEl)nameEl.textContent=(def.name||"Quái").toUpperCase()+" KHỔNG LỒ";

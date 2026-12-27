@@ -983,6 +983,11 @@ function drawMenuSwarm(tsec){
    đi. Lâu đài chỉ hiện vòng cung khi đang xem lâu đài.
    Tháp Hồi Phục tầm toàn bản đồ: không vẽ vòng khổng lồ che
    màn hình, đang xem nó thì viền sáng quanh mép bản đồ. */
+/* Bucket Y-Sort tĩnh (36 dải ngang, O(N), 0 object rác mỗi frame) */
+const Y_BUCKET_COUNT=36;
+const Y_BUCKETS=Array.from({length:Y_BUCKET_COUNT},()=>[]);
+const Y_KIND_BUF=[];
+const Y_OBJ_BUF=[];
 function drawPauseRanges(tsec){
  if(!G||G.state!=="paused")return;
  const hover=(typeof pauseRangeHover!=="undefined")?pauseRangeHover:null;
@@ -1810,24 +1815,45 @@ function render(dt){
  /* tạm dừng: vòng tầm bắn tháp + Tướng nằm trên mặt đất, dưới
     thân đơn vị để không che mất tháp/Tướng/quái */
  drawPauseRanges(tsec);
- /* thực thể + trang trí xếp theo chiều sâu y */
- const ents=[];
- decorGame.forEach(d=>ents.push({y:d.y,kind:"decor",o:d}));
- ents.push({y:CY+castleDrawSize().baseOff,kind:"main"});
- for(const id in G.towers)ents.push({y:G.towers[id].y+34,kind:"tower",o:G.towers[id]});
- for(const id in G.minions){const m=G.minions[id];if(m.alive||m.respawnT>0)ents.push({y:m.y,kind:"minion",o:m})}
- if(G.assassinClones)for(const c of G.assassinClones)
-  if(c.alive)ents.push({y:c.y,kind:"clone",o:c});
- for(const m of G.monsters)ents.push({y:m.y,kind:"monster",o:m});
- if(G.mapChest&&!G.mapChest.dead)ents.push({y:G.mapChest.y+6,kind:"mapchest",o:G.mapChest});
- if(G.corpses)G.corpses=G.corpses.filter(c=>now-c.t0<750);
- if(G.corpses)for(const c of G.corpses)ents.push({y:c.y-1,kind:"corpse",o:c});
- ents.sort((a,b)=>a.y-b.y);
- for(const e of ents){
-  if(e.kind==="decor"){drawDecor(e.o);continue}
-  if(e.kind==="mapchest"){drawMapChest(e.o,tsec);continue}
-  if(e.kind==="corpse"){drawCorpse(e.o,now);continue}
-  if(e.kind==="main"){
+ /* thực thể + trang trí xếp theo chiều sâu y bằng Bucket Y-Sort O(N) (không tạo object rác) */
+ const _rAlpha=(typeof RENDER_ALPHA==="number"&&G.state==="playing")?RENDER_ALPHA:1;
+ const _yInv=Y_BUCKET_COUNT/Math.max(1,H+120);
+ const _pushEnt=(y,kind,o)=>{
+  let bi=Math.floor((y+60)*_yInv);
+  if(bi<0)bi=0;else if(bi>=Y_BUCKET_COUNT)bi=Y_BUCKET_COUNT-1;
+  Y_BUCKETS[bi].push(kind,o);
+ };
+ for(let bi=0;bi<Y_BUCKET_COUNT;bi++)Y_BUCKETS[bi].length=0;
+ for(let i=0;i<decorGame.length;i++){const d=decorGame[i];_pushEnt(d.y,"decor",d)}
+ _pushEnt(CY+castleDrawSize().baseOff,"main",null);
+ for(const id in G.towers){const tw=G.towers[id];_pushEnt(tw.y+34,"tower",tw)}
+ for(const id in G.minions){const m=G.minions[id];if(m.alive||m.respawnT>0)_pushEnt(m.y,"minion",m)}
+ if(G.assassinClones)for(let i=0;i<G.assassinClones.length;i++){const c=G.assassinClones[i];if(c.alive)_pushEnt(c.y,"clone",c)}
+ for(let i=0;i<G.monsters.length;i++){const m=G.monsters[i];if(!m.dead)_pushEnt(m.y,"monster",m)}
+ if(G.mapChest&&!G.mapChest.dead)_pushEnt(G.mapChest.y+6,"mapchest",G.mapChest);
+ if(G.corpses&&G.corpses.length){
+  let wIdx=0;
+  for(let i=0;i<G.corpses.length;i++){
+   const c=G.corpses[i];
+   if(now-c.t0<750){
+    G.corpses[wIdx++]=c;
+    if(wIdx<=45)_pushEnt(c.y-1,"corpse",c);
+   }
+  }
+  G.corpses.length=wIdx;
+ }
+ Y_KIND_BUF.length=0;Y_OBJ_BUF.length=0;
+ for(let bi=0;bi<Y_BUCKET_COUNT;bi++){
+  const b=Y_BUCKETS[bi];
+  for(let j=0;j<b.length;j+=2){Y_KIND_BUF.push(b[j]);Y_OBJ_BUF.push(b[j+1])}
+ }
+ for(let ei=0;ei<Y_KIND_BUF.length;ei++){
+  const eKind=Y_KIND_BUF[ei],eObj=Y_OBJ_BUF[ei];
+  const e={kind:eKind,o:eObj};
+  if(eKind==="decor"){drawDecor(eObj);continue}
+  if(eKind==="mapchest"){drawMapChest(eObj,tsec);continue}
+  if(eKind==="corpse"){drawCorpse(eObj,now);continue}
+  if(eKind==="main"){
    const cs=castleDrawSize();
    drawCastle(CX,CY,0);
    if(G.shield>0){ctx.strokeStyle="rgba(120,220,255,.75)";ctx.lineWidth=3;
@@ -2026,6 +2052,15 @@ function render(dt){
     ctx.fillRect(m.x-(pips*4-1)/2+i*4,m.y+5,3,4)}
   }else{
    const m=e.o;
+   const _origX=m.x,_origY=m.y;
+   if(_rAlpha<1&&m.prevX!=null&&m.prevY!=null){
+    const _dx=m.x-m.prevX,_dy=m.y-m.prevY;
+    if(_dx*_dx+_dy*_dy<16000){
+     m.x=m.prevX+_dx*_rAlpha;
+     m.y=m.prevY+_dy*_rAlpha;
+    }
+   }
+   try{
    if(m.burrowed&&typeof drawBurrowedMound==="function"){
     drawBurrowedMound(ctx,m,tsec);
     continue;
@@ -2126,6 +2161,7 @@ function render(dt){
     else if(m.hp<m.maxHp)hpBar(m.x,m.y-bodyH-14+bob,62,m.hp/m.maxHp,"#e33f2e");
    }
    else if(m.hp<m.maxHp)hpBar(m.x,m.y-bodyH-10+bob,44,m.hp/m.maxHp,"#e33f2e");
+   }finally{m.x=_origX;m.y=_origY}
   }
  }
  /* tướng đã ngã: đếm ngược hồi sinh tại vị trí ngã */

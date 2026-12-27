@@ -127,7 +127,7 @@ function findDistressedTower(){
  let best=null,bestScore=0;
  for(const t of towers){
   const recentHit=(G.time-(t.lastHitT||-99))<=2.5;
-  const nearby=G.monsters.filter(m=>!m.dead&&Math.hypot(m.x-t.x,m.y-t.y)<=155);
+  const nearby=typeof gridQueryRadius==="function"?gridQueryRadius(t.x,t.y,155):G.monsters.filter(m=>!m.dead&&Math.hypot(m.x-t.x,m.y-t.y)<=155);
   if(!nearby.length)continue;
   const hpRatio=t.hp/Math.max(1,t.maxHp);
   if(!recentHit&&hpRatio>=0.82&&nearby.length<3)continue;
@@ -161,7 +161,7 @@ function minionGuardPoint(mn,idx,n){
  return{x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,angle:a};
 }
 function monstersNear(x,y,r){
- const out=G.monsters.filter(m=>!m.dead&&Math.hypot(m.x-x,m.y-y)<=r);
+ const out=typeof gridQueryRadius==="function"?gridQueryRadius(x,y,r):G.monsters.filter(m=>!m.dead&&Math.hypot(m.x-x,m.y-y)<=r);
  /* skill diện rộng của tướng cũng đánh trúng rương bản đồ trong vùng */
  if(G.mapChest&&!G.mapChest.dead&&Math.hypot(G.mapChest.x-x,G.mapChest.y-y)<=r)
   out.push(G.mapChest);
@@ -1142,15 +1142,25 @@ function updateMinions(dt){
 }
 function minionEvadeVector(mn,nearR){
  let ex=0,ey=0,count=0;
- for(const m of G.monsters){
-  if(m.dead)continue;
-  const dx=mn.x-m.x,dy=mn.y-m.y;
-  const d=Math.hypot(dx,dy);
-  if(d<nearR){
+ if(typeof gridForEachInRadius==="function"){
+  gridForEachInRadius(mn.x,mn.y,nearR,(m,d2)=>{
    count++;
+   const d=Math.sqrt(d2);
    const w=(nearR-d)/nearR+0.25;
-   if(d>0.5){ex+=dx/d*w;ey+=dy/d*w}
+   if(d>0.5){ex+=(mn.x-m.x)/d*w;ey+=(mn.y-m.y)/d*w}
    else{const a=(mn.guardAngle||0)+count;ex+=Math.cos(a);ey+=Math.sin(a)}
+  });
+ }else{
+  for(const m of G.monsters){
+   if(m.dead)continue;
+   const dx=mn.x-m.x,dy=mn.y-m.y;
+   const d=Math.hypot(dx,dy);
+   if(d<nearR){
+    count++;
+    const w=(nearR-d)/nearR+0.25;
+    if(d>0.5){ex+=dx/d*w;ey+=dy/d*w}
+    else{const a=(mn.guardAngle||0)+count;ex+=Math.cos(a);ey+=Math.sin(a)}
+   }
   }
  }
  const len=Math.hypot(ex,ey)||1;

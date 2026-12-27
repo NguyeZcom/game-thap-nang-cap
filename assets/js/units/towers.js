@@ -183,8 +183,7 @@ function updateTowerHidden(t,dt){
      lập tức. Không gom quái, không bất tử cho tháp; tháp vẫn
      nhận sát thương và vỡ bình thường. Hiệu ứng chỉ một nhịp
      chấn động tại thời điểm đẩy. */
-  const any=G.monsters.some(m=>!m.dead&&
-   Math.hypot(m.x-t.x,m.y-t.y)<=range*1.25);
+  const any=gridHasAnyInRadius(t.x,t.y,range*1.25);
   if(!any){t.hiddenT=1;return}
   t.hiddenT=cd;towerAttackAnim(t,0.5,null);
   if(!G.fxWaves)G.fxWaves=[];
@@ -196,12 +195,13 @@ function updateTowerHidden(t,dt){
   sfx("boom");
   G.shake=Math.max(G.shake,save.settings.shake?6:0);
   const stunCh=lv>=10?0.30:0.15,stunDur=lv>=10?5:3;
-  for(const m of G.monsters.slice()){
+  const qHits=gridQueryRadius(t.x,t.y,range*1.25);
+  for(let qi=0;qi<qHits.length;qi++){
+   const m=qHits[qi];
    if(m.dead)continue;
-   if(Math.hypot(m.x-t.x,m.y-t.y)<=range*1.25)
-    damageMonster(m,dmg*2,"nature",{knock:120+16*lv,
-     stun:Math.random()<stunCh?(m.boss?stunDur/2:stunDur):0,
-     source:src,dmgType:"physical"});
+   damageMonster(m,dmg*2,"nature",{knock:120+16*lv,
+    stun:Math.random()<stunCh?(m.boss?stunDur/2:stunDur):0,
+    source:src,dmgType:"physical"});
   }
  }else if(def.id==="light"){
   if(!G.monsters.some(m=>!m.dead)){t.hiddenT=1;return}
@@ -452,50 +452,47 @@ function updateTowers(dt){
    continue;
   }
   if(def.behavior==="slowAura"){
-   const victims=G.monsters.filter(m=>!m.dead&&Math.hypot(m.x-t.x,m.y-t.y)<=range);
-   if(G.mapChest&&Math.hypot(G.mapChest.x-t.x,G.mapChest.y-t.y)<=range)victims.push(G.mapChest);
-   if(!victims.length){t.timer=0.18;continue}
+   const victims=gridQueryRadius(t.x,t.y,range);
+   const hasChest=G.mapChest&&Math.hypot(G.mapChest.x-t.x,G.mapChest.y-t.y)<=range;
+   if(!victims.length&&!hasChest){t.timer=0.18;continue}
    t.timer=def.rate;towerAttackAnim(t,0.42,null);
    fx("ice/frost-nova",t.x,t.y,{scale:1.25*projectileVisualMultiplier("tower",t.level),layer:1,alpha:0.68});
    const slowFactor=isEvolvedTower(t)?0.40:Math.max(0.40,0.67-t.level*0.05);
    const freezeCh=isEvolvedTower(t)?0.25:(t.level>=3?0.10:0);
-   G.monsters.slice().forEach(m=>{
-    if(m.dead)return;
-    const dm=Math.hypot(m.x-t.x,m.y-t.y);
-    if(dm<=range){
-     const hitDmg=dm<=range*0.55?dmg:percentOfInt(dmg,50);
-     damageMonster(m,hitDmg,"ice",{
-      slow:slowFactor,
-      slowDur:1.5,
-      freeze:freezeCh,
-      source:"Tháp · "+def.name,dmgType:def.dmgType});
-    }
-   });
-   if(G.mapChest&&Math.hypot(G.mapChest.x-t.x,G.mapChest.y-t.y)<=range)
+   const innerR2=(range*0.55)*(range*0.55);
+   for(let vi=0;vi<victims.length;vi++){
+    const m=victims[vi];
+    if(m.dead)continue;
+    const dx=m.x-t.x,dy=m.y-t.y;
+    const hitDmg=(dx*dx+dy*dy)<=innerR2?dmg:percentOfInt(dmg,50);
+    damageMonster(m,hitDmg,"ice",{
+     slow:slowFactor,
+     slowDur:1.5,
+     freeze:freezeCh,
+     source:"Tháp · "+def.name,dmgType:def.dmgType});
+   }
+   if(hasChest)
     damageMonster(G.mapChest,dmg,"ice",{source:"Tháp · "+def.name,dmgType:def.dmgType});
    sfx("freeze");
    continue;
   }
   if(def.behavior==="quake"){
-   const any=G.monsters.some(m=>!m.dead&&Math.hypot(m.x-t.x,m.y-t.y)<=range)||
-    (G.mapChest&&Math.hypot(G.mapChest.x-t.x,G.mapChest.y-t.y)<=range);
-   if(!any){t.timer=0.3;continue}
+   const hasChest=G.mapChest&&Math.hypot(G.mapChest.x-t.x,G.mapChest.y-t.y)<=range;
+   if(!gridHasAnyInRadius(t.x,t.y,range)&&!hasChest){t.timer=0.3;continue}
    t.timer=def.rate;towerAttackAnim(t,0.46,null);
    fx("impacts/ground-slam",t.x,t.y,{scale:1.6*projectileVisualMultiplier("tower",t.level),layer:1});
    fx("impacts/shockwave-ring",t.x,t.y,{scale:1.3*projectileVisualMultiplier("tower",t.level),layer:1});
    fx("nature/fissure",t.x,t.y,{scale:1.2*projectileVisualMultiplier("tower",t.level),layer:0});
-   G.monsters.slice().forEach(m=>{
-    if(m.dead)return;
-    const dm=Math.hypot(m.x-t.x,m.y-t.y);
-    if(dm<=range){
-     /* 0.2.50: đòn thường Địa Chấn chỉ sát thương diện rộng
-        quanh tháp, tuyệt đối không knock, không stun; rìa xa
-        giảm còn 60% để không quét full sát thương toàn bản đồ */
-     const hitDmg=dm<=range*0.55?dmg:percentOfInt(dmg,75);
-     damageMonster(m,hitDmg,"nature",{
-      source:"Tháp · "+def.name,dmgType:def.dmgType});
-    }
-   });
+   const innerR2=(range*0.55)*(range*0.55);
+   const qVictims=gridQueryRadius(t.x,t.y,range);
+   for(let qi=0;qi<qVictims.length;qi++){
+    const m=qVictims[qi];
+    if(m.dead)continue;
+    const dx=m.x-t.x,dy=m.y-t.y;
+    const hitDmg=(dx*dx+dy*dy)<=innerR2?dmg:percentOfInt(dmg,75);
+    damageMonster(m,hitDmg,"nature",{
+     source:"Tháp · "+def.name,dmgType:def.dmgType});
+   }
    if(G.mapChest&&Math.hypot(G.mapChest.x-t.x,G.mapChest.y-t.y)<=range)
     damageMonster(G.mapChest,dmg,"nature",{source:"Tháp · "+def.name,dmgType:def.dmgType});
    G.shake=Math.max(G.shake,save.settings.shake?3:0);sfx("boom");
@@ -575,10 +572,7 @@ function updateTowers(dt){
     if(i===0)fx("lightning/storm-field",cur.x,cur.y-8,{scale:0.9*projectileVisualMultiplier("tower",t.level),layer:1,alpha:0.85});
     damageMonster(cur,chainDmg,"lightning",{stun:0.15,source:"Tháp · "+def.name,dmgType:def.dmgType});
     chainDmg=percentOfInt(chainDmg,isEvolvedTower(t)?90:78);
-    let next=null,bd=145*145;
-    for(const m of G.monsters){if(m.dead||hitSet.has(m))continue;
-     const d=dist2(cur.x,cur.y,m.x,m.y);if(d<bd){bd=d;next=m}}
-    cur=next;
+    cur=gridFindNearest(cur.x,cur.y,145,m=>!hitSet.has(m));
    }
    sfx("zap");
   }else if(def.behavior==="splash"){
@@ -690,10 +684,9 @@ function updateCastleBow(dt){
  G.castleBowTimer=(G.castleBowTimer==null?0.6:G.castleBowTimer)-dt;
  if(G.castleBowTimer>0)return;
  const st=castleBowStats();
- const pool=(G.mapChest&&!G.mapChest.dead
-  ?G.monsters.concat(G.mapChest):G.monsters)
-  .filter(m=>!m.dead&&Math.hypot(m.x-CX,m.y-CY)<=st.range)
-  .sort((a,b)=>dist2(a.x,a.y,CX,CY)-dist2(b.x,b.y,CX,CY));
+ const pool=gridQueryRadius(CX,CY,st.range);
+ if(G.mapChest&&!G.mapChest.dead&&Math.hypot(G.mapChest.x-CX,G.mapChest.y-CY)<=st.range)pool.push(G.mapChest);
+ pool.sort((a,b)=>dist2(a.x,a.y,CX,CY)-dist2(b.x,b.y,CX,CY));
  if(!pool.length){G.castleBowTimer=0.15;return}
  G.castleBowTimer=st.rate;
  /* điểm bắn cung neo theo kích thước Lâu Đài hiện tại:

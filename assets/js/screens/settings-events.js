@@ -733,7 +733,7 @@ function renderBook(tab){
  else if(bookTab==="quai")
   MONSTERS.filter(m=>bookOpenedLevel("monsters",m.id)>=1)
    .forEach(m=>grid.appendChild(bookCard(
-    "assets/chars/pg/"+m.id+"-portrait.png",m.name,
+    typeof monsterPortraitPath==="function"?monsterPortraitPath(m):("assets/chars/pg/"+m.id+"-portrait.png"),m.name,
     (m.code?m.code+" · ":"")+"Wave "+m.fromWave)));
  else if(bookTab==="boss")
   BOSSES.filter(b=>bookOpenedLevel("bosses",b.id)>=1)

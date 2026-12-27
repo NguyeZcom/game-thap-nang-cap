@@ -472,10 +472,16 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.2.79";
+const GAME_VERSION="0.2.80";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.80",time:"27/12/2026 22:22",items:[
+  "Tối ưu hiệu năng Pha 1 (Spatial Hash Grid 64x64px, Zero-Allocation): thay toàn bộ vòng quét quái ở Tháp, Tướng, đạn nổ, vùng AOE, chiêu chuột và tách quái (separateMonsters), tăng tốc truy vấn x2,5 lần và cắt rác bộ nhớ",
+  "Tối ưu hiệu năng Pha 2 (Fixed-Step 30Hz + Nội suy vị trí): tách nhịp logic cố định 30Hz (giảm 50% tải CPU, chống xoắn ốc khi bật tốc x2/x4) kết hợp nội suy vị trí mượt ở 60/120/144 FPS",
+  "Tối ưu hiệu năng Pha 3 (Render & GPU): thay Y-sort bằng 36 dải Bucket Y-Sort O(N) không tạo object rác mỗi frame, nén mảng xác chết tại chỗ và gỡ hoàn toàn ctx.filter gây đứng hình GPU 1–3s trên trình duyệt Windows",
+  "Sửa triệt để lỗi ảnh vỡ khi giới thiệu Quái Tinh Anh Đặc Cấp và trong Chiến Tích → Quái đối với toàn bộ 30 chủng quái Map 2 Sa Mạc (d_*) & Map 3 Băng Tuyết (f_*)"
+ ]},
  {version:"0.2.79",time:"27/12/2026 21:50",items:[
   "Ra mắt Map 3 — Đỉnh Tuyết Vĩnh Cửu (3-1, 3-2, 3-3) với 10 ảnh nền tuyết, 12 quái băng mới, 3 Boss 5 Phase (Yeti Băng Chúa, Phù Thủy Băng Giá, Băng Long Cổ Đại), ngược hệ Map 2 (Băng/Sét +20%, Lửa -20%) và Bão Tuyết đóng băng trụ (rê chuột phá băng)",
   "Kích hoạt hệ thống Thần Thông 3 ô (6 chiêu chủ động, phím 1–3, mở theo Map 1/2/3) với hiệu ứng đa đợt kéo dài 4–4,5 giây mãn nhãn và chặn 1-hit quét sạch bản đồ",

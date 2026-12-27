@@ -309,9 +309,7 @@ function drawFx(ctx,layer){
   }
   ctx.save();
   ctx.globalAlpha*=alpha;
-  /* tránh ctx.filter nặng GPU khi trên sân đang có >45 hiệu ứng */
-  if(f.hue&&fxInstances.length<=45)
-   ctx.filter="hue-rotate("+f.hue+"deg) saturate(1.35)";
+  /* Bỏ hoàn toàn ctx.filter để triệt tiêu đứng hình GPU 1-3s trên trình duyệt Windows */
   ctx.translate(f.x,f.y);
   if(f.rot)ctx.rotate(f.rot);
   ctx.scale(f.flip,1);
@@ -363,7 +361,6 @@ function drawFxFrame(ctx,id,x,y,tSec,opts){
  const sx=opts.scaleX||opts.scale||1,sy=opts.scaleY||opts.scale||1;
  ctx.save();
  ctx.globalAlpha*=(opts.alpha==null?1:opts.alpha);
- if(opts.hue)ctx.filter="hue-rotate("+opts.hue+"deg) saturate(1.35)";
  ctx.translate(x,y);
  if(opts.rot)ctx.rotate(opts.rot);
  if(opts.flip)ctx.scale(-1,1);

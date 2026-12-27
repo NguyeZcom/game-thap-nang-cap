@@ -5,15 +5,18 @@
 "use strict";
 /* ---------------- CẬP NHẬT GAMEPLAY ---------------- */
 function nearestMonster(x,y,range){
- let best=null,bd=range*range;
- /* rương bản đồ là mục tiêu đánh được: tháp/tướng trong tầm sẽ đánh
-    rương khi nó là mục tiêu gần nhất (boss vẫn được tướng ưu tiên) */
- const pool=G.mapChest&&!G.mapChest.dead
-  ?G.monsters.concat(G.mapChest):G.monsters;
- for(const m of pool){
-  if(m.dead)continue;
-  const d=dist2(x,y,m.x,m.y);
-  if(d<bd){bd=d;best=m}
+ let best=typeof gridFindNearest==="function"?gridFindNearest(x,y,range):null;
+ let bd=best?dist2(x,y,best.x,best.y):range*range;
+ if(!best&&typeof gridFindNearest!=="function"){
+  for(const m of G.monsters){
+   if(m.dead)continue;
+   const d=dist2(x,y,m.x,m.y);
+   if(d<bd){bd=d;best=m}
+  }
+ }
+ if(G.mapChest&&!G.mapChest.dead){
+  const dc=dist2(x,y,G.mapChest.x,G.mapChest.y);
+  if(dc<bd){bd=dc;best=G.mapChest}
  }
  return best;
 }
@@ -415,9 +418,23 @@ function updateGame(dt){
     Chỉ RA CHIÊU khi vòng đã đầy (mouseCd<=0) VÀ có quái trong phạm vi;
     vòng đầy mà chưa có quái thì đứng đầy chờ, rê vào quái là ra chiêu ngay,
     ra chiêu xong vòng đầy lại từ tâm. */
- const mouseTargets=G.monsters.filter(m=>!m.dead&&Math.hypot(m.x-mouse.x,m.y-mouse.y)<
-  G.mouseRadius+(m.boss?m.def.scale*4*(m.phaseScale||1):
-   (m.def.size||56)*(m.giant?1.75:m.elite?0.61:m.eliteLight?0.58:0.5)));
+ if(typeof gridRebuildMonsters==="function")gridRebuildMonsters(G.monsters);
+ const mouseTargets=[];
+ const _mouseScanR=G.mouseRadius+110;
+ if(typeof gridForEachInRadius==="function"){
+  gridForEachInRadius(mouse.x,mouse.y,_mouseScanR,(m,d2)=>{
+   const hitR=G.mouseRadius+(m.boss?m.def.scale*4*(m.phaseScale||1):
+    (m.def.size||56)*(m.giant?1.75:m.elite?0.61:m.eliteLight?0.58:0.5));
+   if(d2<hitR*hitR)mouseTargets.push(m);
+  });
+ }else{
+  for(const m of G.monsters){
+   if(m.dead)continue;
+   const hitR=G.mouseRadius+(m.boss?m.def.scale*4*(m.phaseScale||1):
+    (m.def.size||56)*(m.giant?1.75:m.elite?0.61:m.eliteLight?0.58:0.5));
+   if(Math.hypot(m.x-mouse.x,m.y-mouse.y)<hitR)mouseTargets.push(m);
+  }
+ }
  const chestInMouse=G.mapChest&&!G.mapChest.dead&&
   Math.hypot(G.mapChest.x-mouse.x,G.mapChest.y-mouse.y)<=G.mouseRadius+34
   ?G.mapChest:null;
@@ -456,16 +473,18 @@ function updateGame(dt){
    G.novaTimer=8;
    fx("impacts/shockwave-ring",CX,CY,{scale:2.6,layer:2});
    fx("wind/wind-gust",CX,CY-30,{scale:1.6,layer:2});
-   G.monsters.slice().forEach(m=>{
-    if(!m.dead&&Math.hypot(m.x-CX,m.y-CY)<230)
+   const novaHits=typeof gridQueryRadius==="function"?gridQueryRadius(CX,CY,230):G.monsters.slice();
+   for(const m of novaHits){
+    if(!m.dead&&(m.x-CX)*(m.x-CX)+(m.y-CY)*(m.y-CY)<230*230)
      damageMonster(m,26*G.nova,"wind",{knock:64,stun:0.5,source:"Sóng xung kích",dmgType:"physical"});
-   });
+   }
    sfx("boom");
   }
  }
  labTick();
  updateMonsters(dt);
  separateMonsters(dt);
+ if(typeof gridRebuildMonsters==="function")gridRebuildMonsters(G.monsters);
  updateTowers(dt);
  updateCastleBow(dt);
  updateCastleShield(dt);
@@ -574,37 +593,38 @@ function updateGame(dt){
    lồ không bị đẩy. Tách xong kẹp lại ngoài tường thành để
    lực tách không đẩy quái lọt vào lòng Lâu Đài. */
 function separateMonsters(dt){
- const cell=36,grid=new Map();
- for(const m of G.monsters){
-  if(m.dead)continue;
-  const key=Math.floor(m.x/cell)+":"+Math.floor(m.y/cell);
-  if(!grid.has(key))grid.set(key,[]);
-  grid.get(key).push(m);
- }
+ if(typeof gridRebuildMonsters==="function")gridRebuildMonsters(G.monsters);
  const pushK=Math.min(0.42,Math.max(0.10,(dt||1/60)*16));
- for(const m of G.monsters){
+ const ms=G.monsters;
+ for(let mi=0;mi<ms.length;mi++){
+  const m=ms[mi];
   if(m.dead||m.boss||m.giant)continue;
-  const cx=Math.floor(m.x/cell),cy=Math.floor(m.y/cell);
+  const cx=gridCellX(m.x),cy=gridCellY(m.y);
   let checked=0,sepDone=false;
-  for(let gx=cx-1;gx<=cx+1&&!sepDone;gx++)
-  for(let gy=cy-1;gy<=cy+1&&!sepDone;gy++){
-   const list=grid.get(gx+":"+gy);
-   if(!list)continue;
-   for(const o of list){
-    if(o===m||o.dead)continue;
-    if(++checked>44){sepDone=true;break} /* cụm quá dày: đủ tách */
-    const dx=m.x-o.x,dy=m.y-o.y,d2=dx*dx+dy*dy;
-    if(d2>961)continue;
-    if(d2===0){
-     const a=(m.wob||0)+checked;
-     m.x+=Math.cos(a)*2.2;m.y+=Math.sin(a)*2.2;continue;
+  const x0=cx>0?cx-1:0,x1=cx<GRID_COLS-1?cx+1:GRID_COLS-1;
+  const y0=cy>0?cy-1:0,y1=cy<GRID_ROWS-1?cy+1:GRID_ROWS-1;
+  for(let gy=y0;gy<=y1&&!sepDone;gy++){
+   const row=gy*GRID_COLS;
+   for(let gx=x0;gx<=x1&&!sepDone;gx++){
+    const list=GRID_BUCKETS[row+gx];
+    const len=list.length;
+    for(let li=0;li<len;li++){
+     const o=list[li];
+     if(o===m||o.dead)continue;
+     if(++checked>40){sepDone=true;break}
+     const dx=m.x-o.x,dy=m.y-o.y,d2=dx*dx+dy*dy;
+     if(d2>961)continue;
+     if(d2===0){
+      const a=(m.wob||0)+checked;
+      m.x+=Math.cos(a)*2.2;m.y+=Math.sin(a)*2.2;continue;
+     }
+     const d=Math.sqrt(d2),push=(31-d)*pushK;
+     m.x+=dx/d*push;m.y+=dy/d*push;
     }
-    const d=Math.sqrt(d2),push=(31-d)*pushK;
-    m.x+=dx/d*push;m.y+=dy/d*push;
    }
   }
-  const dc=Math.hypot(m.x-CX,m.y-CY);
-  if(dc<104&&dc>0){m.x=CX+(m.x-CX)/dc*104;m.y=CY+(m.y-CY)/dc*104}
+  const cdx=m.x-CX,cdy=m.y-CY,cd2=cdx*cdx+cdy*cdy;
+  if(cd2<10816&&cd2>0){const dc=Math.sqrt(cd2);m.x=CX+cdx/dc*104;m.y=CY+cdy/dc*104}
  }
 }
 function updateMonsters(dt){

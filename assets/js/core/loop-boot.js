@@ -92,6 +92,27 @@ function adaptDpr(now,workMs){
  }
 }
 let lastRenderAt=0,renderAcc=0;
+/* Fixed-Step 30Hz + Nội suy vị trí mượt 60/120/144 FPS (cảm hứng từ Here Comes the Horde) */
+const FIXED_SIM_DT=1/30;
+const MAX_SIM_STEPS=4;
+let simAcc=0;
+let RENDER_ALPHA=1;
+function snapshotInterpPositions(){
+ if(!G)return;
+ const ms=G.monsters;
+ if(ms){
+  for(let i=0;i<ms.length;i++){
+   const m=ms[i];
+   if(m&&!m.dead){m.prevX=m.x;m.prevY=m.y}
+  }
+ }
+ if(G.minions){
+  for(const id in G.minions){
+   const mn=G.minions[id];
+   if(mn&&mn.alive){mn.prevX=mn.x;mn.prevY=mn.y}
+  }
+ }
+}
 function recordPerfSpike(rawGapMs,updateMs,fxMs,renderMs,totalWorkMs){
  if(!G||screen!=="game"||G.state!=="playing")return;
  if(rawGapMs<140&&totalWorkMs<80)return;
@@ -130,22 +151,28 @@ function loop(now){labTick();
  let dt=Math.min(0.05,rawGapMs/1000);lastT=now;
  let updateMs=0,fxMs=0,renderMs=0;
  updateMusic(dt);
- if(G&&G.hitStop>0){G.hitStop-=dt}
+ if(G&&G.hitStop>0){G.hitStop-=dt;RENDER_ALPHA=1}
  else if(screen==="game"&&G&&G.state==="playing"){
   const tU=performance.now();
   if(G.bot)botStep();
-  let remain=dt*G.speedMul*(G.gameSpeed||1);
+  let addTime=dt*G.speedMul*(G.gameSpeed||1);
   if(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE&&G.debugFrozen){
-   remain=Math.min(G.debugStepSeconds||0,2);
-   G.debugStepSeconds=Math.max(0,(G.debugStepSeconds||0)-remain);
+   addTime=Math.min(G.debugStepSeconds||0,2);
+   G.debugStepSeconds=Math.max(0,(G.debugStepSeconds||0)-addTime);
   }
-  while(remain>0&&G.state==="playing"){
-   const step=Math.min(0.05,remain);
-   updateGame(step);
-   remain-=step;
+  simAcc=Math.min(simAcc+addTime,FIXED_SIM_DT*MAX_SIM_STEPS);
+  let steps=0;
+  while(simAcc>=FIXED_SIM_DT&&steps<MAX_SIM_STEPS&&G.state==="playing"){
+   snapshotInterpPositions();
+   updateGame(FIXED_SIM_DT);
+   simAcc-=FIXED_SIM_DT;
+   steps++;
    if(G.bot)botStep();
   }
+  RENDER_ALPHA=G.state==="playing"?clamp(simAcc/FIXED_SIM_DT,0,1):1;
   updateMs=performance.now()-tU;
+ }else{
+  simAcc=0;RENDER_ALPHA=1;
  }
  const tF=performance.now();
  updateFx(dt); /* hiệu ứng luôn hết hạn đúng giờ, kể cả lúc chọn thẻ/tạm dừng */
