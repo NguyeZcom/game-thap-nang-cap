@@ -17,6 +17,7 @@ function menuStats(){
  if($("menuLuck"))$("menuLuck").textContent=chestLuckLevel();
  currencyPills();
  if(typeof syncWorldMapButtons==="function")syncWorldMapButtons();
+ if(typeof syncThanThongButtons==="function")syncThanThongButtons();
  if(typeof renderSaveSlots==="function")renderSaveSlots();
 }
 function toMenu(){
@@ -37,19 +38,26 @@ function startRun(stage,worldStageId){
  audioInit();
  const wsId=worldStageId||((stage||1)===1?"1-1":null);
  const isDesert=!!(wsId&&wsId.indexOf("2-")===0);
- G=newRun(wsId&&(wsId.indexOf("1-")===0||wsId.indexOf("2-")===0)?1:(stage||1));
+ const isFrost=!!(wsId&&wsId.indexOf("3-")===0);
+ const mapNum=isFrost?3:isDesert?2:1;
+ G=newRun(wsId&&(wsId.indexOf("1-")===0||isDesert||isFrost)?1:(stage||1));
  G.worldStageId=wsId;
+ G.mapNum=mapNum;
  G.isDesert=isDesert;
+ G.isFrost=isFrost;
  G.sandstormTimer=isDesert?36:0;
  G.sandstormDur=0;
  G.sandstormPermanent=false;
+ G.blizzardTimer=isFrost?32:0;
+ G.blizzardDur=0;
+ G.blizzardPermanent=false;
  G.quicksandZones=[];
  G.sandTornados=[];
  G.stageIntroPending=true;
  if(typeof WORLD_STAGE_CONFIG!=="undefined"&&WORLD_STAGE_CONFIG[wsId])
   G.waveDur=WORLD_STAGE_CONFIG[wsId].bossTime/9;
  if(typeof recordPlayerRunStarted==="function")recordPlayerRunStarted();
- G.mapBg=pickRandomMapBg(isDesert)+1;
+ G.mapBg=pickRandomMapBg(mapNum)+1;
  /* vẽ lại nền để vòng đá ôm đúng số slot tháp đã mở */
  rebuildFields();
  screen="game";fxInstances=[];ringFx=null;
@@ -67,6 +75,11 @@ function startRun(stage,worldStageId){
   const archerDef=TOWERS.find(t=>t.id==="archer");
   if(archerDef)buildTower(archerDef,null,Math.min(3,startArcherLv),{isStartArcher:true});
  }
+ const startHeroLv=(typeof skillLv==="function")?skillLv("n314"):0;
+ if(startHeroLv>0){
+  const heroDef=MINIONS.find(m=>m.id==="swordsman")||MINIONS[0];
+  if(heroDef)summonMinion(heroDef,Math.min(3,startHeroLv));
+ }
  /* Rương Khởi Đầu (017) + Phẩm Chất Rương Khởi Đầu (018):
     đầu trận cộng thêm 1-3 rương, rương đầu tiên bảo đảm đạt
     tối thiểu phẩm chất nút 018 (Hiếm/Sử Thi/Huyền Thoại/Thần Thoại),
@@ -82,6 +95,8 @@ function startRun(stage,worldStageId){
   }
  }
  buildSkillBar();
+ if(typeof buildThanThongHudBar==="function")buildThanThongHudBar();
+ if(typeof refreshSynergiesUI==="function")refreshSynergiesUI();
  /* DPS một hàng mọi màn: thu gọn sẵn, bấm + mới mở chi tiết */
  const dpsBox=$("dpsBox");
  dpsBox.classList.add("collapsed");
@@ -214,9 +229,10 @@ function gameOver(victory){
  show("dpsBox",false);show("permBar",false);show("permTip",false);show("pauseTip",false);show("bosswrap",false);
  if($("placeBar"))$("placeBar").classList.add("hidden");
  if(typeof hidePermTip==="function")hidePermTip();
- const totalWave=(G.stage-1)*10+Math.min(10,G.wave);
+ const mapStageNum=G.mapNum||(G.worldStageId&&G.worldStageId.indexOf("3-")===0?3:G.worldStageId&&G.worldStageId.indexOf("2-")===0?2:G.stage);
+ const totalWave=(mapStageNum-1)*10+Math.min(10,G.wave);
  if(totalWave>(save.recordWave||0))save.recordWave=totalWave;
- save.recordStage=Math.max(save.recordStage||0,G.stage);
+ save.recordStage=Math.max(save.recordStage||0,mapStageNum);
  /* đồ đang bay về lâu đài (nhặt thủ công hoặc nam châm kéo)
     được cộng ngay khi trận kết thúc, không mất oan;
     đồ còn nằm trên đất chưa nhặt: vàng tính 50% ở awardRunGold */

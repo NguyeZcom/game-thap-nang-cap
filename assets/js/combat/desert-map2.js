@@ -131,12 +131,14 @@ function updateDesertEnvironment(dt){
      }
     }
    }
-   // Người chơi rê/đánh chuột vào Ụ Cát để phá sớm
+   // Người chơi rê/đánh chuột vào Ụ Cát để phá sớm (cộng thêm Thợ Săn Ụ Cát & Tinh Anh 023)
+   const gateBonus=1+(typeof treeFx==="function"?(treeFx().gateEliteDmgPct||0):0)/100;
    if(mouse&&mouse.inside&&Math.hypot(mouse.x-gate.x,mouse.y-gate.y)<=gate.r+(G.mouseRadius||60)*0.7&&gate.hitCd<=0){
     gate.hitCd=Math.max(0.18,(G.mouseRate||0.75)*0.65);
-    gate.hp-=mDmg;
+    const hitAmt=Math.ceil(mDmg*gateBonus);
+    gate.hp-=hitAmt;
     fx("impacts/hit-spark",gate.x+rand(-14,14),gate.y-10+rand(-10,10),{scale:0.7,layer:2});
-    addText(gate.x+rand(-8,8),gate.y-42,fmtN(mDmg),"#ffd94d",14);
+    addText(gate.x+rand(-8,8),gate.y-42,fmtN(hitAmt),"#ffd94d",14);
    }
    // Tháp phụ & Tướng gần Ụ Cát cũng phụ bắn phá nếu trong tầm
    if(gate.hp>0&&gate.pulseT===0){
@@ -207,15 +209,18 @@ const DESERT_WEAK_HEROES=new Set(["cryomancer","archer"]);
 const DESERT_FIRE_TOWERS=new Set(["flame"]);
 const DESERT_FIRE_HEROES=new Set(["pyromancer","dragon"]);
 
+function desertResistPct(){
+ return typeof treeFx==="function"?Math.min(20,treeFx().desertResistPct||0):0;
+}
 function desertTowerDmgMul(def){
  if(!isDesertRun()||!def)return 1;
  if(DESERT_FIRE_TOWERS.has(def.id))return 1.20;
- if(DESERT_WEAK_TOWERS.has(def.id))return 0.80;
+ if(DESERT_WEAK_TOWERS.has(def.id))return (80+desertResistPct())/100;
  return 1;
 }
 function desertTowerRateMul(def){
  if(!isDesertRun()||!def)return 1;
- let mul=DESERT_WEAK_TOWERS.has(def.id)?0.80:1;
+ let mul=DESERT_WEAK_TOWERS.has(def.id)?(80+desertResistPct())/100:1;
  if(G.mirageHasteT>0)mul*=1.20;
  return mul;
 }
@@ -223,26 +228,26 @@ function desertTowerRangeMul(def){
  if(!isDesertRun()||!def)return 1;
  if(DESERT_EXEMPT_TOWERS.has(def.id))return 1;
  if(def.id==="quake")return 1.20;
- let pct=80;
+ let pct=80+desertResistPct();
  if(isDesertSandstorm())pct-=20;
  return Math.max(0.50,pct/100);
 }
 function desertHeroDmgMul(def){
  if(!isDesertRun()||!def)return 1;
  if(DESERT_FIRE_HEROES.has(def.id))return 1.20;
- if(DESERT_WEAK_HEROES.has(def.id))return 0.80;
+ if(DESERT_WEAK_HEROES.has(def.id))return (80+desertResistPct())/100;
  return 1;
 }
 function desertHeroRateMul(def){
  if(!isDesertRun()||!def)return 1;
- let mul=DESERT_WEAK_HEROES.has(def.id)?0.80:1;
+ let mul=DESERT_WEAK_HEROES.has(def.id)?(80+desertResistPct())/100:1;
  if(G.mirageHasteT>0)mul*=1.20;
  return mul;
 }
 function desertHeroRangeMul(def){
  if(!isDesertRun()||!def)return 1;
  if(DESERT_EXEMPT_HEROES.has(def.id))return 1;
- let pct=80;
+ let pct=80+desertResistPct();
  if(isDesertSandstorm())pct-=20;
  return Math.max(0.50,pct/100);
 }

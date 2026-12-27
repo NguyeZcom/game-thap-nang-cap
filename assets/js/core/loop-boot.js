@@ -92,20 +92,50 @@ function adaptDpr(now,workMs){
  }
 }
 let lastRenderAt=0,renderAcc=0;
+function recordPerfSpike(rawGapMs,updateMs,fxMs,renderMs,totalWorkMs){
+ if(!G||screen!=="game"||G.state!=="playing")return;
+ if(rawGapMs<140&&totalWorkMs<80)return;
+ if(!G.balanceLog)return;
+ if(!G.balanceLog.perfSpikes)G.balanceLog.perfSpikes=[];
+ const frostWaveCnt=(G.fxWaves||[]).filter(w=>w.kind==="frostWave").length;
+ const entry={
+  t:Math.round((G.time||0)*10)/10,
+  wave:G.wave||1,
+  rawGapMs:Math.round(rawGapMs),
+  workMs:Math.round(totalWorkMs),
+  updateMs:Math.round(updateMs),
+  fxMs:Math.round(fxMs),
+  renderMs:Math.round(renderMs),
+  monsters:(G.monsters||[]).length,
+  proj:(G.proj||[]).length,
+  zones:(G.zones||[]).length,
+  fxWaves:(G.fxWaves||[]).length,
+  frostWaves:frostWaveCnt,
+  particles:(G.particles||[]).length,
+  hasFrost:!!(G.towers&&G.towers.frost),
+  hasHeal:!!(G.towers&&G.towers.heal)
+ };
+ const arr=G.balanceLog.perfSpikes;
+ if(arr.length<60)arr.push(entry);
+ else{
+  let minIdx=0;
+  for(let i=1;i<arr.length;i++)if(arr[i].rawGapMs<arr[minIdx].rawGapMs)minIdx=i;
+  if(entry.rawGapMs>arr[minIdx].rawGapMs)arr[minIdx]=entry;
+ }
+}
 function loop(now){labTick();
  requestAnimationFrame(loop);
  const workStart=performance.now();
- let dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+ const rawGapMs=now-lastT;
+ let dt=Math.min(0.05,rawGapMs/1000);lastT=now;
+ let updateMs=0,fxMs=0,renderMs=0;
  updateMusic(dt);
  if(G&&G.hitStop>0){G.hitStop-=dt}
  else if(screen==="game"&&G&&G.state==="playing"){
+  const tU=performance.now();
   if(G.bot)botStep();
   let remain=dt*G.speedMul*(G.gameSpeed||1);
-  /* DEBUG đóng băng / chạy từng bước: chỉ ?debug=1 mới có
-     cờ này; bản thường remain giữ nguyên như cũ. */
   if(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE&&G.debugFrozen){
-   /* bước debug chạy đúng lượng mô phỏng đã bấm (tối đa
-      2 giây mô phỏng mỗi khung thật để không khựng giao diện) */
    remain=Math.min(G.debugStepSeconds||0,2);
    G.debugStepSeconds=Math.max(0,(G.debugStepSeconds||0)-remain);
   }
@@ -115,8 +145,11 @@ function loop(now){labTick();
    remain-=step;
    if(G.bot)botStep();
   }
+  updateMs=performance.now()-tU;
  }
+ const tF=performance.now();
  updateFx(dt); /* hiệu ứng luôn hết hạn đúng giờ, kể cả lúc chọn thẻ/tạm dừng */
+ fxMs=performance.now()-tF;
  /* CHỈ CẢNH ĐANG HIỆN MỚI VẼ (0.2.60, Ngài chốt tối ưu
     FPS mọi cảnh):
     - Cây kỹ năng, Chiến Tích, Bản Đồ, Cài Đặt, Credits
@@ -145,9 +178,13 @@ function loop(now){labTick();
   renderAcc+=dt;
   if(!throttle||now-lastRenderAt>=33){
    lastRenderAt=now;
+   const tR=performance.now();
    render(Math.min(renderAcc,0.1));
+   renderMs=performance.now()-tR;
    renderAcc=0;
-   adaptDpr(now,performance.now()-workStart);
+   const totalWorkMs=performance.now()-workStart;
+   adaptDpr(now,totalWorkMs);
+   recordPerfSpike(rawGapMs,updateMs,fxMs,renderMs,totalWorkMs);
   }
  }else renderAcc=0;
 }

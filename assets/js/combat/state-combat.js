@@ -427,6 +427,15 @@ function damageMonster(m,amount,el,opts){
   }else dmg=percentOfInt(dmg,critMul);
  }
  if(dmgType==="mixed")dmg=physAmt+magicAmt;
+ /* Synergy Băng Sét: quái bị chậm/đóng băng nhận thêm +30%/+55% ST Sét */
+ if(G&&G.synergies&&G.synergies.frost_bolt>0&&(m.slowT>0||m.freezeT>0)&&
+    (kind==="lightning"||String(opts.source||"").indexOf("Sét")>=0)){
+  dmg=percentOfInt(dmg,G.synergies.frost_bolt>=2?155:130);
+ }
+ /* Nút 023 Thợ Săn Ụ Cát & Tinh Anh: +10..50% ST lên Rương & Quái Tinh Anh */
+ if((m.elite||m.isChest)&&typeof treeFx==="function"&&treeFx().gateEliteDmgPct>0){
+  dmg=percentOfInt(dmg,100+treeFx().gateEliteDmgPct);
+ }
  if(typeof desertModifyIncomingDamage==="function"){
   dmg=desertModifyIncomingDamage(m,dmg,dmgType,opts);
   if(dmg<=0)return;
@@ -593,6 +602,7 @@ function killMonster(m){
   m.gold*sizeGoldMul*Number(G.goldPercent)/100*
   goldTimeValueMul()*lv10Gold*GLOBAL_GOLD_MUL*stageGoldMul*bonusGoldMul)):0;
  if(typeof desertOnMonsterDeath==="function")desertOnMonsterDeath(m);
+ if(typeof triggerFireSynergyExplosion==="function")triggerFireSynergyExplosion(m);
  if(m.giant){
   /* khổng lồ chết: vàng + EXP tung thành nhiều hạt quanh
      xác cho đã tay, cộng 1 rương Hiếm trở lên chắc chắn
@@ -605,19 +615,23 @@ function killMonster(m){
    spawnPickup("gold",Math.max(1,Math.ceil(goldVal/goldParts)),
     m.x+rand(-52,52),m.y-4+rand(-20,20));
   if(typeof queueRewardChest==="function"){
-   /* Rương quái khổng lồ quay bậc ngay lúc xuất hiện, bảo
-      đảm Hiếm 70% / Sử Thi 25% / Huyền Thoại 5%, hiển thị
-      đúng bậc đó; thẻ chỉ chọn lúc mở. */
-   const chest=queueRewardChest("giant",
-    {context:"normal"},true);
-   fxPool("card",m.x,m.y-70,{scale:1.6,layer:3});
-   fxPool("coin",m.x,m.y-44,{scale:1.5,layer:3});
-   sfx("card");
-   if(typeof banner==="function")
-    banner(tr("BANNER_GIANT_CHEST",{tier:chest.tierName}));
-   logEvent("giant_chest",{detail:m.def.name+
-    " khổng lồ rơi rương "+chest.tierName+" + "+goldVal+
-    " vàng + "+fmtN(xpVal)+" EXP"});
+   /* Đợt Tinh Anh đặc cấp dù có 2-3 con chỉ rơi đúng 1 rương duy nhất khi hạ con cuối của đợt */
+   const pid=m.giantPackId||0;
+   const packStillAlive=pid>0&&G.monsters.some(o=>o!==m&&!o.dead&&o.giant&&o.giantPackId===pid);
+   if(!G.giantPackChestDone)G.giantPackChestDone={};
+   if(!packStillAlive&&(!pid||!G.giantPackChestDone[pid])){
+    if(pid)G.giantPackChestDone[pid]=true;
+    const chest=queueRewardChest("giant",
+     {context:"normal"},true);
+    fxPool("card",m.x,m.y-70,{scale:1.6,layer:3});
+    fxPool("coin",m.x,m.y-44,{scale:1.5,layer:3});
+    sfx("card");
+    if(typeof banner==="function")
+     banner(tr("BANNER_GIANT_CHEST",{tier:chest.tierName}));
+    logEvent("giant_chest",{detail:m.def.name+
+     " khổng lồ rơi rương "+chest.tierName+" + "+goldVal+
+     " vàng + "+fmtN(xpVal)+" EXP"});
+   }
   }
  }else{
   spawnPickup("xp",xpVal,m.x,m.y-8);

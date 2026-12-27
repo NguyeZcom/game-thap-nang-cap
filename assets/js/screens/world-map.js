@@ -20,6 +20,12 @@ const WORLD_MAP_STAGES=[
   nameKey:"WORLD_STAGE_2_2",diffKey:"WORLD_DIFF_2_2"},
  {id:"2-3",map:2,order:6,stage:6,x:0.593,y:0.782,w:0.070,h:0.150,
   nameKey:"WORLD_STAGE_2_3",diffKey:"WORLD_DIFF_2_3"},
+ {id:"3-1",map:3,order:7,stage:7,x:0.655,y:0.485,w:0.070,h:0.150,
+  nameKey:"WORLD_STAGE_3_1",diffKey:"WORLD_DIFF_3_1"},
+ {id:"3-2",map:3,order:8,stage:8,x:0.768,y:0.412,w:0.070,h:0.150,
+  nameKey:"WORLD_STAGE_3_2",diffKey:"WORLD_DIFF_3_2"},
+ {id:"3-3",map:3,order:9,stage:9,x:0.865,y:0.345,w:0.070,h:0.150,
+  nameKey:"WORLD_STAGE_3_3",diffKey:"WORLD_DIFF_3_3"},
 ];
 let worldMapOrigin="menu";
 let worldMapSelectedId=null;
@@ -237,6 +243,9 @@ function worldStageCompleted(id){
 function worldMap1Completed(){
  return ["1-1","1-2","1-3"].every(worldStageCompleted);
 }
+function worldMap2Completed(){
+ return ["2-1","2-2","2-3"].every(worldStageCompleted);
+}
 /* Đốt Thời Gian (Ngài chốt 25/12/2026): bắt buộc chọn tháp
    kế tiếp chưa hoàn thành theo đúng thứ tự 1-1, 1-2, 1-3,
    2-1, 2-2, 2-3, dựa trên tiến trình đã gieo từ save cũ;
@@ -262,6 +271,12 @@ function worldStageAvailable(def){
   if(def.id==="2-1")return true;
   if(def.id==="2-2")return worldStageCompleted("2-1");
   if(def.id==="2-3")return worldStageCompleted("2-2");
+ }
+ if(def.map===3){
+  if(!worldMap2Completed())return false;
+  if(def.id==="3-1")return true;
+  if(def.id==="3-2")return worldStageCompleted("3-1");
+  if(def.id==="3-3")return worldStageCompleted("3-2");
  }
  return false;
 }

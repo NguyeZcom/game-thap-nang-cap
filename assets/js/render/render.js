@@ -2341,6 +2341,8 @@ function render(dt){
  }
  /* chữ sát thương: gom thiết lập stroke + chỉ đổi font khi đổi cỡ */
  if(typeof drawDesertOverlays==="function")drawDesertOverlays(ctx,tsec);
+ if(typeof drawFrostOverlays==="function")drawFrostOverlays(ctx,tsec);
+ if(typeof drawThanThongOverlays==="function")drawThanThongOverlays(ctx,tsec);
  ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(0,0,0,.55)";
  let lastTextSize=-1;
  for(const t of G.texts){

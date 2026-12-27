@@ -33,30 +33,33 @@ const MINION_EVO_TOTAL_PERCENT=750;
    skill Mục Sư 50% -> 25% máu tối đa mới) cho tới khi Ngài
    chốt lại số skill. */
 const MINION_POWER_MUL=2;
-function minionEvoThreshold(){
+function minionEvoThreshold(def){
  const early=(typeof skillLv==="function")?skillLv("n312"):0;
- return clamp(9-early,6,9); /* số lần nâng để tiến hoá */
+ if(!def)return 9;
+ const tier=(def.def&&def.def.tier)||def.tier||"common";
+ const hit=(tier==="common"&&early>=1)||(tier==="rare"&&early>=2)||(tier==="epic"&&early>=3);
+ return hit?8:9;
 }
-const minionMaxLevel=()=>1+minionEvoThreshold();
+const minionMaxLevel=def=>1+minionEvoThreshold(def);
 const MINION_MAX_LEVEL=10; /* cấp tối đa mặc định, Tiến hoá Lv10 */
 const minionUpgradePercent=upgradeNo=>(40+10*upgradeNo)*0.75; /* lần 1-9, 75% tháp */
-function minionAddedPercentTotal(level){
+function minionAddedPercentTotal(level,def){
  const ups=Math.max(0,Math.floor(level||1)-1);
- if(ups>=minionEvoThreshold())return MINION_EVO_TOTAL_PERCENT;
+ if(ups>=minionEvoThreshold(def))return MINION_EVO_TOTAL_PERCENT;
  let total=0;
  for(let k=1;k<=ups;k++)total+=minionUpgradePercent(k);
  return total;
 }
 /* phần trăm trên gốc mà lần nâng tiếp theo cộng thêm */
-function minionNextUpgradeAdded(level){
- return minionAddedPercentTotal((level||1)+1)-minionAddedPercentTotal(level);
+function minionNextUpgradeAdded(level,def){
+ return minionAddedPercentTotal((level||1)+1,def)-minionAddedPercentTotal(level,def);
 }
-function minionChainPercent(level){
- let v=100+minionAddedPercentTotal(level);
- if((level||1)>=minionMaxLevel())v=percentOfInt(v,200); /* tiến hoá x2 */
+function minionChainPercent(level,def){
+ let v=100+minionAddedPercentTotal(level,def);
+ if((level||1)>=minionMaxLevel(def))v=percentOfInt(v,200); /* tiến hoá x2 */
  return v;
 }
-const isEvolvedMinion=mn=>!!mn&&(mn.level||1)>=minionMaxLevel();
+const isEvolvedMinion=mn=>!!mn&&(mn.level||1)>=minionMaxLevel(mn.def);
 /* Tầm đánh Tướng scale theo cấp (0.1.103, Ngài chốt): tháp
    +10 tầm/cấp, +50 biến hình; Tướng tay dài (tầm gốc >100)
    tăng 75% mức đó: +7,5/cấp, +37,5 tiến hoá; Tướng cận
@@ -97,7 +100,9 @@ function minionDamageFor(def,level,percent){
 }
 function minionDmg(mn){
  const base=minionDamageFor(mn.def,mn.level);
- const mul=typeof desertHeroDmgMul==="function"?desertHeroDmgMul(mn.def):1;
+ let mul=(typeof desertHeroDmgMul==="function"?desertHeroDmgMul(mn.def):1)*
+  (typeof frostHeroDmgMul==="function"?frostHeroDmgMul(mn.def):1);
+ if(G&&G.ttFrenzyT>0)mul*=1.35;
  return mul===1?base:Math.max(1,Math.round(base*mul));
 }
 /* hồi máu thường của Tướng theo cùng chuỗi nâng cấp, nhân 2
@@ -755,7 +760,9 @@ function updateMinions(dt){
    return;
   }
   const mRateMul=(typeof minionRateMul==="function"?minionRateMul():1)*
-   (typeof desertHeroRateMul==="function"?desertHeroRateMul(mn.def):1);
+   (typeof desertHeroRateMul==="function"?desertHeroRateMul(mn.def):1)*
+   (typeof frostHeroRateMul==="function"?frostHeroRateMul(mn.def):1)*
+   (G&&G.ttFrenzyT>0?1.45:1);
   mn.flash=Math.max(0,mn.flash-dt);mn.timer-=dt*mRateMul;
   /* bị Boss dậm đẩy lùi (0.1.38): văng ra xa rồi tắt dần,
      AI vẫn kéo Tướng quay lại vị trí sau khi hết lực đẩy */

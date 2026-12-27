@@ -142,51 +142,53 @@ function harpArp(notes,vol,step,delay){
  notes.forEach((f,i)=>pluck(f,vol,(delay||0)+i*(step||0.07),"sfx",0.8));
 }
 let lastSfx={};
+const SFX_GAPS={
+ heal:650,freeze:280,zap:220,arrow:190,boom:180,
+ hit:150,shoot:150,die:160,crit:150,coin:110
+};
 function sfx(name){
  if(!AU.ctx||!save.settings.sfx)return;
  const now=performance.now();
- /* chống chồng tiếng khi hàng trăm quái/tháp cùng kêu */
- const gap=name==="hit"||name==="shoot"?95:70;
+ /* chống chồng tiếng & giảm ồn khi nhiều tháp tốc đánh cao cùng bắn */
+ const gap=SFX_GAPS[name]||90;
  if(lastSfx[name]&&now-lastSfx[name]<gap)return;
  lastSfx[name]=now;
  switch(name){
   case "hit": /* kiếm/gậy chạm giáp: kim loại ngắn + gỗ */
-   noiseSweep(0.07,3400,900,0.06,0,"bandpass",1.6);
-   voice(rand(620,840),rand(300,420),0.07,"triangle",0.05);
+   noiseSweep(0.06,3200,900,0.042,0,"bandpass",1.6);
+   voice(rand(620,840),rand(300,420),0.06,"triangle",0.036);
    break;
   case "crit": /* chí mạng: chém gió + chuông nhỏ sáng */
-   noiseSweep(0.16,900,4200,0.11,0,"bandpass",1.4);
-   bell(rand(1560,1880),0.09,0.02,"sfx",0.5);
-   thump(210,80,0.16,0.12,0.01);
+   noiseSweep(0.14,900,4200,0.085,0,"bandpass",1.4);
+   bell(rand(1560,1880),0.07,0.02,"sfx",0.45);
+   thump(210,80,0.14,0.09,0.01);
    break;
   case "die": /* quái ngã: thud trầm + hơi thở tắt */
-   thump(rand(150,190),52,0.28,0.13);
-   noiseSweep(0.24,1100,240,0.05,0.02,"bandpass",0.8);
+   thump(rand(150,190),52,0.24,0.095);
+   noiseSweep(0.20,1100,240,0.038,0.02,"bandpass",0.8);
    break;
-  case "zap": /* sét giật: crackle + thân sét tụt tần */
-   crackle(7,0.14,0.10);
-   voice(1900,240,0.18,"sawtooth",0.045);
-   voice(950,180,0.2,"triangle",0.06,0.01);
+  case "zap": /* sét giật: dịu hơn tránh chói tai */
+   crackle(5,0.12,0.065);
+   voice(1700,240,0.15,"sawtooth",0.028);
+   voice(900,180,0.17,"triangle",0.042,0.01);
    break;
-  case "arrow": /* dây cung bật + mũi tên xé gió */
-   pluck(rand(180,220),0.10,0,"sfx",0.22);
-   noiseSweep(0.18,700,3200,0.07,0.01,"bandpass",1.8);
+  case "arrow": /* dây cung bật nhẹ */
+   pluck(rand(180,220),0.065,0,"sfx",0.18);
+   noiseSweep(0.14,700,2800,0.042,0.01,"bandpass",1.8);
    break;
-  case "boom": /* nổ pháo/hố đen: trống trầm lớn + đá vỡ */
-   thump(130,32,0.65,0.34);
-   noiseSweep(0.55,900,110,0.24,0,"lowpass",0.6);
-   crackle(5,0.3,0.05,0.05);
+  case "boom": /* nổ pháo/hố đen */
+   thump(130,32,0.55,0.26);
+   noiseSweep(0.45,850,110,0.18,0,"lowpass",0.6);
+   crackle(4,0.24,0.035,0.05);
    break;
-  case "freeze": /* kính băng: chuông cao + tinh thể lách tách */
-   bell(rand(2093,2349),0.08,0,"sfx",0.8);
-   crackle(6,0.22,0.035,0.02);
-   noiseSweep(0.3,6800,4200,0.03,0,"highpass",0.7);
+  case "freeze": /* kính băng dịu tai */
+   bell(rand(1900,2200),0.048,0,"sfx",0.65);
+   crackle(4,0.16,0.022,0.02);
    break;
-  case "heal": /* hồi phục: hợp âm ấm + chuông nhẹ */
-   [523,659,784].forEach((f,i)=>{
-    voice(f,f,0.55,"sine",0.055,i*0.07,"sfx",0.05);
-    voice(f*1.005,f*1.005,0.55,"sine",0.03,i*0.07,"sfx",0.05);});
-   bell(1047,0.05,0.16,"sfx",0.9);
+  case "heal": /* hồi phục: dịu nhẹ, 2 nốt mềm không ồn ào */
+   voice(523,523,0.34,"sine",0.024,0,"sfx",0.04);
+   voice(659,659,0.34,"sine",0.018,0.06,"sfx",0.04);
+   bell(1047,0.024,0.12,"sfx",0.55);
    break;
   case "level": /* lên cấp: hạc rải + chuông ngân */
    harpArp([523,659,784,1047,1319],0.11,0.075);

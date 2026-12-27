@@ -81,7 +81,8 @@ function openSettings(from){
 const GIFT_CODES={
  nguyez:{coins:10000,gems:1000,shards:10},
  nguyez11:{coins:15000,gems:1000,shards:10,completeStage:"1-1"},
- nguyez100k:{coins:100000,gems:10000,shards:10}};
+ nguyez100k:{coins:100000,gems:10000,shards:10},
+ nguyez500k:{coins:500000,gems:40000,shards:40}};
 function giftCodeMsg(text,ok){
  const msg=$("giftCodeMsg");if(!msg)return;
  msg.textContent=text;
@@ -277,6 +278,27 @@ const TRAP_EFFECT_TEXT={
  lightning:"Sét giật lan 2 quái gần ở 60% sát thương + đốt điện, không choáng giữ quái",
  light:"Xóa buff tốc độ/giáp của quái, bùng sát thương xuyên giáp khi xóa được buff"};
 const TRAP_SECTOR_NAMES=["12h–3h","3h–6h","6h–9h","9h–12h"];
+const DESTROY_TOWER_GOLD=10;
+function destroyTower(towerId){
+ if(!G||G.state!=="paused"||!G.towers||!G.towers[towerId])return false;
+ const t=G.towers[towerId];
+ const gold=DESTROY_TOWER_GOLD;
+ G.goldRun=(G.goldRun||0)+gold;
+ if(G.economy)G.economy.goldCollected=(G.economy.goldCollected||0)+gold;
+ delete G.towers[towerId];
+ if(typeof recalcSynergies==="function")recalcSynergies();
+ if(typeof addText==="function")
+  addText(t.x,t.y-50,"Phá huỷ · +"+gold+" vàng","#ffd94d",17);
+ if(typeof fxPool==="function")fxPool("coin",t.x,t.y-24,{scale:1.2,layer:3});
+ if(typeof sfx==="function")sfx("coin");
+ if(typeof logEvent==="function")
+  logEvent("tower_destroy",{detail:"Phá huỷ "+t.def.name+" Lv"+t.level+" nhận "+gold+" vàng an ủi"});
+ hidePauseTip();
+ if(typeof updateHud==="function")updateHud(true);
+ if(typeof render==="function")render(0);
+ return true;
+}
+function sellTower(towerId){return destroyTower(towerId)}
 function pauseTipDataAt(x,y){
  if(!G)return null;
  /* vùng tâm lâu đài ưu tiên lâu đài, Tướng đứng gần không giành */
@@ -311,45 +333,15 @@ function pauseTipDataAt(x,y){
     desc:""};
   }
  }
-/* Tính giá bán Tháp phụ theo bậc + cấp độ + tỉ lệ máu hiện tại
-   (hpRatio^1.35 để tháp sắp vỡ gần như không có giá, tránh bán né vỡ) */
-function towerSellValue(t){
- if(!t||!t.def)return 0;
- const hpRatio=clamp((t.hp||0)/Math.max(1,t.maxHp||1),0,1);
- if(hpRatio<=0.02)return 0;
- const base=t.def.tier==="epic"?280:t.def.tier==="rare"?190:120;
- const lvMul=1+(Math.max(1,t.level||1)-1)*0.75;
- return Math.max(1,Math.floor(base*lvMul*Math.pow(hpRatio,1.35)));
-}
-function sellTower(towerId){
- if(!G||G.state!=="paused"||!G.towers||!G.towers[towerId])return false;
- const t=G.towers[towerId];
- const gold=towerSellValue(t);
- if(gold>0){
-  G.goldRun=(G.goldRun||0)+gold;
-  if(G.economy)G.economy.goldCollected=(G.economy.goldCollected||0)+gold;
- }
- delete G.towers[towerId];
- if(typeof addText==="function")
-  addText(t.x,t.y-50,gold>0?("+"+fmtN(gold)+" vàng"):"Đã bán tháp","#ffd94d",17);
- if(typeof fxPool==="function")fxPool("coin",t.x,t.y-24,{scale:1.2,layer:3});
- if(typeof sfx==="function")sfx("coin");
- if(typeof logEvent==="function")
-  logEvent("tower_sell",{detail:"Bán "+t.def.name+" Lv"+t.level+" (máu "+Math.round(t.hp/Math.max(1,t.maxHp)*100)+"%) nhận "+gold+" vàng"});
- hidePauseTip();
- if(typeof updateHud==="function")updateHud(true);
- return true;
-}
  /* tháp phụ */
  for(const id in G.towers){
   const t=G.towers[id];
   if(Math.hypot(x-t.x,y-(t.y-18))<62){
    const src="Tháp · "+t.def.name,st=sourceStats(src);
    const dmg=towerDmg(t);
-   const sellGold=towerSellValue(t);
    const hpPct=Math.round(clamp((t.hp||0)/Math.max(1,t.maxHp||1),0,1)*100);
    return{ring:{kind:"tower",id:t.def.id,x:t.x,y:t.y,r:towerRange(t)},
-    sellTowerId:id,sellGold:sellGold,
+    sellTowerId:id,sellGold:DESTROY_TOWER_GOLD,
     title:t.def.name+" · Lv"+t.level+
      (isEvolvedTower(t)&&t.def.evo?" · "+t.def.evo.name:""),
     rows:[[trSource("Tiến hoá"),unitStageLabel(t.level)],
@@ -365,7 +357,7 @@ function sellTower(towerId){
      [trSource("Tốc độ"),(((typeof towerRateMulFor==="function"
         ?towerRateMulFor(t.def):1)/t.def.rate).toFixed(2)+"/s")],
      [trSource("Tầm đánh"),fmtN(towerRange(t))],
-     ["Giá bán ("+hpPct+"% máu)",fmtN(sellGold)+" vàng"]],
+     ["Phá huỷ tháp","+"+DESTROY_TOWER_GOLD+" vàng an ủi"]],
     desc:""};
   }
  }
@@ -473,13 +465,13 @@ function showPauseTipAt(clientX,clientY,pin){
   if(pauseTipPinned){
    const btn=document.createElement("button");
    btn.type="button";btn.className="ptsell";
-   btn.textContent="💰 Bán Tháp (+"+fmtN(data.sellGold||0)+" vàng)";
-   btn.onclick=e=>{e.stopPropagation();sellTower(data.sellTowerId)};
+   btn.textContent="💥 Phá Huỷ Tháp (+"+DESTROY_TOWER_GOLD+" vàng an ủi)";
+   btn.onclick=e=>{e.stopPropagation();destroyTower(data.sellTowerId)};
    el.appendChild(btn);
   }else{
    const hint=document.createElement("div");
    hint.className="ptsell-hint";
-   hint.textContent="Bấm vào Tháp để mở nút Bán";
+   hint.textContent="Bấm vào Tháp để mở nút Phá Huỷ Tháp";
    el.appendChild(hint);
   }
  }
@@ -783,6 +775,8 @@ function bindUI(){
  $("btnUpgrades").onclick=()=>{audioInit();sfx("click");openUpgrades()};
  if($("btnWorldMap"))$("btnWorldMap").onclick=()=>{audioInit();sfx("click");openWorldMap("menu")};
  if($("btnUpWorldMap"))$("btnUpWorldMap").onclick=()=>{audioInit();sfx("click");openWorldMap("upgrades")};
+ if($("btnUpThanThong"))$("btnUpThanThong").onclick=()=>{audioInit();sfx("click");if(typeof openThanThongModal==="function")openThanThongModal()};
+ if($("btnMeoPactSkip"))$("btnMeoPactSkip").onclick=()=>{audioInit();sfx("click");if(typeof skipMeoPact==="function")skipMeoPact()};
  $("btnHelp").onclick=()=>{audioInit();sfx("click");openBook()};
  document.querySelectorAll("[data-book-tab]").forEach(b=>b.onclick=()=>{sfx("click");renderBook(b.dataset.bookTab)});
  $("btnSettings").onclick=()=>{audioInit();sfx("click");openSettings("menu")};
@@ -1046,12 +1040,17 @@ if(typeof initBaucua==="function")initBaucua();
   }
   /* phím skill 1–5 chỉ tung skill tại mục tiêu chuột hiện tại,
      tuyệt đối không di chuyển mục tiêu chuột */
+  /* phím 1–3 kích hoạt Thần Thông mới (3 ô trang bị) */
+  if(screen==="game"&&G&&G.state==="playing"&&e.key>="1"&&e.key<="3"){
+   if(typeof castThanThong==="function"&&castThanThong(Number(e.key)-1))return;
+  }
   if(SKILLS_1_5_ENABLED&&e.key>="1"&&e.key<="5"){audioInit();castSkill(SKILLS[Number(e.key)-1].id)}
   else if(e.key==="Escape"||e.key.toLowerCase()==="p"){
    if(G&&G.state==="placing")cancelPlacing();
    else if(G&&G.openChest&&!$("levelup").classList.contains("hidden")&&
     typeof deferRewardChest==="function"&&deferRewardChest()){}
    else if(!$("help").classList.contains("hidden"))show("help",false);
+   else if(!$("thanThongModal").classList.contains("hidden"))show("thanThongModal",false);
    else if(!$("bcGuideModal").classList.contains("hidden"))show("bcGuideModal",false);
    else if(!$("bcPoorModal").classList.contains("hidden"))show("bcPoorModal",false);
    else if(!$("baucuaModal").classList.contains("hidden")){if(typeof bcCloseModal==="function")bcCloseModal()}

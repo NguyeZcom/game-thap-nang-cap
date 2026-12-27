@@ -260,6 +260,14 @@ function updateGame(dt){
   persist()}
  if(G.teamInvulnT>0)G.teamInvulnT=Math.max(0,G.teamInvulnT-dt);
  if(typeof updateDesertEnvironment==="function")updateDesertEnvironment(dt);
+ if(typeof updateFrostEnvironment==="function")updateFrostEnvironment(dt);
+ if(typeof updateThanThongHudBar==="function")updateThanThongHudBar(dt);
+ if(typeof updateSynergyTicks==="function"){
+  if(G.synRefreshT==null||G.synRefreshT<=0){G.synRefreshT=1;if(typeof refreshSynergiesUI==="function")refreshSynergiesUI()}
+  else G.synRefreshT-=dt;
+  updateSynergyTicks(dt);
+ }
+ if(typeof maybeOfferMeoPact==="function")maybeOfferMeoPact(G.wave);
  updateEarlyGoldAndComfort();
  for(const id in G.skillCd)if(G.skillCd[id]>0)G.skillCd[id]-=dt;
  if(G.mouseVfx&&G.mouseVfx.length){
@@ -894,6 +902,7 @@ function updateMonsters(dt){
     const bs=m.phaseScale||1;
     bossShoot(m,dt,tx,ty,targetKind,target);
     if(typeof updateDesertBossSkills==="function")updateDesertBossSkills(m,dt,tx,ty,targetKind,target);
+    if(typeof updateFrostBossSkills==="function")updateFrostBossSkills(m,dt,tx,ty,targetKind,target);
     if(m.atkT<=0){
      m.atkT=0.62;m.atkAnimT=0.42;
      const pctHit=!!m.atkFlip;m.atkFlip=!m.atkFlip;

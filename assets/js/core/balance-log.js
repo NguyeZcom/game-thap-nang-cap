@@ -179,10 +179,8 @@ function renderDpsPanel(force){
   wrap.innerHTML='<div class="dpsempty">-</div>';
   return;
  }
- const max=Math.max(...rows.map(r=>r.total),1);
  wrap.innerHTML=rows.slice(0,12).map(()=>
-  '<div class="dpsrow"><span class="src"></span><span class="num"></span>'+
-  '<span class="dpsbar"><i class="phys"></i><i class="magic"></i></span></div>'
+  '<div class="dpsrow"><span class="src"></span><span class="num"></span></div>'
  ).join("");
  [...wrap.children].forEach((el,i)=>{
   const r=rows[i];
@@ -190,12 +188,7 @@ function renderDpsPanel(force){
   src.textContent=(i+1)+". "+displaySourceName(r.source);
   src.className="src "+(r.type==="physical"?"dmg-phys":
    r.type==="mixed"?"dmg-mixed":"dmg-magic");
-  el.querySelector(".num").textContent=fmtBig(r.dps)+"/s · "+fmtBig(r.total)+
-   " ("+fmtN(r.pct)+"%)"+(r.kills?" · 💀"+fmtN(r.kills):"");
-  const w=Math.max(2,r.total/max*100);
-  const pw=r.total?r.physical/r.total*w:0;
-  el.querySelector(".dpsbar i.phys").style.width=pw+"%";
-  el.querySelector(".dpsbar i.magic").style.width=(w-pw)+"%";
+  el.querySelector(".num").textContent=fmtBig(r.dps)+"/s ("+fmtN(r.pct)+"%)";
  });
 }
 function balanceLogObject(){
@@ -275,6 +268,7 @@ function balanceLogObject(){
   skillsCast:G.balanceLog?G.balanceLog.skills:{},
   deaths:G.balanceLog?G.balanceLog.deaths:[],
   events:G.balanceLog?G.balanceLog.events:[],
+  perfSpikes:G.balanceLog&&G.balanceLog.perfSpikes?G.balanceLog.perfSpikes:[],
  };
 }
 /* ----- báo cáo trận đấu đọc được trong game (màn tổng kết) ----- */
@@ -733,6 +727,7 @@ function normalizeRunForJson(raw,options){
   minionEvents:Array.isArray(raw.minionEvents)
    ?jsonSafeValue(raw.minionEvents):[],
   deaths:Array.isArray(raw.deaths)?jsonSafeValue(raw.deaths):[],
+  perfSpikes:Array.isArray(raw.perfSpikes)?jsonSafeValue(raw.perfSpikes):[],
   events:(Array.isArray(raw.events)?raw.events:[]).map(e=>{
    e=e&&typeof e==="object"?e:{};
    return{timeSeconds:jsonInt(e.t,null),

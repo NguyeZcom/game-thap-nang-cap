@@ -10,24 +10,33 @@
    rương cao tính vào mốc này, đạt cấp 10 biến hình ngay.
    Áp dụng cho sát thương, máu và hồi máu của tháp. */
 const TOWER_MAX_LEVEL=10;
-function towerAddedPercentTotal(level){
- const ups=Math.max(0,Math.min(TOWER_MAX_LEVEL,Math.floor(level||1))-1);
- if(ups>=9)return 1000;
+function towerEvoThreshold(def){
+ const early=(typeof skillLv==="function")?skillLv("n221"):0;
+ const tier=(def&&def.tier)||"common";
+ const hit=(tier==="common"&&early>=1)||(tier==="rare"&&early>=2)||(tier==="epic"&&early>=3);
+ return hit?8:9;
+}
+function towerMaxLevel(def){return 1+towerEvoThreshold(def)}
+function towerAddedPercentTotal(level,def){
+ const maxLv=towerMaxLevel(def);
+ const ups=Math.max(0,Math.min(maxLv,Math.floor(level||1))-1);
+ if(ups>=towerEvoThreshold(def))return 1000;
  let total=0;
  for(let k=1;k<=ups;k++)total+=40+10*k;
  return total;
 }
-function towerChainPercent(level){
- let v=100+towerAddedPercentTotal(level);
- if((level||1)>=TOWER_MAX_LEVEL)v=percentOfInt(v,200); /* biến hình x2 */
+function towerChainPercent(level,def){
+ let v=100+towerAddedPercentTotal(level,def);
+ if((level||1)>=towerMaxLevel(def))v=percentOfInt(v,200); /* biến hình x2 */
  return v;
 }
-const isEvolvedTower=t=>!!t&&(t.level||1)>=TOWER_MAX_LEVEL;
+const isEvolvedTower=t=>!!t&&(t.level||1)>=towerMaxLevel(t.def);
 /* Tháp Ánh Sáng: càng lên cấp chiếu càng nhiều mục tiêu (Lv1: 3 -> Lv10: 20) */
 const LIGHT_BEAM_TARGETS=[3,4,6,8,10,12,14,16,18,20];
 function lightBeamTargets(level){
  const idx=clamp(Math.floor(level||1),1,LIGHT_BEAM_TARGETS.length)-1;
- return LIGHT_BEAM_TARGETS[idx];
+ const syn=(typeof G!=="undefined"&&G&&G.synergies&&G.synergies.holy)||0;
+ return LIGHT_BEAM_TARGETS[idx]+syn;
 }
 const LIGHT_BEAM_FALL=[100,75,58,45,36];
 function lightBeamFalloff(index){
@@ -46,7 +55,9 @@ function towerDamageFor(def,level,percent){
 }
 function towerDmg(t){
  const base=towerDamageFor(t.def,t.level);
- const mul=typeof desertTowerDmgMul==="function"?desertTowerDmgMul(t.def):1;
+ let mul=(typeof desertTowerDmgMul==="function"?desertTowerDmgMul(t.def):1)*
+  (typeof frostTowerDmgMul==="function"?frostTowerDmgMul(t.def):1);
+ if(G&&G.ttFrenzyT>0)mul*=1.20;
  return mul===1?base:Math.max(1,Math.round(base*mul));
 }
 function towerRangeFor(def,level){
@@ -59,7 +70,7 @@ function towerRangeFor(def,level){
  const per=def.id==="quake"?16:def.tier==="epic"?12:10;
  const rangeMul=(100+(typeof treeFx==="function"?(treeFx().towerRangePct||0):0))/100;
  return Math.ceil((def.range+per*Math.max(0,(level||1)-1)+
-  ((level||1)>=TOWER_MAX_LEVEL?50:0))*1.5*rangeMul);
+  ((level||1)>=towerMaxLevel(def)?50:0))*1.2*rangeMul);
 }
 function towerRange(t){
  const mul=typeof desertTowerRangeMul==="function"?desertTowerRangeMul(t.def):1;
@@ -146,11 +157,9 @@ function updateTowerHidden(t,dt){
   const maxR=Math.hypot(Math.max(t.x,W-t.x),Math.max(t.y,H-t.y))+60;
   if(!G.fxWaves)G.fxWaves=[];
   G.fxWaves.push({kind:"frostWave",x:t.x,y:t.y,r:20,maxR:maxR,
-   speed:maxR/4,dir:1,ret:lv>=10,slowPct:15+3*(lv-5),
-   hit:new Set(),source:src});
-  fx("ice/frost-nova",t.x,t.y,{scale:1.8,layer:1});
-  fx("ice/cryo-crystal-ring",t.x,t.y,{scale:1.7,layer:1});
-  fx("ice/frozen-ground",t.x,t.y,{scale:1.9,layer:0,alpha:0.9});
+   speed:maxR/4,dir:1,ret:lv>=10,slowPct:10+3*(lv-5),
+   hit:new Set(),fxCount:0,source:src});
+  fx("ice/frost-nova",t.x,t.y,{scale:1.5,layer:1,alpha:0.75});
   sfx("freeze");
  }else if(def.id==="tesla"){
   /* sét trời đánh quái máu to nhất + vùng tĩnh điện */
@@ -247,13 +256,16 @@ function updateFxWaves(dt){
     if(Math.abs(Math.hypot(m.x-w.x,m.y-w.y)-w.r)<34){
      w.hit.add(m);
      const pct=m.boss?w.slowPct/2:w.slowPct;
-     m.slowT=Math.max(m.slowT,3);m.slowF=Math.min(m.slowF||1,1-pct/100);
-     m.atkSlowT=3;m.atkSlowF=1-pct/100;
-     if(Math.random()<0.5)fx("ice/frost-nova",m.x,m.y-14,{scale:0.6,layer:2});
+     m.slowT=Math.max(m.slowT,2.6);m.slowF=Math.min(m.slowF||1,1-pct/100);
+     m.atkSlowT=2.6;m.atkSlowF=1-pct/100;
+     if((w.fxCount||0)<6&&Math.random()<0.15){
+      w.fxCount=(w.fxCount||0)+1;
+      fx("ice/frost-nova",m.x,m.y-14,{scale:0.55,layer:2,alpha:0.65});
+     }
     }
    }
    if(w.dir>0&&w.r>=w.maxR){
-    if(w.ret){w.dir=-1;w.hit=new Set()}
+    if(w.ret){w.dir=-1;w.hit=new Set();w.fxCount=0}
     else w.done=true;
    }
    if(w.dir<0&&w.r<=20)w.done=true;
@@ -373,9 +385,12 @@ function updateTowers(dt){
   }
   updateTowerHidden(t,dt);
   /* tốc độ bắn tháp: nút 203 + nút tốc độ theo phân cấp */
+  if(t.frozenT>0)continue;
   const rateMul=(typeof towerRateMulFor==="function"
    ?towerRateMulFor(def):1)*
-   (typeof desertTowerRateMul==="function"?desertTowerRateMul(def):1);
+   (typeof desertTowerRateMul==="function"?desertTowerRateMul(def):1)*
+   (typeof frostTowerRateMul==="function"?frostTowerRateMul(def):1)*
+   (G&&G.ttFrenzyT>0?1.45:1);
   t.timer-=dt*rateMul;
   const range=towerRange(t),dmg=towerDmg(t);
   if(def.behavior==="beam"){
@@ -428,8 +443,11 @@ function updateTowers(dt){
     if(Math.random()<0.4)fx("holy/regen-aura",mn.x,mn.y-30,{scale:0.75,layer:2})}
    fx("holy/healing-circle",CX,CY,{scale:1.7,layer:0,alpha:0.8});
    fx("holy/consecrated-ground",t.x,t.y,{scale:1.6,layer:0,alpha:0.9});
-   if(Math.random()<0.4)fx("holy/regen-aura",t.x,t.y-30,{scale:0.8,layer:2});
-   if(Math.random()<0.5)fx("holy/aegis-ward",CX,CY-44,{scale:1,layer:2})
+   if(!t.healFxAt||G.time-t.healFxAt>=1.2){
+    t.healFxAt=G.time;
+    fx("holy/regen-aura",t.x,t.y-30,{scale:0.68,layer:2,alpha:0.45});
+    if(Math.random()<0.35)fx("holy/aegis-ward",CX,CY-44,{scale:0.85,layer:2,alpha:0.45});
+   }
    sfx("heal");
    continue;
   }
@@ -438,17 +456,18 @@ function updateTowers(dt){
    if(G.mapChest&&Math.hypot(G.mapChest.x-t.x,G.mapChest.y-t.y)<=range)victims.push(G.mapChest);
    if(!victims.length){t.timer=0.18;continue}
    t.timer=def.rate;towerAttackAnim(t,0.42,null);
-   fx("ice/frost-nova",t.x,t.y,{scale:1.5*projectileVisualMultiplier("tower",t.level),layer:1,alpha:0.9});
-   fx("ice/cryo-crystal-ring",t.x,t.y,{scale:1.4*projectileVisualMultiplier("tower",t.level),layer:1,alpha:0.9});
+   fx("ice/frost-nova",t.x,t.y,{scale:1.25*projectileVisualMultiplier("tower",t.level),layer:1,alpha:0.68});
+   const slowFactor=isEvolvedTower(t)?0.40:Math.max(0.40,0.67-t.level*0.05);
+   const freezeCh=isEvolvedTower(t)?0.25:(t.level>=3?0.10:0);
    G.monsters.slice().forEach(m=>{
     if(m.dead)return;
     const dm=Math.hypot(m.x-t.x,m.y-t.y);
     if(dm<=range){
      const hitDmg=dm<=range*0.55?dmg:percentOfInt(dmg,50);
      damageMonster(m,hitDmg,"ice",{
-      slow:isEvolvedTower(t)?0.35:Math.max(0.35,0.62-t.level*0.05),
-      slowDur:1.6,
-      freeze:isEvolvedTower(t)?0.35:(t.level>=3?0.14:0),
+      slow:slowFactor,
+      slowDur:1.5,
+      freeze:freezeCh,
       source:"Tháp · "+def.name,dmgType:def.dmgType});
     }
    });

@@ -34,12 +34,15 @@ const STAGE1_DIFF_MUL=1.3;
    thường (tinh anh/khổng lồ suy theo) và sức bền/sát thương
    Boss tạm thời, trong lúc chờ Ngài chọn Boss riêng. */
 const WORLD_STAGE_CONFIG={
- "1-1":{map:1,globalMul:1,timeScaleMul:1,goldMul:1,bossTime:180,eliteRate:0.052,eliteCap:12,eliteShardChance:0,bossNormalSpawn:false},
- "1-2":{map:1,globalMul:1.15,timeScaleMul:1.08,goldMul:1.35,bossTime:195,eliteRate:0.052,eliteCap:12,eliteShardChance:0,bossNormalSpawn:true},
- "1-3":{map:1,globalMul:1.32,timeScaleMul:1.15,goldMul:1.75,bossTime:215,eliteRate:0.070,eliteCap:15,eliteShardChance:0,bossNormalSpawn:true},
- "2-1":{map:2,globalMul:1.65,timeScaleMul:1.18,goldMul:2.30,bossTime:200,eliteRate:0.075,eliteCap:16,eliteShardChance:0.12,bossNormalSpawn:true},
- "2-2":{map:2,globalMul:1.95,timeScaleMul:1.24,goldMul:2.75,bossTime:215,eliteRate:0.085,eliteCap:18,eliteShardChance:0.16,bossNormalSpawn:true},
- "2-3":{map:2,globalMul:2.35,timeScaleMul:1.32,goldMul:3.20,bossTime:235,eliteRate:0.095,eliteCap:20,eliteShardChance:0.22,bossNormalSpawn:true},
+ "1-1":{map:1,globalMul:1,timeScaleMul:1,goldMul:1.00,bossTime:180,eliteRate:0.052,eliteCap:12,eliteShardChance:0,bossNormalSpawn:false},
+ "1-2":{map:1,globalMul:1.15,timeScaleMul:1.08,goldMul:1.25,bossTime:195,eliteRate:0.052,eliteCap:12,eliteShardChance:0,bossNormalSpawn:true},
+ "1-3":{map:1,globalMul:1.42,timeScaleMul:1.18,goldMul:1.50,bossTime:215,bossHpMul:0.78,bossDmgMul:0.70,eliteRate:0.075,eliteCap:15,eliteShardChance:0,bossNormalSpawn:true},
+ "2-1":{map:2,globalMul:1.65,timeScaleMul:1.18,goldMul:1.45,bossTime:200,eliteRate:0.075,eliteCap:16,eliteShardChance:0.12,bossNormalSpawn:true},
+ "2-2":{map:2,globalMul:1.95,timeScaleMul:1.24,goldMul:1.65,bossTime:215,eliteRate:0.085,eliteCap:18,eliteShardChance:0.16,bossNormalSpawn:true},
+ "2-3":{map:2,globalMul:2.35,timeScaleMul:1.32,goldMul:1.85,bossTime:235,eliteRate:0.095,eliteCap:20,eliteShardChance:0.22,bossNormalSpawn:true},
+ "3-1":{map:3,globalMul:3.10,timeScaleMul:1.36,goldMul:2.15,bossTime:215,eliteRate:0.10,eliteCap:20,eliteShardChance:0.26,bossNormalSpawn:true},
+ "3-2":{map:3,globalMul:3.85,timeScaleMul:1.42,goldMul:2.45,bossTime:230,eliteRate:0.11,eliteCap:22,eliteShardChance:0.32,bossNormalSpawn:true},
+ "3-3":{map:3,globalMul:4.75,timeScaleMul:1.50,goldMul:2.80,bossTime:245,eliteRate:0.12,eliteCap:24,eliteShardChance:0.38,bossNormalSpawn:true},
 };
 function worldStageConfig(){
  const id=G&&G.worldStageId;
@@ -51,7 +54,7 @@ function worldStageOrder(id){
 }
 function monsterAvailableInStage(def){
  const cur=G&&G.worldStageId?G.worldStageId:"1-1";
- const curMap=cur.indexOf("2-")===0?2:1;
+ const curMap=cur.indexOf("3-")===0?3:cur.indexOf("2-")===0?2:1;
  const defMap=def.map||1;
  if(defMap!==curMap)return false;
  if(!def.worldFrom)return true;
@@ -285,7 +288,8 @@ function spawnMonster(defId,atX,atY,opts){
  const dtMul=difficultyTimeMul()*difficultyScaleMul();
  const cfgStage=worldStageConfig();
  const globalMul=cfgStage?cfgStage.globalMul:1;
- const hp=Math.max(1,Math.ceil(def.hp*2.3*monsterHpGrowth(effWave)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*MONSTER_HP_MUL*HORDE_HP_MUL*s1*dtMul*globalMul*rand(0.9,1.1)));
+ const pactHpMul=(G&&G.pactEnemyHpMul)||1;
+ const hp=Math.max(1,Math.ceil(def.hp*2.3*monsterHpGrowth(effWave)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*MONSTER_HP_MUL*HORDE_HP_MUL*s1*dtMul*globalMul*pactHpMul*rand(0.9,1.1)));
  const mon={def,x,y,hp,maxHp:hp,armor:0,maxArmor:0,elite:false,
   eliteLight:false,captain:false,giant:false,atkRate:0.85,
   speed:def.speed*1.12*diff*MONSTER_SPEED_MUL*s1*rand(0.9,1.1)*Math.min(1.22,1+(effWave-1)*0.015),
@@ -333,37 +337,29 @@ function spawnMonster(defId,atX,atY,opts){
  if(!opts.eliteLight&&!opts.giant&&
     (opts.elite||(eliteRoll&&eliteAlive<eliteCap))){
   const waveElite=!!opts.eliteWave;
-  const mul=waveElite?4:6;
+  const mul=waveElite?5.2:7.5;
   const total=hp*mul;
   mon.elite=true;mon.eliteWave=waveElite;mon.captain=waveElite;
   mon.eliteLight=false;
   mon.maxArmor=Math.ceil(total*0.45);mon.armor=mon.maxArmor;
   mon.maxHp=total-mon.maxArmor;mon.hp=mon.maxHp;
-  mon.dmg=Math.ceil(mon.dmg*(waveElite?1.4:1.6));mon.speed*=0.92;
+  mon.dmg=Math.ceil(mon.dmg*(waveElite?1.65:1.9));mon.speed*=0.94;
   mon.xp*=mul;mon.gold*=mul;
   fxPool("warn",clamp(x,40,W-40),clamp(y,50,H-40),{scale:1.1,layer:3});
   logEvent("elite_spawn",{detail:def.name+" tinh anh"+
    (waveElite?" đội trưởng đợt 20 giây":"")+": giáp "+
    fmtN(mon.maxArmor)+" + máu "+fmtN(mon.maxHp)});
  }
- /* QUÁI KHỔNG LỒ HÀO QUANG VÀNG (0.1.55): thi thoảng 1 con
-    cực to x3,5, hào quang vàng riêng + cột sáng, sức bền
-    gấp 18 quái thường cùng loại nhưng kẹp trong 1.360-3.840
-    (0.1.77 giảm 20% theo máu quái; trước 1.700-4.800)
-    (Slime khổng lồ vẫn đáng đánh, Quỷ Trâu/Golem khổng lồ
-    không thành Boss), chia GIÁP 35% + MÁU 65%,
-    sát thương gấp 2,6 nhưng đánh chậm (1,6 giây/đòn),
-    tốc độ còn 55%. Chết chắc chắn rơi nhiều vàng, nhiều
-    EXP và 1 rương Hiếm trở lên (xem killMonster). */
  if(opts.giant){
-  const total=Math.round(clamp(hp*18,1360*s1*dtMul,3840*s1*dtMul));
+  const total=Math.round(clamp(hp*24,1850*s1*dtMul,5200*s1*dtMul));
   mon.giant=true;mon.elite=false;mon.eliteLight=false;
-  mon.maxArmor=Math.ceil(total*0.35);mon.armor=mon.maxArmor;
+  mon.giantPackId=opts.giantPackId||0;
+  mon.maxArmor=Math.ceil(total*0.38);mon.armor=mon.maxArmor;
   mon.maxHp=total-mon.maxArmor;mon.hp=mon.maxHp;
-  mon.dmg=Math.ceil(mon.dmg*2.6);mon.speed*=0.55;
-  mon.atkRate=1.6;
+  mon.dmg=Math.ceil(mon.dmg*3.2);mon.speed*=0.62;
+  mon.atkRate=1.45;
   mon.xp*=25;mon.gold*=30;
-  logEvent("giant_spawn",{detail:def.name+" khổng lồ hào quang vàng: giáp "+
+  logEvent("giant_spawn",{detail:def.name+" tinh anh đặc cấp: giáp "+
    fmtN(mon.maxArmor)+" + máu "+fmtN(mon.maxHp)+
    ", sát thương "+fmtN(mon.dmg)});
  }
@@ -384,20 +380,28 @@ function spawnGiantMonster(){
   monsterSpeciesWeight(m,effWaveForStats())>0.001&&
   m.behavior!=="explode");
  const def=pickMonsterDef(pool);
- const side=irand(0,3),m=70;
- let x=CX,y=-m;
- if(side===1){x=rand(W*0.2,W*0.8);y=H+m}
- else if(side===2){x=-m;y=rand(H*0.25,H*0.75)}
- else if(side===3){x=W+m;y=rand(H*0.25,H*0.75)}
- else x=rand(W*0.2,W*0.8);
- const mon=spawnMonster(def.id,x,y,{giant:true});
- fx("arcane/portal-summon",clamp(x,60,W-60),clamp(y,70,H-60),
-  {scale:2.4,layer:2});
- fxPool("warn",clamp(x,60,W-60),clamp(y,80,H-60),{scale:1.8,layer:3});
+ G.giantWaveCount=(G.giantWaveCount||0)+1;
+ const packSize=G.wave>=8||G.giantWaveCount>=3?3:(G.wave>=5||G.giantWaveCount>=2?2:1);
+ G.giantPackSeq=(G.giantPackSeq||0)+1;
+ const packId=G.giantPackSeq;
+ let firstMon=null;
+ for(let i=0;i<packSize;i++){
+  const side=(irand(0,3)+i)%4,m=70;
+  let x=CX,y=-m;
+  if(side===1){x=rand(W*0.2,W*0.8);y=H+m}
+  else if(side===2){x=-m;y=rand(H*0.25,H*0.75)}
+  else if(side===3){x=W+m;y=rand(H*0.25,H*0.75)}
+  else x=rand(W*0.2,W*0.8);
+  const mon=spawnMonster(def.id,x,y,{giant:true,giantPackId:packId});
+  if(!firstMon)firstMon=mon;
+  fx("arcane/portal-summon",clamp(x,60,W-60),clamp(y,70,H-60),
+   {scale:2.4,layer:2});
+  fxPool("warn",clamp(x,60,W-60),clamp(y,80,H-60),{scale:1.8,layer:3});
+ }
  sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?6:0);
  if(typeof showGiantIntro==="function")showGiantIntro(def);
  else banner(tr("BANNER_GIANT_MONSTER"));
- return mon;
+ return firstMon;
 }
 /* ----- ĐỢT BẦY TINH ANH MỖI 20 GIÂY (0.2.38, Ngài chốt
    quái tinh anh xuất hiện nhiều) -----
@@ -831,27 +835,23 @@ function spawnBoss(){
     Tổng sức bền chia hai lớp: GIÁP 40% ngoài + MÁU 60%
     trong; phá hết giáp mới vào máu. */
  const bossCfg=worldStageConfig();
+ const bHpMul=bossCfg&&bossCfg.bossHpMul?bossCfg.bossHpMul:1;
+ const bDmgMul=bossCfg&&bossCfg.bossDmgMul?bossCfg.bossDmgMul:1;
  const totalPool=Math.ceil(def.pool*
   Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*
-  (bossCfg?bossCfg.globalMul:1));
+  (bossCfg?bossCfg.globalMul:1)*bHpMul);
  const maxArmor=Math.ceil(totalPool*0.40);
  const hp=totalPool-maxArmor;
  const side=irand(0,3);let x=CX,y=-70;
  if(side===1){y=H+70}else if(side===2){x=-70;y=CY}else if(side===3){x=W+70;y=CY}
- /* Sát thương gốc giai đoạn 1 (0.1.38): def.dmg 20. Màn 1
-    nhân 1,3 độ khó toàn bộ chỉ số RỒI tăng thêm 30% sát
-    thương cơ bản: 20 x 1,3 x 1,3 = 33,8 -> 34. Mỗi lần biến
-    hình cộng 25% vào base gốc 34: pha 1/2/3/4 = 34/43/51/60.
-    Tốc độ màn 1 cũng +30%: 40 -> 52, boss lao vòng đổi vị
-    trí liên tục, không đứng yên ăn đạn. */
  const diff=stageDiffMul();
  const baseDmg=Math.ceil(def.dmg*Math.pow(1.25,G.stage-1)*
   Math.pow(1.3,G.tier-1)*diff*(G.stage===1?1.3:1)*
-  (bossCfg?bossCfg.globalMul:1));
+  (bossCfg?bossCfg.globalMul:1)*bDmgMul);
  const boss={def,x,y,hp,maxHp:hp,armor:maxArmor,maxArmor,elite:false,
   speed:def.speed*diff,dmg:baseDmg,baseDmg,
   trapBaseDmg:Math.ceil(16*Math.pow(1.25,G.stage-1)*diff*
-   (G.stage===1?1.3:1)*(bossCfg?bossCfg.globalMul:1)),
+   (G.stage===1?1.3:1)*(bossCfg?bossCfg.globalMul:1)*bDmgMul),
   xp:def.xp*1.4*Math.pow(1.3,G.stage-1),gold:def.gold*1.6*Math.pow(1.28,G.stage-1),
   armorPercent:0,flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,burnT:0,burnDps:0,frostT:0,frostDps:0,
   poisonT:0,poisonDps:0,atkT:0,shootT:1.2,dead:false,wob:0,emoteT:6,boss:true,

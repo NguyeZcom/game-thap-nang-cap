@@ -653,6 +653,40 @@ h1,h2,h3,h4,.baloo{font-family:var(--font-title)}
  .bc-cell{height:118px}
  .bc-cell img{max-width:108px;max-height:108px}
 }
+/* ---------- THẦN THÔNG 3 Ô · SYNERGY · KHẾ ƯỚC MÈO NGUYEZ ---------- */
+#ttBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:12;display:flex;gap:10px;pointer-events:auto}
+body:not(.playing) #ttBar{display:none!important}
+.tt-btn{position:relative;min-width:74px;height:66px;padding:6px 10px;border-radius:12px;border:2.5px solid #ffd94d;background:rgba(14,26,24,.92);color:#fff;font-family:var(--font-title);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer;transition:transform .12s,filter .12s}
+.tt-btn:hover:not(.cooling){filter:brightness(1.12);transform:translateY(-2px)}
+.tt-btn.cooling{opacity:.55;border-color:rgba(255,255,255,.28)}
+.tt-key{position:absolute;top:-7px;left:-7px;width:22px;height:22px;border-radius:50%;background:#ffd94d;color:#231405;font-size:12px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #3a220a}
+.tt-bic{font-size:22px;line-height:1}
+.tt-bnm{font-size:11.5px;font-weight:800;color:#ffe9a8}
+.tt-bcd{position:absolute;inset:0;border-radius:10px;background:rgba(0,0,0,.62);color:#ffd94d;font-size:16px;font-weight:900;display:none;align-items:center;justify-content:center}
+.tt-btn.cooling .tt-bcd{display:flex}
+#synergyBar{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:11;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+body:not(.playing) #synergyBar{display:none!important}
+.syn-pill{font-family:var(--font-title);font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(16,28,26,.88);border:1.5px solid #ffd94d;color:#ffe9a8;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.syn-pill.lv2{background:rgba(68,36,12,.94);border-color:#ff9f2e;color:#fff2b2}
+#thanThongModal,#meoPactModal{z-index:60}
+#thanThongModal .panel{width:min(700px,95vw)}
+#ttSkillGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+@media(max-width:640px){#ttSkillGrid{grid-template-columns:1fr}}
+.tt-card{text-align:left;padding:11px 13px;border-radius:12px;border:2px solid rgba(255,255,255,.22);background:rgba(16,28,26,.9);color:#fff;cursor:pointer;transition:.14s}
+.tt-card.on{border-color:#ffd94d;background:rgba(48,42,18,.94);box-shadow:0 0 0 2px rgba(255,217,77,.28)}
+.tt-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-family:var(--font-title);font-size:15.5px;color:#ffd94d}
+.tt-ic{font-size:20px}
+.tt-slot{margin-left:auto;font-size:11.5px;padding:2px 8px;border-radius:999px;background:#16a34a;color:#fff}
+.tt-cd{margin-left:auto;font-size:12px;color:#cbd5e1}
+.tt-desc{font-size:13px;color:#e2e8f0;line-height:1.4}
+#meoPactModal .panel{width:min(660px,95vw)}
+#meoPactList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+@media(max-width:720px){#meoPactList{grid-template-columns:1fr}}
+.pact-card{display:flex;flex-direction:column;gap:8px;padding:14px 12px;border-radius:14px;border:2.5px solid #ffd94d;background:rgba(20,30,28,.95);color:#fff;text-align:left;cursor:pointer;transition:transform .12s,filter .12s}
+.pact-card:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.pact-nm{font-family:var(--font-title);font-size:16.5px;font-weight:900;color:#ffd94d}
+.pact-up{font-size:13.5px;font-weight:700;color:#7bf19a;line-height:1.35}
+.pact-dn{font-size:13px;font-weight:700;color:#ff8f8f;line-height:1.35}
 #menupanel{width:min(430px,100vw);margin:0;border-radius:0;border:none;border-right:3px solid rgba(255,217,77,.35);display:flex;flex-direction:column;gap:10px;padding:26px 26px max(28px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));overflow:auto}
 #menupanel h1{margin:0;font-size:clamp(34px,6vw,46px);line-height:1.02;color:#ffd94d;text-shadow:0 3px 0 #7a4d00}
 #menupanel .sub{margin:2px 0 6px;opacity:.88;font-size:14.5px;line-height:1.45}
@@ -1327,7 +1361,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .sname,.slv,.ccline,.tdline{overflow-wrap:anywhere}
 #levelup{overflow-y:auto;-webkit-overflow-scrolling:touch}
 #chestStage .rays{width:min(560px,150vw);height:min(560px,150vw)}
-#treeTip{max-height:calc(100% - 16px);overflow-y:auto}
+#treeTip{max-height:calc(100% - 16px);overflow-y:auto;overflow-x:hidden}
+#treeTip .tdtable{width:100%;table-layout:auto}
+#treeTip .tdtable td:first-child{white-space:normal;word-break:break-word}
 @media (max-width:760px){
  .overlay{padding:8px;padding-bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  .panel{max-height:calc(100dvh - 16px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -2840,10 +2876,10 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 #dpsBox:not(.collapsed){width:max-content;padding:5px 8px 7px 10px}
 #dpsRows{margin-top:6px;gap:4px}
 #dpsRows:has(.dpsempty){display:none}
-.dpsrow{grid-template-columns:minmax(0,1fr) 52px auto;
- align-items:center;gap:8px;font-size:12.5px;line-height:1.3}
+.dpsrow{grid-template-columns:minmax(0,1fr) auto;
+ align-items:center;gap:12px;font-size:12.5px;line-height:1.3}
 .dpsrow .src{grid-column:1;grid-row:1;min-width:0}
-.dpsrow .num{grid-column:3;grid-row:1;white-space:nowrap}
+.dpsrow .num{grid-column:2;grid-row:1;white-space:nowrap}
 .dpsbar{grid-column:2;grid-row:1;height:6px}
 @media (max-width:760px),(max-height:500px) and (orientation:landscape){
  /* điện thoại không phóng HUD: nút mở giữ đủ lớn để chạm */
@@ -3398,7 +3434,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
     <button class="mbtn" id="btnSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span data-i18n="MENU_SETTINGS">Cài Đặt</span></button>
     <button class="mbtn" id="btnCredits"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="12" width="32" height="40" rx="4" fill="#f6ecd7" /><circle cx="16" cy="14" r="5" fill="#9c6a3c" /><circle cx="48" cy="14" r="5" fill="#9c6a3c" /><circle cx="16" cy="50" r="5" fill="#9c6a3c" /><circle cx="48" cy="50" r="5" fill="#9c6a3c" /><path d="M23 24L41 24" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 32L41 32" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 40L35 40" fill="none" stroke="#b09a72" stroke-width="3"/></g></svg></span><span data-i18n="MENU_CREDITS">Credits</span></button>
     <button class="mbtn danger" id="btnExit"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span data-i18n="MENU_EXIT">Bạn Sợ À?</span></button>
-    <div class="versionline"><span class="version-badge" id="menuVersion" role="button" tabindex="0" title="Xem lịch sử cập nhật">v0.2.78</span></div>
+    <div class="versionline"><span class="version-badge" id="menuVersion" role="button" tabindex="0" title="Xem lịch sử cập nhật">v0.2.79</span></div>
   </div>
   <button id="btnSaveSlots" type="button" aria-label="Chọn 1 trong 3 Slot Save" title="Quản lý 3 Slot Save">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
@@ -3452,7 +3488,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
     <canvas id="treeCanvas"></canvas>
     <button id="btnSkillBaucua" type="button" class="hidden" aria-label="99% người chơi dừng lại trước khi chiến thắng">
       <img src="assets/baucua/meo-nguyez.webp" alt="Mèo NguyeZ">
-      <span class="bc-node-tag">Sới Bầu Cua</span>
+      <span class="bc-node-tag">~ Meo ~</span>
       <span class="bc-node-tip">99% người chơi dừng lại trước khi chiến thắng</span>
     </button>
     <div id="treeDetail" class="hidden"></div><div id="treeTip" class="hidden"></div>
@@ -3470,9 +3506,35 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
   <div class="upfoot">
       <button class="mbtn" id="btnUpMenu"><span class="ic" aria-hidden="true"><img src="assets/ui/icon-back.png" alt=""></span><span data-i18n="MENU_BACK_MAIN">Về Menu Chính</span></button>
       <button class="mbtn hidden" id="btnUpWorldMap"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 14 L24 8 L40 14 L56 8 L56 50 L40 56 L24 50 L8 56Z" fill="#f6ecd7"/><path d="M24 8 L24 50 M40 14 L40 56" fill="none" stroke="#b09a72"/><path d="M13 38 C20 30 27 42 34 34 C40 27 46 34 52 28" fill="none" stroke="#58b368" stroke-width="4"/><circle cx="18" cy="24" r="5" fill="#4dd8ff"/><path d="M43 20 L48 12 L53 20Z" fill="#e05252"/><circle cx="34" cy="34" r="3.5" fill="#f5b921"/></g></svg></span><span data-i18n="MENU_WORLD_MAP">Bản Đồ</span></button>
+      <button class="mbtn hidden" id="btnUpThanThong"><span>⚡ Thần Thông</span></button>
       <button class="mbtn primary" id="btnUpPlay"><span class="ic" aria-hidden="true"><img src="assets/ui/icon-play.png" alt=""></span><span data-i18n="MENU_PLAY">Đốt Thời Gian</span></button>
   </div>
 </div>
+
+<!-- THANH THẦN THÔNG 3 Ô & CỘNG HƯỞNG ĐỘI HÌNH TRONG TRẬN -->
+<div id="synergyBar" class="hidden" aria-label="Cộng hưởng đội hình"></div>
+<div id="ttBar" class="hidden" aria-label="Thần Thông chủ động"></div>
+
+<!-- POPUP TRANG BỊ THẦN THÔNG (CHỌN 3 TRONG 6 CHIÊU) -->
+<div id="thanThongModal" class="overlay modal hidden"><div class="panel">
+  <h2>Trang Bị Thần Thông</h2>
+  <p id="ttModalInfo" style="margin:0 0 8px;opacity:.92;font-size:14.5px"></p>
+  <div id="ttSkillGrid"></div>
+  <div class="rowbtns"><button class="mbtn primary" data-close="thanThongModal">Xong</button></div>
+</div></div>
+
+<!-- POPUP KHẾ ƯỚC MÈO NGUYEZ (WAVE 4 & WAVE 8) -->
+<div id="meoPactModal" class="overlay modal hidden"><div class="panel">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+    <img src="assets/baucua/meo-nguyez.webp" alt="Mèo NguyeZ" style="width:62px;height:62px;border-radius:50%;border:2.5px solid #ffd94d">
+    <div>
+      <h2 style="margin:0;font-size:24px">Khế Ước Mèo NguyeZ</h2>
+      <p id="meoPactSub" style="margin:4px 0 0;opacity:.92;font-size:14px"></p>
+    </div>
+  </div>
+  <div id="meoPactList"></div>
+  <div class="rowbtns"><button class="mbtn" id="btnMeoPactSkip">Bỏ qua, chơi an toàn</button></div>
+</div></div>
 
 <!-- SỚI BẦU CUA NGAY TRONG CÂY KỸ NĂNG -->
 <div id="baucuaModal" class="overlay modal hidden"><div class="panel">
@@ -3497,22 +3559,8 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
   </div>
   <div class="bc-body">
     <div class="bc-parchment">
-      <div class="bc-setup">
-        <div class="bc-seg">
-          <span>Tối thiểu:</span>
-          <button type="button" class="bc-sbtn on" data-bc-minrounds="3">3 ván</button>
-          <button type="button" class="bc-sbtn" data-bc-minrounds="7">7 ván</button>
-        </div>
-        <div class="bc-seg">
-          <span>Cược tối thiểu:</span>
-          <button type="button" class="bc-sbtn on" id="bcTier0">1K vàng</button>
-          <button type="button" class="bc-sbtn" id="bcTier1">5K vàng</button>
-          <button type="button" class="bc-sbtn" id="bcTier2">50K vàng</button>
-        </div>
-      </div>
-
       <div class="bc-arena">
-        <div class="bc-badge" id="bcRoundBadge">Ván 0 / Tối thiểu 3</div>
+        <div class="bc-badge" id="bcRoundBadge">Ván 0/3</div>
         <div class="bc-mode">
           <button type="button" class="bc-sbtn on" id="bcModeOpen">Lắc mở (3D)</button>
           <button type="button" class="bc-sbtn" id="bcModeBowl">Úp bát</button>
@@ -3569,7 +3617,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
     <li><b>6 ô biểu tượng:</b> Rồng, Lâu Đài, Golem, Tháp Ánh Sáng, Mèo NguyeZ, Tháp Hố Đen (rê chuột vào ô để xem tên).</li>
     <li><b>Đặt cược:</b> Chọn mệnh giá chip rồi bấm chuột trái vào ô muốn đặt (chuột phải để rút bớt). Không giới hạn mức trần.</li>
     <li><b>Trả thưởng:</b> Nhà cái lắc 3 viên xí ngầu 6 mặt. Ô bạn đặt xuất hiện <b>1 / 2 / 3 lần</b> sẽ thắng tương ứng <b>x1 / x2 / x3</b> tiền cược ở ô đó (cộng hoàn tiền gốc).</li>
-    <li><b>Luật sới:</b> Bắt buộc chơi tối thiểu <b>3 hoặc 7 ván</b> với mức cược tối thiểu <b>1.000 / 5.000 / 50.000 Vàng</b> (hoặc Linh Thạch tỉ lệ 15:1). Sau khi đủ số ván tối thiểu, bạn có thể nghỉ lúc nào cũng được.</li>
+    <li><b>Luật sới:</b> Mặc định bắt buộc chơi tối thiểu <b>3 ván</b> mỗi lần vào sới rồi mới được rời đi (nếu không đủ tiền cược tối thiểu sẽ được rời ngay). Mức cược tối thiểu tự động tính linh hoạt bằng khoảng <b>1/10 số tiền bạn đang có</b> (tối thiểu 100 Vàng hoặc 10 Linh Thạch) và không giới hạn mức trần.</li>
     <li><b>Lắc tiếp nhanh:</b> Sau mỗi ván có nút <b>Lắc tiếp</b> giữ nguyên đúng mức cược ván vừa rồi để chơi liên tục.</li>
   </ul>
   <div class="rowbtns"><button class="mbtn primary" id="btnBcGuideClose">Đã hiểu</button></div>
@@ -3643,7 +3691,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
   <div class="toggle giftrow"><span data-i18n="SETTINGS_GIFT_CODE">Gift Code</span><div class="giftctl"><input id="giftCodeInput" type="text" data-i18n-placeholder="SETTINGS_GIFT_PLACEHOLDER" placeholder="Nhập Gift Code" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-aria-label="SETTINGS_GIFT_CODE" aria-label="Gift Code"><button id="btnGiftCode" data-i18n="SETTINGS_GIFT_CLAIM">Nhận</button></div><div class="giftmsg hidden" id="giftCodeMsg" role="status" aria-live="polite"></div></div>
   <div class="toggle"><span data-i18n="SETTINGS_REPORT">Báo cáo trận đấu</span><button id="btnSettingsLogJson" data-i18n="SETTINGS_REPORT_EXPORT">Xuất (.json)</button></div>
   <div class="toggle"><span data-i18n="SETTINGS_RESET_RUN">Reset lần chơi</span><button id="btnResetRun" class="dangerbtn" data-i18n="SETTINGS_RESET_BTN">Reset…</button></div>
-  <div class="toggle"><span></span><span class="version-badge" id="settingsVersion" role="button" tabindex="0" title="Xem lịch sử cập nhật">v0.2.78</span></div>
+  <div class="toggle"><span></span><span class="version-badge" id="settingsVersion" role="button" tabindex="0" title="Xem lịch sử cập nhật">v0.2.79</span></div>
   <div class="rowbtns"><button class="mbtn primary" data-close="settings" data-i18n="COMMON_DONE">Xong</button></div>
 </div></div>
 
@@ -3672,8 +3720,8 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 <div id="pause" class="overlay hidden"><div class="panel" id="pausePanel">
   <div id="pauseHead"><h2 data-i18n="PAUSE_TITLE">Đã Tạm Dừng</h2></div>
   <div id="pauseTicker" aria-label="Mẹo chơi"><div id="pauseTickerTrack">
-    <span>💡 Bấm vào Tháp phụ khi đang Tạm Dừng để xem chỉ số chi tiết và Bán Tháp · 🩸 Giá bán Tháp tính theo % máu hiện tại (tháp càng đầy máu bán càng được giá) · 🛡 Tướng tự động chạy sang cover tháp đang bị đánh nặng · 💎 Phá mỗi phase Boss nhận ngay Đá Đỏ, thua giữa trận vẫn giữ nguyên · 🔥 Tháp Sử Thi (Địa Chấn, Hố Đen, Ánh Sáng, Hồi Phục) có sức mạnh vượt trội khi lên cấp · ⚡ Bấm phím Space để Tạm Dừng / Tiếp Tục nhanh</span>
-    <span aria-hidden="true">💡 Bấm vào Tháp phụ khi đang Tạm Dừng để xem chỉ số chi tiết và Bán Tháp · 🩸 Giá bán Tháp tính theo % máu hiện tại (tháp càng đầy máu bán càng được giá) · 🛡 Tướng tự động chạy sang cover tháp đang bị đánh nặng · 💎 Phá mỗi phase Boss nhận ngay Đá Đỏ, thua giữa trận vẫn giữ nguyên · 🔥 Tháp Sử Thi (Địa Chấn, Hố Đen, Ánh Sáng, Hồi Phục) có sức mạnh vượt trội khi lên cấp · ⚡ Bấm phím Space để Tạm Dừng / Tiếp Tục nhanh</span>
+    <span>💡 Bấm vào Tháp phụ khi đang Tạm Dừng để xem chỉ số chi tiết và Phá Huỷ Tháp (nhận 10 vàng an ủi) · 🛡 Tướng tự động chạy sang cover tháp đang bị đánh nặng · 💎 Phá mỗi phase Boss nhận ngay Đá Đỏ, thua giữa trận vẫn giữ nguyên · 🔥 Tháp Sử Thi (Địa Chấn, Hố Đen, Ánh Sáng, Hồi Phục) có sức mạnh vượt trội khi lên cấp · ⚡ Bấm phím Space để Tạm Dừng / Tiếp Tục nhanh</span>
+    <span aria-hidden="true">💡 Bấm vào Tháp phụ khi đang Tạm Dừng để xem chỉ số chi tiết và Phá Huỷ Tháp (nhận 10 vàng an ủi) · 🛡 Tướng tự động chạy sang cover tháp đang bị đánh nặng · 💎 Phá mỗi phase Boss nhận ngay Đá Đỏ, thua giữa trận vẫn giữ nguyên · 🔥 Tháp Sử Thi (Địa Chấn, Hố Đen, Ánh Sáng, Hồi Phục) có sức mạnh vượt trội khi lên cấp · ⚡ Bấm phím Space để Tạm Dừng / Tiếp Tục nhanh</span>
   </div></div>
   <div id="pauseBtns">
   <button class="mbtn primary" id="btnResume"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span data-i18n="PAUSE_RESUME">Tiếp Tục</span></button>
@@ -3800,36 +3848,38 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 /* 0.1.71: font Chim Bien da nhung base64 trong CSS (UVNChimBienNguyeZ0171), khong tai file ngoai. Chi kich hoat nap som de menu hien dung net ngay tu dau. */
 if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');}
 </script>
-<script src="assets/js/core/i18n.js?v=0.2.78"></script>
-<script src="assets/js/core/core-save.js?v=0.2.78"></script>
-<script src="assets/js/data/balance-workshop.js?v=0.2.78"></script>
-<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.78"></script>
-<script src="assets/pvfx/manifest.js?v=0.2.78"></script>
-<script src="assets/js/effects/pvfx.js?v=0.2.78"></script>
-<script src="assets/js/audio/audio.js?v=0.2.78"></script>
-<script src="assets/js/render/graphics.js?v=0.2.78"></script>
-<script src="assets/js/data/units-data.js?v=0.2.78"></script>
-<script src="assets/js/data/registry.js?v=0.2.78"></script>
-<script src="assets/js/combat/state-combat.js?v=0.2.78"></script>
-<script src="assets/js/combat/desert-map2.js?v=0.2.78"></script>
-<script src="assets/js/core/balance-log.js?v=0.2.78"></script>
-<script src="assets/js/units/enemies.js?v=0.2.78"></script>
-<script src="assets/js/skills/skills.js?v=0.2.78"></script>
-<script src="assets/js/cards/roguelite-cards.js?v=0.2.78"></script>
-<script src="assets/js/combat/update-game-enemies.js?v=0.2.78"></script>
-<script src="assets/js/units/towers.js?v=0.2.78"></script>
-<script src="assets/js/units/minions.js?v=0.2.78"></script>
-<script src="assets/js/combat/projectiles-zones.js?v=0.2.78"></script>
-<script src="assets/js/render/render.js?v=0.2.78"></script>
-<script src="assets/js/screens/hud-card-ui.js?v=0.2.78"></script>
-<script src="assets/js/screens/screens.js?v=0.2.78"></script>
-<script src="assets/js/screens/world-map.js?v=0.2.78"></script>
-<script src="assets/js/screens/world-map-fx.js?v=0.2.78"></script>
-<script src="assets/js/progression/skilltree.js?v=0.2.78"></script>
-<script src="assets/js/progression/workshop-ui.js?v=0.2.78"></script>
-<script src="assets/js/screens/baucua.js?v=0.2.78"></script>
-<script src="assets/js/screens/settings-events.js?v=0.2.78"></script>
-<script src="assets/js/core/story-debug.js?v=0.2.78"></script>
-<script src="assets/js/core/loop-boot.js?v=0.2.78"></script>
+<script src="assets/js/core/i18n.js?v=0.2.79"></script>
+<script src="assets/js/core/core-save.js?v=0.2.79"></script>
+<script src="assets/js/data/balance-workshop.js?v=0.2.79"></script>
+<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.79"></script>
+<script src="assets/pvfx/manifest.js?v=0.2.79"></script>
+<script src="assets/js/effects/pvfx.js?v=0.2.79"></script>
+<script src="assets/js/audio/audio.js?v=0.2.79"></script>
+<script src="assets/js/render/graphics.js?v=0.2.79"></script>
+<script src="assets/js/data/units-data.js?v=0.2.79"></script>
+<script src="assets/js/data/registry.js?v=0.2.79"></script>
+<script src="assets/js/combat/state-combat.js?v=0.2.79"></script>
+<script src="assets/js/combat/desert-map2.js?v=0.2.79"></script>
+<script src="assets/js/combat/frost-map3.js?v=0.2.79"></script>
+<script src="assets/js/core/balance-log.js?v=0.2.79"></script>
+<script src="assets/js/units/enemies.js?v=0.2.79"></script>
+<script src="assets/js/skills/skills.js?v=0.2.79"></script>
+<script src="assets/js/skills/advanced-systems.js?v=0.2.79"></script>
+<script src="assets/js/cards/roguelite-cards.js?v=0.2.79"></script>
+<script src="assets/js/combat/update-game-enemies.js?v=0.2.79"></script>
+<script src="assets/js/units/towers.js?v=0.2.79"></script>
+<script src="assets/js/units/minions.js?v=0.2.79"></script>
+<script src="assets/js/combat/projectiles-zones.js?v=0.2.79"></script>
+<script src="assets/js/render/render.js?v=0.2.79"></script>
+<script src="assets/js/screens/hud-card-ui.js?v=0.2.79"></script>
+<script src="assets/js/screens/screens.js?v=0.2.79"></script>
+<script src="assets/js/screens/world-map.js?v=0.2.79"></script>
+<script src="assets/js/screens/world-map-fx.js?v=0.2.79"></script>
+<script src="assets/js/progression/skilltree.js?v=0.2.79"></script>
+<script src="assets/js/progression/workshop-ui.js?v=0.2.79"></script>
+<script src="assets/js/screens/baucua.js?v=0.2.79"></script>
+<script src="assets/js/screens/settings-events.js?v=0.2.79"></script>
+<script src="assets/js/core/story-debug.js?v=0.2.79"></script>
+<script src="assets/js/core/loop-boot.js?v=0.2.79"></script>
 </body>
 </html>

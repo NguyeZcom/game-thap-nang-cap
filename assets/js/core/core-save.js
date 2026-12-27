@@ -472,10 +472,19 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.2.78";
+const GAME_VERSION="0.2.79";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.79",time:"27/12/2026 21:50",items:[
+  "Ra mắt Map 3 — Đỉnh Tuyết Vĩnh Cửu (3-1, 3-2, 3-3) với 10 ảnh nền tuyết, 12 quái băng mới, 3 Boss 5 Phase (Yeti Băng Chúa, Phù Thủy Băng Giá, Băng Long Cổ Đại), ngược hệ Map 2 (Băng/Sét +20%, Lửa -20%) và Bão Tuyết đóng băng trụ (rê chuột phá băng)",
+  "Kích hoạt hệ thống Thần Thông 3 ô (6 chiêu chủ động, phím 1–3, mở theo Map 1/2/3) với hiệu ứng đa đợt kéo dài 4–4,5 giây mãn nhãn và chặn 1-hit quét sạch bản đồ",
+  "Thêm 4 Cộng Hưởng Đội Hình (Hỏa Ngục, Băng Sét, Tường Đồng, Thần Quang) và sự kiện Khế Ước Mèo NguyeZ ở Wave 4 & 8 (+25% Vàng/EXP, +18% ST Tháp, Săn Kho Báu)",
+  "Cân bằng toàn diện Cây Kỹ Năng: giãn EXP (001), Vàng (009) và 4 nút lõi Toàn Bộ Tháp lên Lv20 (có điều kiện nhánh chéo & Đá Đỏ); bổ sung Linh Thạch từ Lv4+ cho mọi nút quan trọng (tỉ lệ toàn cây 15:1); thêm 4 nút Bậc 2 (020–023) chỉ mở sau khi max Bậc 1",
+  "Cải tổ Nhân Phẩm (13 cấp danh hiệu không hiện số Lv), tách Tiến Hoá Sớm thành 2 nhánh Tháp (221) & Tướng (312) theo phẩm chất (Lv1 Thường, Lv2 Hiếm, Lv3 Sử Thi), thêm nút Tướng Khởi Đầu (314) + dấu − hoàn 100% tài nguyên cho 214 & 314, căn chỉnh toàn bộ 63 nút chuẩn ô lưới và đổi tên thành Phòng Thủ",
+  "Cân bằng chiến đấu & hiệu năng: chặn lạm phát vàng Map 2, giảm gap Boss 1-3, tăng độ khó & số lượng đợt Quái Tinh Anh (rơi 1 rương/đợt), giảm -20% tầm đánh trụ, giảm -5% làm chậm Trụ Băng và vá đứng hình sóng băng, giảm âm lượng & spam SFX Tháp Hồi Phục, thêm log phát hiện giật khung hình (perfSpikes)",
+  "Tối ưu giao diện: sửa tính năng Phá Huỷ Tháp (+10 vàng an ủi), gọn bảng DPS (chỉ Tên & DPS/s %), gọn Bầu Cua (~ Meo ~, cược tối thiểu linh hoạt 1/10 tiền, mặc định 3 ván), sửa ảnh nền Map 2 bị lật ngược và thêm Gift Code nguyez500k"
+ ]},
  {version:"0.2.78",time:"27/12/2026 12:41",items:[
   "Môi trường Map 2 Sa Mạc ảnh hưởng chỉ số Tháp & Tướng: Băng / Cung / Pháo giảm 20% sát thương & tốc đánh; Tháp Địa Chấn tăng +20% phạm vi; Lửa & Rồng tăng +20% sát thương; Golem / Rồng / Ánh Sáng / Hồi Phục miễn nhiễm; các đơn vị khác giảm 20% phạm vi (cộng dồn thêm -20% khi Bão Cát nổi lên)",
   "Giảm tỉ lệ kích hoạt hiệu ứng chuột tối đa còn 10% (+2% mỗi cấp) và bù lại tăng x2 sát thương cho Thiên Thủ & Thiên định Kiếm",

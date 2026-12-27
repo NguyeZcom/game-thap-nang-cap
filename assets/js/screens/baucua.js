@@ -30,14 +30,14 @@ const BAUCUA_MEO_TAUNTS=[
  "Sao phải xoắn?!?!"
 ];
 
-const BAUCUA_TIERS_GOLD=[1000,5000,50000];
-const BAUCUA_GEM_RATIO=15;
+const BAUCUA_MIN_FLOOR_GOLD=100;
+const BAUCUA_MIN_FLOOR_GEM=10;
 
 const BC={
  inited:false,
  currency:"gold", // "gold" | "gem"
  minRounds:3,
- tierIdx:0,
+ minBetCached:100,
  bowlMode:false,
  chipMul:1,
  bets:[0,0,0,0,0,0],
@@ -59,9 +59,28 @@ const BC={
 };
 
 function bcUnit(){return BC.currency==="gold"?"Vàng":"Linh Thạch"}
+function bcFloorMin(){return BC.currency==="gold"?BAUCUA_MIN_FLOOR_GOLD:BAUCUA_MIN_FLOOR_GEM}
+function bcCalcDynamicMinBet(){
+ const floor=bcFloorMin();
+ const total=bcBal()+bcTotalBet();
+ if(total<floor)return floor;
+ const raw=Math.floor(total/10);
+ let step=10;
+ if(raw>=1000000)step=100000;
+ else if(raw>=100000)step=10000;
+ else if(raw>=10000)step=1000;
+ else if(raw>=1000)step=100;
+ else if(raw>=100)step=50;
+ else step=10;
+ const rounded=Math.floor(raw/step)*step;
+ return Math.max(floor,Math.min(total,rounded||raw));
+}
+function bcRefreshMinBet(){
+ BC.minBetCached=bcCalcDynamicMinBet();
+ return BC.minBetCached;
+}
 function bcMinBet(){
- const g=BAUCUA_TIERS_GOLD[BC.tierIdx]||1000;
- return BC.currency==="gold"?g:Math.max(1,Math.round(g/BAUCUA_GEM_RATIO));
+ return Math.max(bcFloorMin(),BC.minBetCached||bcCalcDynamicMinBet());
 }
 function bcBal(){return BC.currency==="gold"?Math.floor(save.coins||0):Math.floor(save.gems||0)}
 function bcSetBal(v){
@@ -442,6 +461,7 @@ function bcResolveRound(results){
  if(BC.history.length>25)BC.history.pop();
 
  bcSyncGameCurrencies();
+ bcRefreshMinBet();
 
  const b=$("bcResultBanner");
  if(b){
@@ -519,22 +539,12 @@ function bcRenderChips(){
 
 function bcRender(){
  const unit=bcUnit();
+ if(bcTotalBet()===0&&!BC.rolling&&!BC.awaitingOpen)bcRefreshMinBet();
  if($("bcBalGold"))$("bcBalGold").textContent=fmtBig(save.coins||0);
  if($("bcBalGem"))$("bcBalGem").textContent=fmtBig(save.gems||0);
- if($("bcCurBet"))$("bcCurBet").textContent=fmtN(bcTotalBet())+" "+unit;
+ if($("bcCurBet"))$("bcCurBet").textContent=fmtN(bcTotalBet())+" / "+fmtBig(bcMinBet())+" "+unit;
 
  const locked=BC.sessionLocked&&BC.rounds<BC.minRounds&&bcBal()+bcTotalBet()>=bcMinBet();
- BAUCUA_TIERS_GOLD.forEach((g,i)=>{
-  const btn=$("bcTier"+i);if(!btn)return;
-  const v=BC.currency==="gold"?g:Math.round(g/BAUCUA_GEM_RATIO);
-  btn.textContent=fmtBig(v)+" "+(BC.currency==="gold"?"vàng":"LT");
-  btn.classList.toggle("on",BC.tierIdx===i);
-  btn.disabled=locked||BC.rolling||BC.awaitingOpen;
- });
- document.querySelectorAll("[data-bc-minrounds]").forEach(btn=>{
-  btn.classList.toggle("on",Number(btn.dataset.bcMinrounds)===BC.minRounds);
-  btn.disabled=locked||BC.rolling||BC.awaitingOpen;
- });
  if($("bcCurrGold")){
   $("bcCurrGold").classList.toggle("on",BC.currency==="gold");
   $("bcCurrGold").disabled=locked||BC.rolling||BC.awaitingOpen;
@@ -544,7 +554,7 @@ function bcRender(){
   $("bcCurrGem").disabled=locked||BC.rolling||BC.awaitingOpen;
  }
 
- if($("bcRoundBadge"))$("bcRoundBadge").textContent="Ván "+BC.rounds+" / Tối thiểu "+BC.minRounds;
+ if($("bcRoundBadge"))$("bcRoundBadge").textContent="Ván "+BC.rounds+"/"+BC.minRounds+" · Cược ≥ "+fmtBig(bcMinBet())+" "+unit;
  const leaveBtn=$("btnBcClose");
  if(leaveBtn){
   const ok=bcCanClose();
@@ -614,25 +624,12 @@ function initBaucua(){
 
  if($("bcCurrGold"))$("bcCurrGold").onclick=()=>{
   if(BC.rolling||BC.awaitingOpen)return;
-  bcClearBets();BC.currency="gold";sfx("click");bcRender();
+  bcClearBets();BC.currency="gold";bcRefreshMinBet();sfx("click");bcRender();
  };
  if($("bcCurrGem"))$("bcCurrGem").onclick=()=>{
   if(BC.rolling||BC.awaitingOpen)return;
-  bcClearBets();BC.currency="gem";sfx("click");bcRender();
+  bcClearBets();BC.currency="gem";bcRefreshMinBet();sfx("click");bcRender();
  };
- document.querySelectorAll("[data-bc-minrounds]").forEach(btn=>{
-  btn.onclick=()=>{
-   if(btn.disabled)return;
-   BC.minRounds=Number(btn.dataset.bcMinrounds);sfx("click");bcRender();
-  };
- });
- [0,1,2].forEach(i=>{
-  const btn=$("bcTier"+i);if(!btn)return;
-  btn.onclick=()=>{
-   if(btn.disabled)return;
-   bcClearBets();BC.tierIdx=i;sfx("click");bcRender();
-  };
- });
  if($("bcModeOpen"))$("bcModeOpen").onclick=()=>{
   if(BC.rolling||BC.awaitingOpen)return;
   BC.bowlMode=false;
@@ -656,6 +653,7 @@ function openBaucuaModal(){
  initBaucua();
  bcClearHits();
  bcHideCatTaunt();
+ bcRefreshMinBet();
  const b=$("bcResultBanner");if(b)b.className="bc-res";
  show("baucuaModal",true);
  bcRender();

@@ -46,7 +46,8 @@ const TS_LANCERS=["boss"];
 /* Boss mới màn 1-2, 1-3 và Map 2 (2-1, 2-2, 2-3): dùng bộ Tiny Swords đủ animation idle/run/attack */
 const TS_BOSS_MAP={
  boss_1_2:"ogre",boss_1_3:"bomber",
- boss_2_1:"ogre",boss_2_2:"shaman",boss_2_3:"bomber"
+ boss_2_1:"ogre",boss_2_2:"shaman",boss_2_3:"bomber",
+ boss_3_1:"ogre",boss_3_2:"shaman",boss_3_3:"bomber"
 };
 Object.values(TS_BOSS_MAP).forEach(tsId=>{
  tsImg(tsId+"-idle");tsImg(tsId+"-run");tsImg(tsId+"-attack");
@@ -140,6 +141,19 @@ const PG_MONSTERS={
  d_darkassassin:{alias:"ghoul",dir:"desert"},
  d_kingcobra:{alias:"imp",dir:"desert"},
  d_sandgolem:{alias:"troll",dir:"desert"},
+ /* Map 3 — 12 chủng quái Băng Tuyết (3-1, 3-2, 3-3) */
+ f_snowwolf:{alias:"wolf",dir:"frost"},
+ f_icearcher:{alias:"skeletonarcher",dir:"frost"},
+ f_frostslime:{alias:"iceslime",dir:"frost"},
+ f_snowimp:{alias:"imp",dir:"frost"},
+ f_yeti:{alias:"ogre",dir:"frost"},
+ f_icewitch:{alias:"shaman",dir:"frost"},
+ f_frostknight:{alias:"orcwarrior",dir:"frost"},
+ f_icebomber:{alias:"bomber",dir:"frost"},
+ f_frostgolem:{alias:"stonegolem",dir:"frost"},
+ f_snowwraith:{alias:"ghost",dir:"frost"},
+ f_icedrake:{alias:"wyvern",dir:"frost"},
+ f_glaciertroll:{alias:"troll",dir:"frost"},
 };
 Object.keys(PG_MONSTERS).forEach(id=>{
  const alias=PG_MONSTERS[id].alias;
@@ -524,10 +538,12 @@ const MAP_BG_PATHS=Array.from({length:10},(_,i)=>
  "assets/maps/map-"+String(i+1).padStart(2,"0")+".webp");
 const MAP2_BG_PATHS=Array.from({length:10},(_,i)=>
  "assets/maps/map2-"+String(i+1).padStart(2,"0")+".webp");
-let mapBgIndex=-1,mapBgImg=null,mapBgIsDesert=false;
-function pickRandomMapBg(isDesert){
- mapBgIsDesert=!!isDesert;
- const pool=mapBgIsDesert?MAP2_BG_PATHS:MAP_BG_PATHS;
+const MAP3_BG_PATHS=Array.from({length:10},(_,i)=>
+ "assets/maps/map3-"+String(i+1).padStart(2,"0")+".webp");
+let mapBgIndex=-1,mapBgImg=null,mapBgTheme=1;
+function pickRandomMapBg(theme){
+ mapBgTheme=theme===3?3:(theme===2||theme===true)?2:1;
+ const pool=mapBgTheme===3?MAP3_BG_PATHS:mapBgTheme===2?MAP2_BG_PATHS:MAP_BG_PATHS;
  mapBgIndex=Math.floor(Math.random()*pool.length);
  const img=loadImg(pool[mapBgIndex]);
  img.decoding="async";
@@ -829,7 +845,10 @@ function drawCleanField(x,cx,cy,seed){
   x.drawImage(mapBgImg,dx,dy,dw,dh);
  }else{
   const base=x.createRadialGradient(cx,cy,40,cx,cy,Math.max(W,H)*0.72);
-  if(mapBgIsDesert){
+  if(mapBgTheme===3){
+   base.addColorStop(0,"#e6f4ff");base.addColorStop(0.55,"#c8e2f5");
+   base.addColorStop(1,"#9ac0de");
+  }else if(mapBgTheme===2){
    base.addColorStop(0,"#f0cf88");base.addColorStop(0.55,"#dfb466");
    base.addColorStop(1,"#c49144");
   }else{

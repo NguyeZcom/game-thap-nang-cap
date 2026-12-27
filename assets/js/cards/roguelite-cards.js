@@ -33,11 +33,12 @@ function towerCardOptions(){
  /* full slot tháp: không còn thẻ tháp mới, chỉ nâng cấp tháp cũ */
  return TOWERS.filter(t=>!brokenIds.has(t.id)&&
   G.towerUnlocks.includes(t.id)&&
-  (G.towers[t.id]?G.towers[t.id].level<TOWER_MAX_LEVEL:owned<G.slots))
+  (G.towers[t.id]?G.towers[t.id].level<towerMaxLevel(t):owned<G.slots))
  .map(t=>{
+  const tMax=towerMaxLevel(t);
   const cur=G.towers[t.id]?G.towers[t.id].level:0;
-  const evolving=cur===TOWER_MAX_LEVEL-1;
-  const evoLv=cur===9?10:0; /* chỉ Tiến hoá Lv10, không mốc Lv5 */
+  const evolving=cur===tMax-1;
+  const evoLv=evolving?tMax:0;
   return{
   kind:"tower",def:t,level:cur,baseTier:unitTier(t).minTier,
   /* bậc thẻ tối thiểu = đúng phân cấp, cả thẻ mới lẫn nâng
@@ -69,15 +70,16 @@ function minionCardOptions(){
   /* full slot Tướng: không còn thẻ Tướng mới, chỉ nâng Tướng cũ */
   if(!G.minions[m.id]&&ownedM>=G.minionCap)return false;
   /* Tướng đã Tiến hoá không nâng thêm được nữa */
-  if(G.minions[m.id]&&G.minions[m.id].level>=minionMaxLevel())return false;
+  if(G.minions[m.id]&&G.minions[m.id].level>=minionMaxLevel(m))return false;
   if(m.rare&&!G.minions[m.id]&&(G.level<4&&G.wave<3))return false;
   return true;
  }).map(m=>{
+  const mMax=minionMaxLevel(m);
   const cur=G.minions[m.id]?G.minions[m.id].level:0;
-  const evolving=cur===minionMaxLevel()-1;
-  const evoLv=!evolving&&cur===9?10:0;
-  const pct=cur?minionNextUpgradeAdded(cur):0;
-  const totalPct=cur?minionAddedPercentTotal(cur+1):0;
+  const evolving=cur===mMax-1;
+  const evoLv=evolving?mMax:0;
+  const pct=cur?minionNextUpgradeAdded(cur,m):0;
+  const totalPct=cur?minionAddedPercentTotal(cur+1,m):0;
   return{
   kind:"minion",def:m,level:cur,baseTier:unitTier(m).minTier,
   /* bậc thẻ tối thiểu = đúng phân cấp: Golem/Mục Sư Sử thi
@@ -710,41 +712,43 @@ function finalizeAssignedCard(card,assignedTier){
 function retitleGainCard(card){
  const g=card.gain,lv=card.level||0;
  if(card.kind==="tower"){
-  const next=Math.min(TOWER_MAX_LEVEL,lv+g);
+  const tMax=towerMaxLevel(card.def);
+  const next=Math.min(tMax,lv+g);
   /* mô tả gốc tính cho +1 cấp: sửa tổng % đúng cấp đích sau chọn */
   if(lv)card.desc=card.desc.replace(
-   "→ +"+towerAddedPercentTotal(lv+1)+"%",
-   "→ +"+towerAddedPercentTotal(next)+"%");
+   "→ +"+towerAddedPercentTotal(lv+1,card.def)+"%",
+   "→ +"+towerAddedPercentTotal(next,card.def)+"%");
   card.title=tr("CARD_GAIN_TITLE",{g:g,name:
-   next>=TOWER_MAX_LEVEL&&card.def.evo
-   ?tr("CARD_EVOLUTION_NAME",{lv:10,name:card.def.evo.name})
+   next>=tMax&&card.def.evo
+   ?tr("CARD_EVOLUTION_NAME",{lv:tMax,name:card.def.evo.name})
    :card.def.name});
   card.lvText=(lv?tr("CARD_GAIN_LVTEXT",{a:lv,b:next})
    :tr("CARD_PLACE_NEW_LV",{n:next}))
-   +(next>=10&&(lv<10||!lv)
-     ?"\n"+tr("CARD_EVOLUTION_BADGE",{lv:10}):"");
-  if(next>=TOWER_MAX_LEVEL&&card.def.evo)
+   +(next>=tMax&&(lv<tMax||!lv)
+     ?"\n"+tr("CARD_EVOLUTION_BADGE",{lv:tMax}):"");
+  if(next>=tMax&&card.def.evo)
    card.desc+=tr("CARD_EVO_REACH10",
     {name:card.def.evo.name,desc:card.def.evo.desc});
  }else if(card.kind==="minion"){
-  const next=Math.min(minionMaxLevel(),lv+g);
+  const mMax=minionMaxLevel(card.def);
+  const next=Math.min(mMax,lv+g);
   /* mô tả gốc tính cho +1 cấp: sửa % cộng và tổng % đúng cấp đích */
   if(lv)card.desc=card.desc
-   .replace("cộng +"+minionNextUpgradeAdded(lv)+"% trên gốc",
-    "cộng +"+(minionAddedPercentTotal(next)-minionAddedPercentTotal(lv))+
+   .replace("cộng +"+minionNextUpgradeAdded(lv,card.def)+"% trên gốc",
+    "cộng +"+(minionAddedPercentTotal(next,card.def)-minionAddedPercentTotal(lv,card.def))+
     "% trên gốc")
-   .replace("tổng cộng +"+minionAddedPercentTotal(lv+1)+"%",
-    "tổng cộng +"+minionAddedPercentTotal(next)+"%");
+   .replace("tổng cộng +"+minionAddedPercentTotal(lv+1,card.def)+"%",
+    "tổng cộng +"+minionAddedPercentTotal(next,card.def)+"%");
   card.title=tr("CARD_GAIN_TITLE",{g:g,name:
-   next>=minionMaxLevel()&&card.def.evo
+   next>=mMax&&card.def.evo
    ?tr("CARD_EVO_NAME",{name:card.def.evo.name})
-   :lv<10&&next>=10?tr("CARD_EVOLUTION_NAME",
-     {lv:10,name:card.def.name}):card.def.name});
+   :lv<mMax&&next>=mMax?tr("CARD_EVOLUTION_NAME",
+     {lv:mMax,name:card.def.name}):card.def.name});
   card.lvText=(lv?tr("CARD_GAIN_LVTEXT",{a:lv,b:next})
    :tr("CARD_CALL_NEW_LV",{n:next}))
-   +(lv&&next>=minionMaxLevel()?"\n"+tr("CARD_EVO_BADGE")
-    :next>=10&&(lv<10||!lv)
-     ?"\n"+tr("CARD_EVOLUTION_BADGE",{lv:10}):"");
+   +(lv&&next>=mMax?"\n"+tr("CARD_EVO_BADGE")
+    :next>=mMax&&(lv<mMax||!lv)
+     ?"\n"+tr("CARD_EVOLUTION_BADGE",{lv:mMax}):"");
  }else if(card.kind==="power"){
   card.title=tr("CARD_GAIN_TITLE",{name:card.def.name,g:g});
   if(card.def.key==="castleBow"){
@@ -1054,19 +1058,20 @@ function buildTower(def,slotIdx,gain,opts){
  if(!existing&&(G.brokenTowers||[])
   .some(b=>b.def.id===def.id))return null;
  if(existing){
+  const tMax=towerMaxLevel(def);
   const wasEvolved=isEvolvedTower(existing);
   const oldLv=existing.level;
-  existing.level=Math.min(TOWER_MAX_LEVEL,existing.level+gain);
-  if(oldLv<10&&existing.level>=10){
+  existing.level=Math.min(tMax,existing.level+gain);
+  if(oldLv<tMax&&existing.level>=tMax){
    existing.hiddenT=0.8;
    fx("ui/loot-beam",existing.x,existing.y-40,{scale:2.1,layer:3});
    fxPool("levelup",existing.x,existing.y-30,{scale:2.1,layer:3});
    fxPool("build",existing.x,existing.y-20,{scale:1.7,layer:3});
    addText(existing.x,existing.y-96,
-    tr("FLOAT_EVOLUTION",{lv:10,
+    tr("FLOAT_EVOLUTION",{lv:tMax,
      name:def.evo?def.evo.name:def.name}),
     "#ffd94d",20);
-   logEvent("tower_transform",{detail:def.name+" tiến hoá Lv10"});
+   logEvent("tower_transform",{detail:def.name+" tiến hoá Lv"+tMax});
    if(typeof queueUnitIntro==="function")queueUnitIntro("tower",def);
    G.shake=Math.max(G.shake,save.settings.shake?6:0);
   }
@@ -1090,12 +1095,13 @@ function buildTower(def,slotIdx,gain,opts){
  if(slot==null)return null;
  const pos=slotPos(slot);
  const tfx=typeof treeFx==="function"?treeFx():null;
- let startLv=Math.min(TOWER_MAX_LEVEL,gain);
+ const tMaxNew=towerMaxLevel(def);
+ let startLv=Math.min(tMaxNew,gain);
  /* Trụ Tiên Phong (219): tách hoàn toàn khỏi Tháp Cung khởi đầu (214).
     Chỉ cộng +1 cấp cho 1/2/3 trụ đầu tiên người chơi tự chọn đặt mới. */
  const vMax=(tfx&&tfx.vanguardTowerCount)||0;
  if(!opts.isStartArcher&&vMax>0&&(G.vanguardTowersBoosted||0)<vMax){
-  startLv=Math.min(TOWER_MAX_LEVEL,startLv+1);
+  startLv=Math.min(tMaxNew,startLv+1);
   G.vanguardTowersBoosted=(G.vanguardTowersBoosted||0)+1;
   addText(pos.x,pos.y-88,"Trụ Tiên Phong +1 cấp","#ffe27a",16);
  }
@@ -1127,6 +1133,7 @@ function buildTower(def,slotIdx,gain,opts){
   action:"đặt",name:def.name,level:startLv,slotName:slotDef(slot).name});
  logEvent("build",{detail:def.name+" cấp "+startLv+" tại "+slotDef(slot).name});
  if(typeof markBookOpened==="function")markBookOpened("towers",def.id,startLv);
+ if(typeof refreshSynergiesUI==="function")refreshSynergiesUI();
  sfx("build");return t;
 }
 function restoreTower(broken){
@@ -1163,6 +1170,7 @@ function restoreTower(broken){
  logEvent("build",{detail:"khôi phục "+def.name+" cấp "+t.level+
   " tại "+slotDef(slot).name});
  if(typeof markBookOpened==="function")markBookOpened("towers",def.id,t.level);
+ if(typeof refreshSynergiesUI==="function")refreshSynergiesUI();
  sfx("build");return t;
 }
 function summonMinion(def,gain){
@@ -1177,15 +1185,16 @@ function summonMinion(def,gain){
  if(!existing&&Object.keys(G.minions).length>=G.minionCap)
   return null;
  if(existing){
-  const wasEvolved=existing.level>=minionMaxLevel();
+  const mMax=minionMaxLevel(def);
+  const wasEvolved=existing.level>=mMax;
   const oldLv=existing.level;
-  existing.level=Math.min(minionMaxLevel(),existing.level+gain);
+  existing.level=Math.min(mMax,existing.level+gain);
   existing.maxHp=minionMaxHp(def,existing.level);
   existing.hp=existing.maxHp;existing.alive=true;existing.retreat=false;existing.respawnT=0;
   existing.maxArmor=minionMaxArmor(def,existing.level);
   existing.armor=existing.maxArmor;
   fx("arcane/magic-circle",existing.x,existing.y,{scale:1.2,layer:0});
-  if(!wasEvolved&&existing.level>=minionMaxLevel()){
+  if(!wasEvolved&&existing.level>=mMax){
    fx("ui/loot-beam",existing.x,existing.y-40,{scale:2.1,layer:3});
    fxPool("levelup",existing.x,existing.y-30,{scale:2.1,layer:3});
    addText(existing.x,existing.y-104,
@@ -1200,7 +1209,8 @@ function summonMinion(def,gain){
  }
  const idx=Object.keys(G.minions).length;
  const pos=guardPos(idx,Math.max(4,idx+1));
- const startLv=Math.min(minionMaxLevel(),gain);
+ const mMaxNew=minionMaxLevel(def);
+ const startLv=Math.min(mMaxNew,gain);
  const mn={def,x:CX+rand(-30,30),y:CY+rand(-10,30),level:startLv,alive:true,
   maxHp:minionMaxHp(def,startLv),hp:minionMaxHp(def,startLv),
   maxArmor:minionMaxArmor(def,startLv),
@@ -1210,7 +1220,7 @@ function summonMinion(def,gain){
   shieldT:0,stealthT:0,patrolT:rand(2,4),patrolA:0,patrolR:0,
   dashT:0,dashDx:0,dashDy:0,dashMul:1,orbitA:rand(0,6.28),stepT:0,buffT:rand(3,7)};
  G.minions[def.id]=mn;
- if(startLv>=minionMaxLevel()){addText(mn.x,mn.y-104,
+ if(startLv>=mMaxNew){addText(mn.x,mn.y-104,
   "TIẾN HOÁ Lv"+startLv+" · "+def.name,"#ffd94d",20);
   if(typeof queueUnitIntro==="function")queueUnitIntro("minion",def)}
  fx("arcane/portal-summon",mn.x,mn.y-10,{scale:1.35,layer:2});
