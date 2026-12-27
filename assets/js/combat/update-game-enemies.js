@@ -266,6 +266,7 @@ function updateGame(dt){
    refreshPlayerAchievements(true);
   persist()}
  if(G.teamInvulnT>0)G.teamInvulnT=Math.max(0,G.teamInvulnT-dt);
+ if(typeof updateDesertEnvironment==="function")updateDesertEnvironment(dt);
  updateEarlyGoldAndComfort();
  for(const id in G.skillCd)if(G.skillCd[id]>0)G.skillCd[id]-=dt;
  if(G.mouseVfx&&G.mouseVfx.length){
@@ -793,6 +794,10 @@ function updateMonsters(dt){
    if(rank>=front)
     stopD+=28*(1+Math.floor((rank-front)/Math.max(1,front)));
   }
+  if(m.def.behavior==="ranged"&&!m.boss&&m.def.atkRange){
+   stopD=Math.max(stopD,m.def.atkRange);
+  }
+  if(typeof checkDesertBurrowSurface==="function")checkDesertBurrowSurface(m,d);
   if(m.boss){
    /* Boss không đứng yên ăn đạn (0.1.33): vào tầm đánh được vài
       giây là lao vòng sang góc khác quanh lâu đài (góc lệch
@@ -838,6 +843,7 @@ function updateMonsters(dt){
    let sp=m.speed*m.slowF*(m.buffSpeed||1);
    if(m.boss)sp*=1+0.18*((m.phase||1)-1);
    let mvx=(tx-m.x)/d,mvy=(ty-m.y)/d;
+   if(typeof desertMonsterSpeedMul==="function")sp*=desertMonsterSpeedMul(m,mvx,mvy);
    /* VÒNG QUA TƯỜNG THÀNH: chỉ kích hoạt khi quái thật sự
       áp sát tường thành (dcNow < wallR + 55), còn ngoài xa
       thì đi thẳng một mạch vào mục tiêu, không đi vòng ra
@@ -894,6 +900,7 @@ function updateMonsters(dt){
        pha, đủ phá 2 tháp Lv10 nếu chỉ dựa vào 2 tháp. */
     const bs=m.phaseScale||1;
     bossShoot(m,dt,tx,ty,targetKind,target);
+    if(typeof updateDesertBossSkills==="function")updateDesertBossSkills(m,dt,tx,ty,targetKind,target);
     if(m.atkT<=0){
      m.atkT=0.62;m.atkAnimT=0.42;
      const pctHit=!!m.atkFlip;m.atkFlip=!m.atkFlip;

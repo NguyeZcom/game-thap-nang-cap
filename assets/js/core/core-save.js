@@ -456,11 +456,25 @@
    ngoài nền; 2 icon Chibi tròn Rồng/Golem + cắt sạch viền lem
    6 sprite Rồng/Golem trong game; sửa 3 Slot Save thành 1 icon
    đĩa lưu mở popup và sửa triệt để lỗi dính dữ liệu khi chuyển
-   giữa Slot cũ và Slot mới. */
-const GAME_VERSION="0.2.76";
+   giữa Slot cũ và Slot mới.
+   0.2.77: ra mắt Map 2 — Sa Mạc Gió Cát (2-1, 2-2, 2-3): 10 ảnh
+   nền trận Sa Mạc, 18 quái mới (có quái chui cát & 5 quái đánh
+   xa), 3 Boss mới 5 Phase (Bọ Cạp Chúa Cát Độc, Pharaoh Bão Cát,
+   Leviathan Cát), 8 cơ chế môi trường (Bão Cát, Chui Cát, Cát
+   Lún, Sương Mù Cát, Ốc Đảo Ảo Ảnh, Gió Đổi Hướng, Giáp Cát,
+   tài nguyên 1.3-1.8x) + Ụ Cát/Cổng Cát buff Giáp Cát càng về
+   sau càng trâu; reset toàn bộ save cũ 1 lần (giữ cài đặt). */
+const GAME_VERSION="0.2.77";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.77",time:"27/12/2026 12:25",items:[
+  "Ra mắt Map 2 — Sa Mạc Gió Cát (2-1, 2-2, 2-3) với 10 ảnh nền trận Sa Mạc mới và tỉ lệ tài nguyên gấp 1,3–1,8 lần Map 1",
+  "Thêm 18 chủng quái Sa Mạc mới (chui cát, 5 chủng đánh xa, né đòn, phản gai, nổ lửa, tách đôi Golem Cát, Bọ Hung Vàng) và Tinh Anh Map 2 có tỉ lệ rơi Đá Đỏ",
+  "Thêm hệ thống môi trường Sa Mạc: Bão Cát giảm tầm bắn, Quái Chui Dưới Cát, Cát Lún làm chậm Tướng, Sương Mù Cát, Ốc Đảo Ảo Ảnh, Gió Đổi Hướng, Giáp Cát và Ụ Cát / Cổng Cát (buff Giáp Cát cho quái đi qua, máu tăng dần theo thời gian)",
+  "Thêm 3 Boss mới 5 Phase cho Map 2: Bọ Cạp Chúa Cát Độc (2-1), Pharaoh Bão Cát (2-2), Leviathan Cát (2-3) với bộ kỹ năng riêng từng phase",
+  "Reset toàn bộ save cũ người chơi đúng 1 lần (giữ nguyên cài đặt âm thanh/đồ họa) để trải nghiệm trọn vẹn lộ trình Map 1 → Map 2"
+ ]},
  {version:"0.2.76",time:"27/12/2026 00:29",items:[
   "Sửa hệ thống 3 Slot Save: góc trên phải Menu thu gọn thành 1 icon đĩa lưu cổ điển mở popup chọn 3 slot; sửa triệt để lỗi dính dữ liệu cũ khi chuyển từ Slot 3 sang Slot trống mới",
   "Thêm mini-game Bầu Cua nhà cái Mèo NguyeZ ngay trên Cây Kỹ Năng (nút vuông đồng bộ icon Mèo NguyeZ cao hơn Lâu Đài 2 tầng, xuất hiện khi tổng vàng tích lũy đạt 30.000)",
@@ -710,6 +724,32 @@ let saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:nu
 function persistSlotsMeta(){
  try{localStorage.setItem(SAVE_SLOTS_META_KEY,JSON.stringify(saveSlotsMeta))}catch(e){}
 }
+/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.2.77, Ngài chốt 27/12/2026):
+   Xóa toàn bộ save cũ ở cả 3 slot + save legacy + nhật ký trận,
+   chỉ giữ lại cài đặt (âm thanh, đồ họa, tỉ lệ UI, ngôn ngữ). */
+const WIPE_0277_KEY=SAVE_KEY+"-wipe-0277";
+try{
+ if(!localStorage.getItem(WIPE_0277_KEY)){
+  let keptSettings=null;
+  try{
+   const curMetaRaw=localStorage.getItem(SAVE_SLOTS_META_KEY);
+   const curSlot=curMetaRaw&&JSON.parse(curMetaRaw).active||3;
+   const prevRaw=localStorage.getItem(saveSlotKey(curSlot))||localStorage.getItem(SAVE_KEY);
+   if(prevRaw){const ps=JSON.parse(prevRaw);if(ps&&ps.settings)keptSettings=ps.settings;}
+  }catch(e0){}
+  [1,2,3].forEach(id=>{try{localStorage.removeItem(saveSlotKey(id))}catch(e1){}});
+  try{localStorage.removeItem(SAVE_KEY)}catch(e1){}
+  try{localStorage.removeItem(SAVE_SLOTS_META_KEY)}catch(e1){}
+  try{localStorage.removeItem(DEBUG_MODE?"thap-nang-cap-run-logs-debug":"thap-nang-cap-run-logs")}catch(e1){}
+  const fresh=freshSaveTemplate(keptSettings);
+  const str=JSON.stringify(fresh);
+  localStorage.setItem(saveSlotKey(3),str);
+  localStorage.setItem(SAVE_KEY,str);
+  saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:Date.now()}};
+  persistSlotsMeta();
+  localStorage.setItem(WIPE_0277_KEY,"1");
+ }
+}catch(e){}
 try{
  const rawMeta=localStorage.getItem(SAVE_SLOTS_META_KEY);
  if(rawMeta){

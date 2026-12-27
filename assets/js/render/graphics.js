@@ -43,8 +43,11 @@ function iconImg(name){if(!ICON_IMG[name])ICON_IMG[name]=loadImg("assets/icons/"
    Pixel Grove (PG_MONSTERS); Tiny Swords chỉ còn Boss lancer */
 const TS_UNITS=[];
 const TS_LANCERS=["boss"];
-/* Boss mới màn 1-2 và 1-3: dùng trực tiếp bộ Tiny Swords có sẵn (đủ animation idle/run/attack) */
-const TS_BOSS_MAP={boss_1_2:"ogre",boss_1_3:"bomber"};
+/* Boss mới màn 1-2, 1-3 và Map 2 (2-1, 2-2, 2-3): dùng bộ Tiny Swords đủ animation idle/run/attack */
+const TS_BOSS_MAP={
+ boss_1_2:"ogre",boss_1_3:"bomber",
+ boss_2_1:"ogre",boss_2_2:"shaman",boss_2_3:"bomber"
+};
 Object.values(TS_BOSS_MAP).forEach(tsId=>{
  tsImg(tsId+"-idle");tsImg(tsId+"-run");tsImg(tsId+"-attack");
 });
@@ -118,17 +121,36 @@ const PG_MONSTERS={
  orcwarrior:{alias:"orc"},hellhound:{alias:"wolf"},
  carnivorousplant:{alias:"treant"},fireslime:{alias:"slime"},
  iceslime:{alias:"slime"},poisonslime:{alias:"slime"},
+ /* Map 2 — 18 chủng quái Sa Mạc Gió Cát (2-1, 2-2, 2-3) */
+ d_scorpion:{alias:"scorpion",dir:"desert"},
+ d_windlizard:{alias:"lizardman",dir:"desert"},
+ d_mummyarcher:{alias:"skeletonarcher",dir:"desert"},
+ d_cactusroll:{alias:"carnivorousplant",dir:"desert"},
+ d_mummy:{alias:"zombie",dir:"desert"},
+ d_goldscarab:{alias:"starspider",dir:"desert"},
+ d_sandworm:{alias:"treant",dir:"desert"},
+ d_miragemage:{alias:"shaman",dir:"desert"},
+ d_anubis:{alias:"orcwarrior",dir:"desert"},
+ d_vulture:{alias:"wyvern",dir:"desert"},
+ d_oilbomber:{alias:"bomber",dir:"desert"},
+ d_minisphinxx:{alias:"stonegolem",dir:"desert"},
+ d_sandsniper:{alias:"kobold",dir:"desert"},
+ d_djinn:{alias:"wisp",dir:"desert"},
+ d_pyramidguard:{alias:"ogre",dir:"desert"},
+ d_darkassassin:{alias:"ghoul",dir:"desert"},
+ d_kingcobra:{alias:"imp",dir:"desert"},
+ d_sandgolem:{alias:"troll",dir:"desert"},
 };
 Object.keys(PG_MONSTERS).forEach(id=>{
  const alias=PG_MONSTERS[id].alias;
+ const dir=PG_MONSTERS[id].dir||"pg";
  if(alias){
-  /* 12 chủng mới màn 1-2/1-3 kế thừa kích thước khung từ chủng gốc
-     nhưng nạp 36 file atlas riêng biệt (id / id-elite / id-giant). */
-  Object.assign(PG_MONSTERS[id],PG_MONSTERS[alias],{alias:alias});
+  const baseCfg=PG_MONSTERS[alias]&&PG_MONSTERS[alias].fw?PG_MONSTERS[alias]:PG_MONSTERS[PG_MONSTERS[alias].alias];
+  Object.assign(PG_MONSTERS[id],baseCfg,{alias:alias,dir:dir});
  }
- IMG["pg_"+id]=loadImg("assets/chars/pg/"+id+".png");
- IMG["pg_"+id+"_elite"]=loadImg("assets/chars/pg/"+id+"-elite.png");
- IMG["pg_"+id+"_giant"]=loadImg("assets/chars/pg/"+id+"-giant.png");
+ IMG["pg_"+id]=loadImg("assets/chars/"+dir+"/"+id+".png");
+ IMG["pg_"+id+"_elite"]=loadImg("assets/chars/"+dir+"/"+id+"-elite.png");
+ IMG["pg_"+id+"_giant"]=loadImg("assets/chars/"+dir+"/"+id+"-giant.png");
 });
 /* hệ số vẽ quái Pixel Grove: def.size là chiều cao thân đích */
 function pgScale(def,mul){
@@ -500,14 +522,16 @@ const BG_FIELD=loadImg("assets/bg-field-sparse.webp");
    sân đá + đường chữ thập vẫn vẽ trên ảnh như cũ. */
 const MAP_BG_PATHS=Array.from({length:10},(_,i)=>
  "assets/maps/map-"+String(i+1).padStart(2,"0")+".webp");
-let mapBgIndex=-1,mapBgImg=null;
-function pickRandomMapBg(){
- mapBgIndex=Math.floor(Math.random()*MAP_BG_PATHS.length);
- const img=loadImg(MAP_BG_PATHS[mapBgIndex]);
+const MAP2_BG_PATHS=Array.from({length:10},(_,i)=>
+ "assets/maps/map2-"+String(i+1).padStart(2,"0")+".webp");
+let mapBgIndex=-1,mapBgImg=null,mapBgIsDesert=false;
+function pickRandomMapBg(isDesert){
+ mapBgIsDesert=!!isDesert;
+ const pool=mapBgIsDesert?MAP2_BG_PATHS:MAP_BG_PATHS;
+ mapBgIndex=Math.floor(Math.random()*pool.length);
+ const img=loadImg(pool[mapBgIndex]);
  img.decoding="async";
  mapBgImg=img;
- /* tải xong vẽ lại nền ngay; nếu người chơi đã vào trận khác
-    (ảnh khác được chọn) thì ảnh cũ tải xong không được đè lên */
  img.addEventListener("load",()=>{if(mapBgImg===img)rebuildFields()});
  return mapBgIndex;
 }
@@ -805,8 +829,13 @@ function drawCleanField(x,cx,cy,seed){
   x.drawImage(mapBgImg,dx,dy,dw,dh);
  }else{
   const base=x.createRadialGradient(cx,cy,40,cx,cy,Math.max(W,H)*0.72);
-  base.addColorStop(0,"#97d95e");base.addColorStop(0.55,"#7cc74c");
-  base.addColorStop(1,"#5da83c");
+  if(mapBgIsDesert){
+   base.addColorStop(0,"#f0cf88");base.addColorStop(0.55,"#dfb466");
+   base.addColorStop(1,"#c49144");
+  }else{
+   base.addColorStop(0,"#97d95e");base.addColorStop(0.55,"#7cc74c");
+   base.addColorStop(1,"#5da83c");
+  }
   x.fillStyle=base;x.fillRect(0,0,W,H);
  }
 }

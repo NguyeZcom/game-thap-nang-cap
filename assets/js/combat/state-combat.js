@@ -427,6 +427,10 @@ function damageMonster(m,amount,el,opts){
   }else dmg=percentOfInt(dmg,critMul);
  }
  if(dmgType==="mixed")dmg=physAmt+magicAmt;
+ if(typeof desertModifyIncomingDamage==="function"){
+  dmg=desertModifyIncomingDamage(m,dmg,dmgType,opts);
+  if(dmg<=0)return;
+ }
  if(m.isChest){
   damageMapChest(m,dmg,Object.assign({},opts,
    dmgType==="mixed"?{splitPhysical:physAmt,splitMagic:magicAmt}:null));
@@ -584,9 +588,11 @@ function killMonster(m){
  const goldDrops=Math.random()<goldChance;
  const stCfg=typeof worldStageConfig==="function"?worldStageConfig():null;
  const stageGoldMul=stCfg&&stCfg.goldMul?stCfg.goldMul:1;
+ const bonusGoldMul=(m.def&&m.def.bonusGoldMul)||1;
  const goldVal=goldDrops?Math.max(1,Math.ceil(
   m.gold*sizeGoldMul*Number(G.goldPercent)/100*
-  goldTimeValueMul()*lv10Gold*GLOBAL_GOLD_MUL*stageGoldMul)):0;
+  goldTimeValueMul()*lv10Gold*GLOBAL_GOLD_MUL*stageGoldMul*bonusGoldMul)):0;
+ if(typeof desertOnMonsterDeath==="function")desertOnMonsterDeath(m);
  if(m.giant){
   /* khổng lồ chết: vàng + EXP tung thành nhiều hạt quanh
      xác cho đã tay, cộng 1 rương Hiếm trở lên chắc chắn

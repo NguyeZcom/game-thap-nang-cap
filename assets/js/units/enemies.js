@@ -34,9 +34,12 @@ const STAGE1_DIFF_MUL=1.3;
    thường (tinh anh/khổng lồ suy theo) và sức bền/sát thương
    Boss tạm thời, trong lúc chờ Ngài chọn Boss riêng. */
 const WORLD_STAGE_CONFIG={
- "1-1":{globalMul:1,timeScaleMul:1,goldMul:1,bossTime:180,eliteRate:0.052,eliteCap:12,bossNormalSpawn:false},
- "1-2":{globalMul:1.15,timeScaleMul:1.08,goldMul:1.35,bossTime:195,eliteRate:0.052,eliteCap:12,bossNormalSpawn:true},
- "1-3":{globalMul:1.32,timeScaleMul:1.15,goldMul:1.75,bossTime:215,eliteRate:0.070,eliteCap:15,bossNormalSpawn:true},
+ "1-1":{map:1,globalMul:1,timeScaleMul:1,goldMul:1,bossTime:180,eliteRate:0.052,eliteCap:12,eliteShardChance:0,bossNormalSpawn:false},
+ "1-2":{map:1,globalMul:1.15,timeScaleMul:1.08,goldMul:1.35,bossTime:195,eliteRate:0.052,eliteCap:12,eliteShardChance:0,bossNormalSpawn:true},
+ "1-3":{map:1,globalMul:1.32,timeScaleMul:1.15,goldMul:1.75,bossTime:215,eliteRate:0.070,eliteCap:15,eliteShardChance:0,bossNormalSpawn:true},
+ "2-1":{map:2,globalMul:1.65,timeScaleMul:1.18,goldMul:2.30,bossTime:200,eliteRate:0.075,eliteCap:16,eliteShardChance:0.12,bossNormalSpawn:true},
+ "2-2":{map:2,globalMul:1.95,timeScaleMul:1.24,goldMul:2.75,bossTime:215,eliteRate:0.085,eliteCap:18,eliteShardChance:0.16,bossNormalSpawn:true},
+ "2-3":{map:2,globalMul:2.35,timeScaleMul:1.32,goldMul:3.20,bossTime:235,eliteRate:0.095,eliteCap:20,eliteShardChance:0.22,bossNormalSpawn:true},
 };
 function worldStageConfig(){
  const id=G&&G.worldStageId;
@@ -47,8 +50,11 @@ function worldStageOrder(id){
  return m?Number(m[1])*100+Number(m[2]):0;
 }
 function monsterAvailableInStage(def){
- if(!def.worldFrom)return true;
  const cur=G&&G.worldStageId?G.worldStageId:"1-1";
+ const curMap=cur.indexOf("2-")===0?2:1;
+ const defMap=def.map||1;
+ if(defMap!==curMap)return false;
+ if(!def.worldFrom)return true;
  return worldStageOrder(cur)>=worldStageOrder(def.worldFrom);
 }
 
@@ -366,6 +372,7 @@ function spawnMonster(defId,atX,atY,opts){
     lồ 5%, Boss 0% (không bao giờ bỏ qua tháp). */
  mon.towerBypassRate=(mon.elite||mon.giant)?0.05:0.02;
  mon.towerBypass=Math.random()<mon.towerBypassRate;
+ if(typeof initDesertMonster==="function")initDesertMonster(mon);
  G.monsters.push(mon);
  if(typeof markBookOpened==="function")markBookOpened("monsters",def.id,1);
  return mon;

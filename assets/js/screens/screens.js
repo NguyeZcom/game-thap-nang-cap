@@ -36,17 +36,20 @@ function startRun(stage,worldStageId){
  if(typeof cancelGiantIntro==="function")cancelGiantIntro();
  audioInit();
  const wsId=worldStageId||((stage||1)===1?"1-1":null);
- /* Màn 1-1/1-2/1-3 cùng nền chỉ số màn 1, độ khó riêng
-    theo WORLD_STAGE_CONFIG (0.2.46), không nhân lũy thừa
-    theo số thứ tự tháp trên bản đồ. */
- G=newRun(wsId&&wsId.indexOf("1-")===0?1:(stage||1));
+ const isDesert=!!(wsId&&wsId.indexOf("2-")===0);
+ G=newRun(wsId&&(wsId.indexOf("1-")===0||wsId.indexOf("2-")===0)?1:(stage||1));
  G.worldStageId=wsId;
+ G.isDesert=isDesert;
+ G.sandstormTimer=isDesert?36:0;
+ G.sandstormDur=0;
+ G.sandstormPermanent=false;
+ G.quicksandZones=[];
+ G.sandTornados=[];
  G.stageIntroPending=true;
  if(typeof WORLD_STAGE_CONFIG!=="undefined"&&WORLD_STAGE_CONFIG[wsId])
   G.waveDur=WORLD_STAGE_CONFIG[wsId].bossTime/9;
  if(typeof recordPlayerRunStarted==="function")recordPlayerRunStarted();
- /* 0.1.83: mỗi trận random 1 trong 10 ảnh nền, chỉ tải ảnh đó */
- G.mapBg=pickRandomMapBg()+1;
+ G.mapBg=pickRandomMapBg(isDesert)+1;
  /* vẽ lại nền để vòng đá ôm đúng số slot tháp đã mở */
  rebuildFields();
  screen="game";fxInstances=[];ringFx=null;

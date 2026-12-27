@@ -2026,6 +2026,10 @@ function render(dt){
     ctx.fillRect(m.x-(pips*4-1)/2+i*4,m.y+5,3,4)}
   }else{
    const m=e.o;
+   if(m.burrowed&&typeof drawBurrowedMound==="function"){
+    drawBurrowedMound(ctx,m,tsec);
+    continue;
+   }
    const attacking=G.state==="playing"&&(m.atkAnimT||0)>0;
    const a=entityAnim(m,dt,attacking,attacking?1-(m.atkAnimT||0)/0.43:0);
    const bob=0;
@@ -2311,6 +2315,7 @@ function render(dt){
   ctx.restore();
  }
  /* chữ sát thương: gom thiết lập stroke + chỉ đổi font khi đổi cỡ */
+ if(typeof drawDesertOverlays==="function")drawDesertOverlays(ctx,tsec);
  ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(0,0,0,.55)";
  let lastTextSize=-1;
  for(const t of G.texts){

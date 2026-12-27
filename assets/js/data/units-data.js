@@ -99,6 +99,25 @@ const MONSTERS=[
  {id:"fireslime",name:"Slime Lửa",code:3028,hp:44,speed:58,dmg:12,xp:3.6,gold:5,scale:3.3,size:52,behavior:"explode",fromWave:4,weight:3,goldChance:0.40,worldFrom:"1-3",sprite:"slime"},
  {id:"iceslime",name:"Slime Băng",code:3029,hp:52,speed:52,dmg:10,xp:3.6,gold:5,scale:3.3,size:52,armorPercent:15,fromWave:4,weight:3,goldChance:0.40,worldFrom:"1-3",sprite:"slime"},
  {id:"poisonslime",name:"Slime Độc",code:3030,hp:48,speed:56,dmg:11,xp:3.8,gold:5,scale:3.3,size:52,fromWave:5,weight:2.5,goldChance:0.42,worldFrom:"1-3",sprite:"slime"},
+ /* Map 2 — 18 Quái Sa Mạc Gió Cát (2-1, 2-2, 2-3) */
+ {id:"d_scorpion",name:"Bọ Cạp Cát",code:3031,map:2,worldFrom:"2-1",hp:42,speed:64,dmg:10,xp:3.2,gold:5,scale:3.3,size:52,fromWave:1,weight:7,goldChance:0.34,burrow:true},
+ {id:"d_windlizard",name:"Thằn Lằn Gió",code:3032,map:2,worldFrom:"2-1",hp:38,speed:94,dmg:9,xp:3.0,gold:4,scale:3.4,size:54,fromWave:1,weight:6,goldChance:0.30,dodgeFirst:true},
+ {id:"d_mummyarcher",name:"Cung Thủ Xác Ướp",code:3033,map:2,worldFrom:"2-1",hp:52,speed:50,dmg:11,xp:3.8,gold:5,scale:3.4,size:58,armorPercent:15,behavior:"ranged",atkRange:230,fromWave:2,weight:5,goldChance:0.38},
+ {id:"d_cactusroll",name:"Xương Rồng Lăn",code:3034,map:2,worldFrom:"2-1",hp:88,speed:54,dmg:11,xp:4.0,gold:6,scale:3.6,size:58,thorns:0.15,fromWave:2,weight:4.5,goldChance:0.40},
+ {id:"d_mummy",name:"Xác Ướp Quấn Băng",code:3035,map:2,worldFrom:"2-1",hp:115,speed:38,dmg:12,xp:4.2,gold:6,scale:3.6,size:60,dustCloud:true,fromWave:3,weight:5,goldChance:0.42},
+ {id:"d_goldscarab",name:"Bọ Hung Vàng",code:3036,map:2,worldFrom:"2-1",hp:130,speed:62,dmg:8,xp:8.5,gold:18,scale:3.5,size:54,armorPercent:35,bonusGoldMul:3,fromWave:4,weight:1.6,goldChance:0.95},
+ {id:"d_sandworm",name:"Giun Cát Khổng Lồ",code:3037,map:2,worldFrom:"2-2",hp:165,speed:56,dmg:15,xp:5.8,gold:8,scale:4.0,size:64,burrow:true,fromWave:2,weight:4,goldChance:0.50},
+ {id:"d_miragemage",name:"Pháp Sư Ảo Ảnh",code:3038,map:2,worldFrom:"2-2",hp:64,speed:48,dmg:13,xp:4.6,gold:6,scale:3.5,size:60,behavior:"ranged",atkRange:260,sandArmor:0.25,fromWave:3,weight:4,goldChance:0.44},
+ {id:"d_anubis",name:"Chiến Binh Anubis",code:3039,map:2,worldFrom:"2-2",hp:128,speed:52,dmg:15,xp:5.2,gold:7,scale:3.8,size:64,armorPercent:20,sandArmor:0.25,fromWave:3,weight:4,goldChance:0.48},
+ {id:"d_vulture",name:"Kền Kền Sa Mạc",code:3040,map:2,worldFrom:"2-2",hp:68,speed:88,dmg:13,xp:4.5,gold:6,scale:3.6,size:58,fly:true,fromWave:2,weight:4.5,goldChance:0.40},
+ {id:"d_oilbomber",name:"Cảm Tử Bình Dầu",code:3041,map:2,worldFrom:"2-2",hp:56,speed:72,dmg:28,xp:4.2,gold:6,scale:3.3,size:56,behavior:"explode",suicideFire:true,fromWave:4,weight:3.8,goldChance:0.42},
+ {id:"d_minisphinxx",name:"Tượng Đá Nhân Sư Nhỏ",code:3042,map:2,worldFrom:"2-2",hp:245,speed:32,dmg:18,xp:7.0,gold:10,scale:4.2,size:68,armorPercent:30,slowImmune:true,fromWave:5,weight:2.5,goldChance:0.62},
+ {id:"d_sandsniper",name:"Xạ Thủ Nỏ Cát",code:3043,map:2,worldFrom:"2-3",hp:72,speed:52,dmg:16,xp:5.2,gold:7,scale:3.4,size:56,behavior:"ranged",atkRange:300,fromWave:2,weight:4.2,goldChance:0.46},
+ {id:"d_djinn",name:"Thần Đèn Bão Tố",code:3044,map:2,worldFrom:"2-3",hp:96,speed:64,dmg:15,xp:6.0,gold:8,scale:3.6,size:60,behavior:"ranged",atkRange:250,fly:true,sandArmor:0.25,fromWave:3,weight:3.5,goldChance:0.52},
+ {id:"d_pyramidguard",name:"Hộ Vệ Kim Tự Tháp",code:3045,map:2,worldFrom:"2-3",hp:290,speed:34,dmg:20,xp:7.8,gold:11,scale:4.3,size:70,armorPercent:35,sandArmor:0.30,fromWave:4,weight:2.5,goldChance:0.65},
+ {id:"d_darkassassin",name:"Sát Thủ Cát Đen",code:3046,map:2,worldFrom:"2-3",hp:84,speed:86,dmg:18,xp:5.4,gold:7,scale:3.5,size:58,stealthSand:true,fromWave:3,weight:4,goldChance:0.48},
+ {id:"d_kingcobra",name:"Rắn Hổ Mang Chúa",code:3047,map:2,worldFrom:"2-3",hp:78,speed:62,dmg:15,xp:5.0,gold:7,scale:3.5,size:56,behavior:"ranged",atkRange:215,fromWave:3,weight:4,goldChance:0.46},
+ {id:"d_sandgolem",name:"Golem Cát Chảy",code:3048,map:2,worldFrom:"2-3",hp:210,speed:38,dmg:17,xp:6.8,gold:9,scale:4.1,size:66,splitOnDeath:true,fromWave:4,weight:3,goldChance:0.58},
 ];
 /* Boss chỉ số CỐ ĐỊNH theo màn/độ khó (Ngài chốt vĩnh viễn
    24/12/2026): pool = tổng sức bền cố định màn 1 bậc 1,
@@ -116,6 +135,15 @@ const BOSSES=[
  {id:"boss_1_3",stageId:"1-3",name:"QUỶ VƯƠNG THUỐC NỔ",titleName:"Quỷ Vương Thuốc Nổ",
   pool:155000,speed:48,dmg:25,xp:125,gold:120,scale:8.0,lockDur:6,phases:5,
   img:"assets/ts/boss_1_3-portrait.png",special:"barrage"},
+ {id:"boss_2_1",stageId:"2-1",name:"BỌ CẠP CHÚA CÁT ĐỘC",titleName:"Bọ Cạp Chúa Cát Độc",
+  pool:215000,speed:48,dmg:28,xp:165,gold:160,scale:8.0,lockDur:6,phases:5,
+  img:"assets/ts/boss_2_1-portrait.png",special:"scorpion_empress"},
+ {id:"boss_2_2",stageId:"2-2",name:"PHARAOH BÃO CÁT",titleName:"Pharaoh Bão Cát",
+  pool:265000,speed:44,dmg:31,xp:205,gold:195,scale:8.2,lockDur:6,phases:5,
+  img:"assets/ts/boss_2_2-portrait.png",special:"pharaoh_sand"},
+ {id:"boss_2_3",stageId:"2-3",name:"LEVIATHAN CÁT",titleName:"Leviathan Cát",
+  pool:335000,speed:46,dmg:35,xp:260,gold:240,scale:8.6,lockDur:7,phases:5,
+  img:"assets/ts/boss_2_3-portrait.png",special:"dune_leviathan"},
 ];
 /* Thẻ sức mạnh: key = khóa áp dụng trong applyPowerCard().
    code = mã thẻ Sheet tab 4001 - Thẻ (4001-4032, thẻ cơ bản 4134-4158).

@@ -57,7 +57,10 @@ function towerRangeFor(def,level){
  return Math.ceil((def.range+per*Math.max(0,(level||1)-1)+
   ((level||1)>=TOWER_MAX_LEVEL?50:0))*1.5*rangeMul);
 }
-function towerRange(t){return towerRangeFor(t.def,t.level)}
+function towerRange(t){
+ const mul=typeof desertTowerRangeMul==="function"?desertTowerRangeMul(t.def):1;
+ return Math.ceil(towerRangeFor(t.def,t.level)*mul);
+}
 /* lượng hồi máu nguyên theo cấp: cùng chuỗi biến hình, nhân 2
    toàn bộ yếu tố hồi phục */
 function healAmountFor(base,level){

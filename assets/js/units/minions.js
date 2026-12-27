@@ -1145,7 +1145,7 @@ function moveMinion(mn,tx,ty,dt,speedMul){
  ty=clamp(ty,68,Math.max(100,H-44));
  const dx=tx-mn.x,dy=ty-mn.y,d=Math.hypot(dx,dy);
  if(d<6)return;
- const sp=mn.def.speed*(speedMul||1);
+ const sp=mn.def.speed*(speedMul||1)*(typeof desertHeroSpeedMul==="function"?desertHeroSpeedMul(mn):1);
  mn.x+=dx/d*Math.min(d,sp*dt);mn.y+=dy/d*Math.min(d,sp*dt);
  /* không để Tướng bị kẹt trong tâm Lâu Đài */
  const dc=Math.hypot(mn.x-CX,mn.y-CY);
