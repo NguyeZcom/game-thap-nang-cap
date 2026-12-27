@@ -942,7 +942,7 @@ if(typeof initBaucua==="function")initBaucua();
    if(typeof debugSyncPanel==="function")debugSyncPanel();
   }else{
    const boost=1+((typeof treeFx==="function"?
-    treeFx().speedBoostPct:100)||100)/100;
+    treeFx().speedBoostPct:50)||50)/100;
    G.gameSpeed=G.gameSpeed>1?1:boost;
   }
   $("btnSpeed").textContent="x"+(+G.gameSpeed.toFixed(2));sfx("click")};

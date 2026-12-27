@@ -472,10 +472,16 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.2.80";
+const GAME_VERSION="0.2.81";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.81",time:"27/12/2026 23:50",items:[
+  "4 cơ chế tương tác mới cho Map 3 (Đỉnh Tuyết): Đóng băng Tháp/Tướng (tối đa 3 đồng minh, chuột phá 5–10 hit), Đường Rãnh Băng 2 trụ rộng (buff giáp băng, còn 1 trụ tự tái tạo), Chòi Băng tiếp viện quái và Hố Suối Nước Nóng phun 10–15s bào giáp",
+  "Hệ thống 19 bản nhạc nền đã master chuẩn -17 LUFS nối vòng mượt 8s: giữ Cobblestone Sun (Menu) & Before the Siege (Cây kỹ năng), xoay vòng không trùng lặp riêng cho Map 1 (6 bài), Map 2 (6 bài) và Map 3 (5 bài)",
+  "Kích thước Boss tăng dần theo từng màn & đủ 5 Pha (Giã Gạo Vương 1.00x→2.15x tới Băng Long Cổ Đại 1.65x→3.55x kèm hào quang Pha 5), cân bằng mượt goldMul Map 2–3 (1.65→3.00) và Boss 2-1 (412.5K)",
+  "Cải tổ nút Tăng Tốc Game (010) thành 5 cấp (1.0x → 1.5x, tốn Linh Thạch + 1/3/5/8/13 Đá Đỏ), sửa thanh cuộn Lịch sử cập nhật, bổ sung bộ nút test nâng dần 0%→100% trong ?debug=1 và reset sạch save cũ"
+ ]},
  {version:"0.2.80",time:"27/12/2026 22:22",items:[
   "Tối ưu hiệu năng Pha 1 (Spatial Hash Grid 64x64px, Zero-Allocation): thay toàn bộ vòng quét quái ở Tháp, Tướng, đạn nổ, vùng AOE, chiêu chuột và tách quái (separateMonsters), tăng tốc truy vấn x2,5 lần và cắt rác bộ nhớ",
   "Tối ưu hiệu năng Pha 2 (Fixed-Step 30Hz + Nội suy vị trí): tách nhịp logic cố định 30Hz (giảm 50% tải CPU, chống xoắn ốc khi bật tốc x2/x4) kết hợp nội suy vị trí mượt ở 60/120/144 FPS",
@@ -567,11 +573,11 @@ function renderChangelog(){
  list.innerHTML="";
  VERSION_CHANGELOG.forEach((entry,idx)=>{
   const item=document.createElement("div");
-  item.className="cl-item"+(idx===0?" latest":"");
+  item.className="cl-item"+(idx===0?" latest open":"");
   const head=document.createElement("button");
   head.type="button";
   head.className="cl-head";
-  head.setAttribute("aria-expanded","false");
+  head.setAttribute("aria-expanded",idx===0?"true":"false");
   const left=document.createElement("span");
   left.className="cl-left";
   const arrow=document.createElement("span");
@@ -753,12 +759,12 @@ let saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:nu
 function persistSlotsMeta(){
  try{localStorage.setItem(SAVE_SLOTS_META_KEY,JSON.stringify(saveSlotsMeta))}catch(e){}
 }
-/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.2.77, Ngài chốt 27/12/2026):
+/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.2.81, Ngài chốt 27/12/2026):
    Xóa toàn bộ save cũ ở cả 3 slot + save legacy + nhật ký trận,
    chỉ giữ lại cài đặt (âm thanh, đồ họa, tỉ lệ UI, ngôn ngữ). */
-const WIPE_0277_KEY=SAVE_KEY+"-wipe-0277";
+const WIPE_0281_KEY=SAVE_KEY+"-wipe-0281";
 try{
- if(!localStorage.getItem(WIPE_0277_KEY)){
+ if(!localStorage.getItem(WIPE_0281_KEY)){
   let keptSettings=null;
   try{
    const curMetaRaw=localStorage.getItem(SAVE_SLOTS_META_KEY);
@@ -776,7 +782,7 @@ try{
   localStorage.setItem(SAVE_KEY,str);
   saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:Date.now()}};
   persistSlotsMeta();
-  localStorage.setItem(WIPE_0277_KEY,"1");
+  localStorage.setItem(WIPE_0281_KEY,"1");
  }
 }catch(e){}
 try{

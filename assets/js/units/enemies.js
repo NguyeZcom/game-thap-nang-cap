@@ -37,12 +37,12 @@ const WORLD_STAGE_CONFIG={
  "1-1":{map:1,globalMul:1,timeScaleMul:1,goldMul:1.00,bossTime:180,eliteRate:0.052,eliteCap:12,eliteShardChance:0,bossNormalSpawn:false},
  "1-2":{map:1,globalMul:1.15,timeScaleMul:1.08,goldMul:1.25,bossTime:195,eliteRate:0.052,eliteCap:12,eliteShardChance:0,bossNormalSpawn:true},
  "1-3":{map:1,globalMul:1.42,timeScaleMul:1.18,goldMul:1.50,bossTime:215,bossHpMul:0.78,bossDmgMul:0.70,eliteRate:0.075,eliteCap:15,eliteShardChance:0,bossNormalSpawn:true},
- "2-1":{map:2,globalMul:1.65,timeScaleMul:1.18,goldMul:1.45,bossTime:200,eliteRate:0.075,eliteCap:16,eliteShardChance:0.12,bossNormalSpawn:true},
- "2-2":{map:2,globalMul:1.95,timeScaleMul:1.24,goldMul:1.65,bossTime:215,eliteRate:0.085,eliteCap:18,eliteShardChance:0.16,bossNormalSpawn:true},
- "2-3":{map:2,globalMul:2.35,timeScaleMul:1.32,goldMul:1.85,bossTime:235,eliteRate:0.095,eliteCap:20,eliteShardChance:0.22,bossNormalSpawn:true},
- "3-1":{map:3,globalMul:3.10,timeScaleMul:1.36,goldMul:2.15,bossTime:215,eliteRate:0.10,eliteCap:20,eliteShardChance:0.26,bossNormalSpawn:true},
- "3-2":{map:3,globalMul:3.85,timeScaleMul:1.42,goldMul:2.45,bossTime:230,eliteRate:0.11,eliteCap:22,eliteShardChance:0.32,bossNormalSpawn:true},
- "3-3":{map:3,globalMul:4.75,timeScaleMul:1.50,goldMul:2.80,bossTime:245,eliteRate:0.12,eliteCap:24,eliteShardChance:0.38,bossNormalSpawn:true},
+ "2-1":{map:2,globalMul:1.65,timeScaleMul:1.18,goldMul:1.65,bossTime:200,eliteRate:0.075,eliteCap:16,eliteShardChance:0.12,bossNormalSpawn:true},
+ "2-2":{map:2,globalMul:1.95,timeScaleMul:1.24,goldMul:1.85,bossTime:215,eliteRate:0.085,eliteCap:18,eliteShardChance:0.16,bossNormalSpawn:true},
+ "2-3":{map:2,globalMul:2.35,timeScaleMul:1.32,goldMul:2.10,bossTime:235,eliteRate:0.095,eliteCap:20,eliteShardChance:0.22,bossNormalSpawn:true},
+ "3-1":{map:3,globalMul:3.10,timeScaleMul:1.36,goldMul:2.35,bossTime:215,eliteRate:0.10,eliteCap:20,eliteShardChance:0.26,bossNormalSpawn:true},
+ "3-2":{map:3,globalMul:3.85,timeScaleMul:1.42,goldMul:2.65,bossTime:230,eliteRate:0.11,eliteCap:22,eliteShardChance:0.32,bossNormalSpawn:true},
+ "3-3":{map:3,globalMul:4.75,timeScaleMul:1.50,goldMul:3.00,bossTime:245,eliteRate:0.12,eliteCap:24,eliteShardChance:0.38,bossNormalSpawn:true},
 };
 function worldStageConfig(){
  const id=G&&G.worldStageId;
@@ -574,12 +574,17 @@ function updatePortal(dt){
    đổi màu theo pha. Sát thương mỗi lần biến hình cộng 25%
    VÀO BASE GỐC (0.1.38, không lũy tiến): pha 1/2/3/4 =
    100% / 125% / 150% / 175% của sát thương gốc. */
-const BOSS_PHASE_SCALES=[1,1.45,2,2.65];
-function bossPhaseScale(phase){
- return BOSS_PHASE_SCALES[clamp(Math.floor(phase||1),1,4)-1];
+const BOSS_PHASE_SCALES_4=[1,1.32,1.70,2.15];
+const BOSS_PHASE_SCALES_5=[1,1.25,1.52,1.82,2.15];
+function bossPhaseScale(phase,def){
+ const base=(def&&def.baseSize)||1;
+ const is4=def&&def.phases===4;
+ const arr=is4?BOSS_PHASE_SCALES_4:BOSS_PHASE_SCALES_5;
+ const idx=clamp(Math.floor(phase||1),1,arr.length)-1;
+ return Math.round(base*arr[idx]*100)/100;
 }
 function bossDmgForPhase(baseDmg,phase){
- const ph=clamp(Math.floor(phase||1),1,4);
+ const ph=clamp(Math.floor(phase||1),1,5);
  return percentOfInt(Math.ceil(baseDmg||0),100+25*(ph-1));
 }
 function bossTrapDmg(m){return bossDmgForPhase(m.trapBaseDmg||10,m.phase||1)}
@@ -594,17 +599,17 @@ function bossTrapDmg(m){return bossDmgForPhase(m.trapBaseDmg||10,m.phase||1)}
    x1,25. Không tăng sát thương vào Tướng hay lâu đài. */
 function bossTowerBasicMul(){return G&&G.stage===1?1.35:1.20}
 function bossTowerMeleePct(m){
- const p=clamp(Math.floor((m&&m.phase)||1),1,4);
- return (G&&G.stage===1?[5,6,8,10]:[5,6,7,9])[p-1];
+ const p=clamp(Math.floor((m&&m.phase)||1),1,5);
+ return (G&&G.stage===1?[5,6,8,10,12]:[5,6,7,9,11])[p-1];
 }
 function bossTowerShotPct(m,side){
- const p=clamp(Math.floor((m&&m.phase)||1),1,4);
- if(G&&G.stage===1)return (side?[3,4,5,6]:[4,5,6,8])[p-1];
- return (side?[3,4,5,6]:[4,5,6,8])[p-1];
+ const p=clamp(Math.floor((m&&m.phase)||1),1,5);
+ if(G&&G.stage===1)return (side?[3,4,5,6,7]:[4,5,6,8,9])[p-1];
+ return (side?[3,4,5,6,7]:[4,5,6,8,9])[p-1];
 }
 function bossTowerStompPct(m){
- const p=clamp(Math.floor((m&&m.phase)||1),1,4);
- return (G&&G.stage===1?[9,11,13,15]:[8,10,12,14])[p-1];
+ const p=clamp(Math.floor((m&&m.phase)||1),1,5);
+ return (G&&G.stage===1?[9,11,13,15,17]:[8,10,12,14,16])[p-1];
 }
 /* BOSS ĐÁNH AOE TOÀN BỘ ĐÒN (v0.2.42, Ngài chốt): đập cận
    chiến, đạn chính/phụ, dậm và vùng bẫy Boss đều gây sát
@@ -855,6 +860,7 @@ function spawnBoss(){
  const baseDmg=Math.ceil(def.dmg*Math.pow(1.25,G.stage-1)*
   Math.pow(1.3,G.tier-1)*diff*(G.stage===1?1.3:1)*
   (bossCfg?bossCfg.globalMul:1)*bDmgMul);
+ const initScale=bossPhaseScale(1,def);
  const boss={def,x,y,hp,maxHp:hp,armor:maxArmor,maxArmor,elite:false,
   speed:def.speed*diff,dmg:baseDmg,baseDmg,
   trapBaseDmg:Math.ceil(16*Math.pow(1.25,G.stage-1)*diff*
@@ -862,7 +868,7 @@ function spawnBoss(){
   xp:def.xp*1.4*Math.pow(1.3,G.stage-1),gold:def.gold*1.6*Math.pow(1.28,G.stage-1),
   armorPercent:0,flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,burnT:0,burnDps:0,frostT:0,frostDps:0,
   poisonT:0,poisonDps:0,atkT:0,shootT:1.2,dead:false,wob:0,emoteT:6,boss:true,
-  phase:1,phaseScale:1,phaseScaleFrom:1,phaseScaleTarget:1,
+  phase:1,phaseScale:initScale,phaseScaleFrom:initScale,phaseScaleTarget:initScale,
   phaseGrowT:0,phaseGrowDur:0.75,summonT:3.5,hazardT:7,barrageT:8,
   repositionT:4.2,dashT:0,dashDur:0,dashFromA:0,dashDelta:0,dashR:0,dashFxT:0,
   /* kỹ năng Boss (0.1.38): khóa tháp 10 giây, dậm AOE, đòn

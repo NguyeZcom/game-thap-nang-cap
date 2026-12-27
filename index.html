@@ -731,8 +731,12 @@ h2 .ic{display:inline-flex;width:34px;height:34px;vertical-align:-8px;margin-rig
 .version-badge:active{transform:translateY(1px)}
 #changelogScreen{z-index:55}
 #changelogScreen .panel{width:min(780px,96vw)}
-#changelogList{display:flex;flex-direction:column;gap:10px;text-align:left;max-height:62dvh;overflow:auto;padding-right:4px}
-.cl-item{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:14px;overflow:hidden;transition:border-color .15s,background .15s}
+#changelogList{display:flex;flex-direction:column;gap:10px;text-align:left;max-height:64dvh;overflow-y:auto;overflow-x:hidden;padding:2px 8px 4px 2px;scrollbar-width:thin;scrollbar-color:rgba(255,217,77,.55) rgba(0,0,0,.28)}
+#changelogList::-webkit-scrollbar{width:8px}
+#changelogList::-webkit-scrollbar-track{background:rgba(0,0,0,.28);border-radius:999px}
+#changelogList::-webkit-scrollbar-thumb{background:rgba(255,217,77,.55);border-radius:999px}
+#changelogList::-webkit-scrollbar-thumb:hover{background:rgba(255,217,77,.8)}
+.cl-item{flex:0 0 auto;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:14px;overflow:hidden;transition:border-color .15s,background .15s}
 .cl-item.latest{border-color:rgba(255,217,77,.72);background:rgba(255,217,77,.11)}
 .cl-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;background:transparent;border:none;color:inherit;text-align:left;cursor:pointer;min-height:54px}
 .cl-head:hover{background:rgba(255,255,255,.06)}
@@ -3810,7 +3814,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 
 <!-- DEBUG (?debug=1): người chơi thường không thấy -->
 <aside id="debugPanel" class="hidden" aria-label="Bảng debug">
-  <div class="dbghead"><h3>DEBUG · v0.2.26</h3><button id="dbgCollapse" type="button">Thu gọn</button></div>
+  <div class="dbghead"><h3>DEBUG · Test Nhanh</h3><button id="dbgCollapse" type="button">Thu gọn</button></div>
   <div id="dbgBody">
     <div class="dbgsec"><b>Trận / tốc độ</b><div class="dbgrow">
       <button id="dbgStart" type="button">Vào trận</button>
@@ -3833,6 +3837,18 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
       <button id="dbgUnlockAll" type="button">Mở mọi nút Lv1</button>
       <button id="dbgMaxAll" type="button">Max mọi nút</button>
     </div></div>
+    <div class="dbgsec"><b>Test nâng dần cây kỹ năng (0% → 100%)</b><div class="dbgrow">
+      <button type="button" data-dbg-tier="0">0%</button>
+      <button type="button" data-dbg-tier="15">15% (1-2)</button>
+      <button type="button" data-dbg-tier="30">30% (1-3)</button>
+      <button type="button" data-dbg-tier="45">45% (2-1)</button>
+      <button type="button" data-dbg-tier="60">60% (2-3)</button>
+      <button type="button" data-dbg-tier="80">80% (3-2)</button>
+      <button type="button" data-dbg-tier="100">100%</button>
+      <button id="dbgTierDown" type="button">−10%</button>
+      <button id="dbgTierUp" type="button">+10%</button>
+      <button id="dbgUnlockStages" type="button">Mở hết 9 màn</button>
+    </div></div>
     <div class="dbgsec"><b>Lâu Đài / save test</b><div class="dbgrow">
       <button id="dbgInvincible" type="button">Bất tử Lâu Đài: Tắt</button>
       <button id="dbgResetSave" class="dangerbtn" type="button">Reset save test</button>
@@ -3848,39 +3864,39 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 /* 0.1.71: font Chim Bien da nhung base64 trong CSS (UVNChimBienNguyeZ0171), khong tai file ngoai. Chi kich hoat nap som de menu hien dung net ngay tu dau. */
 if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');}
 </script>
-<script src="assets/js/core/i18n.js?v=0.2.80"></script>
-<script src="assets/js/core/core-save.js?v=0.2.80"></script>
-<script src="assets/js/core/spatial-grid.js?v=0.2.80"></script>
-<script src="assets/js/data/balance-workshop.js?v=0.2.80"></script>
-<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.80"></script>
-<script src="assets/pvfx/manifest.js?v=0.2.80"></script>
-<script src="assets/js/effects/pvfx.js?v=0.2.80"></script>
-<script src="assets/js/audio/audio.js?v=0.2.80"></script>
-<script src="assets/js/render/graphics.js?v=0.2.80"></script>
-<script src="assets/js/data/units-data.js?v=0.2.80"></script>
-<script src="assets/js/data/registry.js?v=0.2.80"></script>
-<script src="assets/js/combat/state-combat.js?v=0.2.80"></script>
-<script src="assets/js/combat/desert-map2.js?v=0.2.80"></script>
-<script src="assets/js/combat/frost-map3.js?v=0.2.80"></script>
-<script src="assets/js/core/balance-log.js?v=0.2.80"></script>
-<script src="assets/js/units/enemies.js?v=0.2.80"></script>
-<script src="assets/js/skills/skills.js?v=0.2.80"></script>
-<script src="assets/js/skills/advanced-systems.js?v=0.2.80"></script>
-<script src="assets/js/cards/roguelite-cards.js?v=0.2.80"></script>
-<script src="assets/js/combat/update-game-enemies.js?v=0.2.80"></script>
-<script src="assets/js/units/towers.js?v=0.2.80"></script>
-<script src="assets/js/units/minions.js?v=0.2.80"></script>
-<script src="assets/js/combat/projectiles-zones.js?v=0.2.80"></script>
-<script src="assets/js/render/render.js?v=0.2.80"></script>
-<script src="assets/js/screens/hud-card-ui.js?v=0.2.80"></script>
-<script src="assets/js/screens/screens.js?v=0.2.80"></script>
-<script src="assets/js/screens/world-map.js?v=0.2.80"></script>
-<script src="assets/js/screens/world-map-fx.js?v=0.2.80"></script>
-<script src="assets/js/progression/skilltree.js?v=0.2.80"></script>
-<script src="assets/js/progression/workshop-ui.js?v=0.2.80"></script>
-<script src="assets/js/screens/baucua.js?v=0.2.80"></script>
-<script src="assets/js/screens/settings-events.js?v=0.2.80"></script>
-<script src="assets/js/core/story-debug.js?v=0.2.80"></script>
-<script src="assets/js/core/loop-boot.js?v=0.2.80"></script>
+<script src="assets/js/core/i18n.js?v=0.2.81"></script>
+<script src="assets/js/core/core-save.js?v=0.2.81"></script>
+<script src="assets/js/core/spatial-grid.js?v=0.2.81"></script>
+<script src="assets/js/data/balance-workshop.js?v=0.2.81"></script>
+<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.81"></script>
+<script src="assets/pvfx/manifest.js?v=0.2.81"></script>
+<script src="assets/js/effects/pvfx.js?v=0.2.81"></script>
+<script src="assets/js/audio/audio.js?v=0.2.81"></script>
+<script src="assets/js/render/graphics.js?v=0.2.81"></script>
+<script src="assets/js/data/units-data.js?v=0.2.81"></script>
+<script src="assets/js/data/registry.js?v=0.2.81"></script>
+<script src="assets/js/combat/state-combat.js?v=0.2.81"></script>
+<script src="assets/js/combat/desert-map2.js?v=0.2.81"></script>
+<script src="assets/js/combat/frost-map3.js?v=0.2.81"></script>
+<script src="assets/js/core/balance-log.js?v=0.2.81"></script>
+<script src="assets/js/units/enemies.js?v=0.2.81"></script>
+<script src="assets/js/skills/skills.js?v=0.2.81"></script>
+<script src="assets/js/skills/advanced-systems.js?v=0.2.81"></script>
+<script src="assets/js/cards/roguelite-cards.js?v=0.2.81"></script>
+<script src="assets/js/combat/update-game-enemies.js?v=0.2.81"></script>
+<script src="assets/js/units/towers.js?v=0.2.81"></script>
+<script src="assets/js/units/minions.js?v=0.2.81"></script>
+<script src="assets/js/combat/projectiles-zones.js?v=0.2.81"></script>
+<script src="assets/js/render/render.js?v=0.2.81"></script>
+<script src="assets/js/screens/hud-card-ui.js?v=0.2.81"></script>
+<script src="assets/js/screens/screens.js?v=0.2.81"></script>
+<script src="assets/js/screens/world-map.js?v=0.2.81"></script>
+<script src="assets/js/screens/world-map-fx.js?v=0.2.81"></script>
+<script src="assets/js/progression/skilltree.js?v=0.2.81"></script>
+<script src="assets/js/progression/workshop-ui.js?v=0.2.81"></script>
+<script src="assets/js/screens/baucua.js?v=0.2.81"></script>
+<script src="assets/js/screens/settings-events.js?v=0.2.81"></script>
+<script src="assets/js/core/story-debug.js?v=0.2.81"></script>
+<script src="assets/js/core/loop-boot.js?v=0.2.81"></script>
 </body>
 </html>

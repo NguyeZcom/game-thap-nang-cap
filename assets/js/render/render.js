@@ -2084,15 +2084,17 @@ function render(dt){
        pha 2 tím, pha 3 hồng tím, pha 4 cam đỏ */
     const ph=m.phase||1;
     const pulse=1+Math.sin(tsec*2.4)*0.05;
-    const cols=ph>=4
+    const cols=ph>=5
+     ?["rgba(255,60,90,.62)","rgba(255,210,80,.30)","rgba(255,60,90,0)"]
+     :ph>=4
      ?["rgba(255,110,45,.55)","rgba(230,50,30,.26)","rgba(230,50,30,0)"]
      :ph>=3
      ?["rgba(235,80,215,.50)","rgba(170,45,200,.24)","rgba(170,45,200,0)"]
      :["rgba(160,95,255,.46)","rgba(110,55,220,.22)","rgba(110,55,220,0)"];
     drawGlow(m.x,m.y-95*bs,98*bs*pulse,128*bs*pulse,cols);
-    ctx.strokeStyle=ph>=4?"rgba(255,140,60,.9)":
+    ctx.strokeStyle=ph>=5?"rgba(255,220,110,.95)":ph>=4?"rgba(255,140,60,.9)":
      ph>=3?"rgba(240,120,230,.85)":"rgba(185,140,255,.8)";
-    ctx.lineWidth=3;
+    ctx.lineWidth=ph>=5?4:3;
     ctx.beginPath();
     ctx.ellipse(m.x,m.y+4,62*bs*pulse,17*bs,0,0,7);ctx.stroke();
    }

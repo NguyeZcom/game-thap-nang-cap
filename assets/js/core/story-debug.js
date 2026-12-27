@@ -204,11 +204,59 @@ function debugOnRunEnd(victory){
  box.classList.remove("hidden");
  debugSyncPanel();
 }
+let debugCurrentTierPct=0;
+function debugApplySkillTier(pct){
+ pct=clamp(Math.round(Number(pct)||0),0,100);
+ debugCurrentTierPct=pct;
+ if(!save.skilltree)save.skilltree={};
+ const ratio=pct/100;
+ SKILL_NODES.forEach(node=>{
+  if(pct<=0){
+   save.skilltree[node.id]=(node.id==="n107")?1:0;
+  }else if(pct>=100){
+   save.skilltree[node.id]=node.max;
+  }else{
+   let lv=Math.round(node.max*ratio);
+   if(node.id==="n107")lv=Math.max(1,lv);
+   else if(node.max===1)lv=pct>=Math.min(75,Math.max(15,(node.minSpent||0)>0?55:20))?1:0;
+   else if(lv===0&&pct>=15&&(!node.parent||node.parent==="n107"))lv=1;
+   save.skilltree[node.id]=clamp(lv,0,node.max);
+  }
+ });
+ /* bảo đảm mọi nút đã nâng đều mở khóa nút cha hợp lệ */
+ for(let pass=0;pass<6;pass++){
+  SKILL_NODES.forEach(node=>{
+   if((save.skilltree[node.id]||0)>0&&node.parent){
+    const p=SKILL_NODES.find(x=>x.id===node.parent);
+    if(p)save.skilltree[p.id]=Math.max(save.skilltree[p.id]||0,node.parentMax?p.max:1);
+   }
+  });
+ }
+ if(typeof treeBonusCache!=="undefined")treeBonusCache=null;
+ persist();menuStats();
+ if(typeof currencyPills==="function")currencyPills();
+ if(!$("upgrades").classList.contains("hidden")&&
+  typeof drawSkillTree==="function")drawSkillTree();
+ const totalPts=SKILL_NODES.reduce((s,n)=>s+(save.skilltree[n.id]||0),0);
+ const maxPts=SKILL_NODES.reduce((s,n)=>s+n.max,0);
+ debugStatus("Đã đặt cây kỹ năng mức "+pct+"% ("+totalPts+"/"+maxPts+" điểm · áp dụng trận sau).");
+ debugSyncPanel();
+}
+function debugUnlockAllStages(){
+ save.worldUnlocked=["1-1","1-2","1-3","2-1","2-2","2-3","3-1","3-2","3-3"];
+ save.worldCleared=["1-1","1-2","1-3","2-1","2-2","2-3","3-1","3-2"];
+ save.maxStage=9;
+ persist();menuStats();
+ if(typeof renderStageSelect==="function")renderStageSelect();
+ debugStatus("Đã mở khóa toàn bộ 9 màn (1-1 → 3-3) trong save debug.");
+ debugSyncPanel();
+}
 const debugApi={
  stats:debugTargetStats,statsText:debugStatsText,
  setSpeed:debugSetSpeed,jumpWave:debugJumpWave,
  callBoss:debugCallBoss,grant:debugGrant,
- unlockNodes:debugUnlockNodes,resetSave:debugResetSave,
+ unlockNodes:debugUnlockNodes,applyTier:debugApplySkillTier,
+ unlockStages:debugUnlockAllStages,resetSave:debugResetSave,
  setFrozen:on=>{if(G){G.debugFrozen=!!on;debugSyncPanel()}},
  step:seconds=>{if(G){G.debugFrozen=true;
   G.debugStepSeconds=(G.debugStepSeconds||0)+(seconds||1/60);
@@ -269,6 +317,12 @@ function initDebugPanel(){
  $("dbgUnlock107").onclick=()=>debugUnlockNodes("107");
  $("dbgUnlockAll").onclick=()=>debugUnlockNodes("all");
  $("dbgMaxAll").onclick=()=>debugUnlockNodes("max");
+ document.querySelectorAll("[data-dbg-tier]").forEach(b=>{
+  b.onclick=()=>debugApplySkillTier(Number(b.dataset.dbgTier));
+ });
+ if($("dbgTierDown"))$("dbgTierDown").onclick=()=>debugApplySkillTier(debugCurrentTierPct-10);
+ if($("dbgTierUp"))$("dbgTierUp").onclick=()=>debugApplySkillTier(debugCurrentTierPct+10);
+ if($("dbgUnlockStages"))$("dbgUnlockStages").onclick=debugUnlockAllStages;
  $("dbgInvincible").onclick=()=>{
   if(!debugNeedRun())return;
   G.debugInvincible=!G.debugInvincible;

@@ -1151,7 +1151,7 @@ function updateBoss(m,dt){
   m.phaseGrowT=Math.max(0,m.phaseGrowT-dt);
   const p=1-m.phaseGrowT/(m.phaseGrowDur||1.15);
   const ease=1-Math.pow(1-p,3);
-  const from=m.phaseScaleFrom||1,target=m.phaseScaleTarget||bossPhaseScale(m.phase);
+  const from=m.phaseScaleFrom||bossPhaseScale(1,m.def),target=m.phaseScaleTarget||bossPhaseScale(m.phase,m.def);
   m.phaseScale=p>=1?target:
    from+(target-from)*ease+Math.sin(p*Math.PI)*0.16*(target-from);
  }
@@ -1185,8 +1185,8 @@ function updateBoss(m,dt){
   /* pha mới tung kỹ năng sớm: khóa tháp/dậm sắp tới gần hơn */
   m.lockT=Math.min(m.lockT==null?9:m.lockT,5);
   m.stompT=Math.min(m.stompT==null?6.5:m.stompT,4);
-  m.phaseScaleFrom=m.phaseScale||bossPhaseScale(oldPhase);
-  m.phaseScaleTarget=bossPhaseScale(newPhase);
+  m.phaseScaleFrom=m.phaseScale||bossPhaseScale(oldPhase,m.def);
+  m.phaseScaleTarget=bossPhaseScale(newPhase,m.def);
   m.phaseGrowDur=1.15;m.phaseGrowT=m.phaseGrowDur;
   const grow=m.phaseScaleTarget;
   fxPool("bossRoar",m.x,m.y-40*grow,{scale:1.65*grow,layer:3});
@@ -1200,8 +1200,8 @@ function updateBoss(m,dt){
   if(newPhase>=3)m.armorPercent=30;
   if(newPhase>=4)fx("status/berserk",m.x,m.y-30*grow,{scale:1.4*grow,life:2,layer:3});
   const bTitle=(m.def&&(m.def.titleName||m.def.name))||"Boss";
-  $("bossname").textContent=bTitle+" · Máu x"+maxPhase;
-  logEvent("boss_phase",{detail:"Giã Gạo Vương giai đoạn "+oldPhase+" -> "+newPhase+
+  $("bossname").textContent=bTitle+" · Pha "+newPhase+"/"+maxPhase;
+  logEvent("boss_phase",{detail:bTitle+" giai đoạn "+oldPhase+" -> "+newPhase+
    ": biến hình kích thước x"+grow+
    ", sát thương "+fmtN(m.dmg)});
   sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?8+newPhase*2:0);
@@ -1210,10 +1210,8 @@ function updateBoss(m,dt){
   fx("shadow/void-rift",oldX,oldY-30,{scale:1.8*grow,layer:3});
   fxPool("smoke",oldX,oldY-20,{scale:1.5*grow,layer:2});
   let nx=m.x,ny=m.y;
-  /* thân càng to điểm dịch chuyển càng chừa lề: boss pha cuối
-     cao gấp 2,65 lần, chân phải đủ thấp để thấy rõ biến hình
-     thay vì mất đầu khỏi mép trên màn hình */
-  const mx=60+42*grow,myTop=Math.min(H*0.60,90+120*grow);
+  /* thân càng to điểm dịch chuyển càng chừa lề để không bị cắt đầu khỏi mép trên */
+  const mx=Math.min(W*0.32,60+42*grow),myTop=Math.min(H*0.68,90+115*grow);
   for(let i=0;i<24;i++){
    const a=rand(0,Math.PI*2),r=rand(300,430);
    nx=clamp(CX+Math.cos(a)*r,mx,Math.max(mx+10,W-mx));
@@ -1223,7 +1221,7 @@ function updateBoss(m,dt){
   m.x=nx;m.y=ny;m.atkT=Math.max(m.atkT,0.6);m.dashT=0;m.repositionT=3.2;
   fx("shadow/void-rift",nx,ny-30,{scale:1.9*grow,layer:3});
   fxPool("bossRoar",nx,ny-40*grow,{scale:1.6*grow,layer:3});
-  logEvent("boss_teleport",{detail:"Giã Gạo Vương giai đoạn "+newPhase+
+  logEvent("boss_teleport",{detail:bTitle+" giai đoạn "+newPhase+
    " biến thân sang vị trí khác"});
   /* gọi một đàn quái vòng tròn xung quanh boss tràn vào
      (0.1.79: số lượng giảm 20%, làm tròn) */

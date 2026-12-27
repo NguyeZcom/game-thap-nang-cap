@@ -272,14 +272,54 @@ function sfx(name){
 const BGM_TRACKS={
  menu:{src:"assets/audio/cobblestone-sun.mp3",
   loopStart:0,loopEnd:110,crossfade:8,gain:0.30,loop:true},
+ upgrades:{src:"assets/audio/before-the-siege.mp3",
+  loopStart:0,loopEnd:105,crossfade:4.375,gain:0.32,loop:true},
  intro:{src:"assets/audio/before-the-siege.mp3",
   loopStart:0,loopEnd:105,crossfade:4.375,gain:0.36,loop:true},
  battle:{src:"assets/audio/call-to-the-ramparts.mp3",
-  loopStart:0,loopEnd:168,crossfade:8,gain:0.40,loop:true},
+  loopStart:0,loopEnd:168,crossfade:8,gain:0.38,loop:true},
+ /* Map 1 — Thảo Nguyên (6 bài xoay vòng mỗi trận) */
+ m1_0:{src:"assets/audio/call-to-the-ramparts.mp3",loopStart:0,loopEnd:168,crossfade:8,gain:0.38,loop:true},
+ m1_1:{src:"assets/audio/before-the-hearth.mp3",loopStart:0,loopEnd:156,crossfade:8,gain:0.36,loop:true},
+ m1_2:{src:"assets/audio/path-to-the-hearth.mp3",loopStart:0,loopEnd:170,crossfade:8,gain:0.36,loop:true},
+ m1_3:{src:"assets/audio/where-the-current-bends.mp3",loopStart:0,loopEnd:168,crossfade:8,gain:0.36,loop:true},
+ m1_4:{src:"assets/audio/where-the-river-widens.mp3",loopStart:0,loopEnd:162,crossfade:8,gain:0.36,loop:true},
+ m1_5:{src:"assets/audio/lanterns-in-the-twilight.mp3",loopStart:0,loopEnd:170,crossfade:8,gain:0.36,loop:true},
+ /* Map 2 — Sa Mạc Gió Cát (6 bài xoay vòng mỗi trận) */
+ m2_0:{src:"assets/audio/blade-of-the-setting-sun.mp3",loopStart:0,loopEnd:163,crossfade:8,gain:0.36,loop:true},
+ m2_1:{src:"assets/audio/oud-under-a-copper-sun.mp3",loopStart:0,loopEnd:170,crossfade:8,gain:0.36,loop:true},
+ m2_2:{src:"assets/audio/sunrise-over-the-winding-sands.mp3",loopStart:0,loopEnd:164,crossfade:8,gain:0.36,loop:true},
+ m2_3:{src:"assets/audio/the-nomads-golden-hour.mp3",loopStart:0,loopEnd:168,crossfade:8,gain:0.36,loop:true},
+ m2_4:{src:"assets/audio/amber-currents.mp3",loopStart:0,loopEnd:168,crossfade:8,gain:0.36,loop:true},
+ m2_5:{src:"assets/audio/shadows-over-ancient-stone.mp3",loopStart:0,loopEnd:167,crossfade:8,gain:0.36,loop:true},
+ /* Map 3 — Đỉnh Tuyết Vĩnh Cửu (5 bài xoay vòng mỗi trận) */
+ m3_0:{src:"assets/audio/crowned-in-rain.mp3",loopStart:0,loopEnd:164,crossfade:8,gain:0.36,loop:true},
+ m3_1:{src:"assets/audio/boots-on-frozen-ground.mp3",loopStart:0,loopEnd:164,crossfade:8,gain:0.36,loop:true},
+ m3_2:{src:"assets/audio/candlelight-on-ice.mp3",loopStart:0,loopEnd:165,crossfade:8,gain:0.36,loop:true},
+ m3_3:{src:"assets/audio/the-frozen-hearth.mp3",loopStart:0,loopEnd:169,crossfade:8,gain:0.36,loop:true},
+ m3_4:{src:"assets/audio/the-hearth-at-winters-edge.mp3",loopStart:0,loopEnd:150,crossfade:8,gain:0.36,loop:true},
  boss:{src:null,synth:"boss",
   loopStart:0,loopEnd:0,crossfade:2,gain:0.45,loop:true},
  victory:{src:null,synth:"victory",
   loopStart:0,loopEnd:0,crossfade:0,gain:0.5,loop:false}};
+const BGM_MAP_POOLS={
+ map1:["m1_0","m1_1","m1_2","m1_3","m1_4","m1_5"],
+ map2:["m2_0","m2_1","m2_2","m2_3","m2_4","m2_5"],
+ map3:["m3_0","m3_1","m3_2","m3_3","m3_4"]
+};
+function pickRunMapBgm(mapKey){
+ if(!G)return "battle";
+ if(G._bgmRunKey&&G._bgmRunMap===mapKey&&BGM_TRACKS[G._bgmRunKey])return G._bgmRunKey;
+ const pool=BGM_MAP_POOLS[mapKey]||BGM_MAP_POOLS.map1;
+ if(!AU._lastMapTrack)AU._lastMapTrack={};
+ const prev=AU._lastMapTrack[mapKey];
+ const cands=pool.length>1?pool.filter(k=>k!==prev):pool;
+ const chosen=cands[Math.floor(Math.random()*cands.length)]||pool[0];
+ AU._lastMapTrack[mapKey]=chosen;
+ G._bgmRunMap=mapKey;
+ G._bgmRunKey=chosen;
+ return chosen;
+}
 /* Before the Siege gốc 126,17 giây, -12 LUFS, true peak
    +0,57 dB (vỡ đỉnh), cuối bài lặng 2,1 giây. Bản trong game
    đã cân xuống -16,8 LUFS, true peak -3,8 dB, cắt còn 110
@@ -425,18 +465,20 @@ function bgmDuckFactor(){
  return (typeof G!=="undefined"&&G&&G.state==="paused")?0.45:1;
 }
 function desiredBgmContext(){
+ const upEl=typeof $==="function"?$("upgrades"):null;
+ const inUpgrades=!!(upEl&&!upEl.classList.contains("hidden"));
  if(typeof screen==="undefined"||screen!=="game"||
-  typeof G==="undefined"||!G)return "menu";
+  typeof G==="undefined"||!G)return inUpgrades?"upgrades":"menu";
  if(G.over){
   if(G.victory&&AU.ctx&&AU.ctx.currentTime<AU.victoryUntil)
    return "victory";
-  return "menu";
+  return inUpgrades?"upgrades":"menu";
  }
  if(G.boss&&!G.boss.dead)return "boss";
- /* đầu trận wave 1-2 giữ Before the Siege, wave 3 trở đi
-    sang Call to the Ramparts (0.1.69); qua màn mới wave về
-    1 lại thở nhẹ bằng bài đầu rồi mới vào trận chính */
- return (G.wave||1)<=2?"intro":"battle";
+ /* Nhạc riêng xoay vòng theo từng Map (không lặp lại bài vừa chơi) */
+ if(G.isFrost)return pickRunMapBgm("map3");
+ if(G.isDesert)return pickRunMapBgm("map2");
+ return pickRunMapBgm("map1");
 }
 function setBgmContext(contextName){
  if(!AU.ctx)return;

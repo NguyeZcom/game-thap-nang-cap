@@ -285,9 +285,15 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
   {vals:[150,160,170,184,200,220,244,272,304,340],fmt:"abs",baseVal:72,
    effLabel:"Phạm vi vòng chuột"});
  treeNode("010","chung","Tăng Tốc Game","icons/p_speed.svg",-2400,-1440,
-  {vals:[25,50,75,100],kind:"speedUnlock",important:true,max:4,
-   costs:[{gems:333},{gems:1358},{gems:5555},{gems:9999}],
-   lines:["Mở nút tăng tốc trong trận"]});
+  {vals:[10,20,30,40,50],kind:"speedUnlock",important:true,max:5,
+   costs:[
+    {gems:300,shards:1},
+    {gems:900,shards:3},
+    {gems:2200,shards:5},
+    {gems:4800,shards:8},
+    {gems:9500,shards:13}
+   ],
+   lines:["Mở nút tăng tốc trong trận (x1,0 → x1,5)"]});
  /* CHUNG (0.2.3, Ngài chốt theo ảnh): 001 trên phải ->
     009 Vàng Quái Rơi -> 013 An Ủi; 001 -> 012 phía trên;
     010 Tăng Tốc trên 009; 4 góc 001/009/002/004 chĩa chéo
@@ -977,7 +983,7 @@ function treeFx(){
   mouseHitsPerSec:lv("005")?v("005"):MOUSE_SPEED_BASE,
   critRate:lv("006")?v("006"):5,critDmgPct:v("007"),
   mouseRange:lv("008")?v("008"):72,goldPct:v("009"),
-  speedUnlock:lv("010")>=1,speedBoostPct:lv("010")>0?[25,50,75,100][lv("010")-1]:0,
+  speedUnlock:lv("010")>=1,speedBoostPct:lv("010")>0?[10,20,30,40,50][Math.min(lv("010"),5)-1]:0,
   /* An Ủi Vàng (013 + 020) & An Ủi Linh Thạch (019 + 021) khi sống qua 30s */
   comfortGold:v("013")+v("020"),comfortLv:lv("013")+lv("020"),
   comfortGem:v("019")+v("021"),comfortGemLv:lv("019")+lv("021"),

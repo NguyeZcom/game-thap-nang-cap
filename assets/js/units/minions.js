@@ -759,6 +759,7 @@ function updateMinions(dt){
    }
    return;
   }
+  if(mn.frozenT>0)return;
   const mRateMul=(typeof minionRateMul==="function"?minionRateMul():1)*
    (typeof desertHeroRateMul==="function"?desertHeroRateMul(mn.def):1)*
    (typeof frostHeroRateMul==="function"?frostHeroRateMul(mn.def):1)*
