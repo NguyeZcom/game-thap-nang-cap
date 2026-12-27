@@ -368,6 +368,7 @@ function spawnMonster(defId,atX,atY,opts){
     lồ 5%, Boss 0% (không bao giờ bỏ qua tháp). */
  mon.towerBypassRate=(mon.elite||mon.giant)?0.05:0.02;
  mon.towerBypass=Math.random()<mon.towerBypassRate;
+ mon.prevX=mon.x;mon.prevY=mon.y;
  if(typeof initDesertMonster==="function")initDesertMonster(mon);
  G.monsters.push(mon);
  if(typeof markBookOpened==="function")markBookOpened("monsters",def.id,1);
@@ -516,14 +517,23 @@ function spawnEncircleWave(){
  sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?5:0);
  return n;
 }
+function swarmMaxLevel(){return typeof skillLv==="function"?skillLv("n024"):0}
+function swarmActiveLevel(){
+ const mx=swarmMaxLevel();
+ if(mx<=0||!save||!save.swarmEnabled)return 0;
+ return clamp(Math.floor(save.swarmLevel||0),0,mx);
+}
+function swarmSpawnMul(){return 1+swarmActiveLevel()*0.20}
+function swarmAliveCap(){return Math.round(MONSTER_ALIVE_CAP*swarmSpawnMul())}
 /* rải spawn vòng vây theo khung hình (0.1.94): tối đa 14
    con/khung và tôn trọng trần quái sống, phần còn lại chờ
    khung sau: không cắt số lượng đợt */
 function updateEncircleQueue(){
  if(!G.encircleQueue||!G.encircleQueue.length)return;
+ const cap=swarmAliveCap();
  let budget=14;
  while(budget-->0&&G.encircleQueue.length&&
-       aliveMonsters()<MONSTER_ALIVE_CAP){
+       aliveMonsters()<cap){
   const q=G.encircleQueue.shift();
   const mon=spawnSwarmMonster(q.x,q.y,q.captain,false);
   if(q.i%4===0)fx("shadow/necro-summon-circle",clamp(mon.x,30,W-30),
@@ -545,9 +555,10 @@ function updatePortal(dt){
   const interval=Math.max(0.16,7/Math.max(1,p.spawnLeft+p.spawned));
   /* trần spawn mỗi khung cho mỗi cổng (0.1.94): dt dài/game
      x2 không còn dồn cả chục con vào một khung hình */
+  const cap=swarmAliveCap();
   let portalBudget=6;
   while(p.spawnT<=0&&p.spawnLeft>0&&portalBudget-->0&&
-        aliveMonsters()<MONSTER_ALIVE_CAP){
+        aliveMonsters()<cap){
    p.spawnT+=interval;p.spawnLeft--;p.spawned++;
    const capEvery=p.captainLeft>0?
     Math.max(1,Math.floor(p.total/Math.max(1,
@@ -861,7 +872,7 @@ function spawnBoss(){
   Math.pow(1.3,G.tier-1)*diff*(G.stage===1?1.3:1)*
   (bossCfg?bossCfg.globalMul:1)*bDmgMul);
  const initScale=bossPhaseScale(1,def);
- const boss={def,x,y,hp,maxHp:hp,armor:maxArmor,maxArmor,elite:false,
+ const boss={def,x,y,prevX:x,prevY:y,hp,maxHp:hp,armor:maxArmor,maxArmor,elite:false,
   speed:def.speed*diff,dmg:baseDmg,baseDmg,
   trapBaseDmg:Math.ceil(16*Math.pow(1.25,G.stage-1)*diff*
    (G.stage===1?1.3:1)*(bossCfg?bossCfg.globalMul:1)*bDmgMul),

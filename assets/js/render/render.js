@@ -125,6 +125,29 @@ function drawMapChest(chest,tsec){
  ctx.beginPath();ctx.roundRect(-10,-34,20,20,5);ctx.fill();ctx.stroke();
  ctx.fillStyle=col.gem;ctx.beginPath();ctx.arc(0,-27,3.4,0,7);ctx.fill();
  ctx.strokeStyle=ink;ctx.lineWidth=1.6;ctx.stroke();
+ /* Map 3 Rương Đóng Băng: khối băng bán trong suốt bao ngoài (vẫn thấy rõ màu bậc rương bên trong) */
+ if((chest.iceHp||0)>0){
+  const dmgFrac=1-(chest.iceHp/Math.max(1,chest.iceMaxHp||6));
+  ctx.fillStyle="rgba(145,230,255,0.36)";
+  ctx.strokeStyle="rgba(215,248,255,0.92)";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(-48,-18);ctx.lineTo(-42,-64);ctx.lineTo(0,-72);
+  ctx.lineTo(44,-62);ctx.lineTo(48,-16);ctx.lineTo(42,20);ctx.lineTo(-42,20);
+  ctx.closePath();
+  ctx.fill();ctx.stroke();
+  /* vệt phản chiếu băng */
+  ctx.strokeStyle="rgba(255,255,255,0.65)";ctx.lineWidth=2.4;
+  ctx.beginPath();ctx.moveTo(-30,-52);ctx.lineTo(-10,-32);
+  ctx.moveTo(12,-58);ctx.lineTo(30,-38);ctx.stroke();
+  /* vết nứt tăng dần theo số đòn chuột */
+  if(dmgFrac>0.15){
+   ctx.strokeStyle="rgba(235,252,255,0.95)";ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(-18,-44);ctx.lineTo(-4,-24);ctx.lineTo(-16,-6);
+   if(dmgFrac>0.5){ctx.moveTo(16,-48);ctx.lineTo(6,-20);ctx.lineTo(22,4)}
+   ctx.stroke();
+  }
+ }
  ctx.restore();
  /* nhãn ghi đúng tên bậc rương */
  {
@@ -139,6 +162,14 @@ function drawMapChest(chest,tsec){
   ctx.beginPath();ctx.roundRect(x-tw/2,ly-12,tw,24,12);
   ctx.fill();ctx.stroke();
   ctx.fillStyle=col.light;ctx.fillText(label,x,ly+1);
+  if((chest.iceHp||0)>0){
+   const iceTxt="❄ Băng "+chest.iceHp+"/"+(chest.iceMaxHp||6)+" · Rê chuột phá";
+   ctx.font="800 13.5px 'Libertinus Sans',sans-serif";
+   const iw=ctx.measureText(iceTxt).width+18,iy=Math.max(76,y-106);
+   ctx.fillStyle="rgba(12,34,54,.92)";ctx.strokeStyle="#8ce8ff";ctx.lineWidth=1.8;
+   ctx.beginPath();ctx.roundRect(x-iw/2,iy-11,iw,22,10);ctx.fill();ctx.stroke();
+   ctx.fillStyle="#c9f6ff";ctx.fillText(iceTxt,x,iy+1);
+  }
   ctx.restore();
  }
  hpBar(x,Math.max(92,y-86),104,chest.hp/chest.maxHp,col.trim);
@@ -1830,6 +1861,7 @@ function render(dt){
  for(const id in G.minions){const m=G.minions[id];if(m.alive||m.respawnT>0)_pushEnt(m.y,"minion",m)}
  if(G.assassinClones)for(let i=0;i<G.assassinClones.length;i++){const c=G.assassinClones[i];if(c.alive)_pushEnt(c.y,"clone",c)}
  for(let i=0;i<G.monsters.length;i++){const m=G.monsters[i];if(!m.dead)_pushEnt(m.y,"monster",m)}
+ if(typeof drawRelicEffects==="function")drawRelicEffects(ctx,tsec);
  if(G.mapChest&&!G.mapChest.dead)_pushEnt(G.mapChest.y+6,"mapchest",G.mapChest);
  if(G.corpses&&G.corpses.length){
   let wIdx=0;
@@ -2055,7 +2087,8 @@ function render(dt){
    const _origX=m.x,_origY=m.y;
    if(_rAlpha<1&&m.prevX!=null&&m.prevY!=null){
     const _dx=m.x-m.prevX,_dy=m.y-m.prevY;
-    if(_dx*_dx+_dy*_dy<16000){
+    /* ngưỡng teleport-snap (160px): dịch chuyển đột ngột thì bỏ nội suy, tránh vệt trượt 1 frame */
+    if(_dx*_dx+_dy*_dy<=25600){
      m.x=m.prevX+_dx*_rAlpha;
      m.y=m.prevY+_dy*_rAlpha;
     }
@@ -2067,6 +2100,10 @@ function render(dt){
    }
    const attacking=G.state==="playing"&&(m.atkAnimT||0)>0;
    const a=entityAnim(m,dt,attacking,attacking?1-(m.atkAnimT||0)/0.43:0);
+   if(m.boss&&m.def.id==="boss"&&(m.skill2AnimT||0)>0){
+    a.anim="skill2";
+    a.prog=clamp(1-m.skill2AnimT/(m.skill2Dur||1.65),0,0.999);
+   }
    const bob=0;
    /* boss biến hình to vượt trội mỗi pha: hệ số vẽ nhân đúng
       phaseScale (pha 1/2/3/4 = 1 / 1,45 / 2 / 2,65) */

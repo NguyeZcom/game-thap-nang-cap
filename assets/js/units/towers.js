@@ -11,7 +11,7 @@
    Áp dụng cho sát thương, máu và hồi máu của tháp. */
 const TOWER_MAX_LEVEL=10;
 function towerEvoThreshold(def){
- const early=(typeof skillLv==="function")?skillLv("n221"):0;
+ const early=(typeof relicLevel==="function")?relicLevel("relic_tower_evo"):0;
  const tier=(def&&def.tier)||"common";
  const hit=(tier==="common"&&early>=1)||(tier==="rare"&&early>=2)||(tier==="epic"&&early>=3);
  return hit?8:9;
@@ -154,7 +154,7 @@ function updateTowerHidden(t,dt){
  if(def.id==="frost"){
   /* Hào Quang Băng: sóng tròn từ chân tháp, 4 giây chạm mép map */
   t.hiddenT=cd;towerAttackAnim(t,0.45,null);
-  const maxR=Math.hypot(Math.max(t.x,W-t.x),Math.max(t.y,H-t.y))+60;
+  const maxR=distFast(Math.max(t.x,W-t.x),Math.max(t.y,H-t.y))+60;
   if(!G.fxWaves)G.fxWaves=[];
   G.fxWaves.push({kind:"frostWave",x:t.x,y:t.y,r:20,maxR:maxR,
    speed:maxR/4,dir:1,ret:lv>=10,slowPct:10+3*(lv-5),
@@ -253,7 +253,7 @@ function updateFxWaves(dt){
    w.r+=w.speed*w.dir*dt;
    for(const m of G.monsters){
     if(m.dead||w.hit.has(m))continue;
-    if(Math.abs(Math.hypot(m.x-w.x,m.y-w.y)-w.r)<34){
+    if(Math.abs(distFast(m.x-w.x,m.y-w.y)-w.r)<34){
      w.hit.add(m);
      const pct=m.boss?w.slowPct/2:w.slowPct;
      m.slowT=Math.max(m.slowT,2.6);m.slowF=Math.min(m.slowF||1,1-pct/100);
@@ -306,7 +306,7 @@ function updateFxWaves(dt){
    for(const m of G.monsters.slice()){
     if(m.dead)continue;
     const dx=m.x-w.x,dy=m.y-w.y;
-    const dist=Math.hypot(dx,dy);
+    const dist=distFast(dx,dy);
     if(dist<26)continue;
     const a=Math.atan2(dy,dx);
     const rel=((a-w.angle)%(Math.PI/2)+Math.PI/2)%(Math.PI/2);
@@ -353,7 +353,7 @@ function towerAttackAnim(t,dur,target){
  t.atkT=dur;t.atkDur=dur;
  if(target){
   const dx=target.x-t.x,dy=(target.y-20)-(t.y-44);
-  const d=Math.hypot(dx,dy)||1;
+  const d=distFast(dx,dy)||1;
   t.atkDx=dx/d;t.atkDy=dy/d;
  }else{t.atkDx=0;t.atkDy=-1}
 }
@@ -397,7 +397,7 @@ function updateTowers(dt){
    const evo=isEvolvedTower(t);
    const maxBeam=lightBeamTargets(t.level);
    const targets=G.monsters.filter(m=>!m.dead&&
-     Math.hypot(m.x-t.x,m.y-t.y)<=range)
+     ((m.x-t.x)*(m.x-t.x)+(m.y-t.y)*(m.y-t.y))<=range*range)
     .sort((a,b)=>dist2(a.x,a.y,t.x,t.y)-dist2(b.x,b.y,t.x,t.y)).slice(0,maxBeam);
    const target=targets[0]||null;
    if(target){
@@ -410,7 +410,7 @@ function updateTowers(dt){
     t.beamTargets=targets;
     t.beamX=target.x;t.beamY=target.y-20;
     /* tia liên tục: chỉ ghi hướng, drawTower nghiêng êm theo */
-    {const dx=target.x-t.x,dy=(target.y-20)-(t.y-44),d=Math.hypot(dx,dy)||1;
+    {const dx=target.x-t.x,dy=(target.y-20)-(t.y-44),d=distFast(dx,dy)||1;
      t.atkDx=dx/d;t.atkDy=dy/d}
     /* laser-beam kéo dài đúng tới mục tiêu vẽ liên tục trong
        drawTower (graphics.js), không phát hiệu ứng rời tại đích */
@@ -453,7 +453,7 @@ function updateTowers(dt){
   }
   if(def.behavior==="slowAura"){
    const victims=gridQueryRadius(t.x,t.y,range);
-   const hasChest=G.mapChest&&Math.hypot(G.mapChest.x-t.x,G.mapChest.y-t.y)<=range;
+   const hasChest=G.mapChest&&((G.mapChest.x-t.x)*(G.mapChest.x-t.x)+(G.mapChest.y-t.y)*(G.mapChest.y-t.y))<=range*range;
    if(!victims.length&&!hasChest){t.timer=0.18;continue}
    t.timer=def.rate;towerAttackAnim(t,0.42,null);
    fx("ice/frost-nova",t.x,t.y,{scale:1.25*projectileVisualMultiplier("tower",t.level),layer:1,alpha:0.68});
@@ -477,7 +477,7 @@ function updateTowers(dt){
    continue;
   }
   if(def.behavior==="quake"){
-   const hasChest=G.mapChest&&Math.hypot(G.mapChest.x-t.x,G.mapChest.y-t.y)<=range;
+   const hasChest=G.mapChest&&((G.mapChest.x-t.x)*(G.mapChest.x-t.x)+(G.mapChest.y-t.y)*(G.mapChest.y-t.y))<=range*range;
    if(!gridHasAnyInRadius(t.x,t.y,range)&&!hasChest){t.timer=0.3;continue}
    t.timer=def.rate;towerAttackAnim(t,0.46,null);
    fx("impacts/ground-slam",t.x,t.y,{scale:1.6*projectileVisualMultiplier("tower",t.level),layer:1});
@@ -493,7 +493,7 @@ function updateTowers(dt){
     damageMonster(m,hitDmg,"nature",{
      source:"Tháp · "+def.name,dmgType:def.dmgType});
    }
-   if(G.mapChest&&Math.hypot(G.mapChest.x-t.x,G.mapChest.y-t.y)<=range)
+   if(G.mapChest&&((G.mapChest.x-t.x)*(G.mapChest.x-t.x)+(G.mapChest.y-t.y)*(G.mapChest.y-t.y))<=range*range)
     damageMonster(G.mapChest,dmg,"nature",{source:"Tháp · "+def.name,dmgType:def.dmgType});
    G.shake=Math.max(G.shake,save.settings.shake?3:0);sfx("boom");
    continue;
@@ -508,15 +508,15 @@ function updateTowers(dt){
       ngoài 150px, và cách tháp tối thiểu 230px; hố thứ hai
       cũng giữ khoảng cách tối thiểu đó. */
    let odx=target.x-CX,ody=target.y-CY;
-   let od=Math.hypot(odx,ody);
-   if(od<1){odx=target.x-t.x;ody=target.y-t.y;od=Math.hypot(odx,ody)||1}
+   let od=distFast(odx,ody);
+   if(od<1){odx=target.x-t.x;ody=target.y-t.y;od=distFast(odx,ody)||1}
    odx/=od;ody/=od;
    let vx=target.x+odx*150,vy=target.y+ody*150;
-   const td=Math.hypot(vx-t.x,vy-t.y);
+   const td=distFast(vx-t.x,vy-t.y);
    if(td<230){vx=t.x+(vx-t.x)/(td||1)*230;vy=t.y+(vy-t.y)/(td||1)*230}
    const pushAwayFromTower=(px,py)=>{
     let x=clamp(px,50,W-50),y=clamp(py,70,H-50);
-    let d=Math.hypot(x-t.x,y-t.y);
+    let d=distFast(x-t.x,y-t.y);
     if(d<230){
      /* nếu bị kẹp biên gần tháp, dịch sang hai phía vuông góc hướng ra biên */
      const a0=Math.atan2(y-t.y,x-t.x);
@@ -525,7 +525,7 @@ function updateTowers(dt){
        const a=a0+sgn*step*(Math.PI/12);
        const cx=clamp(t.x+Math.cos(a)*230,50,W-50);
        const cy=clamp(t.y+Math.sin(a)*230,70,H-50);
-       const cd=Math.hypot(cx-t.x,cy-t.y);
+       const cd=distFast(cx-t.x,cy-t.y);
        if(cd>d){x=cx;y=cy;d=cd}
        if(d>=225)return{x,y};
       }
@@ -591,7 +591,7 @@ function updateTowers(dt){
     fx("smoke/gunpowder-smoke",t.x,t.y-56,{scale:1.2,layer:2});
     const extra=t.level>=10?4:2;
     const pool=G.monsters.filter(m=>!m.dead&&m!==target&&
-     Math.hypot(m.x-t.x,m.y-t.y)<=range)
+     ((m.x-t.x)*(m.x-t.x)+(m.y-t.y)*(m.y-t.y))<=range*range)
      .sort((a,b)=>dist2(a.x,a.y,target.x,target.y)-dist2(b.x,b.y,target.x,target.y));
     for(let i=0;i<extra;i++){
      const tgt=pool[i%Math.max(1,pool.length)]||target;
@@ -623,7 +623,7 @@ function updateTowers(dt){
    const arrows=t.level>=10?5:t.level>=5?3:1;
    if(arrows>1){
     const pool=G.monsters.filter(m=>!m.dead&&m!==target&&
-     Math.hypot(m.x-t.x,m.y-t.y)<=range)
+     ((m.x-t.x)*(m.x-t.x)+(m.y-t.y)*(m.y-t.y))<=range*range)
      .sort((a,b)=>dist2(a.x,a.y,t.x,t.y)-dist2(b.x,b.y,t.x,t.y));
     for(let i=1;i<arrows;i++){
      const tgt=pool[i-1]||target;
@@ -685,7 +685,7 @@ function updateCastleBow(dt){
  if(G.castleBowTimer>0)return;
  const st=castleBowStats();
  const pool=gridQueryRadius(CX,CY,st.range);
- if(G.mapChest&&!G.mapChest.dead&&Math.hypot(G.mapChest.x-CX,G.mapChest.y-CY)<=st.range)pool.push(G.mapChest);
+ if(G.mapChest&&!G.mapChest.dead&&((G.mapChest.x-CX)*(G.mapChest.x-CX)+(G.mapChest.y-CY)*(G.mapChest.y-CY))<=st.range*st.range)pool.push(G.mapChest);
  pool.sort((a,b)=>dist2(a.x,a.y,CX,CY)-dist2(b.x,b.y,CX,CY));
  if(!pool.length){G.castleBowTimer=0.15;return}
  G.castleBowTimer=st.rate;

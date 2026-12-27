@@ -786,6 +786,14 @@ h2 .ic{display:inline-flex;width:34px;height:34px;vertical-align:-8px;margin-rig
 .world-tip-muted{color:#cbd5e1;opacity:.88}
 #btnWorldMapBack .ic,#btnWorldMapBack .ic img{width:28px;height:28px}
 #btnWorldMapBack{position:absolute;z-index:7;left:max(12px,env(safe-area-inset-left,0px));top:max(12px,env(safe-area-inset-top,0px));width:auto;justify-content:center;padding:9px 16px;font-size:16px;background:rgba(7,20,17,.88)}
+.swarm-ctrl{position:absolute;z-index:8;right:max(12px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:13px;background:rgba(12,20,28,.92);border:2px solid #f5b921;color:#fff;font-family:var(--font-body);font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.swarm-ctrl.hidden{display:none!important}
+.swarm-ctrl .sw-toggle{padding:5px 10px;border-radius:8px;border:1.5px solid #ffd94d;background:#2a3545;color:#fff;font-weight:800;cursor:pointer;font-size:13px}
+.swarm-ctrl .sw-toggle.on{background:#d9483b;border-color:#ff9b8a;color:#fff}
+.swarm-ctrl .sw-step{width:28px;height:28px;border-radius:7px;border:1.5px solid rgba(255,217,77,.7);background:#1b2634;color:#ffd94d;font-weight:900;font-size:16px;line-height:1;cursor:pointer}
+.swarm-ctrl .sw-step:disabled{opacity:.38;cursor:not-allowed}
+.swarm-ctrl .sw-txt{font-weight:700;color:#ffe7a8;white-space:nowrap}
+#swarmUpCtrl{top:auto;bottom:86px;right:14px}
 .upfoot #btnUpWorldMap{flex:1.35}
 @media (max-width:760px){
  #worldMapTip{font-size:13.5px;padding:10px 12px}
@@ -3500,6 +3508,12 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
       <button id="treeZoomIn" data-i18n-aria-label="TREE_ZOOM_IN" aria-label="Phóng to cây kỹ năng">+</button>
       <button id="treeZoomOut" data-i18n-aria-label="TREE_ZOOM_OUT" aria-label="Thu nhỏ cây kỹ năng">−</button>
     </div>
+    <div id="swarmUpCtrl" class="swarm-ctrl hidden" aria-label="Điều khiển Khiêu Khích Quái">
+      <button type="button" class="sw-toggle" data-sw-toggle>🔥 Khiêu Khích: TẮT</button>
+      <button type="button" class="sw-step" data-sw-delta="-1" aria-label="Giảm cấp khiêu khích">−</button>
+      <button type="button" class="sw-step" data-sw-delta="1" aria-label="Tăng cấp khiêu khích">+</button>
+      <span class="sw-txt" data-sw-text>+0% lượng quái</span>
+    </div>
   </div>
   <div class="currencies up-currencies">
         <div class="cur gold"><span class="pic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="32" r="22" fill="#f5b921" /><circle cx="32" cy="32" r="14.96" fill="#ffd94d" /><polygon points="32.0,22.8 34.4,28.6 40.8,29.1 36.0,33.3 37.4,39.5 32.0,36.2 26.6,39.5 28.0,33.3 23.2,29.1 29.6,28.6" fill="#d98e04" /></g></svg></span><small data-i18n="CURRENCY_GOLD_UPPER">VÀNG</small><b id="curCoins">0</b></div>
@@ -3511,6 +3525,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
       <button class="mbtn" id="btnUpMenu"><span class="ic" aria-hidden="true"><img src="assets/ui/icon-back.png" alt=""></span><span data-i18n="MENU_BACK_MAIN">Về Menu Chính</span></button>
       <button class="mbtn hidden" id="btnUpWorldMap"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 14 L24 8 L40 14 L56 8 L56 50 L40 56 L24 50 L8 56Z" fill="#f6ecd7"/><path d="M24 8 L24 50 M40 14 L40 56" fill="none" stroke="#b09a72"/><path d="M13 38 C20 30 27 42 34 34 C40 27 46 34 52 28" fill="none" stroke="#58b368" stroke-width="4"/><circle cx="18" cy="24" r="5" fill="#4dd8ff"/><path d="M43 20 L48 12 L53 20Z" fill="#e05252"/><circle cx="34" cy="34" r="3.5" fill="#f5b921"/></g></svg></span><span data-i18n="MENU_WORLD_MAP">Bản Đồ</span></button>
       <button class="mbtn hidden" id="btnUpThanThong"><span>⚡ Thần Thông</span></button>
+      <button class="mbtn" id="btnUpRelics"><span>🏺 Cổ Vật</span></button>
       <button class="mbtn primary" id="btnUpPlay"><span class="ic" aria-hidden="true"><img src="assets/ui/icon-play.png" alt=""></span><span data-i18n="MENU_PLAY">Đốt Thời Gian</span></button>
   </div>
 </div>
@@ -3518,6 +3533,14 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 <!-- THANH THẦN THÔNG 3 Ô & CỘNG HƯỞNG ĐỘI HÌNH TRONG TRẬN -->
 <div id="synergyBar" class="hidden" aria-label="Cộng hưởng đội hình"></div>
 <div id="ttBar" class="hidden" aria-label="Thần Thông chủ động"></div>
+
+<!-- POPUP HỆ THỐNG CỔ VẬT NGOÀI MAP (v0.2.82) -->
+<div id="relicsModal" class="overlay modal hidden"><div class="panel" style="max-width:560px">
+  <h2>🏺 Cổ Vật</h2>
+  <p style="margin:0 0 10px;opacity:.9;font-size:14px">Sở hữu &amp; tiến hoá Cổ Vật để kích hoạt sức mạnh vĩnh viễn cho mọi trận đấu.</p>
+  <div id="relicsList" style="display:flex;flex-direction:column;gap:10px;max-height:58dvh;overflow-y:auto;padding-right:4px"></div>
+  <button class="mbtn primary" id="btnRelicsClose" style="margin-top:12px">Đóng</button>
+</div></div>
 
 <!-- POPUP TRANG BỊ THẦN THÔNG (CHỌN 3 TRONG 6 CHIÊU) -->
 <div id="thanThongModal" class="overlay modal hidden"><div class="panel">
@@ -3652,6 +3675,12 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
     <canvas id="worldMapFx" aria-hidden="true"></canvas>
     <div id="worldMapTip" class="hidden" role="status"></div>
     <button class="mbtn" id="btnWorldMapBack"><span class="ic" aria-hidden="true"><img src="assets/ui/icon-back.png" alt=""></span><span data-i18n="WORLD_MAP_BACK">Về Menu Chính</span></button>
+    <div id="swarmWorldCtrl" class="swarm-ctrl hidden" aria-label="Điều khiển Khiêu Khích Quái">
+      <button type="button" class="sw-toggle" data-sw-toggle>🔥 Khiêu Khích: TẮT</button>
+      <button type="button" class="sw-step" data-sw-delta="-1" aria-label="Giảm cấp khiêu khích">−</button>
+      <button type="button" class="sw-step" data-sw-delta="1" aria-label="Tăng cấp khiêu khích">+</button>
+      <span class="sw-txt" data-sw-text>+0% lượng quái</span>
+    </div>
   </div>
 </div>
 
@@ -3864,39 +3893,40 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 /* 0.1.71: font Chim Bien da nhung base64 trong CSS (UVNChimBienNguyeZ0171), khong tai file ngoai. Chi kich hoat nap som de menu hien dung net ngay tu dau. */
 if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');}
 </script>
-<script src="assets/js/core/i18n.js?v=0.2.81"></script>
-<script src="assets/js/core/core-save.js?v=0.2.81"></script>
-<script src="assets/js/core/spatial-grid.js?v=0.2.81"></script>
-<script src="assets/js/data/balance-workshop.js?v=0.2.81"></script>
-<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.81"></script>
-<script src="assets/pvfx/manifest.js?v=0.2.81"></script>
-<script src="assets/js/effects/pvfx.js?v=0.2.81"></script>
-<script src="assets/js/audio/audio.js?v=0.2.81"></script>
-<script src="assets/js/render/graphics.js?v=0.2.81"></script>
-<script src="assets/js/data/units-data.js?v=0.2.81"></script>
-<script src="assets/js/data/registry.js?v=0.2.81"></script>
-<script src="assets/js/combat/state-combat.js?v=0.2.81"></script>
-<script src="assets/js/combat/desert-map2.js?v=0.2.81"></script>
-<script src="assets/js/combat/frost-map3.js?v=0.2.81"></script>
-<script src="assets/js/core/balance-log.js?v=0.2.81"></script>
-<script src="assets/js/units/enemies.js?v=0.2.81"></script>
-<script src="assets/js/skills/skills.js?v=0.2.81"></script>
-<script src="assets/js/skills/advanced-systems.js?v=0.2.81"></script>
-<script src="assets/js/cards/roguelite-cards.js?v=0.2.81"></script>
-<script src="assets/js/combat/update-game-enemies.js?v=0.2.81"></script>
-<script src="assets/js/units/towers.js?v=0.2.81"></script>
-<script src="assets/js/units/minions.js?v=0.2.81"></script>
-<script src="assets/js/combat/projectiles-zones.js?v=0.2.81"></script>
-<script src="assets/js/render/render.js?v=0.2.81"></script>
-<script src="assets/js/screens/hud-card-ui.js?v=0.2.81"></script>
-<script src="assets/js/screens/screens.js?v=0.2.81"></script>
-<script src="assets/js/screens/world-map.js?v=0.2.81"></script>
-<script src="assets/js/screens/world-map-fx.js?v=0.2.81"></script>
-<script src="assets/js/progression/skilltree.js?v=0.2.81"></script>
-<script src="assets/js/progression/workshop-ui.js?v=0.2.81"></script>
-<script src="assets/js/screens/baucua.js?v=0.2.81"></script>
-<script src="assets/js/screens/settings-events.js?v=0.2.81"></script>
-<script src="assets/js/core/story-debug.js?v=0.2.81"></script>
-<script src="assets/js/core/loop-boot.js?v=0.2.81"></script>
+<script src="assets/js/core/i18n.js?v=0.2.82"></script>
+<script src="assets/js/core/core-save.js?v=0.2.82"></script>
+<script src="assets/js/core/spatial-grid.js?v=0.2.82"></script>
+<script src="assets/js/data/balance-workshop.js?v=0.2.82"></script>
+<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.82"></script>
+<script src="assets/pvfx/manifest.js?v=0.2.82"></script>
+<script src="assets/js/effects/pvfx.js?v=0.2.82"></script>
+<script src="assets/js/audio/audio.js?v=0.2.82"></script>
+<script src="assets/js/render/graphics.js?v=0.2.82"></script>
+<script src="assets/js/data/units-data.js?v=0.2.82"></script>
+<script src="assets/js/data/relics-data.js?v=0.2.82"></script>
+<script src="assets/js/data/registry.js?v=0.2.82"></script>
+<script src="assets/js/combat/state-combat.js?v=0.2.82"></script>
+<script src="assets/js/combat/desert-map2.js?v=0.2.82"></script>
+<script src="assets/js/combat/frost-map3.js?v=0.2.82"></script>
+<script src="assets/js/core/balance-log.js?v=0.2.82"></script>
+<script src="assets/js/units/enemies.js?v=0.2.82"></script>
+<script src="assets/js/skills/skills.js?v=0.2.82"></script>
+<script src="assets/js/skills/advanced-systems.js?v=0.2.82"></script>
+<script src="assets/js/cards/roguelite-cards.js?v=0.2.82"></script>
+<script src="assets/js/combat/update-game-enemies.js?v=0.2.82"></script>
+<script src="assets/js/units/towers.js?v=0.2.82"></script>
+<script src="assets/js/units/minions.js?v=0.2.82"></script>
+<script src="assets/js/combat/projectiles-zones.js?v=0.2.82"></script>
+<script src="assets/js/render/render.js?v=0.2.82"></script>
+<script src="assets/js/screens/hud-card-ui.js?v=0.2.82"></script>
+<script src="assets/js/screens/screens.js?v=0.2.82"></script>
+<script src="assets/js/screens/world-map.js?v=0.2.82"></script>
+<script src="assets/js/screens/world-map-fx.js?v=0.2.82"></script>
+<script src="assets/js/progression/skilltree.js?v=0.2.82"></script>
+<script src="assets/js/progression/workshop-ui.js?v=0.2.82"></script>
+<script src="assets/js/screens/baucua.js?v=0.2.82"></script>
+<script src="assets/js/screens/settings-events.js?v=0.2.82"></script>
+<script src="assets/js/core/story-debug.js?v=0.2.82"></script>
+<script src="assets/js/core/loop-boot.js?v=0.2.82"></script>
 </body>
 </html>

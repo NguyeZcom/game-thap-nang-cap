@@ -1009,6 +1009,7 @@ function damageSubTower(t,amount,opts){
  if(t.shield>0){const ab=Math.min(t.shield,amount);
   t.shield-=ab;amount-=ab;if(amount<=0)return}
  t.lastHitT=G.time;
+ if(typeof handleSharedFateDamage==="function"&&handleSharedFateDamage(t,amount,opts))return;
  const hpBefore=t.hp;
  applyLayerDamage(t,amount,opts.dmgType||"physical",false);
  if(G.targetStats){G.targetStats.towerHits++;
@@ -1018,6 +1019,10 @@ function damageSubTower(t,amount,opts){
  t.hitT=0.28;
  if(Math.random()<0.35)fxPool("hit",t.x,t.y-34,{scale:0.75,layer:2});
  if(t.hp>0)return;
+ destroySubTowerOnZeroHp(t);
+}
+function destroySubTowerOnZeroHp(t){
+ if(!t||!G)return;
  /* tháp phụ bị phá: ghi lại cấp lúc vỡ + bật cờ chờ khôi
     phục; rương ĐÚNG BẬC tháp mở đầu tiên sau đó chắc chắn có
     thẻ nguyên cấp, bỏ qua lần đầu thì các lần sau chỉ còn

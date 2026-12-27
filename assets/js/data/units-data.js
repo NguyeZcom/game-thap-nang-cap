@@ -140,8 +140,9 @@ const BOSSES=[
  /* vàng gốc Boss 130 -> 85 ở v0.2.42 cùng tối ưu tổng vàng
     trận: rơi thực tế còn nhân 1,6 lúc spawn, hệ số kích
     thước, % vàng người chơi và hệ số vàng pha Boss x0,68 */
- {id:"boss",stageId:"1-1",name:"GIÃ GẠO VƯƠNG",titleName:"Giã Gạo Vương",
-  pool:120000,speed:40,dmg:20,xp:80,gold:85,scale:7.5,baseSize:1.00,lockDur:6,phases:4},
+ {id:"boss",stageId:"1-1",name:"HỘ VỆ CỔNG CỔ",titleName:"Hộ Vệ Cổng Cổ",
+  pool:120000,speed:40,dmg:20,xp:80,gold:85,scale:7.5,baseSize:1.00,lockDur:6,phases:4,
+  img:"assets/ts/boss_1_1-portrait.png"},
  {id:"boss_1_2",stageId:"1-2",name:"CHIẾN TƯỚNG GIÁP ĐỎ",titleName:"Chiến Tướng Giáp Đỏ",
   pool:135000,speed:44,dmg:22,xp:100,gold:100,scale:7.8,baseSize:1.08,lockDur:5,phases:5,
   img:"assets/ts/boss_1_2-portrait.png",special:"thorns"},

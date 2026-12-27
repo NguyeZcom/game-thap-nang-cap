@@ -621,9 +621,12 @@ function spawnMapChest(){
  }
  const tier=rollChestTierForSource("map");
  const hp=mapChestHpFor(G.wave,G.stage,G.level,tier);
+ const isFrost=typeof isFrostRun==="function"&&isFrostRun();
+ const iceMax=isFrost?(G.worldStageId==="3-3"?8:G.worldStageId==="3-2"?6:5):0;
  const chest={isChest:true,def:{id:"mapchest",name:"Rương Bản Đồ",scale:3.4},
   x,y,hp,maxHp:hp,options:null,tier:tier,
   tierName:CHEST_TIERS[tier],duration:chestOpenDuration(tier),
+  iceHp:iceMax,iceMaxHp:iceMax,
   context:"normal",life:MAP_CHEST_LIFE,totalLife:MAP_CHEST_LIFE,
   flash:0,dead:false,boss:false,armorPercent:0,wob:rand(0,6.28)};
  G.mapChest=chest;
@@ -638,6 +641,25 @@ function spawnMapChest(){
 function damageMapChest(chest,amount,opts){
  if(!chest||chest.dead||!Number.isFinite(amount)||amount<=0)return;
  opts=opts||{};
+ /* Map 3 Rương Đóng Băng (v0.2.82): giữ nguyên bậc rương thật đã chốt,
+    cần dùng đòn chuột phá vỡ lớp băng trước rồi mới đánh vỡ/mở rương. */
+ if((chest.iceHp||0)>0){
+  const src=String(opts.source||"");
+  const isMouseHit=src==="Chiêu chuột"||src.indexOf("Hiệu ứng chuột")===0||src.indexOf("Hiệu ứng Thiên định")===0;
+  if(!isMouseHit)return;
+  chest.iceHp=Math.max(0,(chest.iceHp||0)-1);
+  chest.flash=0.1;
+  fx("ice/ice-shatter",chest.x,chest.y-24,{scale:0.75,layer:3});
+  if(chest.iceHp<=0){
+   fx("ice/ice-shatter",chest.x,chest.y-24,{scale:1.35,layer:3});
+   addText(chest.x,chest.y-88,"❄ VỠ BĂNG!","#99ecff",18);
+   sfx("boom");
+   logEvent("map_chest_unfreeze",{detail:"phá băng rương "+chest.tierName+" (giữ nguyên bậc)"});
+  }else{
+   addText(chest.x+rand(-10,10),chest.y-82,"❄ "+chest.iceHp+"/"+chest.iceMaxHp,"#99ecff",15);
+  }
+  return;
+ }
  amount=Math.ceil(amount);
  const dealt=Math.min(Math.max(0,chest.hp),amount);
  chest.hp-=amount;chest.flash=0.1;

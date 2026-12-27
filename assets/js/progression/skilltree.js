@@ -352,7 +352,12 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
    costs:[{coins:20000,gems:1500},{coins:48000,gems:3400},{coins:110000,gems:7200},
     {coins:240000,gems:15000},{coins:520000,gems:32000,shards:2}],
    effLabel:"ST lên Ụ Cát & Tinh Anh"});
- treeLink("013","020");treeLink("019","021");treeLink("008","022");treeLink("014","023");
+ treeNode("024","chung","Khiêu Khích Quái","icons/tree/010-speed.svg",-3360,-480,
+  {vals:[20,40,60,80,100],kind:"swarmProvoke",important:true,max:5,
+   costs:[{coins:3000},{coins:10000,gems:600},{coins:30000,gems:1800,shards:1},
+    {coins:85000,gems:5200,shards:2},{coins:220000,gems:13500,shards:4}],
+   effLabel:"Trần Khiêu Khích lượng quái (Bật/Tắt & chỉnh −/+)"});
+ treeLink("013","020");treeLink("019","021");treeLink("008","022");treeLink("014","023");treeLink("009","024");
  /* 014-016 hiệu ứng chuột (0.2.3): 008 -> 014 -> 016,
     014 chéo lên trái 015; mở 014 là mở cả 015 và 016.
     Tên 015/016 đúng nguyên văn Ngài đặt trong Sheet. */
@@ -507,16 +512,8 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
  treeNode("218","towers","Tầm Đánh Toàn Bộ Tháp","icons/tree/008-expand.svg",1920,-480,
   {vals:[5,10,15,20,25,30,35,40,45,50],fmt:"bonusPct",
    effLabel:"Tầm đánh toàn bộ tháp"});
- treeNode("221","towers","Tiến Hoá Sớm Tháp","icons/p_nova.svg",3840,0,
-  {vals:[1,2,3],kind:"evoEarlyTower",important:true,max:3,
-   costs:[
-    {coins:250000,gems:18000,shards:15},
-    {coins:950000,gems:65000,shards:35},
-    {coins:3500000,gems:240000,shards:75}
-   ],
-   lines:["Giảm 1 cấp tiến hoá theo phẩm chất Tháp (Lv1 Thường, Lv2 Hiếm, Lv3 Sử Thi)"]});
  treeLink("202","216");treeLink("216","217");treeLink("203","218");
- treeLink("206","221");treeLink("209","221");treeLink("212","221");
+ /* Nút 221 (Tiến Hoá Sớm Tháp) đã tách sang Hệ Thống Cổ Vật (data/relics-data.js) */
  /* --- Tướng 301-313: thân chung tỏa ba nhánh ---
     107 -> 301 -> 302, từ 302 tỏa ba nhánh: trái 303 -> 304
     -> 305 (Cung Thủ, Pháp Sư), giữa 306 -> 310 (Sát Thủ,
@@ -634,21 +631,13 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
   {vals:[10,8,6,4,2],kind:"respawn",max:5,baseVal:12,
    costs:goldCosts([149,499,2999,9999,36963]),
    lines:["Tướng ngã hồi sinh nhanh hơn"]});
- treeNode("312","minions","Tiến Hoá Sớm Tướng","icons/p_nova.svg",0,3840,
-  {vals:[1,2,3],kind:"evoEarly",important:true,max:3,
-   costs:[
-    {coins:250000,gems:18000,shards:15},
-    {coins:950000,gems:65000,shards:35},
-    {coins:3500000,gems:240000,shards:75}
-   ],
-   lines:["Giảm 1 cấp tiến hoá theo phẩm chất Tướng (Lv1 Thường, Lv2 Hiếm, Lv3 Sử Thi)"]});
+ /* Nút 312 (Tiến Hoá Sớm Tướng) đã tách sang Hệ Thống Cổ Vật (data/relics-data.js) */
  treeNode("314","minions","Tướng Khởi Đầu","icons/minion-swordsman.svg",480,1440,
   {vals:[1,2,3],kind:"startHero",important:true,max:3,refundable:true,
    costs:[{coins:999,shards:1},{coins:4999,shards:3},{coins:14999,shards:5}],
    lines:["Đầu trận có sẵn 1 Tướng Kiếm Sĩ (chuột phải để hoàn 100% tài nguyên)"]});
  treeLink("302","314");
  treeLink("305","311");treeLink("310","311");treeLink("309","311");
- treeLink("311","312");
  /* Cân đối tài nguyên toàn Cây Kỹ Năng (v0.2.79):
     - Bổ sung Linh Thạch từ Lv4+ (hoặc Lv3+ với nút max<=5) cho các nút quan trọng
       theo tỉ lệ hài hòa ~1/15 giá Vàng để tránh dư 97% Linh Thạch.
@@ -677,7 +666,7 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
    "306":{from:6,vals:[1,2,3,5]},
    "309":{from:6,vals:[1,2,3,5]}
   };
-  const SKIP_GEMS=new Set(["003","010","011","013","020","021","101","107","214","221","312","314"]);
+  const SKIP_GEMS=new Set(["003","010","011","013","020","021","024","101","107","214","221","312","314"]);
   SKILL_NODES.forEach(n=>{
    if(!Array.isArray(n.costs)||!n.costs.length)return;
    const code=String(n.code||"");
@@ -866,8 +855,6 @@ function skillUnlocked(id){
  if(id==="n020")return skillLv("n013")>=5;
  if(id==="n021")return skillLv("n019")>=5;
  if(id==="n314")return skillLv("n213")>=1&&skillLv("n302")>=1;
- if(id==="n221")return towerEvoReady();
- if(id==="n312")return minionEvoReady();
  const parents=skillParents(id);
  if(!parents.length)return true;
  return parents.some(pid=>{
@@ -892,8 +879,6 @@ function treeNodeVisible(node){
  if(node.id==="n020")return skillLv("n013")>=5;
  if(node.id==="n021")return skillLv("n019")>=5;
  if(node.id==="n314")return skillLv("n213")>=1&&skillLv("n302")>=1;
- if(node.id==="n221")return towerEvoReady();
- if(node.id==="n312")return minionEvoReady();
  return skillParents(node.id).some(pid=>{
   if(skillLv(pid)>=1)return true;
   const pn=treeNodeById(pid);
@@ -988,6 +973,7 @@ function treeFx(){
   comfortGold:v("013")+v("020"),comfortLv:lv("013")+lv("020"),
   comfortGem:v("019")+v("021"),comfortGemLv:lv("019")+lv("021"),
   desertResistPct:v("022"),gateEliteDmgPct:v("023"),
+  swarmMaxLv:lv("024"),
   /* Rương khởi đầu (017) & Phẩm chất tối thiểu (018) */
   startChestCount:lv("017"),
   startChestMinTier:v("018"),
@@ -1026,7 +1012,8 @@ function treeFx(){
   minionArmorFlat:af("302")+af("308")+af("309"),
   minionCritRate:v("304"),minionCritDmgPct:v("305"),
   minionRatePct:v("306"),minionRangePct:v("310"),
-  respawnSec:lv("311")?v("311"):12,evoEarly:lv("312"),
+  respawnSec:lv("311")?v("311"):12,
+  evoEarly:typeof relicLevel==="function"?relicLevel("relic_hero_evo"):0,
   /* nhánh Thần Thông đã xóa (0.2.27): không nút mở ô,
      không hồi chiêu, không sát thương Thần Thông từ cây */
   ultUnlock:{arrows:false,blizzard:false,meteor:false,thunder:false},
@@ -1119,6 +1106,10 @@ function buySkillNode(node){
  save.shards=(save.shards||0)-(p.shards||0);
  if(!save.skilltree)save.skilltree={};
  save.skilltree[node.id]=lv+1;treeBonusCache=null;
+ if(node.kind==="swarmProvoke"){
+  if(lv===0){save.swarmEnabled=true;save.swarmLevel=1}
+  else if(save.swarmEnabled&&Number(save.swarmLevel||0)===lv){save.swarmLevel=lv+1}
+ }
  if(node.kind==="ultUnlock"){
   if(!save.uw)save.uw={unlocked:{},levels:{}};
   if(!save.uw.unlocked)save.uw.unlocked={};
@@ -1126,6 +1117,7 @@ function buySkillNode(node){
  }
  persist();
  audioInit();sfx("coin");currencyPills();
+ if(typeof syncSwarmControls==="function")syncSwarmControls();
  const newlyVisible=SKILL_NODES.filter(
   n=>!visibleBefore.has(n.id)&&treeNodeVisible(n));
  if(newlyVisible.length)startTreeReveal(node,newlyVisible);

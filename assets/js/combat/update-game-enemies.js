@@ -46,14 +46,14 @@ function fireProjectile(fromX,fromY,target,opts){
   stunChance:opts.stunChance,stunDur:opts.stunDur,
   burn:opts.burn,pierceLeft:opts.pierceLeft||0,
   ballistic:!!opts.ballistic,trail:[],
-  dist0:target?Math.hypot(target.x-fromX,(target.y-20)-fromY):0,
+  dist0:target?distFast(target.x-fromX,(target.y-20)-fromY):0,
   poisonPool:!!opts.poisonPool,poisonPoolR:opts.poisonPoolR||72,
   piercePercent:opts.piercePercent||80,
   source:opts.source||"Đạn",dmgType:opts.dmgType,dead:false,fxInst:null};
  if(opts.projFx){
   let initRot=0;
   if(target){
-   const dx=target.x-fromX,dy=(target.y-20)-fromY,d=Math.hypot(dx,dy)||1;
+   const dx=target.x-fromX,dy=(target.y-20)-fromY,d=distFast(dx,dy)||1;
    if(p.ballistic){
     const arcH=clamp(d*0.18,20,68);
     initRot=Math.atan2(dy/d*p.speed-Math.PI*arcH*(p.speed/d),dx/d*p.speed);
@@ -73,7 +73,7 @@ function fireProjectile(fromX,fromY,target,opts){
      cũng không về trong 2 giây. Cấp 0 không vào cách này. */
 function startOrbFly(o,mode){
  o.state="fly";o.flyT=0;o.flyMode=mode||"magnet";
- const dist=Math.hypot(CX-o.x,(CY-46)-o.y);
+ const dist=distFast(CX-o.x,(CY-46)-o.y);
  if(o.flyMode==="manual"){
   o.flyLevel=0;o.flyDur=dist/MANUAL_PICKUP_SPEED;
   o.flySpeed=MANUAL_PICKUP_SPEED;
@@ -103,7 +103,7 @@ function collectOrb(o){
 }
 /* vòng chuột của người chơi có chạm món đồ không (nhặt thủ công) */
 function manualPickupTouch(o){
- return Math.hypot(o.x-mouse.x,o.y-mouse.y)
+ return distFast(o.x-mouse.x,o.y-mouse.y)
   <=Math.max(60,G.mouseRadius||0)+12;
 }
 /* BÙ VÀNG ĐẦU TRẬN + AN ỦI (0.1.87, Ngài chốt):
@@ -202,7 +202,7 @@ function applyMouseEffects(){
   let stunFx=0;
   G.monsters.slice().forEach(m=>{
    if(m.dead)return;
-   if(Math.hypot(m.x-mouse.x,m.y-mouse.y)<=radius){
+   if(((m.x-mouse.x)*(m.x-mouse.x)+(m.y-mouse.y)*(m.y-mouse.y))<=radius*radius){
     damageMonster(m,dmg,"earth",
      {stun:fxTree.thienThuStunSec*(m.boss?0.5:1),
       source:"Hiệu ứng chuột Thiên Thủ",dmgType:"physical"});
@@ -238,7 +238,7 @@ function applyMouseEffects(){
   sfx("crit");
   G.monsters.slice().forEach(m=>{
    if(m.dead)return;
-   const dist=Math.hypot(m.x-mouse.x,m.y-mouse.y);
+   const dist=distFast(m.x-mouse.x,m.y-mouse.y);
    const inCircle=dist<=radius;
    const inCross=Math.abs(m.y-mouse.y)<=armHalf||
     Math.abs(m.x-mouse.x)<=armHalf;
@@ -298,6 +298,7 @@ function updateGame(dt){
  }
  /* ----- rương bản đồ: xuất hiện ngẫu nhiên, đếm ngược biến mất ----- */
  if(typeof updateMapChest==="function")updateMapChest(dt);
+ if(typeof updateRelics==="function")updateRelics(dt);
  /* ----- wave / thả quái ----- */
  if(G.wave<=9){
   /* portal quái theo hướng + đợt quái xen kẽ tinh anh đúng
@@ -344,10 +345,11 @@ function updateGame(dt){
      xác suất dần trong 2 wave, không nhảy bậc wave 4/7
      và không nhảy lượng quái tại giây 30/60 như cũ. */
   const effWave=effWaveForStats();
-  const interval=monsterExpectedBatch(effWave)/
-   monsterSpawnRate(effWave);
+  const swMul=typeof swarmSpawnMul==="function"?swarmSpawnMul():1;
+  const interval=(monsterExpectedBatch(effWave)/
+   monsterSpawnRate(effWave))/swMul;
   const extraChance=monsterExtraBatchChance(effWave);
-  if(G.spawnTimer<=0&&aliveMonsters()<230){
+  if(G.spawnTimer<=0&&aliveMonsters()<Math.round(230*swMul)){
    G.spawnTimer=interval*rand(0.8,1.2);
    for(let i=0;i<3;i++)spawnMonster();
    if(Math.random()<extraChance[0])
@@ -385,10 +387,11 @@ function updateGame(dt){
    }
    G.spawnTimer-=dt;
    const effWave=effWaveForStats();
-   const interval=monsterExpectedBatch(effWave)/
-    monsterSpawnRate(effWave);
+   const swMul=typeof swarmSpawnMul==="function"?swarmSpawnMul():1;
+   const interval=(monsterExpectedBatch(effWave)/
+    monsterSpawnRate(effWave))/swMul;
    const extraChance=monsterExtraBatchChance(effWave);
-   if(G.spawnTimer<=0&&aliveMonsters()<230){
+   if(G.spawnTimer<=0&&aliveMonsters()<Math.round(230*swMul)){
     G.spawnTimer=interval*rand(0.8,1.2);
     for(let i=0;i<3;i++)spawnMonster();
     if(Math.random()<extraChance[0])
@@ -401,9 +404,10 @@ function updateGame(dt){
    G.bossSpawnTimer=(G.bossSpawnTimer==null?1.2:G.bossSpawnTimer)-dt;
    if(G.bossSpawnTimer<=0){
     const phase=G.boss.phase||1;
-    G.bossSpawnTimer=Math.max(0.72,1.12-phase*0.10)/0.8*rand(0.85,1.15);
+    const swMul=typeof swarmSpawnMul==="function"?swarmSpawnMul():1;
+    G.bossSpawnTimer=(Math.max(0.72,1.12-phase*0.10)/0.8*rand(0.85,1.15))/swMul;
     const alive=G.monsters.reduce((n,m)=>n+(!m.dead&&!m.boss?1:0),0);
-    if(alive<170){
+    if(alive<Math.round(170*swMul)){
      for(let i=0;i<3;i++){spawnMonster();G.bossTrickle=(G.bossTrickle||0)+1}
      if(phase>=3&&Math.random()<0.25){
       for(let i=0;i<3;i++){spawnMonster();G.bossTrickle++}
@@ -432,11 +436,11 @@ function updateGame(dt){
    if(m.dead)continue;
    const hitR=G.mouseRadius+(m.boss?m.def.scale*4*(m.phaseScale||1):
     (m.def.size||56)*(m.giant?1.75:m.elite?0.61:m.eliteLight?0.58:0.5));
-   if(Math.hypot(m.x-mouse.x,m.y-mouse.y)<hitR)mouseTargets.push(m);
+   if(((m.x-mouse.x)*(m.x-mouse.x)+(m.y-mouse.y)*(m.y-mouse.y))<hitR*hitR)mouseTargets.push(m);
   }
  }
  const chestInMouse=G.mapChest&&!G.mapChest.dead&&
-  Math.hypot(G.mapChest.x-mouse.x,G.mapChest.y-mouse.y)<=G.mouseRadius+34
+  ((G.mapChest.x-mouse.x)*(G.mapChest.x-mouse.x)+(G.mapChest.y-mouse.y)*(G.mapChest.y-mouse.y))<=(G.mouseRadius+34)*(G.mouseRadius+34)
   ?G.mapChest:null;
  G.mouseCd=Math.max(0,G.mouseCd-dt);
  if(mouseTargets.length||chestInMouse){
@@ -452,14 +456,14 @@ function updateGame(dt){
    applyMouseEffects();
      if(G.chainCount>0){
     const chained=G.monsters.filter(m=>!m.dead&&!targets.includes(m)
-     &&Math.hypot(m.x-mouse.x,m.y-mouse.y)<=G.mouseRadius+150)
+     &&((m.x-mouse.x)*(m.x-mouse.x)+(m.y-mouse.y)*(m.y-mouse.y))<=(G.mouseRadius+150)*(G.mouseRadius+150))
      .sort((a,b)=>dist2(a.x,a.y,mouse.x,mouse.y)-dist2(b.x,b.y,mouse.x,mouse.y))
      .slice(0,G.chainCount);
     chained.forEach(m=>{fx("lightning/chain-lightning",m.x,m.y-18,{scale:0.9,layer:2});
      damageMonster(m,percentOfInt(G.mouseDmg,65),"lightning",{stun:0.15,burn:G.burn,source:"Chiêu chuột",dmgType:"magic"})});
    }
    if(G.chainChancePercent>0&&Math.random()*100<G.chainChancePercent){
-    const near=G.monsters.filter(m=>!m.dead&&Math.hypot(m.x-mouse.x,m.y-mouse.y)<=G.mouseRadius+130)
+    const near=G.monsters.filter(m=>!m.dead&&((m.x-mouse.x)*(m.x-mouse.x)+(m.y-mouse.y)*(m.y-mouse.y))<=(G.mouseRadius+130)*(G.mouseRadius+130))
      .sort((a,b)=>dist2(a.x,a.y,mouse.x,mouse.y)-dist2(b.x,b.y,mouse.x,mouse.y))[0];
     if(near){fx("lightning/chain-lightning",near.x,near.y-18,{scale:0.95,layer:2});
      damageMonster(near,percentOfInt(G.mouseDmg,70),"lightning",{stun:0.2,source:"Chiêu chuột",dmgType:"magic"})}
@@ -540,7 +544,7 @@ function updateGame(dt){
      const remain=Math.max(0.05,(o.flyDur||oldSec)-(o.flyT||0));
      o.flyDur=(o.flyT||0)+remain*(oldSec>0?newSec/oldSec:1);
      o.flyLevel=lv;
-     const d0=Math.hypot(CX-o.x,(CY-46)-o.y);
+     const d0=distFast(CX-o.x,(CY-46)-o.y);
      o.flySpeed=d0/Math.max(0.05,o.flyDur-(o.flyT||0));
     }
    }
@@ -550,7 +554,7 @@ function updateGame(dt){
    else{
     o.flyT=(o.flyT||0)+dt;
     const tx=CX,ty=CY-46;
-    const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);
+    const dx=tx-o.x,dy=ty-o.y,d=distFast(dx,dy);
     const step=speed*dt;
     if(d<=step+2){o.x=tx;o.y=ty;collectOrb(o)}
     else{o.x+=dx/d*step;o.y+=dy/d*step}
@@ -716,20 +720,20 @@ function updateMonsters(dt){
      không tính là bỏ qua tháp. Đường đi vòng qua tường
      thành ở đoạn di chuyển dưới đây, tránh kẹt bu Lâu Đài
      không gây sát thương như lỗi cũ. */
-  const distCastle=Math.hypot(CX-m.x,CY-m.y);
+  const distCastle=distFast(CX-m.x,CY-m.y);
   const aliveTowers=Object.values(G.towers).filter(t=>t&&t.hp>0);
   const bypass=!!m.towerBypass&&!m.boss;
   let target=null,targetKind="castle",bestDist=distCastle;
   if(aliveTowers.length&&!bypass){
    for(const t of aliveTowers){
-    const d=Math.hypot(t.x-m.x,t.y-m.y);
+    const d=distFast(t.x-m.x,t.y-m.y);
     if(targetKind!=="tower"||d<bestDist){
      bestDist=d;target=t;targetKind="tower"}
    }
    const prevRef=m.aggroRef;
    if(m.aggroKind==="tower"&&prevRef&&prevRef.hp>0&&
     G.towers[prevRef.def.id]===prevRef){
-    const pd=Math.hypot(prevRef.x-m.x,prevRef.y-m.y);
+    const pd=distFast(prevRef.x-m.x,prevRef.y-m.y);
     if(pd<=bestDist+26){target=prevRef;bestDist=pd}
    }
   }else{
@@ -738,7 +742,7 @@ function updateMonsters(dt){
    if(!m.boss)for(const id in G.minions){
     const mn=G.minions[id];
     if(!mn.alive||mn.stealthT>0)continue;
-    const d=Math.hypot(mn.x-m.x,mn.y-m.y);
+    const d=distFast(mn.x-m.x,mn.y-m.y);
     if(d<bestDist){bestDist=d;target=mn;targetKind="minion"}
    }
    const prevKind=m.aggroKind,prevRef=m.aggroRef;
@@ -746,7 +750,7 @@ function updateMonsters(dt){
    if(prevKind==="castle")prevDist=distCastle;
    else if(prevKind==="minion"&&prevRef&&prevRef.alive&&
     !(prevRef.stealthT>0))
-    prevDist=Math.hypot(prevRef.x-m.x,prevRef.y-m.y);
+    prevDist=distFast(prevRef.x-m.x,prevRef.y-m.y);
    if(prevDist!=null&&prevDist<=bestDist+26){
     targetKind=prevKind;
     target=prevKind==="castle"?null:prevRef;
@@ -790,7 +794,7 @@ function updateMonsters(dt){
   m.aggroRef=targetKind==="castle"?null:target;
   m.aggroDist=bestDist;
   const tx=target?target.x:CX,ty=target?target.y:CY;
-  const d=Math.hypot(tx-m.x,ty-m.y)||1;
+  const d=distFast(tx-m.x,ty-m.y)||1;
   let stopD;
   /* Quái dừng NGOÀI tường thành đánh vào, không chui vào lòng thành.
      Boss biến hình càng to càng dừng xa hơn theo thân hình
@@ -833,7 +837,7 @@ function updateMonsters(dt){
     if(m.repositionT<=0&&d<=stopD+40){
      m.repositionT=Math.max(1.45,2.75-(m.phase||1)*0.3)*rand(0.85,1.15);
      m.dashFromA=Math.atan2((m.y-CY)/0.92,m.x-CX);
-     m.dashFromR=Math.hypot(m.x-CX,(m.y-CY)/0.92);
+     m.dashFromR=distFast(m.x-CX,(m.y-CY)/0.92);
      const otherTowers=aliveTowers.filter(t=>t!==target);
      let delta=null;
      if(otherTowers.length){
@@ -851,8 +855,7 @@ function updateMonsters(dt){
      m.dashDelta=delta;
      m.dashR=150+((m.phaseScale||1)-1)*46;
      const dashSpeed=m.speed*4.0*(1+0.18*((m.phase||1)-1));
-     m.dashDur=Math.max(0.55,Math.hypot(Math.abs(m.dashDelta)*m.dashR,
-      Math.abs(m.dashFromR-m.dashR))/dashSpeed);
+     m.dashDur=Math.max(0.55,distFast(Math.abs(m.dashDelta)*m.dashR,Math.abs(m.dashFromR-m.dashR))/dashSpeed);
      m.dashT=m.dashDur;m.dashFxT=0;
      fxPool("smoke",m.x,m.y-16,{scale:1.1*(m.phaseScale||1),layer:2});
      fxPool("enrage",m.x,m.y-34*(m.phaseScale||1),{scale:1.0*(m.phaseScale||1),layer:2,alpha:0.9});
@@ -871,26 +874,30 @@ function updateMonsters(dt){
       2 bên mép bản đồ. */
    if(targetKind!=="castle"&&!m.boss){
     const wallR=m.giant?150:104;
-    const dcNow=Math.hypot(m.x-CX,m.y-CY)||1;
+    const dcNow=distFast(m.x-CX,m.y-CY)||1;
     if(dcNow<wallR+55&&dcNow>wallR-6){
      const ex=tx-m.x,ey=ty-m.y,segLen2=ex*ex+ey*ey||1;
      const tt=clamp(((CX-m.x)*ex+(CY-m.y)*ey)/segLen2,0,1);
      const nearX=m.x+ex*tt,nearY=m.y+ey*tt;
-     if(tt>0.02&&tt<0.98&&Math.hypot(CX-nearX,CY-nearY)<wallR+14){
+     if(tt>0.02&&tt<0.98&&((CX-nearX)*(CX-nearX)+(CY-nearY)*(CY-nearY))<(wallR+14)*(wallR+14)){
       const rx=(m.x-CX)/dcNow,ry=(m.y-CY)/dcNow;
       let side=Math.sign(rx*(ty-CY)-ry*(tx-CX));
       if(!side)side=(m.wob||0)>Math.PI?-1:1;
       mvx=-ry*side+rx*0.12;mvy=rx*side+ry*0.12;
-      const ml=Math.hypot(mvx,mvy)||1;mvx/=ml;mvy/=ml;
+      const ml=distFast(mvx,mvy)||1;mvx/=ml;mvy/=ml;
      }
     }
    }
+   const _preX=m.x;
    m.x+=mvx*sp*dt;m.y+=mvy*sp*dt;
-   m.face=(tx-m.x)>=0?1:-1;
    /* tường thành cứng: dù đuổi tướng/tháp cũng không lọt vào trong */
-   const dc=Math.hypot(m.x-CX,m.y-CY),
+   const dc=distFast(m.x-CX,m.y-CY),
     wallR=m.boss?138+((m.phaseScale||1)-1)*42:m.giant?150:104;
    if(dc<wallR&&dc>0){m.x=CX+(m.x-CX)/dc*wallR;m.y=CY+(m.y-CY)/dc*wallR}
+   if(m.boss){
+    if(Math.abs(m.x-_preX)>0.12)m.face=m.x>_preX?1:-1;
+    else m.face=(tx-m.x)>=0?1:-1;
+   }else m.face=(tx-m.x)>=0?1:-1;
   }else{
    m.atkT-=dt*(m.atkSlowT>0?(m.atkSlowF||1):1);
    m.face=(tx-m.x)>=0?1:-1;
@@ -1028,7 +1035,7 @@ function bossDashStep(m,dt,tx,ty,targetKind,target){
  const oldX=m.x;
  m.x=clamp(CX+Math.cos(a)*r,56,W-56);
  m.y=clamp(CY+Math.sin(a)*r*0.92,104,H-56);
- const dc=Math.hypot(m.x-CX,m.y-CY),
+ const dc=distFast(m.x-CX,m.y-CY),
   wallR=138+((m.phaseScale||1)-1)*42;
  if(dc<wallR&&dc>0){m.x=CX+(m.x-CX)/dc*wallR;m.y=CY+(m.y-CY)/dc*wallR}
  if(Math.abs(m.x-oldX)>0.05)m.face=m.x>oldX?1:-1;
@@ -1094,7 +1101,7 @@ function bossStomp(m){
  for(const c of aoe.clones)
   damageAssassinClone(c,bossAoeAmount(percentOfInt(m.dmg,140),aoe.count),m);
  for(const mn of aoe.minions){
-  const dx=mn.x-m.x,dy=mn.y-m.y,d=Math.hypot(dx,dy);
+  const dx=mn.x-m.x,dy=mn.y-m.y,d=distFast(dx,dy);
   heroesHit++;
   damageMinion(mn,bossAoeAmount(percentOfInt(m.dmg,140),aoe.count),{attacker:m});
   /* đẩy lùi: vận tốc văng ra xa Boss, tắt dần trong ~0,5
@@ -1216,9 +1223,9 @@ function updateBoss(m,dt){
    const a=rand(0,Math.PI*2),r=rand(300,430);
    nx=clamp(CX+Math.cos(a)*r,mx,Math.max(mx+10,W-mx));
    ny=clamp(CY+Math.sin(a)*r*0.78,myTop,Math.max(myTop+10,H-80));
-   if(Math.hypot(nx-oldX,ny-oldY)>320)break;
+   if(((nx-oldX)*(nx-oldX)+(ny-oldY)*(ny-oldY))>320*320)break;
   }
-  m.x=nx;m.y=ny;m.atkT=Math.max(m.atkT,0.6);m.dashT=0;m.repositionT=3.2;
+  m.x=nx;m.y=ny;m.prevX=nx;m.prevY=ny;m.atkT=Math.max(m.atkT,0.6);m.dashT=0;m.repositionT=3.2;
   fx("shadow/void-rift",nx,ny-30,{scale:1.9*grow,layer:3});
   fxPool("bossRoar",nx,ny-40*grow,{scale:1.6*grow,layer:3});
   logEvent("boss_teleport",{detail:bTitle+" giai đoạn "+newPhase+
@@ -1256,7 +1263,8 @@ function updateBoss(m,dt){
  }
  /* kỹ năng khóa tháp + dậm AOE: chỉ đếm khi Boss đã áp sát
     tuyến phòng thủ, không tung từ ngoài mép bản đồ */
- const distCastle=Math.hypot(CX-m.x,CY-m.y);
+ if(m.skill2AnimT>0)m.skill2AnimT=Math.max(0,m.skill2AnimT-dt);
+ const distCastle=distFast(CX-m.x,CY-m.y);
  if(m.stompWindup>0){
   m.stompWindup-=dt;
   if(m.stompWindup<=0){
@@ -1274,6 +1282,7 @@ function updateBoss(m,dt){
   if(m.stompT<=0&&!(m.dashT>0)){
    m.stompR=235+25*((m.phase||1)-1);
    m.stompWindup=0.85;m.dashT=0;
+   if(m.def&&m.def.id==="boss"){m.skill2Dur=1.65;m.skill2AnimT=1.65}
    addText(m.x,m.y-150*(m.phaseScale||1),tr("FLOAT_STOMP"),"#ff5a3c",22);
    fxPool("warn",m.x,m.y-60*(m.phaseScale||1),
     {scale:1.4*(m.phaseScale||1),layer:3});

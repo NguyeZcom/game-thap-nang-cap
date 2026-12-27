@@ -645,6 +645,7 @@ function openWorldMap(origin){
  if(typeof hidePermTip==="function")hidePermTip();
  document.body.classList.remove("playing","paused","placing","place-hover");
  show("worldMap",true);
+ if(typeof syncSwarmControls==="function")syncSwarmControls();
  hideWorldStageTip();
  wmView.z=1;wmSuppressClick=false;
  wmPointers.clear();wmDrag=null;wmPinch=null;

@@ -42,7 +42,17 @@ function iconImg(name){if(!ICON_IMG[name])ICON_IMG[name]=loadImg("assets/icons/"
 /* Tướng đã vẽ lại toàn bộ (NEW_CHARS), quái thường dùng
    Pixel Grove (PG_MONSTERS); Tiny Swords chỉ còn Boss lancer */
 const TS_UNITS=[];
-const TS_LANCERS=["boss"];
+const TS_LANCERS=[];
+/* Boss 1-1 mới (Hộ Vệ Cổng Cổ): 4 dải WebP thật (448x252, anchor 201,239) */
+const BOSS11_STRIPS={
+ idle:{frames:14,fps:9},
+ run:{frames:12,fps:12},
+ attack:{frames:16,fps:14},
+ skill2:{frames:23,fps:14}
+};
+Object.keys(BOSS11_STRIPS).forEach(k=>{
+ IMG["boss11_"+k]=loadImg("assets/ts/boss11-"+k+".webp");
+});
 /* Boss mới màn 1-2, 1-3 và Map 2 (2-1, 2-2, 2-3): dùng bộ Tiny Swords đủ animation idle/run/attack */
 const TS_BOSS_MAP={
  boss_1_2:"ogre",boss_1_3:"bomber",
@@ -442,6 +452,18 @@ function drawChar(id,x,y,o){
     Object.assign({},o,{outline:HERO_OUTLINE});
    blitFrame(img,f*fs,row*fs,fs,fs,-w/2,-cfg.anchorY*s,w,w,oo,id,c);
   }
+ }else if(id==="boss"){
+  const stKey=BOSS11_STRIPS[anim]?anim:(anim==="attack"?"attack":anim==="run"?"run":"idle");
+  const cfg=BOSS11_STRIPS[stKey],img=IMG["boss11_"+stKey];
+  if(img&&img.complete&&img.naturalWidth){
+   const fw=448,fh=252,ax=201,ay=239;
+   const f=(stKey==="attack"||stKey==="skill2")
+    ?Math.min(cfg.frames-1,Math.floor(clamp(o.prog||0,0,0.999)*cfg.frames))
+    :Math.floor(t*cfg.fps+(o.phase||0))%cfg.frames;
+   const bs=s*0.61;
+   c.translate(x,y);if(o.flip)c.scale(-1,1);
+   blitFrame(img,f*fw,0,fw,fh,-ax*bs,-ay*bs,fw*bs,fh*bs,o,"boss11",c);
+  }
  }else if(TS_BOSS_MAP[id]){
   const tsId=TS_BOSS_MAP[id],fs=192,feetY=136;
   const img=tsImg(tsId+"-"+(anim==="attack"?"attack":anim==="run"?"run":"idle"));
@@ -500,7 +522,11 @@ function entityAnim(e,dt,attacking,attackProg){
  const vx=dt>0?(e.x-px)/dt:0,vy=dt>0?(e.y-py)/dt:0;
  e._px=e.x;e._py=e.y;
  const sp=Math.hypot(vx,vy);
- if(sp>14){e._angle=Math.atan2(vy,vx);e._flip=vx<-6?true:vx>6?false:(e._flip||false)}
+ if(e.boss){
+  /* Boss luôn nhìn đúng hướng m.face đã khóa theo hướng đi thật -> tuyệt đối không đi lùi */
+  e._flip=(e.face||1)<0;
+  if(sp>14)e._angle=Math.atan2(vy,vx);
+ }else if(sp>14){e._angle=Math.atan2(vy,vx);e._flip=vx<-6?true:vx>6?false:(e._flip||false)}
  const a=e._angle==null?Math.PI/2:e._angle;
  const dir=Math.abs(Math.sin(a))>Math.abs(Math.cos(a))?(Math.sin(a)>0?2:0):(Math.cos(a)>0?3:1);
  /* Đang di chuyển thì luôn chạy animation đi: tránh kẹt một khung tấn công

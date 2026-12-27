@@ -374,6 +374,7 @@ function updateDesertBossSkills(m,dt,tx,ty,targetKind,target){
     const ang=Math.atan2(pickT.y-CY,pickT.x-CX);
     m.x=clamp(pickT.x+Math.cos(ang)*70,60,W-60);
     m.y=clamp(pickT.y+Math.sin(ang)*70,70,H-60);
+    m.prevX=m.x;m.prevY=m.y;
     fx("impacts/ground-slam",m.x,m.y,{scale:1.6,layer:2});
     addText(m.x,m.y-70,"Lặn Cát Đột Kích!","#ffd266",17);
    }

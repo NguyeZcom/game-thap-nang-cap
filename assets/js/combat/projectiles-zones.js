@@ -7,7 +7,7 @@ function updateProjectiles(dt){
   if(p.age>4){p.dead=true;if(p.fxInst)p.fxInst.dead=true;continue}
   if(!p.target||p.target.dead){p.dead=true;if(p.fxInst)p.fxInst.dead=true;continue}
   const tx=p.target.x,ty=p.target.y-20;
-  const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy)||1;
+  const dx=tx-p.x,dy=ty-p.y,d=distFast(dx,dy)||1;
   if(d<20){
    p.dead=true;if(p.fxInst)p.fxInst.dead=true;
    if(p.hitFx)fx(p.hitFx,tx,ty,{scale:(p.splash?1.15:0.8)*(p.hitVisualMul||1),layer:2});
@@ -34,7 +34,7 @@ function updateProjectiles(dt){
          ?(m.boss?(p.stunDur||3)/2:(p.stunDur||3)):0,
         freeze:p.el==="ice"?0.12:0,source:p.source,dmgType:p.dmgType});
     }
-    if(G.mapChest&&Math.hypot(G.mapChest.x-tx,G.mapChest.y-(ty+20))<=p.splash)
+    if(G.mapChest&&((G.mapChest.x-tx)*(G.mapChest.x-tx)+(G.mapChest.y-(ty+20))*(G.mapChest.y-(ty+20)))<=p.splash*p.splash)
      damageMonster(G.mapChest,p.target===G.mapChest?p.dmg:percentOfInt(p.dmg,65),
       p.el,{source:p.source,dmgType:p.dmgType});
     if(p.splash>60)sfx("boom");
@@ -71,12 +71,12 @@ function updateProjectiles(dt){
    if(p.pierceLeft>0&&p.target){
     const dirx=p.target.x-(p.sx!=null?p.sx:p.x),
      diry=p.target.y-(p.sy!=null?p.sy:p.y);
-    const dl=Math.hypot(dirx,diry)||1,ux=dirx/dl,uy=diry/dl;
+    const dl=distFast(dirx,diry)||1,ux=dirx/dl,uy=diry/dl;
     const chain=G.monsters.filter(m=>{
       if(m.dead||m===p.target)return false;
       const rx=m.x-p.target.x,ry=m.y-p.target.y;
       const along=rx*ux+ry*uy,perp=Math.abs(rx*uy-ry*ux);
-      if(p.splash&&Math.hypot(m.x-tx,m.y-(ty+20))<=p.splash)return false;
+      if(p.splash&&((m.x-tx)*(m.x-tx)+(m.y-(ty+20))*(m.y-(ty+20)))<=p.splash*p.splash)return false;
       return along>0&&perp<=64+along*0.25;
      }).map(m=>({m,along:(m.x-p.target.x)*ux+(m.y-p.target.y)*uy}))
      .sort((a,b)=>a.along-b.along).slice(0,p.pierceLeft);
@@ -119,7 +119,7 @@ function updateProjectiles(dt){
   if(p.dead)continue;
   p.age=(p.age||0)+dt;
   if(p.age>4){p.dead=true;if(p.fxInst)p.fxInst.dead=true;continue}
-  const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy)||1;
+  const dx=p.tx-p.x,dy=p.ty-p.y,d=distFast(dx,dy)||1;
   if(d<26){p.dead=true;if(p.fxInst)p.fxInst.dead=true;
    fx("projectiles/shadow-bolt-impact",p.tx,p.ty,{scale:1,layer:2});
    /* đạn % máu tháp của Boss (0.1.38): tính theo máu TỐI ĐA
@@ -226,7 +226,7 @@ function updateZonesTraps(dt){
    for(let zi=0;zi<zHits.length;zi++){
     const m=zHits[zi];
     if(m.dead)continue;
-    const d=Math.hypot(m.x-z.x,m.y-z.y);
+    const d=distFast(m.x-z.x,m.y-z.y);
     if((z.kind==="void"||z.kind==="voidBig")&&!m.boss&&d<z.r&&d>12){
      const pull=z.pull||120;
      m.x+=(z.x-m.x)/d*pull*dt;m.y+=(z.y-m.y)/d*pull*dt;
@@ -237,7 +237,7 @@ function updateZonesTraps(dt){
      source:z.source||"Vùng hiệu ứng",dmgType:z.dmgType});
    }
    /* vùng mưa tên/cháy/hố đen cũng rút máu rương bản đồ trong vùng */
-   if(G.mapChest&&Math.hypot(G.mapChest.x-z.x,G.mapChest.y-z.y)<=z.r)
+   if(G.mapChest&&((G.mapChest.x-z.x)*(G.mapChest.x-z.x)+(G.mapChest.y-z.y)*(G.mapChest.y-z.y))<=z.r*z.r)
     damageMonster(G.mapChest,z.dps*dt,z.el,
      {continuous:true,source:z.source||"Vùng hiệu ứng",dmgType:z.dmgType});
   }
@@ -267,7 +267,7 @@ function updateZonesTraps(dt){
     }
     if(aoe.castle)
      damageTower(dps*dt,z.x,z.y,{continuous:true,dmgType:"magic"});
-   }else if(Math.hypot(CX-z.x,CY-z.y)<=z.r+40){
+   }else if(((CX-z.x)*(CX-z.x)+(CY-z.y)*(CY-z.y))<=(z.r+40)*(z.r+40)){
     const towers=Object.values(G.towers).filter(t=>t.hp>0)
      .sort((a,b)=>dist2(a.x,a.y,z.x,z.y)-dist2(b.x,b.y,z.x,z.y));
     if(towers.length){
@@ -288,7 +288,7 @@ function updateZonesTraps(dt){
     fx("shadow/shadow-cast",z.x,z.y-16,{scale:1.6,layer:2});
     fx("shadow/void-implosion",z.x,z.y-10,{scale:1.7,layer:2});
     for(const m of G.monsters.slice())
-     if(!m.dead&&Math.hypot(m.x-z.x,m.y-z.y)<=z.r)
+     if(!m.dead&&((m.x-z.x)*(m.x-z.x)+(m.y-z.y)*(m.y-z.y))<=z.r*z.r)
       damageMonster(m,z.dps*1.2,"shadow",
        {source:z.source,dmgType:"physical"});
     for(let i=0;i<3;i++){
@@ -393,7 +393,7 @@ function trapAt(x,y){
  const sector=trapSectorIndexAt(x,y);
  const placed=G.trapSectors[sector];
  if(!placed)return null;
- const dPx=Math.hypot(x-CX,y-CY);
+ const dPx=distFast(x-CX,y-CY);
  const band=trapBandFor(placed.level);
  if(dPx>g.rx+3||dPx<g.rx-band-3)return null;
  const span=trapSpan(sector,placed.level);
@@ -406,7 +406,7 @@ function trapAt(x,y){
 /* góc người chơi đang rê/bấm khi đặt bẫy: chỉ cần đúng góc
    ngoài vùng lâu đài, không bắt bấm trúng dải hẹp (dễ bấm mobile) */
 function trapSectorPick(x,y){
- if(Math.hypot(x-CX,y-CY)<96)return null;
+ if(((x-CX)*(x-CX)+(y-CY)*(y-CY))<96*96)return null;
  return trapSectorIndexAt(x,y);
 }
 function placedTrapSectors(type){
@@ -551,7 +551,7 @@ function updateTraps(dt){
     m.trapBurnPct=Math.max(m.trapBurnPct||0,trapDotPct(trap.def,trap.level));
     m.burnSource=src}
    const chained=G.monsters.filter(o=>o!==m&&!o.dead&&
-    Math.hypot(o.x-m.x,o.y-m.y)<=135)
+    ((o.x-m.x)*(o.x-m.x)+(o.y-m.y)*(o.y-m.y))<=135*135)
     .sort((a,b)=>dist2(a.x,a.y,m.x,m.y)-dist2(b.x,b.y,m.x,m.y))
     .slice(0,2);
    chained.forEach(o=>{

@@ -116,3 +116,7 @@ function gridFindNearest(x,y,r,filterFn){
  }
  return best;
 }
+
+/* Khoảng cách bình phương & căn nhanh cho vòng lặp nóng (tránh Math.hypot) */
+function dist2(ax,ay,bx,by){const dx=ax-bx,dy=ay-by;return dx*dx+dy*dy}
+function distFast(dx,dy){return Math.sqrt(dx*dx+dy*dy)}

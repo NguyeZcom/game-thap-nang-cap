@@ -408,6 +408,17 @@ function damageMonster(m,amount,el,opts){
  const isTowerSrc=srcName.indexOf("Tháp · ")===0;
  const isMinionSrc=srcName.indexOf("Tướng · ")===0;
  const tfx=typeof treeFx==="function"?treeFx():null;
+ /* Buff vĩnh viễn từ Sách Chiến Tích (+1% ST toàn đội / mốc đã đạt) */
+ if((isMouseSrc||isTowerSrc||isMinionSrc)&&typeof achievementDmgMul==="function"){
+  const aMul=achievementDmgMul();
+  if(aMul>1){
+   const aPct=Math.round(aMul*100);
+   if(dmgType==="mixed"){
+    physAmt=percentOfInt(physAmt,aPct);
+    magicAmt=percentOfInt(magicAmt,aPct);
+   }else dmg=percentOfInt(dmg,aPct);
+  }
+ }
  const cardCrit=(G.cardMul&&G.cardMul.crit)||0;
  const baseCrit=isMouseSrc?(G.critChancePercent||0)
   :isTowerSrc?cardCrit+(tfx?tfx.towerCritRate||0:0)
@@ -598,9 +609,10 @@ function killMonster(m){
  const stCfg=typeof worldStageConfig==="function"?worldStageConfig():null;
  const stageGoldMul=stCfg&&stCfg.goldMul?stCfg.goldMul:1;
  const bonusGoldMul=(m.def&&m.def.bonusGoldMul)||1;
+ const achGoldMul=typeof achievementGoldMul==="function"?achievementGoldMul():1;
  const goldVal=goldDrops?Math.max(1,Math.ceil(
   m.gold*sizeGoldMul*Number(G.goldPercent)/100*
-  goldTimeValueMul()*lv10Gold*GLOBAL_GOLD_MUL*stageGoldMul*bonusGoldMul)):0;
+  goldTimeValueMul()*lv10Gold*GLOBAL_GOLD_MUL*stageGoldMul*bonusGoldMul*achGoldMul)):0;
  if(typeof desertOnMonsterDeath==="function")desertOnMonsterDeath(m);
  if(typeof triggerFireSynergyExplosion==="function")triggerFireSynergyExplosion(m);
  if(m.giant){

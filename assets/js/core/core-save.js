@@ -472,10 +472,18 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.2.81";
+const GAME_VERSION="0.2.82";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.82",time:"28/12/2026 01:32",items:[
+  "Thay mới toàn diện Boss 1-1 thành Hộ Vệ Cổng Cổ với 4 dải hoạt ảnh WebP thật (Đứng / Đi / Đập Phía Trước / Skill 2 Tụ Lực Búa Sấm 2 Tay) + ảnh chân dung mới sạch nền & sạch logo Gemini, đồng thời sửa triệt để lỗi Boss đi lùi",
+  "Tính năng Khiêu Khích Quái (nút 024 nhánh Chung, 5 cấp): mở rộng trần tăng tốc độ & số lượng quái +20%..+100% (không tăng HP/DMG từng con) kèm bảng Bật/Tắt & chỉnh −/+ trực tiếp trên Bản Đồ và Cây Kỹ Năng",
+  "Sách Chiến Tích thành nguồn buff vĩnh viễn: mỗi mốc Chiến Tích đã đạt cộng +1% Sát thương toàn đội (Chuột + Tháp + Tướng) và +1% Vàng thu được, hiển thị tổng buff ngay đầu sách",
+  "Map 3 Đỉnh Tuyết Vĩnh Cửu — Rương Đóng Băng: rương bản đồ xuất hiện trong khối băng (5–8 đòn chuột phá băng tùy màn 3-1→3-3), giữ nguyên 100% màu bậc rương thật đã chốt từ đầu",
+  "Khởi tạo Hệ thống Cổ Vật ngoài map (data/relics-data.js) với 3 Cổ Vật đầu tiên: Đồng Cam Cộng Khổ (sau 60s liên kết 2 Tháp +10% Máu/Giáp & dùng chung bể máu/giáp) và tách 2 nút Tiến Hoá Sớm Tháp (221) / Tướng (312) thành 2 Cổ Vật Bậc Hiếm 3 bậc kèm tự động chuyển đổi save cũ",
+  "Hoàn tất tối ưu Pha 1–3: thêm ngưỡng teleport-snap 160px + reset prevX/prevY chống vệt trượt 1 frame và gỡ toàn bộ 111 lệnh Math.hypot trong vòng lặp chiến đấu nóng"
+ ]},
  {version:"0.2.81",time:"27/12/2026 23:50",items:[
   "4 cơ chế tương tác mới cho Map 3 (Đỉnh Tuyết): Đóng băng Tháp/Tướng (tối đa 3 đồng minh, chuột phá 5–10 hit), Đường Rãnh Băng 2 trụ rộng (buff giáp băng, còn 1 trụ tự tái tạo), Chòi Băng tiếp viện quái và Hố Suối Nước Nóng phun 10–15s bào giáp",
   "Hệ thống 19 bản nhạc nền đã master chuẩn -17 LUFS nối vòng mượt 8s: giữ Cobblestone Sun (Menu) & Before the Siege (Cây kỹ năng), xoay vòng không trùng lặp riêng cho Map 1 (6 bài), Map 2 (6 bài) và Map 3 (5 bài)",
@@ -748,6 +756,7 @@ function freshSaveTemplate(keepSettings){
   mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,
   uiScale:"default",language:"vi"};
  return{version:SAVE_VERSION,coins:49,starterGold49:true,starterGold50:true,lifetimeGoldEarned:0,gems:0,shards:0,recordWave:0,recordStage:0,runs:0,stats:null,
+  swarmEnabled:false,swarmLevel:0,relics:{},
   meta:{},tree:{},workshop:{},labs:{done:{},queue:null},
   cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},tier:1,maxTier:1,skilltree:{},tree58:true,
   giftCodes:{},worldMap:null,book:null,
@@ -1272,6 +1281,26 @@ function playerAchievementRows(){
    unlockedAtKnown:!!(saved&&saved.unlockedAt),
    seeded:!!(saved&&saved.seeded)};
  });
+}
+/* Buff vĩnh viễn từ Sách Chiến Tích (v0.2.82):
+   Mỗi mốc Chiến Tích đã hoàn thành thật cộng +1% Sát thương toàn đội
+   (Chuột + Tháp + Tướng) và +1% Vàng thu được trong trận. */
+function achievementBonusInfo(){
+ const rows=playerAchievementRows();
+ let unlocked=0;
+ for(let i=0;i<rows.length;i++)if(rows[i].unlocked)unlocked++;
+ return{unlocked,total:rows.length,dmgPct:unlocked,goldPct:unlocked,
+  dmgMul:1+unlocked/100,goldMul:1+unlocked/100};
+}
+function achievementDmgMul(){
+ const stats=playerStats();
+ const n=Object.keys(stats.achievements||{}).length;
+ return 1+n/100;
+}
+function achievementGoldMul(){
+ const stats=playerStats();
+ const n=Object.keys(stats.achievements||{}).length;
+ return 1+n/100;
 }
 function addPlayerStat(key,amount){
  const stats=playerStats();

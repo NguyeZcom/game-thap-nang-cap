@@ -34,7 +34,7 @@ const MINION_EVO_TOTAL_PERCENT=750;
    chốt lại số skill. */
 const MINION_POWER_MUL=2;
 function minionEvoThreshold(def){
- const early=(typeof skillLv==="function")?skillLv("n312"):0;
+ const early=(typeof relicLevel==="function")?relicLevel("relic_hero_evo"):0;
  if(!def)return 9;
  const tier=(def.def&&def.def.tier)||def.tier||"common";
  const hit=(tier==="common"&&early>=1)||(tier==="rare"&&early>=2)||(tier==="epic"&&early>=3);
@@ -127,7 +127,7 @@ function findDistressedTower(){
  let best=null,bestScore=0;
  for(const t of towers){
   const recentHit=(G.time-(t.lastHitT||-99))<=2.5;
-  const nearby=typeof gridQueryRadius==="function"?gridQueryRadius(t.x,t.y,155):G.monsters.filter(m=>!m.dead&&Math.hypot(m.x-t.x,m.y-t.y)<=155);
+  const nearby=typeof gridQueryRadius==="function"?gridQueryRadius(t.x,t.y,155):G.monsters.filter(m=>!m.dead&&((m.x-t.x)*(m.x-t.x)+(m.y-t.y)*(m.y-t.y))<=155*155);
   if(!nearby.length)continue;
   const hpRatio=t.hp/Math.max(1,t.maxHp);
   if(!recentHit&&hpRatio>=0.82&&nearby.length<3)continue;
@@ -151,7 +151,7 @@ function minionGuardPoint(mn,idx,n){
   const ta=Math.atan2(hot.t.y-CY,hot.t.x-CX);
   const spread=(idx-(n-1)/2)*0.26;
   const a=ta+spread;
-  const baseR=Math.hypot(hot.t.x-CX,hot.t.y-CY);
+  const baseR=distFast(hot.t.x-CX,hot.t.y-CY);
   const r=mn.def&&mn.def.range>100?Math.max(76,baseR-18):baseR+34;
   return{x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,angle:a};
  }
@@ -161,9 +161,9 @@ function minionGuardPoint(mn,idx,n){
  return{x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,angle:a};
 }
 function monstersNear(x,y,r){
- const out=typeof gridQueryRadius==="function"?gridQueryRadius(x,y,r):G.monsters.filter(m=>!m.dead&&Math.hypot(m.x-x,m.y-y)<=r);
+ const out=typeof gridQueryRadius==="function"?gridQueryRadius(x,y,r):G.monsters.filter(m=>!m.dead&&((m.x-x)*(m.x-x)+(m.y-y)*(m.y-y))<=r*r);
  /* skill diện rộng của tướng cũng đánh trúng rương bản đồ trong vùng */
- if(G.mapChest&&!G.mapChest.dead&&Math.hypot(G.mapChest.x-x,G.mapChest.y-y)<=r)
+ if(G.mapChest&&!G.mapChest.dead&&((G.mapChest.x-x)*(G.mapChest.x-x)+(G.mapChest.y-y)*(G.mapChest.y-y))<=r*r)
   out.push(G.mapChest);
  return out;
 }
@@ -177,7 +177,7 @@ function minionThreats(){
  return G.monsters.filter(m=>!m.dead)
   .sort((a,b)=>{
    if(!!a.boss!==!!b.boss)return a.boss?-1:1;
-   const da=Math.hypot(a.x-CX,a.y-CY),db=Math.hypot(b.x-CX,b.y-CY);
+   const da=distFast(a.x-CX,a.y-CY),db=distFast(b.x-CX,b.y-CY);
    return da-db||b.hp-a.hp;
   });
 }
@@ -198,7 +198,7 @@ function chooseMinionTarget(mn,guard,seekRange,list){
    const cap=(m.giant||m.def.id==="ogre"||
     m.def.id==="stonegolem")?2:1;
    return{m,claimed,cap,
-    score:Math.hypot(m.x-nearX,m.y-nearY)+claimed*190-
+    score:distFast(m.x-nearX,m.y-nearY)+claimed*190-
      (m.giant?70:0)-Math.min(60,m.dmg||0)};
   }).sort((a,b)=>a.score-b.score);
   const free=scored.find(q=>q.claimed<q.cap);
@@ -211,10 +211,10 @@ function chooseMinionTarget(mn,guard,seekRange,list){
     xử lý trước mọi mối khác, nhưng chia nhau từng con. */
  const castleAttackers=G.monsters.filter(m=>{
   if(m.dead||m.boss||m.aggroKind!=="castle")return false;
-  const dCastle=Math.hypot(m.x-CX,m.y-CY);
+  const dCastle=distFast(m.x-CX,m.y-CY);
   if(dCastle>(m.def.behavior==="ranged"?245:150))return false;
-  return Math.hypot(m.x-mn.x,m.y-mn.y)<=seekRange+90||
-   Math.hypot(m.x-guard.x,m.y-guard.y)<=seekRange+90;
+  return ((m.x-mn.x)*(m.x-mn.x)+(m.y-mn.y)*(m.y-mn.y))<=(seekRange+90)*(seekRange+90)||
+   ((m.x-guard.x)*(m.x-guard.x)+(m.y-guard.y)*(m.y-guard.y))<=(seekRange+90)*(seekRange+90);
  });
  if(castleAttackers.length){
   const target=pickDistributed(castleAttackers,mn.x,mn.y);
@@ -229,7 +229,7 @@ function chooseMinionTarget(mn,guard,seekRange,list){
   /* chỉ giữ vị trí hiện tại nếu ngay cạnh Tướng cũng đang có 1 tháp khác bị đánh */
   const ownHot=Object.values(G.towers||{}).some(t=>
    t&&t!==hotTower.t&&t.hp>0&&(G.time-(t.lastHitT||-99))<=2.5&&
-   Math.hypot(t.x-mn.x,t.y-mn.y)<=180);
+   ((t.x-mn.x)*(t.x-mn.x)+(t.y-mn.y)*(t.y-mn.y))<=180*180);
   if(!ownHot){
    const target=pickDistributed(hotTower.nearby,hotTower.t.x,hotTower.t.y);
    if(target)return{target,priority:true,towerCover:hotTower.t};
@@ -241,7 +241,7 @@ function chooseMinionTarget(mn,guard,seekRange,list){
  const portalMons=G.monsters.filter(m=>!m.dead&&m.portal);
  if(portalMons.length||G.portal){
   const dangerNear=G.monsters.some(m=>!m.dead&&!m.portal&&
-   Math.hypot(m.x-CX,m.y-CY)<=190);
+   ((m.x-CX)*(m.x-CX)+(m.y-CY)*(m.y-CY))<=190*190);
   if(!dangerNear){
    if(portalMons.length){
     const target=pickDistributed(portalMons,mn.x,mn.y);
@@ -254,18 +254,18 @@ function chooseMinionTarget(mn,guard,seekRange,list){
  if(!threats.length){
   /* không còn quái: tướng gần rương bản đồ quay sang đánh vỡ rương */
   const chest=G.mapChest&&!G.mapChest.dead?G.mapChest:null;
-  if(chest&&(Math.hypot(chest.x-guard.x,chest.y-guard.y)<=seekRange+120||
-     Math.hypot(chest.x-mn.x,chest.y-mn.y)<=seekRange+120))
+  if(chest&&(((chest.x-guard.x)*(chest.x-guard.x)+(chest.y-guard.y)*(chest.y-guard.y))<=(seekRange+120)*(seekRange+120)||
+     ((chest.x-mn.x)*(chest.x-mn.x)+(chest.y-mn.y)*(chest.y-mn.y))<=(seekRange+120)*(seekRange+120)))
    return{target:chest,priority:false};
   return{target:null,priority:false};
  }
  const danger=threats[0];
- const dangerDistCastle=Math.hypot(danger.x-CX,danger.y-CY);
+ const dangerDistCastle=distFast(danger.x-CX,danger.y-CY);
  /* quái ở hướng canh: chọn phân bổ trong tầm seek, không
     phải mọi Tướng cùng khóa quái gần điểm canh nhất */
  const localCands=G.monsters.filter(m=>!m.dead&&
-  (Math.hypot(m.x-guard.x,m.y-guard.y)<=seekRange||
-   Math.hypot(m.x-mn.x,m.y-mn.y)<=seekRange));
+  (((m.x-guard.x)*(m.x-guard.x)+(m.y-guard.y)*(m.y-guard.y))<=seekRange*seekRange||
+   ((m.x-mn.x)*(m.x-mn.x)+(m.y-mn.y)*(m.y-mn.y))<=seekRange*seekRange));
  const local=localCands.length
   ?pickDistributed(localCands,guard.x,guard.y):null;
  if(dangerDistCastle<=300){
@@ -273,7 +273,7 @@ function chooseMinionTarget(mn,guard,seekRange,list){
      quái sát Lâu Đài nhất, mỗi con 1 Tướng (quái to 2), thay
      vì 2-3 Tướng cùng dồn vào đúng 1 con như trước */
   const nearThreats=threats.filter(m=>
-   Math.hypot(m.x-CX,m.y-CY)<=320);
+   ((m.x-CX)*(m.x-CX)+(m.y-CY)*(m.y-CY))<=320*320);
   const responders=heroes.slice().sort((a,b)=>
    dist2(a.x,a.y,danger.x,danger.y)-
    dist2(b.x,b.y,danger.x,danger.y));
@@ -291,7 +291,7 @@ function chooseMinionTarget(mn,guard,seekRange,list){
     nhất, vẫn phân bổ theo số Tướng đã nhận */
  if(dangerDistCastle<=minionLeash()+240){
   const cands=threats.filter(m=>
-   Math.hypot(m.x-CX,m.y-CY)<=dangerDistCastle+180);
+   ((m.x-CX)*(m.x-CX)+(m.y-CY)*(m.y-CY))<=(dangerDistCastle+180)*(dangerDistCastle+180));
   const target=pickDistributed(cands,mn.x,mn.y);
   if(target)return{target,priority:true};
  }
@@ -299,7 +299,7 @@ function chooseMinionTarget(mn,guard,seekRange,list){
 }
 function minionApproachPoint(mn,target,idx){
  const def=mn.def;
- const dx=CX-target.x,dy=CY-target.y,d=Math.hypot(dx,dy)||1;
+ const dx=CX-target.x,dy=CY-target.y,d=distFast(dx,dy)||1;
  if(def.range>100){
   const keep=minionRange(mn)*0.82;
   return{x:target.x+dx/d*keep,y:target.y+dy/d*keep};
@@ -374,7 +374,7 @@ function assassinEngage(mn,target){
  mn.assassinTarget=target;
  mn.assassinCritLeft=tier>=2?2:1;
  mn.assassinCritPercent=tier>=2?350:250;
- const dx=CX-target.x,dy=CY-target.y,d=Math.hypot(dx,dy)||1;
+ const dx=CX-target.x,dy=CY-target.y,d=distFast(dx,dy)||1;
  const ux=dx/d,uy=dy/d; /* hướng địch tiến về lâu đài = mặt trước */
  if(!G.assassinClones)G.assassinClones=[];
  const mkClone=(ox,oy)=>{
@@ -465,7 +465,7 @@ function updateHeroSkillState(dt,list){
      damageMonster(m,q.dmg,"fire",{burn:q.burn,
       source:q.source,dmgType:"magic"}));
     if(G.mapChest&&
-       Math.hypot(G.mapChest.x-q.x,G.mapChest.y-q.y)<=q.r)
+       ((G.mapChest.x-q.x)*(G.mapChest.x-q.x)+(G.mapChest.y-q.y)*(G.mapChest.y-q.y))<=q.r*q.r)
      damageMonster(G.mapChest,q.dmg,"fire",{burn:q.burn,
       source:q.source,dmgType:"magic"});
     sfx("boom");
@@ -506,11 +506,11 @@ function updateHeroSkillState(dt,list){
  const shield=list.find(o=>o.def.id==="shieldbearer"&&o.alive&&
   o.shieldT>0&&heroSkillTier(o)>=2);
  if(shield){
-  const dShield=Math.hypot(shield.x-CX,shield.y-CY);
+  const dShield=distFast(shield.x-CX,shield.y-CY);
   list.forEach(o=>{
    if(o===shield||!o.alive)return;
-   if(Math.hypot(o.x-shield.x,o.y-shield.y)<=155&&
-      Math.hypot(o.x-CX,o.y-CY)<dShield+30){
+   if(((o.x-shield.x)*(o.x-shield.x)+(o.y-shield.y)*(o.y-shield.y))<=155*155&&
+      ((o.x-CX)*(o.x-CX)+(o.y-CY)*(o.y-CY))<(dShield+30)*(dShield+30)){
     o.coverT=0.25;o.reflectPercent=shield.reflectPercent;
     o.shieldStun=shield.shieldStun;
    }
@@ -537,7 +537,7 @@ function castMinionSkill(mn,list,guard){
   if(tier>=2)G.slashFx.push({kind:"ring",x:mn.x,y:mn.y,r:198,
    t:0,dur:0.55,color:"#ffd94d"});
   monstersNear(mn.x,mn.y,tier>=2?198:110,false).slice().forEach(m=>{
-   const d=Math.hypot(m.x-mn.x,m.y-mn.y);
+   const d=distFast(m.x-mn.x,m.y-mn.y);
    const inner=d<=132;
    damageMonster(m,percentOfInt(dmg,tier>=2?(inner?240:150):220),
     def.el,{knock:tier>=2?58:24,
@@ -621,7 +621,7 @@ function castMinionSkill(mn,list,guard){
  if(id==="knight"){
   const chosen=chooseMinionTarget(mn,guard,minionRange(mn)+170,Object.values(G.minions));
   const target=chosen.target&&
-   Math.hypot(chosen.target.x-mn.x,chosen.target.y-mn.y)<=minionRange(mn)+170
+   distFast(chosen.target.x-mn.x,chosen.target.y-mn.y)<=minionRange(mn)+170
    ?chosen.target:nearestMonster(mn.x,mn.y,minionRange(mn)+170);
   if(!target||mn.dashT>0)return false;
   mn.dashT=0.8;mn.dashPercent=120;mn.dashHit=new Set();
@@ -636,9 +636,9 @@ function castMinionSkill(mn,list,guard){
  if(id==="priest"){
   const radius=tier>=2?340:290;
   const hurtHeroes=list.filter(o=>o.alive&&
-   Math.hypot(o.x-mn.x,o.y-mn.y)<=radius&&o.hp<o.maxHp*0.92);
+   ((o.x-mn.x)*(o.x-mn.x)+(o.y-mn.y)*(o.y-mn.y))<=radius*radius&&o.hp<o.maxHp*0.92);
   const hurtTowers=Object.values(G.towers).filter(t=>t.hp<t.maxHp&&
-   Math.hypot(t.x-mn.x,t.y-mn.y)<=radius+80);
+   ((t.x-mn.x)*(t.x-mn.x)+(t.y-mn.y)*(t.y-mn.y))<=(radius+80)*(radius+80));
   if(!hurtHeroes.length&&!hurtTowers.length&&
      G.hp>G.maxHp*0.85)return false;
   priestHealFx(mn.x,mn.y-14,1.5,2);
@@ -646,7 +646,7 @@ function castMinionSkill(mn,list,guard){
   G.slashFx.push({kind:"ring",x:mn.x,y:mn.y,r:radius,
    t:0,dur:0.6,color:"#7dffb0"});
   list.forEach(o=>{
-   if(!o.alive||Math.hypot(o.x-mn.x,o.y-mn.y)>radius)return;
+   if(!o.alive||((o.x-mn.x)*(o.x-mn.x)+(o.y-mn.y)*(o.y-mn.y))>radius*radius)return;
    o.hp=Math.min(o.maxHp,o.hp+
     percentOfInt(o.maxHp,tier>=2?50:40));
    if(tier>=2)o.shield=Math.max(o.shield||0,
@@ -661,10 +661,10 @@ function castMinionSkill(mn,list,guard){
   if(tier>=2){
    /* hồi đầy mục tiêu yếu nhất quanh mình (Tướng hoặc tháp) */
    const cands=list.filter(o=>o.alive&&
-     Math.hypot(o.x-mn.x,o.y-mn.y)<=radius)
+     ((o.x-mn.x)*(o.x-mn.x)+(o.y-mn.y)*(o.y-mn.y))<=radius*radius)
     .map(o=>({o:o,frac:o.hp/o.maxHp}))
     .concat(Object.values(G.towers)
-     .filter(t=>Math.hypot(t.x-mn.x,t.y-mn.y)<=radius+80)
+     .filter(t=>((t.x-mn.x)*(t.x-mn.x)+(t.y-mn.y)*(t.y-mn.y))<=(radius+80)*(radius+80))
      .map(o=>({o:o,frac:o.hp/o.maxHp})))
     .sort((a,b)=>a.frac-b.frac);
    if(cands.length&&cands[0].frac<1){
@@ -701,7 +701,7 @@ function castMinionSkill(mn,list,guard){
  if(id==="dragon"){
   const chosen=chooseMinionTarget(mn,guard,minionRange(mn)+110,Object.values(G.minions));
   const target=chosen.target&&
-   Math.hypot(chosen.target.x-mn.x,chosen.target.y-mn.y)<=minionRange(mn)+110
+   distFast(chosen.target.x-mn.x,chosen.target.y-mn.y)<=minionRange(mn)+110
    ?chosen.target:nearestMonster(mn.x,mn.y,minionRange(mn)+110);
   if(!target)return false;
   /* Lv5 gọi 3 thiên thạch, Lv10 gọi 5 viên, từng viên rơi
@@ -726,7 +726,7 @@ function updateMinions(dt){
  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
   const a=list[i],b=list[j];
   if(!a.alive||!b.alive)continue;
-  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+  const dx=b.x-a.x,dy=b.y-a.y,d=distFast(dx,dy);
   if(d>0&&d<34){const push=(34-d)/2*dt*3;
    a.x-=dx/d*push;a.y-=dy/d*push;b.x+=dx/d*push;b.y+=dy/d*push}
  }
@@ -829,7 +829,7 @@ function updateMinions(dt){
    if(mn.skillCdT<=0&&castMinionSkill(mn,list,guard))return;
    if(mn.timer<=0){
     const target=chosen.target&&
-     Math.hypot(chosen.target.x-mn.x,chosen.target.y-mn.y)<=minionRange(mn)+70
+     distFast(chosen.target.x-mn.x,chosen.target.y-mn.y)<=minionRange(mn)+70
      ?chosen.target:nearestMonster(mn.x,mn.y,minionRange(mn)+70);
     if(target){
      mn.timer=def.rate;
@@ -861,7 +861,7 @@ function updateMinions(dt){
     ry=CY+Math.sin(nextA)*118+ev.y*36;
    }
    moveMinion(mn,rx,ry,dt,1.22);
-   const dCastle=Math.hypot(mn.x-CX,mn.y-CY);
+   const dCastle=distFast(mn.x-CX,mn.y-CY);
    if(dCastle<165){ /* ở gần tháp: hồi 11% máu tối đa/giây (đã buff x2 từ 5,5%) */
     mn.retreatHealAcc=(mn.retreatHealAcc||0)+mn.maxHp*110/1000*dt;
     const whole=Math.floor(mn.retreatHealAcc);
@@ -882,10 +882,10 @@ function updateMinions(dt){
     .sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
    let dest=guard;
    if(hurt){
-    const dx=CX-hurt.x,dy=CY-hurt.y,d=Math.hypot(dx,dy)||1;
+    const dx=CX-hurt.x,dy=CY-hurt.y,d=distFast(dx,dy)||1;
     dest={x:hurt.x+dx/d*58,y:hurt.y+dy/d*58+18};
    }else if(G.boss&&!G.boss.dead){
-    const dx=CX-G.boss.x,dy=CY-G.boss.y,d=Math.hypot(dx,dy)||1;
+    const dx=CX-G.boss.x,dy=CY-G.boss.y,d=distFast(dx,dy)||1;
     dest={x:G.boss.x+dx/d*190,y:G.boss.y+dy/d*190+24};
    }
    mn.aiTarget=hurt||G.boss||null;
@@ -923,7 +923,7 @@ function updateMinions(dt){
      return;
     }
     /* bám phía sau mục tiêu trong lúc chờ đòn kế */
-    const dx=CX-target.x,dy=CY-target.y,d=Math.hypot(dx,dy)||1;
+    const dx=CX-target.x,dy=CY-target.y,d=distFast(dx,dy)||1;
     moveMinion(mn,target.x-dx/d*44,target.y-dy/d*44+6,dt,1.25);
     mn.face=target.x>=mn.x?1:-1;
     if(mn.timer>0)return;
@@ -970,7 +970,7 @@ function updateMinions(dt){
     if((mn.dashPercent||100)>100&&Math.random()<dt*8)
      fx("wind/wind-slash-wave",mn.x,mn.y-18,{scale:0.9,layer:2,flip:mn.face<0});
     if(G.mapChest&&!mn.dashHit.has(G.mapChest)&&
-     Math.hypot(G.mapChest.x-mn.x,G.mapChest.y-mn.y)<52){
+     ((G.mapChest.x-mn.x)*(G.mapChest.x-mn.x)+(G.mapChest.y-mn.y)*(G.mapChest.y-mn.y))<52*52){
      mn.dashHit.add(G.mapChest);
      fx("melee/heavy-cleave",G.mapChest.x,G.mapChest.y-18,
       {scale:1.15,layer:2,flip:mn.face<0});
@@ -979,16 +979,16 @@ function updateMinions(dt){
     }
     /* cờ trận Lv10: Tướng đồng minh gần đường lao tăng tốc đánh */
     if(mn.bannerT>0)list.forEach(o=>{
-     if(o!==mn&&o.alive&&Math.hypot(o.x-mn.x,o.y-mn.y)<=165){
+     if(o!==mn&&o.alive&&((o.x-mn.x)*(o.x-mn.x)+(o.y-mn.y)*(o.y-mn.y))<=165*165){
       if(!(o.hasteT>0))fx("status/haste",o.x,o.y-34,{scale:0.8,layer:2});
       o.hasteT=Math.max(o.hasteT||0,3);
      }});
     G.monsters.slice().forEach(m=>{
-     if(!m.dead&&Math.hypot(m.x-mn.x,m.y-mn.y)<68&&!mn.dashHit.has(m)){
+     if(!m.dead&&((m.x-mn.x)*(m.x-mn.x)+(m.y-mn.y)*(m.y-mn.y))<68*68&&!mn.dashHit.has(m)){
       mn.dashHit.add(m);
       fx("melee/heavy-cleave",m.x,m.y-18,{scale:1.15,layer:2,flip:mn.face<0});
       /* hất quái sang hai bên đường lao (Lv5+) */
-      const dl=Math.hypot(mn.dashDx,mn.dashDy)||1;
+      const dl=distFast(mn.dashDx,mn.dashDy)||1;
       const px=-mn.dashDy/dl,py=mn.dashDx/dl;
       const side=(m.x-mn.x)*px+(m.y-mn.y)*py>=0?1:-1;
       const push=heroSkillTier(mn)>=1?64:40;
@@ -1004,7 +1004,7 @@ function updateMinions(dt){
    const target=chosen.target;
    mn.aiTarget=target;
    if(target&&mn.timer<=0&&
-    Math.hypot(target.x-mn.x,target.y-mn.y)<=minionRange(mn)+130){
+    distFast(target.x-mn.x,target.y-mn.y)<=minionRange(mn)+130){
     mn.timer=def.rate;mn.dashT=0.55;mn.dashPercent=100;mn.dashHit=new Set();
     const a=Math.atan2(target.y-mn.y,target.x-mn.x);
     mn.dashDx=Math.cos(a)*560;mn.dashDy=Math.sin(a)*560;mn.face=mn.dashDx>=0?1:-1;
@@ -1014,14 +1014,14 @@ function updateMinions(dt){
    }
    if(mn.meleeCd>0)mn.meleeCd-=dt;
    if(target){
-    const dTo=Math.hypot(target.x-mn.x,target.y-mn.y);
+    const dTo=distFast(target.x-mn.x,target.y-mn.y);
     /* Trong lúc chờ hồi lao, Kỵ Sĩ vẫn chém lan cận chiến các quái áp sát */
     if(dTo<=72&&(mn.meleeCd||0)<=0){
      mn.meleeCd=0.95;mn.face=target.x>=mn.x?1:-1;
      fx("melee/heavy-cleave",target.x,target.y-18,{scale:1.05,layer:2,flip:mn.face<0});
      const cleaveDmg=percentOfInt(dmg,75);
      G.monsters.slice().forEach(m=>{
-      if(!m.dead&&Math.hypot(m.x-target.x,m.y-target.y)<=78)
+      if(!m.dead&&((m.x-target.x)*(m.x-target.x)+(m.y-target.y)*(m.y-target.y))<=78*78)
        damageMonster(m,m===target?cleaveDmg:percentOfInt(cleaveDmg,80),def.el,
         {source:"Tướng · "+def.name,dmgType:def.dmgType});
      });
@@ -1041,7 +1041,7 @@ function updateMinions(dt){
   const target=chosen.target;
   mn.aiTarget=target;
   if(!target){moveMinion(mn,guard.x,guard.y,dt);return}
-  const d=Math.hypot(target.x-mn.x,target.y-mn.y);
+  const d=distFast(target.x-mn.x,target.y-mn.y);
   mn.face=target.x>=mn.x?1:-1;
   /* Tướng bắn xa: chủ động thả diều (kite) khi có quái áp sát
      (<105px), lượn né cụm quái thay vì đứng im 1 chỗ ăn đòn */
@@ -1090,7 +1090,7 @@ function updateMinions(dt){
    if(def.behavior==="golem"){
     fx("impacts/rock-shatter",target.x,target.y,{scale:1.2,layer:1});
     G.monsters.slice().forEach(m=>{
-     if(!m.dead&&Math.hypot(m.x-mn.x,m.y-mn.y)<=minionRange(mn)+(heroSkillTier(mn)>=2?72:26))
+     if(!m.dead&&distFast(m.x-mn.x,m.y-mn.y)<=minionRange(mn)+(heroSkillTier(mn)>=2?72:26))
       damageMonster(m,dmg,"nature",{knock:30,stun:0.7,source:"Tướng · "+def.name,dmgType:def.dmgType});
     });
     if(target.isChest)damageMonster(target,dmg,"nature",{source:"Tướng · "+def.name,dmgType:def.dmgType});
@@ -1099,7 +1099,7 @@ function updateMinions(dt){
     const cleaveR=def.behavior==="melee"?(heroSkillTier(mn)>=2?120:82):(heroSkillTier(mn)>=2?96:58);
     const cleavePct=def.behavior==="melee"?80:60;
     G.monsters.slice().forEach(m=>{
-     if(!m.dead&&Math.hypot(m.x-target.x,m.y-target.y)<=cleaveR)
+     if(!m.dead&&((m.x-target.x)*(m.x-target.x)+(m.y-target.y)*(m.y-target.y))<=cleaveR*cleaveR)
       damageMonster(m,m===target?dmg:percentOfInt(dmg,cleavePct),def.el,
        {critBonusPercent:heroSkillTier(mn)>=2?25:0,source:"Tướng · "+def.name,dmgType:def.dmgType});
     });
@@ -1122,7 +1122,7 @@ function updateMinions(dt){
    const arrows=tier>=2?5:tier>=1?3:1;
    const sidePct=tier>=2?70:60;
    const others=G.monsters.filter(m=>!m.dead&&m!==target&&
-     Math.hypot(m.x-mn.x,m.y-mn.y)<=minionRange(mn)+50)
+     distFast(m.x-mn.x,m.y-mn.y)<=minionRange(mn)+50)
     .sort((a,b)=>dist2(a.x,a.y,target.x,target.y)-
      dist2(b.x,b.y,target.x,target.y));
    if(G.mapChest&&!G.mapChest.dead&&target!==G.mapChest)
@@ -1155,7 +1155,7 @@ function minionEvadeVector(mn,nearR){
   for(const m of G.monsters){
    if(m.dead)continue;
    const dx=mn.x-m.x,dy=mn.y-m.y;
-   const d=Math.hypot(dx,dy);
+   const d=distFast(dx,dy);
    if(d<nearR){
     count++;
     const w=(nearR-d)/nearR+0.25;
@@ -1164,18 +1164,18 @@ function minionEvadeVector(mn,nearR){
    }
   }
  }
- const len=Math.hypot(ex,ey)||1;
+ const len=distFast(ex,ey)||1;
  return{x:count?ex/len:0,y:count?ey/len:0,count};
 }
 function moveMinion(mn,tx,ty,dt,speedMul){
  tx=clamp(tx,44,Math.max(80,W-44));
  ty=clamp(ty,68,Math.max(100,H-44));
- const dx=tx-mn.x,dy=ty-mn.y,d=Math.hypot(dx,dy);
+ const dx=tx-mn.x,dy=ty-mn.y,d=distFast(dx,dy);
  if(d<6)return;
  const sp=mn.def.speed*(speedMul||1)*(typeof desertHeroSpeedMul==="function"?desertHeroSpeedMul(mn):1);
  mn.x+=dx/d*Math.min(d,sp*dt);mn.y+=dy/d*Math.min(d,sp*dt);
  /* không để Tướng bị kẹt trong tâm Lâu Đài */
- const dc=Math.hypot(mn.x-CX,mn.y-CY);
+ const dc=distFast(mn.x-CX,mn.y-CY);
  if(dc<72&&dc>0.1){mn.x=CX+(mn.x-CX)/dc*72;mn.y=CY+(mn.y-CY)/dc*72}
  mn.face=dx>=0?1:-1;mn.wob=(mn.wob||0)+dt*9;
  mn.stepT-=dt;

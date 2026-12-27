@@ -695,6 +695,12 @@ function renderBook(tab){
   const slots=document.createElement("div");slots.className="achslots";
   const achievementRows=typeof playerAchievementRows==="function"
    ?playerAchievementRows():[];
+  const achUnlocked=achievementRows.filter(r=>r.unlocked).length;
+  const achTotal=achievementRows.length;
+  const achBanner=document.createElement("div");
+  achBanner.style.cssText="margin:0 0 10px;padding:9px 14px;border-radius:11px;background:rgba(245,185,33,.13);border:1.5px solid rgba(245,185,33,.55);color:#ffe7a8;font-weight:800;font-size:14.5px;text-align:center";
+  achBanner.textContent="🏆 Đã đạt "+achUnlocked+"/"+achTotal+" Chiến Tích · +"+achUnlocked+"% Sát thương · +"+achUnlocked+"% Vàng";
+  body.insertBefore(achBanner,body.firstChild);
   achievementRows.filter(row=>row.unlocked).forEach(row=>{
    const d=document.createElement("div");
    d.className="achslot"+(row.unlocked?" unlocked":" locked");
@@ -1110,3 +1116,62 @@ if(typeof initBaucua==="function")initBaucua();
  },{passive:false});
  window.addEventListener("contextmenu",e=>{if(screen==="game")e.preventDefault()});
 }
+
+/* ==================== KHIÊU KHÍCH / TĂNG LƯỢNG QUÁI (v0.2.82) ==================== */
+function syncSwarmControls(){
+ const maxLv=typeof swarmMaxLevel==="function"?swarmMaxLevel():0;
+ if(maxLv>0&&save.swarmLevel==null){save.swarmLevel=maxLv;save.swarmEnabled=true}
+ const curLv=clamp(Math.floor(save.swarmLevel||0),0,maxLv);
+ if(save.swarmLevel!==curLv)save.swarmLevel=curLv;
+ const on=!!save.swarmEnabled&&curLv>0&&maxLv>0;
+ const pct=on?curLv*20:0;
+ ["swarmWorldCtrl","swarmUpCtrl"].forEach(id=>{
+  const box=$(id);if(!box)return;
+  box.classList.toggle("hidden",maxLv<=0);
+  if(maxLv<=0)return;
+  const tg=box.querySelector("[data-sw-toggle]");
+  const dec=box.querySelector('[data-sw-delta="-1"]');
+  const inc=box.querySelector('[data-sw-delta="1"]');
+  const txt=box.querySelector("[data-sw-text]");
+  if(tg){
+   tg.textContent=on?"🔥 Khiêu Khích: BẬT":"🔥 Khiêu Khích: TẮT";
+   tg.classList.toggle("on",on);
+  }
+  if(dec)dec.disabled=curLv<=0;
+  if(inc)inc.disabled=curLv>=maxLv;
+  if(txt){
+   txt.textContent=on
+    ?("Đang bật: +"+pct+"% lượng quái (Lv"+curLv+"/"+maxLv+")")
+    :("Đang tắt (+0% · Đã mở Lv"+maxLv+")");
+  }
+ });
+}
+document.addEventListener("click",e=>{
+ const tg=e.target&&e.target.closest&&e.target.closest("[data-sw-toggle]");
+ if(tg){
+  const maxLv=typeof swarmMaxLevel==="function"?swarmMaxLevel():0;
+  if(maxLv<=0)return;
+  if(!save.swarmEnabled){
+   save.swarmEnabled=true;
+   if((save.swarmLevel||0)<=0)save.swarmLevel=1;
+  }else{
+   save.swarmEnabled=false;
+  }
+  persist();syncSwarmControls();sfx("click");
+  return;
+ }
+ const st=e.target&&e.target.closest&&e.target.closest("[data-sw-delta]");
+ if(st){
+  const maxLv=typeof swarmMaxLevel==="function"?swarmMaxLevel():0;
+  if(maxLv<=0)return;
+  const delta=Number(st.dataset.swDelta)||0;
+  const next=clamp(Math.floor(save.swarmLevel||0)+delta,0,maxLv);
+  save.swarmLevel=next;
+  save.swarmEnabled=next>0;
+  persist();syncSwarmControls();sfx("click");
+ }
+});
+setTimeout(syncSwarmControls,80);
+
+if($("btnUpRelics"))$("btnUpRelics").onclick=()=>{if(typeof openRelicsModal==="function")openRelicsModal()};
+if($("btnRelicsClose"))$("btnRelicsClose").onclick=()=>show("relicsModal",false);
