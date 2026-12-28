@@ -472,10 +472,18 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.2.84";
+const GAME_VERSION="0.2.85";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.85",time:"28/12/2026 19:20",items:[
+  "Sửa bầy quái màn hình chờ dồn nửa dưới (chọn ngẫu nhiên khi giảm bầy thay vì xóa nửa trên + cân bằng spawn 2 nửa màn hình)",
+  "Màn hình chờ tự đổi ngẫu nhiên đội hình Tháp/Tướng và bản đồ nền (theo đúng map người chơi đã tới) ngay khi tải trang và mỗi 20 giây",
+  "Sửa nút Debug 'Mở hết 9 màn' ghi đúng dữ liệu save.worldMap và hiện ngay nút Bản Đồ",
+  "Giảm âm lượng nhạc nền mặc định thêm 20% và đặt sẵn ở mức 3/10",
+  "Tăng cỡ chữ & độ tương phản popup Khế Ước Mèo NguyeZ, thay dấu ✓/✕ thành +/- kèm icon hợp lý và nút 'Bỏ qua, chơi an toàn (nhát gan)'",
+  "Xóa toàn bộ Gift Code cũ, thay bằng 2 mã test dùng nhiều lần (nguyez100k mở Map 2, nguyez1m mở Map 3) và reset save cũ 1 lần trên toàn bộ 3 slot"
+ ]},
  {version:"0.2.84",time:"28/12/2026 16:04",items:[
   "Cập nhật bộ nhận diện chính thức (Favicon, Icon, Logo Tháp Tháp Tháp) và làm mới dữ liệu lưu (reset save 1 lần trên toàn bộ 3 slot, giữ nguyên cài đặt âm thanh/đồ họa)"
  ]},
@@ -761,7 +769,7 @@ function fmtSlotTimestamp(ts){
 }
 function freshSaveTemplate(keepSettings){
  const baseSet={music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,
-  mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,
+  mobileView:"balanced",graphics:"ram8",musicVol:3,sfxVol:5,
   uiScale:"default",language:"vi"};
  return{version:SAVE_VERSION,coins:49,starterGold49:true,starterGold50:true,lifetimeGoldEarned:0,gems:0,shards:0,recordWave:0,recordStage:0,runs:0,stats:null,
   swarmEnabled:false,swarmLevel:0,relics:{},
@@ -776,12 +784,12 @@ let saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:nu
 function persistSlotsMeta(){
  try{localStorage.setItem(SAVE_SLOTS_META_KEY,JSON.stringify(saveSlotsMeta))}catch(e){}
 }
-/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.2.84, Ngài chốt 28/12/2026):
+/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.2.85, Ngài chốt 28/12/2026):
    Xóa toàn bộ save cũ ở cả 3 slot + save legacy + nhật ký trận,
    chỉ giữ lại cài đặt (âm thanh, đồ họa, tỉ lệ UI, ngôn ngữ). */
-const WIPE_0284_KEY=SAVE_KEY+"-wipe-0284";
+const WIPE_0285_KEY=SAVE_KEY+"-wipe-0285";
 try{
- if(!localStorage.getItem(WIPE_0284_KEY)){
+ if(!localStorage.getItem(WIPE_0285_KEY)){
   let keptSettings=null;
   try{
    const curMetaRaw=localStorage.getItem(SAVE_SLOTS_META_KEY);
@@ -799,7 +807,7 @@ try{
   localStorage.setItem(SAVE_KEY,str);
   saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:Date.now()}};
   persistSlotsMeta();
-  localStorage.setItem(WIPE_0284_KEY,"1");
+  localStorage.setItem(WIPE_0285_KEY,"1");
  }
 }catch(e){}
 try{
@@ -829,7 +837,7 @@ try{
  const raw=localStorage.getItem(saveSlotKey(activeSaveSlot))||
   (activeSaveSlot===3?localStorage.getItem(SAVE_KEY):null);
  if(raw){const s=JSON.parse(raw);
-  if(s&&typeof s==="object"){save=Object.assign(save,s);save.settings=Object.assign({music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,mobileView:"balanced",graphics:"ram8",musicVol:5,sfxVol:5,uiScale:"default",language:"vi"},s.settings||{});
+  if(s&&typeof s==="object"){save=Object.assign(save,s);save.settings=Object.assign({music:true,sfx:true,shake:true,chestInstant:false,chestAuto:false,mobileView:"balanced",graphics:"ram8",musicVol:3,sfxVol:5,uiScale:"default",language:"vi"},s.settings||{});
    /* cờ phần mở đầu cũ: xóa khỏi save cũ, phần còn lại giữ nguyên */
    if("introSeen" in save||"replayIntro" in save.settings)saveMigrated=true;
    delete save.introSeen;delete save.settings.replayIntro;
@@ -847,7 +855,7 @@ try{
       mặc định 5 đúng âm lượng trước đây; giá trị lạ kẹp 0-10 */
    ["musicVol","sfxVol"].forEach(k=>{
     const v=Math.round(Number(save.settings[k]));
-    save.settings[k]=Number.isFinite(v)?clamp(v,0,10):5;});
+    save.settings[k]=Number.isFinite(v)?clamp(v,0,10):(k==="musicVol"?3:5);});
    if(!["small","s125","default","s175","large"].includes(save.settings.uiScale))
     save.settings.uiScale="default";
    save.meta=s.meta||{};save.tree=s.tree||{};save.workshop=s.workshop||{};

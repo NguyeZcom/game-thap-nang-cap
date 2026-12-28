@@ -79,10 +79,11 @@ function openSettings(from){
    Thêm mã mới chỉ thêm 1 dòng vào bảng dưới, khóa ghi
    thường (lowercase). */
 const GIFT_CODES={
- nguyez:{coins:10000,gems:1000,shards:10},
- nguyez11:{coins:15000,gems:1000,shards:10,completeStage:"1-1"},
- nguyez100k:{coins:100000,gems:10000,shards:10},
- nguyez500k:{coins:500000,gems:40000,shards:40}};
+ nguyez100k:{coins:100000,gems:10000,shards:10,repeatable:true,
+  completeStages:["1-1","1-2","1-3"],unlockLabel:"Map 2 (mở sẵn 3 tháp Map 1)"},
+ nguyez1m:{coins:1000000,gems:100000,shards:100,repeatable:true,
+  completeStages:["1-1","1-2","1-3","2-1","2-2","2-3"],unlockLabel:"Map 3 (mở sẵn hết Map 1–2)"}
+};
 function giftCodeMsg(text,ok){
  const msg=$("giftCodeMsg");if(!msg)return;
  msg.textContent=text;
@@ -97,7 +98,7 @@ function redeemGiftCode(){
  if(!reward){giftCodeMsg(tr("GIFT_WRONG"),false);sfx("click");return}
  if(!save.giftCodes||typeof save.giftCodes!=="object")
   save.giftCodes={};
- if(save.giftCodes[code]){
+ if(!reward.repeatable&&save.giftCodes[code]){
   giftCodeMsg(tr("GIFT_CLAIMED"),false);
   sfx("click");return;
  }
@@ -107,33 +108,38 @@ function redeemGiftCode(){
  save.shards=(save.shards||0)+reward.shards;
  if(typeof addEarnedResources==="function")
   addEarnedResources({gems:reward.gems,shards:reward.shards});
- /* nguyez11: ghi xong Boss 1-1 và mở Bản Đồ ngay, không bịa
-    thời gian hoàn thành; tổng tài nguyên của tháp chỉ cộng
-    phần quà này khi đây là lần xong đầu tiên, đã xong thật
-    trước đó thì giữ nguyên tổng của các trận thật. */
- if(reward.completeStage&&typeof worldMapProgress==="function"){
+ const stageList=Array.isArray(reward.completeStages)
+  ?reward.completeStages
+  :(reward.completeStage?[reward.completeStage]:[]);
+ if(stageList.length&&typeof worldMapProgress==="function"){
   const wm=worldMapProgress();
   if(!wm.stages||typeof wm.stages!=="object")wm.stages={};
-  const rec=wm.stages[reward.completeStage]||
-   {completed:false,completions:0,bestSeconds:null,gold:0,
-    gems:0,shards:0,boss:"Giã Gạo Vương",seeded:false};
-  if(!rec.completed){
-   rec.completed=true;
-   rec.completions=Math.max(1,Math.floor(Number(rec.completions)||0));
-   rec.gold=Math.floor(Number(rec.gold)||0)+reward.coins;
-   rec.gems=Math.floor(Number(rec.gems)||0)+reward.gems;
-   rec.shards=Math.floor(Number(rec.shards)||0)+reward.shards;
-  }
-  if(!rec.boss)rec.boss="Giã Gạo Vương";
-  wm.stages[reward.completeStage]=rec;
-  if(reward.completeStage==="1-1")wm.unlocked=true;
+  stageList.forEach(sid=>{
+   const prev=wm.stages[sid]||{};
+   wm.stages[sid]=Object.assign({
+    completed:true,completions:Math.max(1,Math.floor(Number(prev.completions)||0)),
+    attempts:Math.max(1,Math.floor(Number(prev.attempts)||0)),defeats:prev.defeats||0,
+    bestSeconds:prev.bestSeconds||null,totalSeconds:prev.totalSeconds||0,
+    gold:Math.floor(Number(prev.gold)||0),gems:Math.floor(Number(prev.gems)||0),
+    shards:Math.floor(Number(prev.shards)||0),boss:prev.boss||"",seeded:false
+   },prev,{completed:true});
+  });
+  wm.unlocked=true;
+  wm.seeded=true;
+  wm.desertRevealPending=false;
+  if(stageList.includes("2-3"))save.maxStage=Math.max(save.maxStage||1,7);
+  else if(stageList.includes("1-3"))save.maxStage=Math.max(save.maxStage||1,4);
  }
- save.giftCodes[code]=true;
+ save.giftCodes[code]=(Number(save.giftCodes[code])||0)+1;
  persist();menuStats();
+ if(typeof currencyPills==="function")currencyPills();
+ if(typeof syncWorldMapButtons==="function")syncWorldMapButtons();
+ if(typeof pickRandomMenuBg==="function")pickRandomMenuBg();
+ if($("worldMap")&&!$("worldMap").classList.contains("hidden")&&
+    typeof renderWorldMap==="function")renderWorldMap();
  inp.value="";
- giftCodeMsg(tr(reward.completeStage?"GIFT_REWARD_STAGE":"GIFT_REWARD",
-  {coins:fmtN(reward.coins),gems:fmtN(reward.gems),
-   shards:fmtN(reward.shards),stage:reward.completeStage||""}),true);
+ const baseMsg="+"+fmtN(reward.coins)+" Vàng · +"+fmtN(reward.gems)+" Linh Thạch · +"+fmtN(reward.shards)+" Đá Đỏ";
+ giftCodeMsg(reward.unlockLabel?("Đã nhận "+baseMsg+" · Mở "+reward.unlockLabel+"!"):("Đã nhận "+baseMsg+"!"),true);
  sfx("coin");
 }
 /* RESET LẦN CHƠI (0.1.38): xóa toàn bộ tiến trình vĩnh viễn

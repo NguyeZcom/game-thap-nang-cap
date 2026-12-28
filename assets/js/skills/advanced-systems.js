@@ -411,11 +411,11 @@ function triggerFireSynergyExplosion(m){
 
 /* ==================== 3. KHẾ ƯỚC MÈO NGUYEZ (WAVE 4 & 8) ==================== */
 const MEO_PACTS=[
- {id:"pact_greed",name:"Khế Ước Tham Lam",
-  upside:"+25% Vàng & EXP cả trận",downside:"Quái tăng +25% Máu"},
- {id:"pact_glass",name:"Khế Ước Cuồng Công",
+ {id:"pact_greed",icon:"🪙",name:"Khế Ước Tham Lam",
+  upside:"25% Vàng & EXP cả trận",downside:"Quái tăng 25% Máu"},
+ {id:"pact_glass",icon:"⚔️",name:"Khế Ước Cuồng Công",
   upside:"Toàn bộ Tháp +18% Sát Thương",downside:"Khóa hồi máu Lâu Đài cả trận"},
- {id:"pact_giants",name:"Khế Ước Săn Kho Báu",
+ {id:"pact_giants",icon:"🎁",name:"Khế Ước Săn Kho Báu",
   upside:"Rơi ngay 1 Rương Hiếm+ khi hạ",downside:"Triệu hồi ngay 2 Quái Khổng Lồ"}
 ];
 
@@ -437,9 +437,9 @@ function openMeoPactModal(wave){
   const card=document.createElement("button");
   card.type="button";card.className="pact-card";
   card.innerHTML=
-   '<div class="pact-nm">'+escHTML(p.name)+'</div>'+
-   '<div class="pact-up">✓ '+escHTML(p.upside)+'</div>'+
-   '<div class="pact-dn">✕ '+escHTML(p.downside)+'</div>';
+   '<div class="pact-nm"><span class="pact-ic">'+(p.icon||"📜")+'</span><span>'+escHTML(p.name)+'</span></div>'+
+   '<div class="pact-up"><span class="pact-sign">+</span><span>'+escHTML(p.upside)+'</span></div>'+
+   '<div class="pact-dn"><span class="pact-sign">−</span><span>'+escHTML(p.downside)+'</span></div>';
   card.onclick=()=>{audioInit();sfx("coin");applyMeoPact(p.id)};
   list.appendChild(card);
  });

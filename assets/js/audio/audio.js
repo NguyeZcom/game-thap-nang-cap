@@ -51,7 +51,7 @@ function audioInit(){
    không bụp tiếng. Bật/tắt riêng vẫn giữ như cũ. */
 function musicVolLevel(){
  const v=Math.round(Number(save&&save.settings&&save.settings.musicVol));
- return Number.isFinite(v)?clamp(v,0,10):5;
+ return Number.isFinite(v)?clamp(v,0,10):3;
 }
 function sfxVolLevel(){
  const v=Math.round(Number(save&&save.settings&&save.settings.sfxVol));
@@ -64,7 +64,7 @@ function applyAudioVolumes(instant){
   if(instant)bus.gain.value=val;
   else bus.gain.setTargetAtTime(val,t,0.06);};
  set(AU.sfxBus,sfxVolLevel()/5);
- set(AU.musicBus,0.8*musicVolLevel()/5);
+ set(AU.musicBus,0.64*musicVolLevel()/5);
  if(typeof syncHtmlBgmVolume==="function")syncHtmlBgmVolume();
 }
 function busFor(bus){
@@ -388,7 +388,7 @@ function loadBgmBuffer(track){
 function syncHtmlBgmVolume(){
  if(!AU.bgmHtml||!AU.bgmHtmlTrack)return;
  const on=!!(save&&save.settings&&save.settings.music);
- AU.bgmHtml.volume=on?clamp(AU.bgmHtmlTrack.gain*bgmDuckFactor()*0.8*musicVolLevel()/5,0,1):0;
+ AU.bgmHtml.volume=on?clamp(AU.bgmHtmlTrack.gain*bgmDuckFactor()*0.64*musicVolLevel()/5,0,1):0;
 }
 function stopHtmlBgm(){
  if(!AU.bgmHtml)return;

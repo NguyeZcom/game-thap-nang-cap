@@ -243,12 +243,31 @@ function debugApplySkillTier(pct){
  debugSyncPanel();
 }
 function debugUnlockAllStages(){
- save.worldUnlocked=["1-1","1-2","1-3","2-1","2-2","2-3","3-1","3-2","3-3"];
- save.worldCleared=["1-1","1-2","1-3","2-1","2-2","2-3","3-1","3-2"];
+ const wm=typeof worldMapProgress==="function"
+  ?worldMapProgress()
+  :(save.worldMap=save.worldMap||{unlocked:true,seeded:true,desertRevealPending:false,stages:{}});
+ wm.unlocked=true;
+ wm.seeded=true;
+ wm.desertRevealPending=false;
+ if(!wm.stages||typeof wm.stages!=="object")wm.stages={};
+ if(typeof WORLD_MAP_STAGES!=="undefined"){
+  WORLD_MAP_STAGES.forEach(def=>{
+   const prev=wm.stages[def.id]||{};
+   wm.stages[def.id]=Object.assign({
+    completed:true,completions:Math.max(1,prev.completions||0),
+    attempts:Math.max(1,prev.attempts||0),defeats:prev.defeats||0,
+    bestSeconds:prev.bestSeconds||120,totalSeconds:prev.totalSeconds||120,
+    gold:prev.gold||0,gems:prev.gems||0,shards:prev.shards||0,boss:prev.boss||""
+   },prev,{completed:true});
+  });
+ }
  save.maxStage=9;
  persist();menuStats();
- if(typeof renderStageSelect==="function")renderStageSelect();
- debugStatus("Đã mở khóa toàn bộ 9 màn (1-1 → 3-3) trong save debug.");
+ if(typeof syncWorldMapButtons==="function")syncWorldMapButtons();
+ if(typeof pickRandomMenuBg==="function")pickRandomMenuBg();
+ if($("worldMap")&&!$("worldMap").classList.contains("hidden")&&
+    typeof renderWorldMap==="function")renderWorldMap();
+ debugStatus("Đã mở khóa toàn bộ 9 màn (1-1 → 3-3) và hiện nút Bản Đồ.");
  debugSyncPanel();
 }
 const debugApi={

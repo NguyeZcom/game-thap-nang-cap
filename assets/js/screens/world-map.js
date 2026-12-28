@@ -20,11 +20,11 @@ const WORLD_MAP_STAGES=[
   nameKey:"WORLD_STAGE_2_2",diffKey:"WORLD_DIFF_2_2"},
  {id:"2-3",map:2,order:6,stage:6,x:0.593,y:0.782,w:0.070,h:0.150,
   nameKey:"WORLD_STAGE_2_3",diffKey:"WORLD_DIFF_2_3"},
- {id:"3-1",map:3,order:7,stage:7,x:0.655,y:0.485,w:0.070,h:0.150,
+ {id:"3-1",map:3,order:7,stage:7,x:0.462,y:0.535,w:0.070,h:0.150,
   nameKey:"WORLD_STAGE_3_1",diffKey:"WORLD_DIFF_3_1"},
- {id:"3-2",map:3,order:8,stage:8,x:0.768,y:0.412,w:0.070,h:0.150,
+ {id:"3-2",map:3,order:8,stage:8,x:0.610,y:0.505,w:0.070,h:0.150,
   nameKey:"WORLD_STAGE_3_2",diffKey:"WORLD_DIFF_3_2"},
- {id:"3-3",map:3,order:9,stage:9,x:0.865,y:0.345,w:0.070,h:0.150,
+ {id:"3-3",map:3,order:9,stage:9,x:0.732,y:0.482,w:0.070,h:0.150,
   nameKey:"WORLD_STAGE_3_3",diffKey:"WORLD_DIFF_3_3"},
 ];
 let worldMapOrigin="menu";
@@ -653,9 +653,10 @@ function openWorldMap(origin){
  refreshWorldMapHotspots();
  const wm=worldMapProgress();
  const desertCloud=!worldMap1Completed();
+ const snowCloud=!worldMap2Completed();
  const revealDesert=worldMap1Completed()&&wm.desertRevealPending;
  if(window.__worldMapFx)window.__worldMapFx.start({
-  desertCloud:desertCloud,revealDesert:revealDesert});
+  desertCloud:desertCloud,snowCloud:snowCloud,revealDesert:revealDesert});
  return true;
 }
 function closeWorldMap(returnToOrigin){

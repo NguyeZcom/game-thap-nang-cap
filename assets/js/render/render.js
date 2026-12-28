@@ -214,8 +214,28 @@ function shuffledIds(list,n){
  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a.slice(0,n);
 }
-const MENU_TOWERS=shuffledIds(TOWERS,4);
-const MENU_MINIONS=shuffledIds(MINIONS,6);
+let MENU_TOWERS=shuffledIds(TOWERS,4);
+let MENU_MINIONS=shuffledIds(MINIONS,6);
+const MENU_ROTATE_INTERVAL=20;
+let menuRotateT=MENU_ROTATE_INTERVAL;
+let menuBgSyncTheme=0;
+function rotateMenuRoster(withFx){
+ MENU_TOWERS=shuffledIds(TOWERS,4);
+ MENU_MINIONS=shuffledIds(MINIONS,6);
+ MENU_TOWERS.forEach((id,i)=>{
+  const tw=MENU_TOWER_STATE[i];if(!tw)return;
+  tw.def=TOWERS.find(t=>t.id===id)||TOWERS[0];
+  tw.atkT=0;tw.beamTarget=null;tw.beamTargets=null;
+  tw.menuTarget=null;tw.menuShotT=0.25+i*0.2;tw.menuBeamT=0;
+  if(withFx&&tw.x&&tw.y)menuFxPush("holy/healing-circle",tw.x*VIEW,tw.y*VIEW-20,{scale:0.85,dur:0.8,alpha:0.8});
+ });
+ MENU_MINIONS.forEach((id,i)=>{
+  const mn=MENU_MINION_STATE[i];if(!mn)return;
+  mn.def=MINIONS.find(m=>m.id===id)||MINIONS[0];
+  mn.id=id;mn.atkT=0;mn.menuTarget=null;mn.menuShotT=0.3+i*0.16;
+  if(withFx&&mn.x&&mn.y)menuFxPush("holy/healing-circle",mn.x*VIEW,mn.y*VIEW-20,{scale:0.7,dur:0.75,alpha:0.75});
+ });
+}
 /* CẢNH MENU TIẾN HOÁ THEO VÀNG TÍCH LŨY (0.1.91, Ngài chốt):
    tổng vàng đã nhận toàn bộ các lần chơi kể cả đã tiêu
    (save.lifetimeGoldEarned, core-save.js) quyết định bậc
@@ -322,11 +342,23 @@ function nextMenuMonsterDef(){
  return menuSwarm.deck[menuSwarm.deckAt++];
 }
 function menuSwarmPoint(vw,vh,cx,cy){
- if(Math.random()<0.2)return{
-  x:clamp(cx+rand(-210,210),26,vw-26),
-  y:clamp(cy+rand(-170,190),58,vh-18)};
- return{x:rand(26,Math.max(27,vw-26)),
-  y:rand(58,Math.max(59,vh-18))};
+ /* Cân bằng đều nửa trên & nửa dưới màn hình: đếm quái đang sống ở 2 nửa
+    và ưu tiên sinh bù vào nửa thưa hơn để toàn màn hình luôn đầy đều */
+ let topCnt=0,botCnt=0;
+ const midY=vh*0.5;
+ for(const m of menuSwarm.monsters){
+  if(m.deadT>0||m.retiring)continue;
+  if(m.y<midY)topCnt++;else botCnt++;
+ }
+ const minY=54,maxY=Math.max(55,vh-18);
+ let y;
+ if(topCnt+2<botCnt)y=rand(minY,Math.max(minY+1,midY));
+ else if(botCnt+2<topCnt)y=rand(midY,maxY);
+ else y=rand(minY,maxY);
+ if(Math.random()<0.18)return{
+  x:clamp(cx+rand(-220,220),26,vw-26),
+  y:clamp(cy+rand(-190,190),minY,maxY)};
+ return{x:rand(26,Math.max(27,vw-26)),y:y};
 }
 function spawnMenuMonster(vw,vh,cx,cy,initial){
  const def=nextMenuMonsterDef();
@@ -572,16 +604,19 @@ function updateMenuSwarm(dt,cx,cy,now){
  let alive=0;
  for(const m of menuSwarm.monsters)
   if(m.deadT<=0&&!m.retiring)alive++;
- /* Trần hạ xuống (máy chậm/xoay màn nhỏ lại) thì quái thừa
-    mờ dần ngay tại chỗ theo đợt nhỏ; không chạy ra mép,
-    không biến mất đồng loạt một khung hình. */
+ /* Trần hạ xuống: chọn NGẪU NHIÊN trong danh sách quái sống để mờ dần
+    (KHÔNG duyệt từ index 0 vì mảng được sort theo y tăng dần ở drawMenuSwarm,
+    duyệt từ 0 sẽ luôn xóa sạch quái nửa trên màn hình!). */
  if(alive>cap){
   let retire=Math.min(alive-cap,
    menuSwarm.frameEma>34?8:4);
-  for(const m of menuSwarm.monsters){
-   if(retire<=0)break;
-   if(m.deadT>0||m.retiring)continue;
-   m.retiring=true;m.fadeT=0.45;retire--;alive--;
+  const cands=[];
+  for(const m of menuSwarm.monsters)
+   if(m.deadT<=0&&!m.retiring)cands.push(m);
+  while(retire>0&&cands.length){
+   const k=Math.floor(Math.random()*cands.length);
+   const pickM=cands.splice(k,1)[0];
+   pickM.retiring=true;pickM.fadeT=0.45;retire--;alive--;
   }
  }
  /* chia spawn theo khung hình: tối đa 12 con/khung lúc lấp
@@ -1355,6 +1390,17 @@ function render(dt){
  if(G&&G.shake>0){if(graphicsLevel().shake){shakeX=rand(-G.shake,G.shake);shakeY=rand(-G.shake,G.shake)}G.shake*=Math.pow(0.001,dt);if(G.shake<0.2)G.shake=0}
  ctx.save();ctx.translate(shakeX,shakeY);
  if(screen==="menu"||!G){
+  const reachedTheme=typeof menuReachedMapTheme==="function"?menuReachedMapTheme():1;
+  if(menuBgSyncTheme!==reachedTheme){
+   menuBgSyncTheme=reachedTheme;
+   if(typeof pickRandomMenuBg==="function")pickRandomMenuBg(reachedTheme);
+  }
+  menuRotateT-=Math.min(dt,0.05);
+  if(menuRotateT<=0){
+   menuRotateT=MENU_ROTATE_INTERVAL;
+   rotateMenuRoster(true);
+   if(typeof pickRandomMenuBg==="function")pickRandomMenuBg(reachedTheme);
+  }
   const cx=W>820?CX+215:CX,cy=CY;
   if(fieldMenu)ctx.drawImage(fieldMenu.canvas,0,0,W,H);
   drawFx(ctx,0);

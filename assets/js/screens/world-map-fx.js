@@ -796,7 +796,8 @@ window.__worldMapFx = {
   start: function (state) {
     cloudState = {
       desert: state && state.desertCloud ? 1 : 0,
-      snow: 1, volcano: 1, demon: 1
+      snow: state && state.snowCloud !== undefined ? (state.snowCloud ? 1 : 0) : 1,
+      volcano: 1, demon: 1
     };
     revealStart = state && state.revealDesert ? performance.now() : 0;
     setRunning(true);

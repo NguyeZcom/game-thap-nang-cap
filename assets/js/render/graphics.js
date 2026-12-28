@@ -570,6 +570,7 @@ const MAP2_BG_PATHS=Array.from({length:10},(_,i)=>
 const MAP3_BG_PATHS=Array.from({length:10},(_,i)=>
  "assets/maps/map3-"+String(i+1).padStart(2,"0")+".webp");
 let mapBgIndex=-1,mapBgImg=null,mapBgTheme=1;
+let menuBgIndex=-1,menuBgImg=null,menuBgTheme=1;
 function pickRandomMapBg(theme){
  mapBgTheme=theme===3?3:(theme===2||theme===true)?2:1;
  const pool=mapBgTheme===3?MAP3_BG_PATHS:mapBgTheme===2?MAP2_BG_PATHS:MAP_BG_PATHS;
@@ -579,6 +580,36 @@ function pickRandomMapBg(theme){
  mapBgImg=img;
  img.addEventListener("load",()=>{if(mapBgImg===img)rebuildFields()});
  return mapBgIndex;
+}
+function menuReachedMapTheme(){
+ if(typeof worldMap2Completed==="function"&&worldMap2Completed())return 3;
+ if(typeof worldMap1Completed==="function"&&worldMap1Completed())return 2;
+ if(typeof save!=="undefined"&&save&&save.worldMap&&save.worldMap.stages){
+  const st=save.worldMap.stages;
+  if(["3-1","3-2","3-3"].some(id=>st[id]&&st[id].completed))return 3;
+  if(["2-1","2-2","2-3"].some(id=>st[id]&&st[id].completed))return 2;
+ }
+ return 1;
+}
+function rebuildMenuField(){
+ if(!W||!H)return;
+ const mcx=W>820?CX+215:CX;
+ fieldMenu=buildField(mcx,CY,777,false);decorMenu=fieldMenu.decor;
+}
+function pickRandomMenuBg(forceTheme){
+ const theme=forceTheme||(typeof menuReachedMapTheme==="function"?menuReachedMapTheme():1);
+ const pool=theme===3?MAP3_BG_PATHS:theme===2?MAP2_BG_PATHS:MAP_BG_PATHS;
+ let next=Math.floor(Math.random()*pool.length);
+ if(theme===menuBgTheme&&pool.length>1&&next===menuBgIndex)
+  next=(next+1+Math.floor(Math.random()*(pool.length-1)))%pool.length;
+ menuBgTheme=theme;
+ menuBgIndex=next;
+ const img=loadImg(pool[menuBgIndex]);
+ img.decoding="async";
+ menuBgImg=img;
+ if(img.complete&&img.naturalWidth)rebuildMenuField();
+ else img.addEventListener("load",()=>{if(menuBgImg===img)rebuildMenuField()});
+ return menuBgIndex;
 }
 const ARENA_PLAZA=loadImg("assets/arena-plaza.webp");
 const ROAD_STONE=loadImg("assets/road-stone.webp");
@@ -901,20 +932,25 @@ function buildField(cx,cy,seed,clean){
  if(clean){
   /* map trận 0.1.83: 1 trong 10 ảnh nền random mỗi trận */
   drawCleanField(x,cx,cy,seed);
- }else if(BG_FIELD.complete&&BG_FIELD.naturalWidth){
-  /* phủ kín màn hình (cover), căn tâm tranh vào tâm sân (cx,cy)
-     để khoảng cỏ thoáng giữa tranh luôn nằm dưới lâu đài,
-     kể cả điện thoại dọc bị cắt hai bên */
-  const sc=Math.max(W/BG_FIELD.naturalWidth,H/BG_FIELD.naturalHeight);
-  const dw=BG_FIELD.naturalWidth*sc,dh=BG_FIELD.naturalHeight*sc;
-  const dx=clamp(cx-dw/2,Math.min(0,W-dw),0);
-  const dy=clamp(cy-dh/2,Math.min(0,H-dh),0);
-  x.drawImage(BG_FIELD,dx,dy,dw,dh);
  }else{
-  /* tranh chưa tải xong: cỏ xanh mượt tạm, tải xong vẽ lại ngay */
-  const g=x.createRadialGradient(cx,cy,40,cx,cy,Math.max(W,H)*0.75);
-  g.addColorStop(0,"#8fd45a");g.addColorStop(0.55,"#6fbf45");g.addColorStop(1,"#4e9a34");
-  x.fillStyle=g;x.fillRect(0,0,W,H);
+  const mImg=(menuBgImg&&menuBgImg.complete&&menuBgImg.naturalWidth)?menuBgImg:
+   (BG_FIELD.complete&&BG_FIELD.naturalWidth?BG_FIELD:null);
+  if(mImg){
+   /* phủ kín màn hình (cover), căn tâm tranh vào tâm sân (cx,cy)
+      để khoảng thoáng giữa tranh luôn nằm dưới lâu đài */
+   const sc=Math.max(W/mImg.naturalWidth,H/mImg.naturalHeight);
+   const dw=mImg.naturalWidth*sc,dh=mImg.naturalHeight*sc;
+   const dx=clamp(cx-dw/2,Math.min(0,W-dw),0);
+   const dy=clamp(cy-dh/2,Math.min(0,H-dh),0);
+   x.drawImage(mImg,dx,dy,dw,dh);
+  }else{
+   /* tranh chưa tải xong: nền mượt tạm theo chủ đề map, tải xong vẽ lại ngay */
+   const g=x.createRadialGradient(cx,cy,40,cx,cy,Math.max(W,H)*0.75);
+   if(menuBgTheme===3){g.addColorStop(0,"#dceaf6");g.addColorStop(0.55,"#b7d2e8");g.addColorStop(1,"#7ea2c2")}
+   else if(menuBgTheme===2){g.addColorStop(0,"#e3be7a");g.addColorStop(0.55,"#c8964e");g.addColorStop(1,"#93642d")}
+   else{g.addColorStop(0,"#8fd45a");g.addColorStop(0.55,"#6fbf45");g.addColorStop(1,"#4e9a34")}
+   x.fillStyle=g;x.fillRect(0,0,W,H);
+  }
  }
  /* sân đá tròn + đường chữ thập từ pixel ảnh đã duyệt */
  const plaza=drawArena(x,cx,cy);
@@ -931,6 +967,7 @@ function buildField(cx,cy,seed,clean){
 function rebuildFields(){
  if(!W||!H)return;
  fieldGame=buildField(CX,CY,12345,true);decorGame=fieldGame.decor;
+ if(!menuBgImg)pickRandomMenuBg();
  const mcx=W>820?CX+215:CX;
  fieldMenu=buildField(mcx,CY,777,false);decorMenu=fieldMenu.decor;
 }
