@@ -472,10 +472,13 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.2.83";
+const GAME_VERSION="0.2.84";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.84",time:"28/12/2026 16:04",items:[
+  "Cập nhật bộ nhận diện chính thức (Favicon, Icon, Logo Tháp Tháp Tháp) và làm mới dữ liệu lưu (reset save 1 lần trên toàn bộ 3 slot, giữ nguyên cài đặt âm thanh/đồ họa)"
+ ]},
  {version:"0.2.83",time:"28/12/2026 13:36",items:[
   "Vẽ lại hoàn toàn Boss 1-1 (Hộ Vệ Cổng Cổ) phong cách pixel siêu chibi chuẩn nb3-pixel-craft với 4 dải 8 khung sắc nét (Đứng 8f, Đi 8f, Đánh thường 1 tay 8f, Skill 2 tụ lực 2 tay đập nổ đất 8f) + ảnh chân dung pixel mới đồng bộ toàn game",
   "Vá khẩn cấp lỗi đứng trận ở v0.2.82: gỡ khai báo trùng dist2 trong spatial-grid.js (xung đột với const dist2 ở core-save.js khiến GRID_DIRTY chưa khởi tạo và làm đứng combat khi quái/tháp đánh nhau)",
@@ -773,12 +776,12 @@ let saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:nu
 function persistSlotsMeta(){
  try{localStorage.setItem(SAVE_SLOTS_META_KEY,JSON.stringify(saveSlotsMeta))}catch(e){}
 }
-/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.2.81, Ngài chốt 27/12/2026):
+/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.2.84, Ngài chốt 28/12/2026):
    Xóa toàn bộ save cũ ở cả 3 slot + save legacy + nhật ký trận,
    chỉ giữ lại cài đặt (âm thanh, đồ họa, tỉ lệ UI, ngôn ngữ). */
-const WIPE_0281_KEY=SAVE_KEY+"-wipe-0281";
+const WIPE_0284_KEY=SAVE_KEY+"-wipe-0284";
 try{
- if(!localStorage.getItem(WIPE_0281_KEY)){
+ if(!localStorage.getItem(WIPE_0284_KEY)){
   let keptSettings=null;
   try{
    const curMetaRaw=localStorage.getItem(SAVE_SLOTS_META_KEY);
@@ -796,7 +799,7 @@ try{
   localStorage.setItem(SAVE_KEY,str);
   saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:Date.now()}};
   persistSlotsMeta();
-  localStorage.setItem(WIPE_0281_KEY,"1");
+  localStorage.setItem(WIPE_0284_KEY,"1");
  }
 }catch(e){}
 try{
