@@ -5,8 +5,8 @@
 "use strict";
 
 const RELIC_RARITY_META={
- common:{label:"Thường",color:"#94d8a8",bg:"rgba(60,130,88,.22)",border:"#6fd694"},
- rare:{label:"Hiếm",color:"#7cc7ff",bg:"rgba(45,115,185,.24)",border:"#58b4ff"},
+ common:{label:"Thường",color:"#e6edf3",bg:"rgba(148,163,184,.18)",border:"#b8c4d0"},
+ rare:{label:"Hiếm",color:"#7dffb0",bg:"rgba(34,197,94,.20)",border:"#4ade80"},
  epic:{label:"Sử Thi",color:"#d79bff",bg:"rgba(128,62,188,.24)",border:"#c070ff"},
  legend:{label:"Huyền Thoại",color:"#ffd966",bg:"rgba(186,134,26,.24)",border:"#f5b921"}
 };
@@ -132,27 +132,30 @@ function getSharedFateTowers(){
  if(!G||!G.sharedFatePair||!G.towers)return null;
  const t1=G.towers[G.sharedFatePair[0]];
  const t2=G.towers[G.sharedFatePair[1]];
- if(!t1||!t2||t1.hp<=0||t2.hp<=0){
+ if(!t1||!t2||((t1.hp||0)+(t2.hp||0))<=0){
   G.sharedFatePair=null;
   return null;
  }
  return [t1,t2];
 }
 
+function splitSharedValue(total,maxA,maxB){
+ const sumMax=Math.max(1,(maxA||0)+(maxB||0));
+ const tot=clamp(Math.round(total||0),0,sumMax);
+ const aVal=clamp(Math.round(tot*(maxA||0)/sumMax),Math.max(0,tot-(maxB||0)),Math.min(tot,maxA||0));
+ return [aVal,tot-aVal];
+}
+
 function syncSharedFatePool(pair){
  if(!pair||pair.length!==2)return;
  const [a,b]=pair;
- const poolMaxHp=Math.max(1,(a.maxHp||1)+(b.maxHp||1));
- const poolHp=clamp((a.hp||0)+(b.hp||0),0,poolMaxHp);
- const ratioHp=poolHp/poolMaxHp;
- a.hp=Math.max(poolHp>0?1:0,Math.round((a.maxHp||1)*ratioHp));
- b.hp=Math.max(poolHp>0?1:0,Math.round((b.maxHp||1)*ratioHp));
+ const poolHp=(a.hp||0)+(b.hp||0);
+ const [aHp,bHp]=splitSharedValue(poolHp,a.maxHp||1,b.maxHp||1);
+ a.hp=aHp;b.hp=bHp;
  const poolMaxAr=(a.maxArmor||0)+(b.maxArmor||0);
  if(poolMaxAr>0){
-  const poolAr=clamp((a.armor||0)+(b.armor||0),0,poolMaxAr);
-  const ratioAr=poolAr/poolMaxAr;
-  a.armor=Math.round((a.maxArmor||0)*ratioAr);
-  b.armor=Math.round((b.maxArmor||0)*ratioAr);
+  const [aAr,bAr]=splitSharedValue((a.armor||0)+(b.armor||0),a.maxArmor||0,b.maxArmor||0);
+  a.armor=aAr;b.armor=bAr;
  }
 }
 
@@ -173,9 +176,11 @@ function updateRelics(dt){
     const addHp=Math.max(1,Math.ceil((t.maxHp||100)*0.10));
     t.maxHp=(t.maxHp||100)+addHp;
     t.hp=Math.min(t.maxHp,(t.hp||0)+addHp);
-    const addAr=Math.max(1,Math.ceil((t.maxArmor||0)*0.10));
-    t.maxArmor=(t.maxArmor||0)+addAr;
-    t.armor=Math.min(t.maxArmor,(t.armor||0)+addAr);
+    if((t.maxArmor||0)>0){
+     const addAr=Math.max(1,Math.ceil(t.maxArmor*0.10));
+     t.maxArmor+=addAr;
+     t.armor=Math.min(t.maxArmor,(t.armor||0)+addAr);
+    }
     t.sharedFate=true;
     fx("holy/healing-circle",t.x,t.y-24,{scale:1.1,layer:3});
    });
@@ -213,13 +218,11 @@ function handleSharedFateDamage(t,amount,opts){
  t.hitT=0.28;other.hitT=0.22;
  if(Math.random()<0.35)fxPool("hit",t.x,t.y-34,{scale:0.75,layer:2});
  if(pool.hp>0){
-  const rHp=pool.hp/Math.max(1,pool.maxHp);
-  t.hp=Math.max(1,Math.round((t.maxHp||1)*rHp));
-  other.hp=Math.max(1,Math.round((other.maxHp||1)*rHp));
+  const [tHp,oHp]=splitSharedValue(pool.hp,t.maxHp||1,other.maxHp||1);
+  t.hp=tHp;other.hp=oHp;
   if(pool.maxArmor>0){
-   const rAr=pool.armor/pool.maxArmor;
-   t.armor=Math.round((t.maxArmor||0)*rAr);
-   other.armor=Math.round((other.maxArmor||0)*rAr);
+   const [tAr,oAr]=splitSharedValue(pool.armor,t.maxArmor||0,other.maxArmor||0);
+   t.armor=tAr;other.armor=oAr;
   }
   return true;
  }

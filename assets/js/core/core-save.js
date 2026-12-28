@@ -472,10 +472,15 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.2.82";
+const GAME_VERSION="0.2.83";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.83",time:"28/12/2026 13:36",items:[
+  "Vẽ lại hoàn toàn Boss 1-1 (Hộ Vệ Cổng Cổ) phong cách pixel siêu chibi chuẩn nb3-pixel-craft với 4 dải 8 khung sắc nét (Đứng 8f, Đi 8f, Đánh thường 1 tay 8f, Skill 2 tụ lực 2 tay đập nổ đất 8f) + ảnh chân dung pixel mới đồng bộ toàn game",
+  "Vá khẩn cấp lỗi đứng trận ở v0.2.82: gỡ khai báo trùng dist2 trong spatial-grid.js (xung đột với const dist2 ở core-save.js khiến GRID_DIRTY chưa khởi tạo và làm đứng combat khi quái/tháp đánh nhau)",
+  "Chuẩn hoá màu phẩm chất Cổ Vật (Thường trắng/xám, Hiếm xanh lá) và bảo toàn chính xác tổng bể Máu/Giáp trong Đồng Cam Cộng Khổ (không trôi máu khi còn 1 HP, không cộng giáp ảo cho tháp 0 giáp)"
+ ]},
  {version:"0.2.82",time:"28/12/2026 01:32",items:[
   "Thay mới toàn diện Boss 1-1 thành Hộ Vệ Cổng Cổ với 4 dải hoạt ảnh WebP thật (Đứng / Đi / Đập Phía Trước / Skill 2 Tụ Lực Búa Sấm 2 Tay) + ảnh chân dung mới sạch nền & sạch logo Gemini, đồng thời sửa triệt để lỗi Boss đi lùi",
   "Tính năng Khiêu Khích Quái (nút 024 nhánh Chung, 5 cấp): mở rộng trần tăng tốc độ & số lượng quái +20%..+100% (không tăng HP/DMG từng con) kèm bảng Bật/Tắt & chỉnh −/+ trực tiếp trên Bản Đồ và Cây Kỹ Năng",

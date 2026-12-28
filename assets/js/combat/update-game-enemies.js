@@ -1282,7 +1282,7 @@ function updateBoss(m,dt){
   if(m.stompT<=0&&!(m.dashT>0)){
    m.stompR=235+25*((m.phase||1)-1);
    m.stompWindup=0.85;m.dashT=0;
-   if(m.def&&m.def.id==="boss"){m.skill2Dur=1.65;m.skill2AnimT=1.65}
+   if(m.def&&m.def.id==="boss"){m.skill2Dur=1.35;m.skill2AnimT=1.35}
    addText(m.x,m.y-150*(m.phaseScale||1),tr("FLOAT_STOMP"),"#ff5a3c",22);
    fxPool("warn",m.x,m.y-60*(m.phaseScale||1),
     {scale:1.4*(m.phaseScale||1),layer:3});
