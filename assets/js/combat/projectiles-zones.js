@@ -119,21 +119,40 @@ function updateProjectiles(dt){
   if(p.dead)continue;
   p.age=(p.age||0)+dt;
   if(p.age>4){p.dead=true;if(p.fxInst)p.fxInst.dead=true;continue}
-  const dx=p.tx-p.x,dy=p.ty-p.y,d=distFast(dx,dy)||1;
-  if(d<26){p.dead=true;if(p.fxInst)p.fxInst.dead=true;
-   fx("projectiles/shadow-bolt-impact",p.tx,p.ty,{scale:1,layer:2});
-   /* đạn % máu tháp của Boss (0.1.38): tính theo máu TỐI ĐA
-      của tháp trúng đạn; trúng Tướng vẫn sát thương cơ bản.
-      Màn 1 đạn cơ bản vào tháp phụ dùng towerDmg (+50%,
-      0.1.41), lâu đài vẫn chịu dmg thường. */
+  let arrived=false;
+  if(p.arcH){
+   p.t=(p.t||0)+dt;
+   const k=clamp(p.t/Math.max(0.05,p.dur||0.8),0,1);
+   p.x=lerp(p.sx,p.tx,k);
+   p.y=lerp(p.sy,p.ty,k)-Math.sin(k*Math.PI)*p.arcH;
+   if(p.fxInst){p.fxInst.x=p.x;p.fxInst.y=p.y}
+   arrived=k>=1;
+  }else{
+   const dx=p.tx-p.x,dy=p.ty-p.y,d=distFast(dx,dy)||1;
+   if(d<26)arrived=true;
+   else{p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt;
+    if(p.fxInst){p.fxInst.x=p.x;p.fxInst.y=p.y}}
+  }
+  if(arrived){p.dead=true;if(p.fxInst)p.fxInst.dead=true;
+   if(p.ziggsUlti){
+    fx("explosions/big-explosion",p.tx,p.ty,{scale:2.4,layer:3});
+    fx("fire/lava-burst",p.tx,p.ty+10,{scale:2.1,layer:3});
+    fx("explosions/fire-nova",p.tx,p.ty,{scale:2.2,layer:2});
+    G.shake=Math.max(G.shake,save.settings.shake?18:0);
+    sfx("boom");
+   }else if(p.clusterBomb){
+    fx("explosions/cluster-bomb",p.tx,p.ty,{scale:1.35,layer:2});
+    sfx("boom");
+   }else if(p.bombVisual){
+    fx("explosions/barrel-explosion",p.tx,p.ty,{scale:1.25,layer:2});
+    sfx("boom");
+   }else{
+    fx("projectiles/shadow-bolt-impact",p.tx,p.ty,{scale:1,layer:2});
+   }
    const pctDmg=(maxHp,isTower)=>p.pctMaxHp
     ?percentOfInt(maxHp,p.pctMaxHp)
     :(isTower&&p.towerDmg?p.towerDmg:p.dmg);
    if(p.bossAoeR){
-    /* đạn Boss nổ AOE (v0.2.42): mọi tháp/Tướng/bóng giả/
-       Lâu Đài trong bán kính nổ đều trúng, không còn đạn
-       nhắm lâu đài bị tháp gần nhất nhận thay một mình;
-       chỉ trúng đúng 1 mục tiêu thì đòn nhân 1,65 */
     const aoe=bossAoeTargets(
      p.impactX==null?p.tx:p.impactX,
      p.impactY==null?p.ty:p.impactY,p.bossAoeR,12);
@@ -148,7 +167,8 @@ function updateProjectiles(dt){
     for(const t of aoe.towers)
      damageSubTower(t,bossAoeAmount(pctDmg(t.maxHp,true),aoe.count),
       {dmgType:"magic",fromBoss:true});
-    if(aoe.castle){
+    /* Luật cứng: Ulti Siêu Bom Ziggs (noCastle=true) TUYỆT ĐỐI KHÔNG gây sát thương Lâu Đài chính! */
+    if(aoe.castle&&!p.noCastle){
      const rawCastle=bossAoeAmount(pctDmg(G.maxHp,false),aoe.count);
      damageTower(hasAliveTower?Math.max(1,Math.ceil(rawCastle*0.25)):rawCastle,
       p.x,p.y,{dmgType:"magic"});
@@ -159,15 +179,13 @@ function updateProjectiles(dt){
    else if(p.targetKind==="minion"&&p.targetRef&&p.targetRef.alive)damageMinion(p.targetRef,p.dmg,{dmgType:"magic",attacker:p.attacker});
    else if(p.targetKind==="tower"&&p.targetRef&&G.towers[p.targetRef.def.id]===p.targetRef)
     damageSubTower(p.targetRef,pctDmg(p.targetRef.maxHp,true),{dmgType:"magic"});
-   else if(p.targetKind==="castle"||!p.targetKind){
-    /* đạn cũ nhắm lâu đài mà nay còn tháp phụ: tháp nhận đòn thay lâu đài */
+   else if((p.targetKind==="castle"||!p.targetKind)&&!p.noCastle){
     const towers=Object.values(G.towers).filter(t=>t.hp>0)
      .sort((a,b)=>dist2(a.x,a.y,p.x,p.y)-dist2(b.x,b.y,p.x,p.y));
     if(towers.length)damageSubTower(towers[0],pctDmg(towers[0].maxHp,true),{dmgType:"magic"});
     else damageTower(pctDmg(G.maxHp),p.x,p.y,{dmgType:"magic"});
    }
-  }else{p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt;
-   if(p.fxInst){p.fxInst.x=p.x;p.fxInst.y=p.y}}
+  }
  }
  G.eProjectiles=G.eProjectiles.filter(p=>!p.dead);
 }

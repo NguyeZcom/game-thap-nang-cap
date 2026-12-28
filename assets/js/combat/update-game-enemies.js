@@ -799,8 +799,14 @@ function updateMonsters(dt){
   /* Quái dừng NGOÀI tường thành đánh vào, không chui vào lòng thành.
      Boss biến hình càng to càng dừng xa hơn theo thân hình
      (pha 4 hệ số 2,65: dừng cách lâu đài khoảng 259). */
-  if(m.boss)stopD=(targetKind==="castle"?168:104)+
-   ((m.phaseScale||1)-1)*55;
+  if(m.boss){
+   if(m.def&&m.def.id==="boss_1_3"){
+    /* Boss 1-3 (Quỷ Vương Thuốc Nổ): tay dài đứng ném từ xa thay vì áp sát cận chiến */
+    stopD=(targetKind==="castle"?325:255)+((m.phaseScale||1)-1)*45;
+   }else{
+    stopD=(targetKind==="castle"?168:104)+((m.phaseScale||1)-1)*55;
+   }
+  }
   else if(m.giant)stopD=m.def.behavior==="ranged"
    ?(targetKind==="castle"?275:250)
    :(targetKind==="castle"?172:targetKind==="tower"?92:64);
@@ -853,7 +859,7 @@ function updateMonsters(dt){
       delta=dir*rand(0.95,1.75);
      }
      m.dashDelta=delta;
-     m.dashR=150+((m.phaseScale||1)-1)*46;
+     m.dashR=(m.def&&m.def.id==="boss_1_3"?300:150)+((m.phaseScale||1)-1)*46;
      const dashSpeed=m.speed*4.0*(1+0.18*((m.phase||1)-1));
      m.dashDur=Math.max(0.55,distFast(Math.abs(m.dashDelta)*m.dashR,Math.abs(m.dashFromR-m.dashR))/dashSpeed);
      m.dashT=m.dashDur;m.dashFxT=0;
@@ -931,33 +937,47 @@ function updateMonsters(dt){
     if(typeof updateDesertBossSkills==="function")updateDesertBossSkills(m,dt,tx,ty,targetKind,target);
     if(typeof updateFrostBossSkills==="function")updateFrostBossSkills(m,dt,tx,ty,targetKind,target);
     if(m.atkT<=0){
-     m.atkT=0.62;m.atkAnimT=0.42;
-     const pctHit=!!m.atkFlip;m.atkFlip=!m.atkFlip;
-     const phase=m.phase||1;
-     fx("impacts/ground-slam",tx,ty,{scale:1.55*bs,layer:2});
-     fx(pctHit?"shadow/shadow-burst":"melee/heavy-cleave",tx,ty-26,{scale:1.2*bs,layer:2});
-     G.shake=Math.max(G.shake,save.settings.shake?4:0);sfx("boom");
-     /* đập AOE bán kính 138 quanh điểm đập: đánh nhanh hơn
-        (0,62s) nên giảm sát thương mỗi đòn còn ~68% cho cân đối */
-     const aoe=bossAoeTargets(tx,ty,138,0);
-     for(const mn of aoe.minions)
-      damageMinion(mn,bossAoeAmount(percentOfInt(m.dmg,100),aoe.count),
-       {dmgType:"physical",attacker:m});
-     for(const c of aoe.clones)
-      damageAssassinClone(c,bossAoeAmount(percentOfInt(m.dmg,100),aoe.count),m);
-     for(const t of aoe.towers){
-      if(pctHit){
-       const pct=Math.max(2,Math.round(bossTowerMeleePct(m)*0.7*10)/10),
-        dmg=bossAoeAmount(percentOfInt(t.maxHp,pct),aoe.count);
-       addText(t.x,t.y-84,"-"+fmtN(dmg),"#ff7ac4",14);
-       damageSubTower(t,dmg,{dmgType:"physical",fromBoss:true});
-      }else damageSubTower(t,bossAoeAmount(percentOfInt(m.dmg,
-       Math.round(145*bossTowerBasicMul())),aoe.count),{dmgType:"physical",fromBoss:true});
-     }
-     if(aoe.castle){
-      const rawC=bossAoeAmount(pctHit?percentOfInt(G.maxHp,Math.max(1.5,(2+phase)*0.7))
-       :percentOfInt(m.dmg,85),aoe.count);
-      damageTower(aliveTowers.length?Math.max(1,Math.ceil(rawC*0.30)):rawC,m.x,m.y,{dmgType:"physical"});
+     if(m.def&&m.def.id==="boss_1_3"){
+      /* Boss 1-3 đánh thường tầm xa: ném bom parabol từ đúng tay ném, nổ AOE tại đích */
+      m.atkT=0.92;m.atkAnimT=0.58;
+      const isGold=(m.bossForm||1)>=2;
+      const sx=m.x+(m.face||1)*28*bs,sy=m.y-68*bs;
+      const pctHit=!!m.atkFlip;m.atkFlip=!m.atkFlip;
+      G.eProjectiles.push({x:sx,y:sy,sx,sy,tx,ty,t:0,dur:0.68,arcH:130,
+       speed:320,bossAoeR:96,impactX:tx,impactY:ty,
+       bombVisual:true,goldenBomb:isGold,bombR:11,
+       dmg:percentOfInt(m.dmg,95),
+       towerDmg:percentOfInt(m.dmg,Math.round(95*bossTowerBasicMul())),
+       pctMaxHp:pctHit?Math.round(bossTowerShotPct(m,false)*0.65*10)/10:0,dead:false,
+       targetKind:targetKind||"castle",targetRef:target,attacker:m});
+      sfx("whoosh");
+     }else{
+      m.atkT=0.62;m.atkAnimT=0.42;
+      const pctHit=!!m.atkFlip;m.atkFlip=!m.atkFlip;
+      const phase=m.phase||1;
+      fx("impacts/ground-slam",tx,ty,{scale:1.55*bs,layer:2});
+      fx(pctHit?"shadow/shadow-burst":"melee/heavy-cleave",tx,ty-26,{scale:1.2*bs,layer:2});
+      G.shake=Math.max(G.shake,save.settings.shake?4:0);sfx("boom");
+      const aoe=bossAoeTargets(tx,ty,138,0);
+      for(const mn of aoe.minions)
+       damageMinion(mn,bossAoeAmount(percentOfInt(m.dmg,100),aoe.count),
+        {dmgType:"physical",attacker:m});
+      for(const c of aoe.clones)
+       damageAssassinClone(c,bossAoeAmount(percentOfInt(m.dmg,100),aoe.count),m);
+      for(const t of aoe.towers){
+       if(pctHit){
+        const pct=Math.max(2,Math.round(bossTowerMeleePct(m)*0.7*10)/10),
+         dmg=bossAoeAmount(percentOfInt(t.maxHp,pct),aoe.count);
+        addText(t.x,t.y-84,"-"+fmtN(dmg),"#ff7ac4",14);
+        damageSubTower(t,dmg,{dmgType:"physical",fromBoss:true});
+       }else damageSubTower(t,bossAoeAmount(percentOfInt(m.dmg,
+        Math.round(145*bossTowerBasicMul())),aoe.count),{dmgType:"physical",fromBoss:true});
+      }
+      if(aoe.castle){
+       const rawC=bossAoeAmount(pctHit?percentOfInt(G.maxHp,Math.max(1.5,(2+phase)*0.7))
+        :percentOfInt(m.dmg,85),aoe.count);
+       damageTower(aliveTowers.length?Math.max(1,Math.ceil(rawC*0.30)):rawC,m.x,m.y,{dmgType:"physical"});
+      }
      }
     }
    }else if(m.atkT<=0){
@@ -996,11 +1016,32 @@ function bossShoot(m,dt,tx,ty,targetKind,target){
  if(m.shootT>0)return;
  const isLich=m.def&&m.def.id==="boss_1_3";
  const isTyrant=m.def&&m.def.id==="boss_1_2";
+ if(isLich){
+  /* Boss 1-3: Chiêu Rải Bom AOE (ném chùm 3-4 quả bom parabol nổ AOE quanh mục tiêu/tháp) */
+  m.shootT=2.55;
+  m.atkAnimT=Math.max(m.atkAnimT||0,0.55);
+  const isGold=(m.bossForm||1)>=2;
+  const count=isGold?4:3;
+  const sx=m.x+(m.face||1)*28*bs,sy=m.y-68*bs;
+  for(let k=0;k<count;k++){
+   const offA=(k-(count-1)/2)*0.48+rand(-0.12,0.12);
+   const bxT=clamp(tx+Math.cos(offA)*rand(45,105),50,W-50);
+   const byT=clamp(ty+Math.sin(offA)*rand(45,95),60,H-50);
+   G.eProjectiles.push({x:sx,y:sy,sx,sy,tx:bxT,ty:byT,t:0,dur:0.78+k*0.09,arcH:155,
+    speed:280,bossAoeR:88,impactX:bxT,impactY:byT,
+    bombVisual:true,goldenBomb:isGold,bombR:12,clusterBomb:true,
+    dmg:percentOfInt(m.dmg,85),
+    towerDmg:percentOfInt(m.dmg,Math.round(85*bossTowerBasicMul())),
+    pctMaxHp:0,dead:false,targetKind:"tower",attacker:m});
+  }
+  fx("explosions/fire-nova",sx,sy,{scale:0.7*bs,layer:2});
+  return;
+ }
  m.shootT=isLich?1.2:1.45;
  const pctHit=!!m.shootFlip;m.shootFlip=!m.shootFlip;
  const phase=m.phase||1;
- const mainFx=isTyrant?"nature/acid-spit":"shadow/shadow-bolt";
- const sideFx=isTyrant?"nature/poison-cloud":"projectiles/shadow-bolt-flight";
+ const mainFx=isTyrant?"projectiles/fireball-flight":"shadow/shadow-bolt";
+ const sideFx=isTyrant?"projectiles/fireball-flight":"projectiles/shadow-bolt-flight";
  G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx,ty:ty-30,speed:isLich?295:275,
   bossAoeR:118,impactX:tx,impactY:ty,
   dmg:percentOfInt(m.dmg,100),
@@ -1017,7 +1058,7 @@ function bossShoot(m,dt,tx,ty,targetKind,target){
    pctMaxHp:pctHit?Math.round(bossTowerShotPct(m,true)*0.7*10)/10:0,dead:false,
    targetKind:targetKind||"castle",targetRef:target,attacker:m,
    fxInst:fx(sideFx,m.x,m.y-44*bs,{scale:0.8*bs,layer:2,loop:true,life:3})});
- fx(isTyrant?"nature/poison-cloud":"shadow/shadow-burst",m.x,m.y-48*bs,{scale:0.9*bs,layer:2});
+ fx(isTyrant?"explosions/fire-nova":"shadow/shadow-burst",m.x,m.y-48*bs,{scale:0.9*bs,layer:2});
 }
 /* Boss lao vòng quanh lâu đài sang góc tấn công khác (0.1.33):
    đi theo cung tròn quanh lâu đài nên không cắt xuyên qua thành,
@@ -1128,20 +1169,33 @@ function bossStomp(m){
     dmg:percentOfInt(m.dmg,110),
     towerDmg:percentOfInt(m.dmg,Math.round(110*bossTowerBasicMul())),
     pctMaxHp:0,dead:false,targetKind:"castle",attacker:m,
-    fxInst:fx("nature/acid-spit",m.x,m.y-36*bs,{scale:0.95*bs,layer:2,loop:true,life:2.5})});
+    fxInst:fx("projectiles/fireball-flight",m.x,m.y-36*bs,{scale:1.05*bs,layer:2,loop:true,life:2.5})});
   }
  }else if(m.def&&m.def.special==="barrage"){
-  /* Vua Xương Ngai Đen: vòng 8 cầu hắc ám tỏa 360 độ */
-  for(let k=0;k<8;k++){
-   const a=(Math.PI*2/8)*k;
-   const tx=m.x+Math.cos(a)*280,ty=m.y+Math.sin(a)*280;
-   G.eProjectiles.push({x:m.x,y:m.y-42*bs,tx,ty,speed:240,
-    bossAoeR:76,impactX:tx,impactY:ty,
-    dmg:percentOfInt(m.dmg,95),
-    towerDmg:percentOfInt(m.dmg,Math.round(95*bossTowerBasicMul())),
-    pctMaxHp:0,dead:false,targetKind:"castle",attacker:m,
-    fxInst:fx("projectiles/shadow-bolt-flight",m.x,m.y-42*bs,{scale:0.85*bs,layer:2,loop:true,life:2.6})});
+  /* Boss 1-3 — ULTI SIÊU BOM ĐỊA NGỤC (kiểu R của Ziggs trong LMHT):
+     Ném quả bom lửa siêu to khổng lồ vào cụm Tháp, KHÔNG dính sát thương Nhà Chính! */
+  const isGold=(m.bossForm||1)>=2;
+  const aliveTowers=Object.values(G.towers||{}).filter(t=>t&&t.hp>0);
+  let targetX=CX+190,targetY=CY;
+  if(aliveTowers.length){
+   let bestTw=aliveTowers[0],bestScore=-1;
+   for(const tw of aliveTowers){
+    let sc=0;
+    for(const o of aliveTowers)if(dist2(tw.x,tw.y,o.x,o.y)<=170*170)sc++;
+    if(sc>bestScore){bestScore=sc;bestTw=tw;}
+   }
+   targetX=bestTw.x;targetY=bestTw.y;
   }
+  const sx=m.x+(m.face||1)*24*bs,sy=m.y-96*bs;
+  G.eProjectiles.push({x:sx,y:sy,sx,sy,tx:targetX,ty:targetY,
+   t:0,dur:1.35,arcH:340,speed:260,
+   bossAoeR:165,impactX:targetX,impactY:targetY,
+   bombVisual:true,ziggsUlti:true,noCastle:true,goldenBomb:isGold,bombR:28,
+   dmg:percentOfInt(m.dmg,155),
+   towerDmg:percentOfInt(m.dmg,Math.round(160*bossTowerBasicMul())),
+   pctMaxHp:18+(m.phase||1)*3,dead:false,targetKind:"tower",attacker:m});
+  addText(m.x,m.y-155*bs,isGold?"☄️ SIÊU BOM HOÀNG KIM!":"☄️ SIÊU BOM ĐỊA NGỤC!","#ffe066",22);
+  sfx("roar");
  }
  const bName=(m.def&&(m.def.titleName||m.def.name))||"Giã Gạo Vương";
  logEvent("boss_stomp",{detail:bName+" dậm AOE bán kính "+
@@ -1161,6 +1215,17 @@ function updateBoss(m,dt){
   const from=m.phaseScaleFrom||bossPhaseScale(1,m.def),target=m.phaseScaleTarget||bossPhaseScale(m.phase,m.def);
   m.phaseScale=p>=1?target:
    from+(target-from)*ease+Math.sin(p*Math.PI)*0.16*(target-from);
+ }
+ /* Boss 1-3: VỠ GIÁP LÀ CHUYỂN NGAY SANG PHASE 2 (HÌNH THÁI HOÀNG KIM) */
+ if(m.def&&m.def.id==="boss_1_3"&&(m.bossForm||1)<2&&
+    ((m.maxArmor>0&&(m.armor||0)<=0)||(m.phase||1)>=2)){
+  m.bossForm=2;
+  const gSc=m.phaseScale||1;
+  fx("explosions/fire-nova",m.x,m.y-40*gSc,{scale:1.9*gSc,layer:3});
+  fx("telegraphs/super-flash-ring",m.x,m.y-20,{scale:1.6*gSc,layer:3});
+  fx("status/power-up-aura",m.x,m.y-36*gSc,{scale:1.5*gSc,life:1.8,layer:3});
+  addText(m.x,m.y-155*gSc,"🔥 VỠ GIÁP · QUỶ VƯƠNG HOÀNG KIM!","#ffe066",22);
+  sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?12:0);
  }
  /* giai đoạn theo tổng hai lớp giáp + máu còn lại:
     màn 1-1 Boss 4 phase (mỗi 25%), màn 1-2 & 1-3 Boss 5 phase (mỗi 20%) */
@@ -1282,8 +1347,10 @@ function updateBoss(m,dt){
   if(m.stompT<=0&&!(m.dashT>0)){
    m.stompR=235+25*((m.phase||1)-1);
    m.stompWindup=0.85;m.dashT=0;
-   if(m.def&&m.def.id==="boss"){m.skill2Dur=1.35;m.skill2AnimT=1.35}
-   addText(m.x,m.y-150*(m.phaseScale||1),tr("FLOAT_STOMP"),"#ff5a3c",22);
+   if(m.def&&(m.def.id==="boss"||m.def.id==="boss_1_2"||m.def.id==="boss_1_3")){
+    m.skill2Dur=m.def.id==="boss_1_3"?1.45:1.35;m.skill2AnimT=m.skill2Dur;
+   }
+   addText(m.x,m.y-150*(m.phaseScale||1),m.def&&m.def.id==="boss_1_3"?"☄️ TỤ LỰC SIÊU BOM!":tr("FLOAT_STOMP"),"#ff5a3c",22);
    fxPool("warn",m.x,m.y-60*(m.phaseScale||1),
     {scale:1.4*(m.phaseScale||1),layer:3});
    sfx("roar");

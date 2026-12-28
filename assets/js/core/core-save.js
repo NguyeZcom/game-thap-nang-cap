@@ -472,10 +472,14 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.2.85";
+const GAME_VERSION="0.2.86";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.86",time:"28/12/2026 21:06",items:[
+  "Hoàn thiện bộ 3 Boss Map 1 phong cách pixel siêu chibi 8 khung/động tác: Boss 1-2 Chiến Tướng Giáp Đỏ (Song Rìu + VFX cầu lửa đỏ) và Boss 1-3 Quỷ Vương Thuốc Nổ (2 Hình thái: Phase 1 Bom Đen → vỡ giáp lập tức thức tỉnh Phase 2 Hoàng Kim sừng dài sọc vàng & bom vàng)",
+  "Nâng cấp AI & bộ chiêu Boss 1-3: giữ tầm xa ném bom parabol từ tay ném, chiêu Rải Bom AOE (3–4 quả) và Ulti Siêu Bom Địa Ngục kiểu Ziggs khóa cụm Tháp (không dính sát thương Lâu Đài chính)"
+ ]},
  {version:"0.2.85",time:"28/12/2026 19:20",items:[
   "Sửa bầy quái màn hình chờ dồn nửa dưới (chọn ngẫu nhiên khi giảm bầy thay vì xóa nửa trên + cân bằng spawn 2 nửa màn hình)",
   "Màn hình chờ tự đổi ngẫu nhiên đội hình Tháp/Tướng và bản đồ nền (theo đúng map người chơi đã tới) ngay khi tải trang và mỗi 20 giây",

@@ -1488,7 +1488,40 @@ function render(dt){
   }
   ctx.restore();
  }
- drawFx(ctx,1);drawFx(ctx,2);drawFx(ctx,3);
+ drawFx(ctx,1);drawFx(ctx,2);
+ /* Đạn bom parabol & Ulti Siêu Bom Ziggs của Boss 1-3 (vòng cảnh báo 2 tầng + quả bom bay rõ từ tay ném!) */
+ if(G&&G.eProjectiles&&G.eProjectiles.length){
+  for(const p of G.eProjectiles){
+   if(p.dead||!p.bombVisual)continue;
+   const prog=clamp((p.t||0)/Math.max(0.05,p.dur||0.8),0,1);
+   const tr=p.bossAoeR||(p.ziggsUlti?165:86);
+   ctx.save();
+   /* Vòng cảnh báo mặt đất (Ziggs 2 tầng cho Ulti, gọn cho bom thường/rải bom) */
+   ctx.fillStyle=p.ziggsUlti?"rgba(255,65,20,0.18)":"rgba(255,120,30,0.13)";
+   ctx.strokeStyle=p.goldenBomb?"#ffd94d":p.ziggsUlti?"#ff5522":"#ff9a3d";
+   ctx.lineWidth=p.ziggsUlti?3.5:2;
+   ctx.beginPath();ctx.arc(p.tx,p.ty,tr,0,7);ctx.fill();ctx.stroke();
+   if(p.ziggsUlti){
+    ctx.strokeStyle="#fff099";ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.arc(p.tx,p.ty,tr*0.48,0,7);ctx.stroke();
+   }
+   ctx.fillStyle=p.goldenBomb?"rgba(255,215,64,0.28)":"rgba(255,125,35,0.28)";
+   ctx.beginPath();ctx.arc(p.tx,p.ty,tr*prog,0,7);ctx.fill();
+   /* Quả bom lửa/hoàng kim bay theo vòng cung parabol */
+   const br=(p.bombR||12)*(p.ziggsUlti?(0.85+Math.sin(prog*Math.PI)*0.55):1);
+   const grd=ctx.createRadialGradient(p.x,p.y,br*0.2,p.x,p.y,br*1.6);
+   grd.addColorStop(0,"#fff7bd");
+   grd.addColorStop(0.45,p.goldenBomb?"#ffb800":"#ff621a");
+   grd.addColorStop(1,"rgba(255,50,0,0)");
+   ctx.fillStyle=grd;ctx.beginPath();ctx.arc(p.x,p.y,br*1.6,0,7);ctx.fill();
+   ctx.fillStyle=p.goldenBomb?"#d97706":"#1c1917";
+   ctx.strokeStyle=p.goldenBomb?"#fef08a":"#ff9a3d";ctx.lineWidth=2.5;
+   ctx.beginPath();ctx.arc(p.x,p.y,br*0.75,0,7);ctx.fill();ctx.stroke();
+   ctx.fillStyle=p.goldenBomb?"#fffbeb":"#ff7b29";
+   ctx.beginPath();ctx.arc(p.x,p.y,br*0.30,0,7);ctx.fill();
+   ctx.restore();
+  }
+ }drawFx(ctx,3);
   menuFxTimer-=dt;
   if(menuFxTimer<=0&&PV.ready){
    menuFxTimer=graphicsKey()==="potato"?1.8:0.85;
@@ -2146,9 +2179,9 @@ function render(dt){
    }
    const attacking=G.state==="playing"&&(m.atkAnimT||0)>0;
    const a=entityAnim(m,dt,attacking,attacking?1-(m.atkAnimT||0)/0.43:0);
-   if(m.boss&&m.def.id==="boss"&&(m.skill2AnimT||0)>0){
+   if(m.boss&&(m.def.id==="boss"||m.def.id==="boss_1_2"||m.def.id==="boss_1_3")&&(m.skill2AnimT||0)>0){
     a.anim="skill2";
-    a.prog=clamp(1-m.skill2AnimT/(m.skill2Dur||1.65),0,0.999);
+    a.prog=clamp(1-m.skill2AnimT/(m.skill2Dur||1.4),0,0.999);
    }
    const bob=0;
    /* boss biến hình to vượt trội mỗi pha: hệ số vẽ nhân đúng
@@ -2207,7 +2240,7 @@ function render(dt){
       (vàng); quái thường + tinh anh nhẹ của bầy không viền
       (0.1.75, Ngài chốt) */
    drawChar(m.def.id,m.x,m.y+bob,Object.assign(a,{scale:s,
-    flash:m.flash,t:tsec,
+    flash:m.flash,t:tsec,bossForm:m.bossForm||1,
     variant:m.giant?"giant":m.elite?"elite":undefined}));
    /* đóng băng hiện bằng sprite PVFX ice/freeze-encase phát
       trong updateMonsters (0.1.59), bỏ khung chữ nhật vẽ tay */
@@ -2282,6 +2315,39 @@ function render(dt){
   ctx.restore();
  }
  drawFx(ctx,1);drawFx(ctx,2);
+ /* Đạn bom parabol & Ulti Siêu Bom Ziggs của Boss 1-3 (vòng cảnh báo 2 tầng + quả bom bay rõ từ tay ném!) */
+ if(G&&G.eProjectiles&&G.eProjectiles.length){
+  for(const p of G.eProjectiles){
+   if(p.dead||!p.bombVisual)continue;
+   const prog=clamp((p.t||0)/Math.max(0.05,p.dur||0.8),0,1);
+   const tr=p.bossAoeR||(p.ziggsUlti?165:86);
+   ctx.save();
+   /* Vòng cảnh báo mặt đất (Ziggs 2 tầng cho Ulti, gọn cho bom thường/rải bom) */
+   ctx.fillStyle=p.ziggsUlti?"rgba(255,65,20,0.18)":"rgba(255,120,30,0.13)";
+   ctx.strokeStyle=p.goldenBomb?"#ffd94d":p.ziggsUlti?"#ff5522":"#ff9a3d";
+   ctx.lineWidth=p.ziggsUlti?3.5:2;
+   ctx.beginPath();ctx.arc(p.tx,p.ty,tr,0,7);ctx.fill();ctx.stroke();
+   if(p.ziggsUlti){
+    ctx.strokeStyle="#fff099";ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.arc(p.tx,p.ty,tr*0.48,0,7);ctx.stroke();
+   }
+   ctx.fillStyle=p.goldenBomb?"rgba(255,215,64,0.28)":"rgba(255,125,35,0.28)";
+   ctx.beginPath();ctx.arc(p.tx,p.ty,tr*prog,0,7);ctx.fill();
+   /* Quả bom lửa/hoàng kim bay theo vòng cung parabol */
+   const br=(p.bombR||12)*(p.ziggsUlti?(0.85+Math.sin(prog*Math.PI)*0.55):1);
+   const grd=ctx.createRadialGradient(p.x,p.y,br*0.2,p.x,p.y,br*1.6);
+   grd.addColorStop(0,"#fff7bd");
+   grd.addColorStop(0.45,p.goldenBomb?"#ffb800":"#ff621a");
+   grd.addColorStop(1,"rgba(255,50,0,0)");
+   ctx.fillStyle=grd;ctx.beginPath();ctx.arc(p.x,p.y,br*1.6,0,7);ctx.fill();
+   ctx.fillStyle=p.goldenBomb?"#d97706":"#1c1917";
+   ctx.strokeStyle=p.goldenBomb?"#fef08a":"#ff9a3d";ctx.lineWidth=2.5;
+   ctx.beginPath();ctx.arc(p.x,p.y,br*0.75,0,7);ctx.fill();ctx.stroke();
+   ctx.fillStyle=p.goldenBomb?"#fffbeb":"#ff7b29";
+   ctx.beginPath();ctx.arc(p.x,p.y,br*0.30,0,7);ctx.fill();
+   ctx.restore();
+  }
+ }
  /* Hiệu ứng Canvas tùy biến có cú lực chậm cho Thiên Thủ & Thiên định Kiếm:
     - Thiên Thủ: ấn bàn tay khổng lồ giáng xuống + 2 vòng sóng chấn động + vết nứt tỏa tia
     - Thiên định Kiếm: 2 đường kiếm quang liền mạch xuyên suốt toàn bản đồ + sao lóe tại tâm */

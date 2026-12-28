@@ -43,7 +43,7 @@ function iconImg(name){if(!ICON_IMG[name])ICON_IMG[name]=loadImg("assets/icons/"
    Pixel Grove (PG_MONSTERS); Tiny Swords chỉ còn Boss lancer */
 const TS_UNITS=[];
 const TS_LANCERS=[];
-/* Boss 1-1 mới (Hộ Vệ Cổng Cổ): 4 dải PNG pixel siêu chibi chuẩn nb3-pixel-craft (96x96, anchor 48,84) */
+/* Boss 1-1, 1-2 & 1-3 (P1 + P2 Hoàng Kim): pixel siêu chibi chuẩn nb3-pixel-craft (96x96, anchor 48,84) */
 const BOSS11_STRIPS={
  idle:{frames:8,fps:7},
  run:{frames:8,fps:10},
@@ -52,10 +52,12 @@ const BOSS11_STRIPS={
 };
 Object.keys(BOSS11_STRIPS).forEach(k=>{
  IMG["boss11_"+k]=loadImg("assets/ts/boss11-"+k+".png");
+ IMG["boss12_"+k]=loadImg("assets/ts/boss12-"+k+".png");
+ IMG["boss13_"+k]=loadImg("assets/ts/boss13-"+k+".png");
+ IMG["boss13p2_"+k]=loadImg("assets/ts/boss13p2-"+k+".png");
 });
-/* Boss mới màn 1-2, 1-3 và Map 2 (2-1, 2-2, 2-3): dùng bộ Tiny Swords đủ animation idle/run/attack */
+/* Boss Map 2-3: dùng bộ Tiny Swords đủ animation idle/run/attack */
 const TS_BOSS_MAP={
- boss_1_2:"ogre",boss_1_3:"bomber",
  boss_2_1:"ogre",boss_2_2:"shaman",boss_2_3:"bomber",
  boss_3_1:"ogre",boss_3_2:"shaman",boss_3_3:"bomber"
 };
@@ -452,19 +454,21 @@ function drawChar(id,x,y,o){
     Object.assign({},o,{outline:HERO_OUTLINE});
    blitFrame(img,f*fs,row*fs,fs,fs,-w/2,-cfg.anchorY*s,w,w,oo,id,c);
   }
- }else if(id==="boss"){
+ }else if(id==="boss"||id==="boss_1_2"||id==="boss_1_3"){
+  const isP2=id==="boss_1_3"&&(o.bossForm||1)>=2;
+  const bPref=id==="boss_1_3"?(isP2?"boss13p2":"boss13"):id==="boss_1_2"?"boss12":"boss11";
   const stKey=BOSS11_STRIPS[anim]?anim:(anim==="attack"?"attack":anim==="run"?"run":"idle");
-  const cfg=BOSS11_STRIPS[stKey],img=IMG["boss11_"+stKey];
+  const cfg=BOSS11_STRIPS[stKey],img=IMG[bPref+"_"+stKey];
   if(img&&img.complete&&img.naturalWidth){
    const fw=96,fh=96,ax=48,ay=84;
    const f=(stKey==="attack"||stKey==="skill2")
     ?Math.min(cfg.frames-1,Math.floor(clamp(o.prog||0,0,0.999)*cfg.frames))
     :Math.floor(t*cfg.fps+(o.phase||0))%cfg.frames;
-   const bs=s*2.35;
+   const bs=s*(id==="boss_1_3"?(isP2?2.62:2.48):id==="boss_1_2"?2.45:2.35);
    const prevSmooth=c.imageSmoothingEnabled;
    c.imageSmoothingEnabled=false;
    c.translate(x,y);if(o.flip)c.scale(-1,1);
-   blitFrame(img,f*fw,0,fw,fh,-ax*bs,-ay*bs,fw*bs,fh*bs,o,"boss11",c);
+   blitFrame(img,f*fw,0,fw,fh,-ax*bs,-ay*bs,fw*bs,fh*bs,o,bPref,c);
    c.imageSmoothingEnabled=prevSmooth;
   }
  }else if(TS_BOSS_MAP[id]){
