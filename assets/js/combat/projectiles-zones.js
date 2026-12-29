@@ -238,6 +238,16 @@ function updateZonesTraps(dt){
     if(Math.random()<dt*3)fx("lightning/chain-lightning",m.x,m.y-18,{scale:0.55,layer:2});
    });
   }
+  if(z.kind==="void"||z.kind==="voidBig"){
+   /* Trụ Hố Đen: cầu hố đen vừa hút quái vừa di chuyển chậm rãi ngược hướng
+      ra xa Lâu Đài (CX, CY) để kéo bầy quái ra xa Tháp/Tướng/Lâu Đài, tránh tự bóp */
+   let vx=z.x-CX,vy=z.y-CY;
+   let vl=Math.hypot(vx,vy);
+   if(vl<1){vx=1;vy=0;vl=1}
+   const driftSpd=z.kind==="voidBig"?34:42;
+   z.x=clamp(z.x+(vx/vl)*driftSpd*dt,44,W-44);
+   z.y=clamp(z.y+(vy/vl)*driftSpd*dt,56,H-44);
+  }
   if(z.dps>0){
    const zScanR=z.kind==="flameRing"?z.r+28:z.r;
    const zHits=gridQueryRadius(z.x,z.y,zScanR);

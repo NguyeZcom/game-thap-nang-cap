@@ -472,10 +472,17 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.2.87";
+const GAME_VERSION="0.2.88";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.88",time:"29/12/2026 13:47",items:[
+  "Áp dụng bộ giao diện nút True 3-Slice Pixel Art đồng bộ hệ màu Teal (tự động nâng từ bộ Cơ Bản lên bộ Nâng Cao ở Menu chính sau khi qua 1-1; thay banner lá cờ cũ bằng Banner Thành Trì & Cuộn Giấy co giãn ngang; lớp phủ Grunge 10–20% & Vết Nứt 10–30% thở mượt 30 giây)",
+  "Gom 3 mục Ô Lưu Dữ Liệu, Báo cáo trận đấu (kèm 1-Click Upload) và Reset lần chơi thành cụm 3 thẻ cân đối trong Cài Đặt",
+  "Trụ Hố Đen: cầu hố đen vừa hút quái vừa di chuyển chậm rãi ngược hướng ra xa Lâu Đài để tránh tự bóp",
+  "Nâng cấp màn hình chờ: Lâu Đài thăng đủ 5 hình thái & lớn dần tới 2x theo tiền/EXP hút vào trong ~30s rồi BÙM reset lặp vòng (vòng sáng đặt dưới chân theo tỉ lệ), quái đi lướt nhẹ lên HUD menu, Tướng tự tuần tra phạm vi gần",
+  "Tối ưu CPU trong trận bằng AI LOD giãn nhịp cập nhật mục tiêu cho quái ở xa (>380px) và bỏ tạo mảng rác trong vòng lặp quái"
+ ]},
  {version:"0.2.87",time:"29/12/2026 12:45",items:[
   "Cân bằng lại toàn bộ kinh tế Cây Kỹ Năng 63 nút & thưởng Đá Đỏ Boss khớp Sheet 3901 - Boss (tổng 100% cây 30,36M Vàng / 1,96M LT / 735 ĐĐ; cắt đoạn 85%→100% từ 372M xuống 6,68M; nâng đất đầu tư Lâu Đài & Tướng lên 15,3%)",
   "Chỉnh độ khó Map 3 mượt hơn (+20% từ 2-3 sang 3-1: 2.35 → 2.82 → 3.38 → 4.10) và cố định phá băng 5–7 đòn cho Trụ/Tướng, Rãnh Băng, Chòi Băng và Rương Đóng Băng",

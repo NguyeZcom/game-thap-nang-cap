@@ -657,6 +657,8 @@ function updateMonsters(dt){
    list.forEach((m,i)=>rankOf.set(m,i));
   });
  }
+ const aliveTowersTick=Object.values(G.towers).filter(t=>t&&t.hp>0);
+ const aliveClonesTick=(G.assassinClones||[]).filter(c=>c&&c.alive);
  for(const m of G.monsters){
   if(m.dead)continue;
   m.flash=Math.max(0,m.flash-dt);m.wob+=dt*7;m.atkAnimT=Math.max(0,(m.atkAnimT||0)-dt);
@@ -722,40 +724,59 @@ function updateMonsters(dt){
      thành ở đoạn di chuyển dưới đây, tránh kẹt bu Lâu Đài
      không gây sát thương như lỗi cũ. */
   const distCastle=distFast(CX-m.x,CY-m.y);
-  const aliveTowers=Object.values(G.towers).filter(t=>t&&t.hp>0);
+  const aliveTowers=aliveTowersTick;
   const bypass=!!m.towerBypass&&!m.boss;
   let target=null,targetKind="castle",bestDist=distCastle;
-  if(aliveTowers.length&&!bypass){
-   for(const t of aliveTowers){
-    const d=distFast(t.x-m.x,t.y-m.y);
-    if(targetKind!=="tower"||d<bestDist){
-     bestDist=d;target=t;targetKind="tower"}
+  /* AI LOD (giãn nhịp cập nhật mục tiêu cho quái ở xa > 380px):
+     Quái ở rìa xa chỉ tính lại mục tiêu ~5 lần/giây (lệch pha ngẫu nhiên),
+     quái vào vùng chiến đấu (<= 380px) & Boss giữ nguyên 30Hz tuyệt đối. */
+  let reusedFarTarget=false;
+  if(!m.boss&&distCastle>380&&m.aggroKind&&!m.retargetPending&&(m.aiCd||0)>0){
+   m.aiCd-=dt;
+   const pk=m.aggroKind,pr=m.aggroRef;
+   if(pk==="castle"){
+    reusedFarTarget=true;targetKind="castle";target=null;bestDist=distCastle;
+   }else if(pk==="tower"&&pr&&pr.hp>0&&G.towers[pr.def.id]===pr){
+    reusedFarTarget=true;targetKind="tower";target=pr;bestDist=distFast(pr.x-m.x,pr.y-m.y);
+   }else if(pk==="minion"&&pr&&pr.alive&&!(pr.stealthT>0)){
+    reusedFarTarget=true;targetKind="minion";target=pr;bestDist=distFast(pr.x-m.x,pr.y-m.y);
    }
-   const prevRef=m.aggroRef;
-   if(m.aggroKind==="tower"&&prevRef&&prevRef.hp>0&&
-    G.towers[prevRef.def.id]===prevRef){
-    const pd=distFast(prevRef.x-m.x,prevRef.y-m.y);
-    if(pd<=bestDist+26){target=prevRef;bestDist=pd}
-   }
-  }else{
-   /* không còn tháp, hoặc ngoại lệ bỏ qua tháp: Lâu Đài và
-      Tướng gần nhất ngang nhau (Boss chỉ Lâu Đài) */
-   if(!m.boss)for(const id in G.minions){
-    const mn=G.minions[id];
-    if(!mn.alive||mn.stealthT>0)continue;
-    const d=distFast(mn.x-m.x,mn.y-m.y);
-    if(d<bestDist){bestDist=d;target=mn;targetKind="minion"}
-   }
-   const prevKind=m.aggroKind,prevRef=m.aggroRef;
-   let prevDist=null;
-   if(prevKind==="castle")prevDist=distCastle;
-   else if(prevKind==="minion"&&prevRef&&prevRef.alive&&
-    !(prevRef.stealthT>0))
-    prevDist=distFast(prevRef.x-m.x,prevRef.y-m.y);
-   if(prevDist!=null&&prevDist<=bestDist+26){
-    targetKind=prevKind;
-    target=prevKind==="castle"?null:prevRef;
-    bestDist=prevDist;
+  }
+  if(!reusedFarTarget){
+   if(!m.boss&&distCastle>380)m.aiCd=0.16+Math.random()*0.08;
+   else m.aiCd=0;
+   if(aliveTowers.length&&!bypass){
+    for(const t of aliveTowers){
+     const d=distFast(t.x-m.x,t.y-m.y);
+     if(targetKind!=="tower"||d<bestDist){
+      bestDist=d;target=t;targetKind="tower"}
+    }
+    const prevRef=m.aggroRef;
+    if(m.aggroKind==="tower"&&prevRef&&prevRef.hp>0&&
+     G.towers[prevRef.def.id]===prevRef){
+     const pd=distFast(prevRef.x-m.x,prevRef.y-m.y);
+     if(pd<=bestDist+26){target=prevRef;bestDist=pd}
+    }
+   }else{
+    /* không còn tháp, hoặc ngoại lệ bỏ qua tháp: Lâu Đài và
+       Tướng gần nhất ngang nhau (Boss chỉ Lâu Đài) */
+    if(!m.boss)for(const id in G.minions){
+     const mn=G.minions[id];
+     if(!mn.alive||mn.stealthT>0)continue;
+     const d=distFast(mn.x-m.x,mn.y-m.y);
+     if(d<bestDist){bestDist=d;target=mn;targetKind="minion"}
+    }
+    const prevKind=m.aggroKind,prevRef=m.aggroRef;
+    let prevDist=null;
+    if(prevKind==="castle")prevDist=distCastle;
+    else if(prevKind==="minion"&&prevRef&&prevRef.alive&&
+     !(prevRef.stealthT>0))
+     prevDist=distFast(prevRef.x-m.x,prevRef.y-m.y);
+    if(prevDist!=null&&prevDist<=bestDist+26){
+     targetKind=prevKind;
+     target=prevKind==="castle"?null:prevRef;
+     bestDist=prevDist;
+    }
    }
   }
   /* đếm thật cho debug/báo cáo: mỗi quái tính một lần cho
@@ -785,8 +806,16 @@ function updateMonsters(dt){
    m.retargetPending=false;TS.retargetAfterTowerDown++}
   /* bóng giả Sát Thủ trước mặt địch: địch bị phân bóng đánh vào
      bóng giả trước, bóng đỡ đúng 2 đòn rồi biến mất */
-  const decoy=(G.assassinClones||[]).filter(c=>c.alive&&c.target===m)
-   .sort((a,b)=>dist2(a.x,a.y,m.x,m.y)-dist2(b.x,b.y,m.x,m.y))[0];
+  let decoy=null;
+  if(aliveClonesTick.length){
+   let bestCd=Infinity;
+   for(let ci=0;ci<aliveClonesTick.length;ci++){
+    const c=aliveClonesTick[ci];
+    if(c.target!==m)continue;
+    const cd=dist2(c.x,c.y,m.x,m.y);
+    if(cd<bestCd){bestCd=cd;decoy=c}
+   }
+  }
   if(decoy){target=decoy;targetKind="clone"}
   /* bị Khiên Binh khiêu khích: đuổi theo tướng đó (kể cả khi tướng rút về nhử quái) */
   if(m.tauntT>0){m.tauntT-=dt;

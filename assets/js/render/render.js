@@ -274,7 +274,8 @@ const MENU_TOWER_STATE=MENU_TOWERS.map((id,i)=>({
 const MENU_MINION_STATE=MENU_MINIONS.map((id,i)=>({
  def:MINIONS.find(m=>m.id===id)||MINIONS[0],id:id,x:0,y:0,
  level:1,ph:i*1.7,flip:false,atkT:0,atkDur:0.38,
- atkDx:1,atkDy:0,menuShotT:0.35+i*0.17,menuTarget:null}));
+ atkDx:1,atkDy:0,menuShotT:0.35+i*0.17,menuTarget:null,
+ offX:0,offY:0,roamAngle:i*1.1,roamT:0.6+i*0.3,moving:false}));
 const menuSwarm={monsters:[],shots:[],drops:[],impacts:[],fx:[],
  deck:[],deckAt:0,burstT:2.2,surgeUntil:0,frameEma:16.7,
  lastNow:0,adaptT:0,dynamicCap:0,graphics:"",target:0,
@@ -282,6 +283,7 @@ const menuSwarm={monsters:[],shots:[],drops:[],impacts:[],fx:[],
  towerShotsFired:0,heroShotsFired:0,towerHits:0,heroHits:0,
  killHits:0,hitHistogram:[0,0,0,0],startNow:0,
  droppedGold:0,droppedXp:0,collectedGold:0,collectedXp:0,
+ castleCycleT:0,castleAbsorb:0,castleBoomT:0,
  castleX:0,castleY:0,canvas:null,ctx:null,vw:0,vh:0,dpr:0};
 /* 0.1.96 (Ngài chốt): giảm đúng 30% lượng quái màn hình chờ
    so với 0.1.95. Máy tính 1440x900 cấp RAM 8Gb: trần gốc
@@ -342,13 +344,14 @@ function nextMenuMonsterDef(){
  return menuSwarm.deck[menuSwarm.deckAt++];
 }
 function menuSwarmPoint(vw,vh,cx,cy){
- /* Cân bằng đều nửa trên & nửa dưới màn hình: đếm quái đang sống ở 2 nửa
-    và ưu tiên sinh bù vào nửa thưa hơn để toàn màn hình luôn đầy đều */
- let topCnt=0,botCnt=0;
- const midY=vh*0.5;
+ /* Cân bằng đều nửa trên & nửa dưới màn hình; cho phép một lượng nhỏ
+    quái (~12%) xuất hiện & đi lướt lên vùng HUD/menu bên trái cho sinh động */
+ let topCnt=0,botCnt=0,hudCnt=0;
+ const midY=vh*0.5,hudW=Math.min(340,vw*0.32);
  for(const m of menuSwarm.monsters){
   if(m.deadT>0||m.retiring)continue;
   if(m.y<midY)topCnt++;else botCnt++;
+  if(m.x<hudW)hudCnt++;
  }
  const minY=54,maxY=Math.max(55,vh-18);
  let y;
@@ -358,7 +361,9 @@ function menuSwarmPoint(vw,vh,cx,cy){
  if(Math.random()<0.18)return{
   x:clamp(cx+rand(-220,220),26,vw-26),
   y:clamp(cy+rand(-190,190),minY,maxY)};
- return{x:rand(26,Math.max(27,vw-26)),y:y};
+ const allowHud=hudCnt<8&&Math.random()<0.14;
+ const x=allowHud?rand(26,Math.max(27,hudW)):rand(Math.min(vw-40,hudW),Math.max(hudW+1,vw-26));
+ return{x,y};
 }
 function spawnMenuMonster(vw,vh,cx,cy,initial){
  const def=nextMenuMonsterDef();
@@ -734,6 +739,28 @@ function updateMenuSwarm(dt,cx,cy,now){
     phóng đạn theo nguyên tố, chạm quái mới trừ máu */
  for(const mn of MENU_MINION_STATE){
   mn.atkT=Math.max(0,(mn.atkT||0)-dt);
+  /* Tướng màn hình chờ di chuyển tuần tra trong phạm vi gần (~44px quanh điểm đứng) */
+  mn.roamT=(mn.roamT||0)-dt;
+  if(mn.roamT<=0){
+   mn.roamT=rand(1.1,2.6);
+   if(mn.menuTarget&&mn.menuTarget.deadT<=0){
+    mn.roamAngle=Math.atan2((mn.menuTarget.y/VIEW)-mn.y,(mn.menuTarget.x/VIEW)-mn.x)+rand(-0.7,0.7);
+   }else{
+    mn.roamAngle=rand(0,Math.PI*2);
+   }
+  }
+  const roamSpd=mn.atkT>0?12:34;
+  let nx=(mn.offX||0)+Math.cos(mn.roamAngle||0)*roamSpd*dt;
+  let ny=(mn.offY||0)+Math.sin(mn.roamAngle||0)*roamSpd*dt;
+  const maxRoam=46;
+  const rLen=Math.hypot(nx,ny);
+  if(rLen>maxRoam){
+   nx=nx/rLen*maxRoam;ny=ny/rLen*maxRoam;
+   mn.roamAngle=(mn.roamAngle||0)+Math.PI+rand(-0.6,0.6);
+  }
+  mn.moving=mn.atkT<=0&&roamSpd>15;
+  if(mn.moving&&!mn.menuTarget)mn.flip=Math.cos(mn.roamAngle||0)<0;
+  mn.offX=nx;mn.offY=ny;
   mn.menuShotT-=dt;
   if(mn.menuShotT>0)continue;
   const tx=mn.x*VIEW,ty=mn.y*VIEW;
@@ -858,6 +885,8 @@ function updateMenuSwarm(dt,cx,cy,now){
   if(raw>=1){
    if(d.kind==="gold")menuSwarm.collectedGold+=d.val;
    else menuSwarm.collectedXp+=d.val;
+   /* Mỗi hạt vàng/EXP hút vào làm nhà chính tích năng lượng lớn dần */
+   menuSwarm.castleAbsorb=(menuSwarm.castleAbsorb||0)+0.0045;
    menuSwarm.impacts.push({x:dropTx,y:dropTy,t:0,dur:0.34,
     color:d.kind==="gold"?"#ffd94d":"#67e8f9",r:30});
    continue;
@@ -865,6 +894,28 @@ function updateMenuSwarm(dt,cx,cy,now){
   menuSwarm.drops[write++]=d;
  }
  menuSwarm.drops.length=write;
+ /* Chu kỳ ~30s nhà chính thăng cấp 5 hình thái (Lv0 -> Lv10) & lớn dần tới x2.0 -> BÙM & reset */
+ menuSwarm.castleBoomT=Math.max(0,(menuSwarm.castleBoomT||0)-dt);
+ menuSwarm.castleCycleT=(menuSwarm.castleCycleT||0)+dt;
+ const growProg=clamp(menuSwarm.castleCycleT/30+Math.min(0.28,(menuSwarm.castleAbsorb||0)*0.4),0,1.02);
+ const curMenuLv=clamp(Math.floor(Math.min(1,growProg)*11),0,10);
+ const curMenuForm=castleForm(curMenuLv);
+ const curScale=0.78+Math.min(1,growProg)*1.22;
+ const curDrawS=castleDrawSize(curMenuLv);
+ const footY=menuSwarm.castleY+(curDrawS.baseOff-8)*curScale*VIEW;
+ if(menuSwarm.lastCastleForm&&curMenuForm>menuSwarm.lastCastleForm){
+  menuSwarm.impacts.push({x:menuSwarm.castleX,y:footY,t:0,dur:0.55,color:"#ffe066",r:curDrawS.w*curScale*VIEW*0.62});
+ }
+ menuSwarm.lastCastleForm=curMenuForm;
+ if(growProg>=1){
+  menuSwarm.castleCycleT=0;
+  menuSwarm.castleAbsorb=0;
+  menuSwarm.lastCastleForm=1;
+  menuSwarm.castleBoomT=0.85;
+  menuFxPush("explosions/big-explosion",menuSwarm.castleX,menuSwarm.castleY-18*VIEW,{scale:3.0,dur:1.1});
+  menuFxPush("explosions/fire-nova",menuSwarm.castleX,footY,{scale:2.8,dur:1.0});
+  menuSwarm.impacts.push({x:menuSwarm.castleX,y:footY,t:0,dur:0.75,color:"#ffd966",r:curDrawS.w*curScale*VIEW*0.95});
+ }
  write=0;
  for(const im of menuSwarm.impacts){
   im.t+=dt;
@@ -1416,15 +1467,33 @@ function render(dt){
   MENU_MINIONS.forEach((id,i)=>{
    const a=0.5+i*(Math.PI*2/6),r=clamp(Math.min(W,H)*0.235,84,190)+62;
    const mn=MENU_MINION_STATE[i];
-   mn.x=cx+Math.cos(a)*r;mn.y=cy+Math.sin(a)*r*0.85;
+   mn.x=cx+Math.cos(a)*r+(mn.offX||0);
+   mn.y=cy+Math.sin(a)*r*0.85+(mn.offY||0);
    mn.level=minionLevels[i];
-   if(!mn.menuTarget)mn.flip=Math.cos(a)<0;
+   if(!mn.menuTarget&&!mn.moving)mn.flip=Math.cos(a)<0;
    ents.push({y:mn.y,kind:"demo",o:mn});
   });
   ents.sort((a,b)=>a.y-b.y);
   for(const e of ents){
    if(e.kind==="decor")drawDecor(e.o);
-   else if(e.kind==="main")drawCastle(cx,cy,0);
+   else if(e.kind==="main"){
+    /* Nhà chính thăng đủ 5 hình thái (Lv0 -> Lv10) & phình tới 2.0x trong ~30s rồi BÙM reset nhỏ;
+       vòng sáng buff đặt ngay DƯỚI CHÂN đế Lâu Đài và scale đúng theo kích thước menu */
+    const cProg=clamp((menuSwarm.castleCycleT||0)/30+Math.min(0.28,(menuSwarm.castleAbsorb||0)*0.4),0,1);
+    const menuLv=clamp(Math.floor(cProg*11),0,10);
+    const cScale=0.78+cProg*1.22;
+    const cs=castleDrawSize(menuLv);
+    const jx=cProg>0.88?rand(-4,4):0,jy=cProg>0.88?rand(-4,4):0;
+    const footY=cy+jy+(cs.baseOff-8)*cScale;
+    const auraR=cs.w*cScale*0.52;
+    const auraCol=menuLv>=8?"#ffd966":menuLv>=5?"#c084fc":menuLv>=3?"#4ade80":"#7dd3fc";
+    drawAuraRing(cx+jx,footY,auraR,auraCol,tsec,menuLv>=8);
+    ctx.save();
+    ctx.translate(cx+jx,cy+jy);
+    ctx.scale(cScale,cScale);
+    drawCastle(0,0,0,menuLv);
+    ctx.restore();
+   }
    else if(e.kind==="tower")drawTower(e.o,e.o.x,e.o.y,tsec);
    else{const d=e.o,bob=d.id==="dragon"?Math.sin(tsec*3+d.ph)*6-14:0;
     const dDef=MINIONS.find(m=>m.id===d.id);
@@ -1444,13 +1513,13 @@ function render(dt){
      (d.level>=10?0.88:1)*0.42,aura,tsec,d.level>=10);
     /* Tướng chờ đánh thật (0.1.97): đang ra đòn thì chạy
        animation attack đúng tiến trình và lao người về
-       phía mục tiêu, hết đòn mới về idle */
+       phía mục tiêu, hết đòn mới về walk/idle */
     const atkProg=d.atkT>0?1-d.atkT/d.atkDur:-1;
     const lunge=atkProg>=0?Math.sin(atkProg*Math.PI)*13:0;
     drawChar(d.id,d.x+(d.atkDx||0)*lunge,
      d.y+bob+(d.atkDy||0)*lunge*0.45,
      {scale:dScale,outline:"#ffffff",level:d.level,
-     anim:atkProg>=0?"attack":"idle",
+     anim:atkProg>=0?"attack":(d.moving?"walk":"idle"),
      prog:atkProg>=0?atkProg:0,
      flip:d.flip,t:tsec,phase:d.ph,dir:d.flip?1:3,
      angle:d.flip?Math.PI:0});}

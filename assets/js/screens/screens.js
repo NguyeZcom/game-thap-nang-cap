@@ -20,6 +20,7 @@ function menuStats(){
  if(typeof syncThanThongButtons==="function")syncThanThongButtons();
  if(typeof syncRelicsButton==="function")syncRelicsButton();
  if(typeof syncBanCardsButton==="function")syncBanCardsButton();
+ if(typeof syncMenuPixelUiTier==="function")syncMenuPixelUiTier();
  if(typeof renderSaveSlots==="function")renderSaveSlots();
 }
 function toMenu(){

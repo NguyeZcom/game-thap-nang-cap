@@ -1823,8 +1823,8 @@ function castleDrawSize(levelOverride){
   bowYOff:topOff+h*CASTLE_BOW_FRAC[form-1],
   dropOff:topOff+h*CASTLE_GATE_FRAC[form-1]};
 }
-function drawCastle(cx,cy,flash){
- const s=castleDrawSize();
+function drawCastle(cx,cy,flash,levelOverride){
+ const s=castleDrawSize(levelOverride);
  const h=drawTowerSprite(castleSpriteName(s.form),cx,cy+s.baseOff,s.w,
   flash||0,s.h);
  return cy+s.baseOff-h;

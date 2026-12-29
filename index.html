@@ -862,7 +862,19 @@ h2 .ic{display:inline-flex;width:34px;height:34px;vertical-align:-8px;margin-rig
  column-gap:30px;align-content:start}
 #settings h2{grid-column:1/-1;margin:0 0 6px}
 #settings .gfxrow,#settings #pcUiRow,#settings #mobileViewRow,
-#settings .giftrow,#settings .rowbtns{grid-column:1/-1}
+#settings .giftrow,#settings .settings-data-group,#settings .rowbtns{grid-column:1/-1}
+.settings-data-group{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:10px;padding:10px 12px;margin:4px 0 2px;border-radius:12px;background:rgba(0,0,0,.22);border:1.5px solid rgba(255,255,255,.10)}
+.settings-data-group .sd-card{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.settings-data-group .sd-label{font-size:13.5px;font-weight:700;color:#cbd5e1;letter-spacing:.2px}
+.settings-data-group .sd-btns{display:flex;gap:6px;width:100%}
+.settings-data-group .sd-btns button{flex:1 1 0;min-width:0;min-height:44px;padding:6px 10px;font-family:var(--font-title);font-size:14.5px;font-weight:800;white-space:nowrap;border-radius:10px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;transition:transform .1s,border-color .15s,background .15s}
+.settings-data-group .sd-btns button:hover{border-color:#ffd94d;background:rgba(255,255,255,.14)}
+.settings-data-group .sd-btns button:active{transform:scale(.97)}
+.settings-data-group .sd-btns button.dangerbtn{color:#ffb3a7;border-color:rgba(255,120,100,.55);background:rgba(160,40,30,.22)}
+.settings-data-group .sd-btns button.dangerbtn:hover{border-color:#ff8a7a;background:rgba(185,45,35,.35)}
+.settings-data-group .sd-card.sd-danger{border-color:rgba(255,120,100,.24);background:rgba(160,40,30,.08)}
+.settings-data-group .sd-card.sd-danger .sd-label{color:#fca5a5}
+@media (max-width:680px){.settings-data-group{grid-template-columns:1fr;gap:8px}}
 #settings .toggle{padding:7px 2px;gap:10px;min-width:0}
 #settings .toggle>span:first-child{font-size:16px;line-height:1.25}
 #settings .toggle button{min-width:84px;min-height:42px;padding:6px 10px}
@@ -2918,7 +2930,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 /* Khôi phục hiển thị menu: bầy quái màn hình chờ nằm sau panel
    menu, không phủ chữ nút và không nhận chạm; cảnh quái vẫn
    hiện ở phần sân trống ngoài panel. */
-#menuSwarm{z-index:0;pointer-events:none}
+#menuSwarm{z-index:3;pointer-events:none}
 #menupanel{z-index:1}
 
 /* === 0.2.60: mobile/tablet dọc full màn mọi cảnh ===
@@ -2949,6 +2961,87 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 #btnBanCard:hover:not(:disabled){background:#b91c1c;color:#fff}
 #btnBanCard:disabled{opacity:.45;cursor:not-allowed}
 #btnBanCard.ban-active{background:#dc2626!important;color:#fff!important;border-color:#fecaca!important;box-shadow:0 0 14px rgba(239,68,68,.75)}
+/* ==================== TRUE 3-SLICE PIXEL UI SKIN (TEAL + RESPONSIVE CLAMP) ==================== */
+.px3-bg{position:absolute;inset:0;display:flex;align-items:stretch;gap:0;font-size:0;pointer-events:none;z-index:0;image-rendering:pixelated}
+.px3-bg .px3-l,.px3-bg .px3-r{height:100%;width:auto;flex:0 0 auto;display:block;image-rendering:pixelated}
+.px3-bg .px3-m{flex:1 1 auto;min-width:0;height:100%;margin:0 -1px;background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated}
+
+.mbtn.px3-mbtn{
+ position:relative!important;background:transparent!important;border:0!important;box-shadow:none!important;
+ overflow:hidden;image-rendering:pixelated;
+ min-height:clamp(44px,4.4vw,58px)!important;
+ height:clamp(44px,4.4vw,58px)!important;
+ padding:0 clamp(18px,2.2vw,32px)!important;
+ font-size:clamp(15px,1.35vw,20px)!important;
+ line-height:1.1;color:#fff!important;text-shadow:0 2px 3px rgba(0,0,0,.95);
+ transition:transform .08s ease,filter .12s ease;
+}
+.mbtn.px3-mbtn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.mbtn.px3-mbtn:active{transform:translateY(1px) scale(.99)}
+#menu .mbtn.px3-mbtn.primary{
+ min-height:clamp(50px,5.1vw,66px)!important;
+ height:clamp(50px,5.1vw,66px)!important;
+ font-size:clamp(17px,1.6vw,23px)!important;
+}
+.mbtn.px3-mbtn > .ic,
+.mbtn.px3-mbtn > span:not(.px3-bg):not(.g-wear):not(.g-grunge){position:relative;z-index:3}
+.mbtn.px3-mbtn > .ic{width:clamp(22px,2vw,28px)!important;height:clamp(22px,2vw,28px)!important;flex:0 0 auto}
+.mbtn.px3-mbtn.px3-sub{
+ min-height:clamp(40px,3.8vw,50px)!important;
+ height:clamp(40px,3.8vw,50px)!important;
+ padding:0 clamp(14px,1.6vw,24px)!important;
+ font-size:clamp(13.5px,1.15vw,17px)!important;
+}
+.mbtn.px3-mbtn .g-wear,
+.mbtn.px3-mbtn .g-grunge{
+ position:absolute;inset:0;pointer-events:none;z-index:2;background-repeat:no-repeat;mix-blend-mode:multiply;
+ -webkit-mask-image:radial-gradient(ellipse 56% 48% at 50% 50%,transparent 0%,transparent 42%,rgba(0,0,0,.65) 72%,#000 100%);
+ mask-image:radial-gradient(ellipse 56% 48% at 50% 50%,transparent 0%,transparent 42%,rgba(0,0,0,.65) 72%,#000 100%);
+}
+
+/* 4 góc hoa văn vàng nứt trên khung Menu */
+#menu .panel.px-menu-panel{position:relative}
+#menu .panel.px-menu-panel > .panel-corner{
+ position:absolute;width:clamp(48px,5.5vw,78px);height:clamp(48px,5.5vw,78px);
+ pointer-events:none;z-index:1;background-size:contain;background-repeat:no-repeat;opacity:.75;
+}
+#menu .panel.px-menu-panel > .panel-corner.tl{top:2px;left:2px;background-image:url(assets/ui/buttons_demo/grunge_corner_tl.png)}
+#menu .panel.px-menu-panel > .panel-corner.tr{top:2px;right:2px;background-image:url(assets/ui/buttons_demo/grunge_corner_tr.png)}
+#menu .panel.px-menu-panel > .panel-corner.bl{bottom:2px;left:2px;background-image:url(assets/ui/buttons_demo/grunge_corner_bl.png)}
+#menu .panel.px-menu-panel > .panel-corner.br{bottom:2px;right:2px;background-image:url(assets/ui/buttons_demo/grunge_corner_br.png)}
+
+/* Banner Thông Báo Trong Trận (#wavebanner) — True 3-Slice Thành Trì (99), kéo giãn đồng bộ */
+#wavebanner.px3-wavebanner{
+ background:none!important;border:0!important;box-shadow:none!important;
+ display:inline-flex;align-items:center;justify-content:center;
+ width:auto!important;max-width:min(92vw,960px)!important;min-width:clamp(240px,32vw,420px);
+ height:clamp(58px,6.2vw,86px)!important;
+ padding:0 clamp(46px,5.8vw,84px)!important;
+ font-size:clamp(16px,1.9vw,26px)!important;line-height:1.15;
+ color:#fff8e6;text-shadow:0 2px 4px rgba(0,0,0,.95);
+ filter:drop-shadow(0 8px 16px rgba(0,0,0,.55));
+ white-space:nowrap;
+}
+#wavebanner.px3-wavebanner .wb-txt{position:relative;z-index:2;white-space:normal;text-align:center}
+
+/* Tiêu đề Cây Kỹ Năng (.tree-banner) — True 3-Slice Tuỳ Biến 98 (Cuộn Giấy) */
+#upgrades #upTitle.px3-treebanner{
+ background:none!important;border:0!important;box-shadow:none!important;
+ display:inline-flex;align-items:center;justify-content:center;
+ width:auto!important;min-width:clamp(240px,28vw,380px);max-width:92vw;
+ height:clamp(50px,5vw,70px)!important;
+ padding:0 clamp(42px,4.5vw,68px)!important;
+ filter:drop-shadow(0 6px 12px rgba(0,0,0,.5));
+}
+#upgrades #upTitle.px3-treebanner .banner-text{
+ position:relative;z-index:2;padding:0!important;
+ font-size:clamp(18px,2vw,28px)!important;white-space:nowrap;
+}
+@media (max-width:680px){
+ .mbtn.px3-mbtn{min-height:46px!important;height:46px!important;padding:0 18px!important;font-size:15.5px!important}
+ #menu .mbtn.px3-mbtn.primary{min-height:52px!important;height:52px!important;font-size:17.5px!important}
+ #wavebanner.px3-wavebanner{height:60px!important;padding:0 42px!important;font-size:15.5px!important;white-space:normal}
+}
 </style>
 </head>
 <body>
@@ -3741,10 +3834,21 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
   <div class="toggle gfxrow"><span data-i18n="SETTINGS_GRAPHICS">Đồ họa</span><div class="gfxseg" role="group" data-i18n-aria-label="SETTINGS_GRAPHICS" aria-label="Đồ họa"><button data-graphics="potato" aria-pressed="false" data-i18n="Củ Khoai Tây">Củ Khoai Tây</button><button data-graphics="ram8" aria-pressed="true" data-i18n="Máy tính RAM 8Gb">Máy tính RAM 8Gb</button><button data-graphics="nasa" aria-pressed="false" data-i18n="Siêu Máy Tính Nasa">Siêu Máy Tính Nasa</button></div></div>
   <div class="toggle" id="mobileViewRow"><span data-i18n="SETTINGS_VIEW">Chỉnh xa gần</span><div class="viewseg" role="group" data-i18n-aria-label="SETTINGS_VIEW" aria-label="Chỉnh xa gần"><button data-mobile-view="near" aria-pressed="false" data-i18n="VIEW_NEAR">Gần</button><button data-mobile-view="balanced" aria-pressed="true" data-i18n="VIEW_BALANCED">Cân bằng</button><button data-mobile-view="far" aria-pressed="false" data-i18n="VIEW_FAR">Xa</button></div></div>
   <div class="toggle" id="pcUiRow"><span data-i18n="SETTINGS_UI_SCALE">Kích thước HUD</span><div class="volctl"><input type="range" id="setUiScale" min="0" max="4" step="1" value="2" data-i18n-aria-label="SETTINGS_UI_SCALE" aria-label="Tỉ lệ UI trong trận"><b id="uiScaleVal">150%</b></div></div>
-  <div class="toggle"><span>Ô Lưu Dữ Liệu (3 Slot)</span><button id="btnSettingsSaveSlots" type="button">Slot 3 · Đổi…</button></div>
   <div class="toggle giftrow"><span data-i18n="SETTINGS_GIFT_CODE">Gift Code</span><div class="giftctl"><input id="giftCodeInput" type="text" data-i18n-placeholder="SETTINGS_GIFT_PLACEHOLDER" placeholder="Nhập Gift Code" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-aria-label="SETTINGS_GIFT_CODE" aria-label="Gift Code"><button id="btnGiftCode" data-i18n="SETTINGS_GIFT_CLAIM">Nhận</button></div><div class="giftmsg hidden" id="giftCodeMsg" role="status" aria-live="polite"></div></div>
-  <div class="toggle"><span data-i18n="SETTINGS_REPORT">Báo cáo trận đấu</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="btnSettingsLogUpload" type="button">📤 Gửi nhanh</button><button id="btnSettingsLogJson" data-i18n="SETTINGS_REPORT_EXPORT">Xuất (.json)</button></div></div>
-  <div class="toggle"><span data-i18n="SETTINGS_RESET_RUN">Reset lần chơi</span><button id="btnResetRun" class="dangerbtn" data-i18n="SETTINGS_RESET_BTN">Reset…</button></div>
+  <div class="settings-data-group" aria-label="Dữ liệu &amp; Báo cáo">
+    <div class="sd-card">
+      <span class="sd-label">💾 Ô Lưu Dữ Liệu (3 Slot)</span>
+      <div class="sd-btns"><button id="btnSettingsSaveSlots" type="button">Slot 3 · Quản lý</button></div>
+    </div>
+    <div class="sd-card">
+      <span class="sd-label" data-i18n="SETTINGS_REPORT">📊 Báo cáo trận đấu</span>
+      <div class="sd-btns"><button id="btnSettingsLogUpload" type="button">📤 Gửi nhanh</button><button id="btnSettingsLogJson" data-i18n="SETTINGS_REPORT_EXPORT">Xuất (.json)</button></div>
+    </div>
+    <div class="sd-card sd-danger">
+      <span class="sd-label" data-i18n="SETTINGS_RESET_RUN">⚠ Reset lần chơi</span>
+      <div class="sd-btns"><button id="btnResetRun" class="dangerbtn" data-i18n="SETTINGS_RESET_BTN">Reset…</button></div>
+    </div>
+  </div>
   <div class="toggle"><span></span><span class="version-badge" id="settingsVersion" role="button" tabindex="0" title="Xem lịch sử cập nhật">v0.2.80</span></div>
   <div class="rowbtns"><button class="mbtn primary" data-close="settings" data-i18n="COMMON_DONE">Xong</button></div>
 </div></div>
@@ -3916,41 +4020,42 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 /* 0.1.71: font Chim Bien da nhung base64 trong CSS (UVNChimBienNguyeZ0171), khong tai file ngoai. Chi kich hoat nap som de menu hien dung net ngay tu dau. */
 if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');}
 </script>
-<script src="assets/js/core/i18n.js?v=0.2.87"></script>
-<script src="assets/js/core/core-save.js?v=0.2.87"></script>
-<script src="assets/js/core/spatial-grid.js?v=0.2.87"></script>
-<script src="assets/js/data/balance-workshop.js?v=0.2.87"></script>
-<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.87"></script>
-<script src="assets/pvfx/manifest.js?v=0.2.87"></script>
-<script src="assets/js/effects/pvfx.js?v=0.2.87"></script>
-<script src="assets/js/audio/audio.js?v=0.2.87"></script>
-<script src="assets/js/render/graphics.js?v=0.2.87"></script>
-<script src="assets/js/data/units-data.js?v=0.2.87"></script>
-<script src="assets/js/data/relics-data.js?v=0.2.87"></script>
-<script src="assets/js/data/stage-missions.js?v=0.2.87"></script>
-<script src="assets/js/data/registry.js?v=0.2.87"></script>
-<script src="assets/js/combat/state-combat.js?v=0.2.87"></script>
-<script src="assets/js/combat/desert-map2.js?v=0.2.87"></script>
-<script src="assets/js/combat/frost-map3.js?v=0.2.87"></script>
-<script src="assets/js/core/balance-log.js?v=0.2.87"></script>
-<script src="assets/js/units/enemies.js?v=0.2.87"></script>
-<script src="assets/js/skills/skills.js?v=0.2.87"></script>
-<script src="assets/js/skills/advanced-systems.js?v=0.2.87"></script>
-<script src="assets/js/cards/roguelite-cards.js?v=0.2.87"></script>
-<script src="assets/js/combat/update-game-enemies.js?v=0.2.87"></script>
-<script src="assets/js/units/towers.js?v=0.2.87"></script>
-<script src="assets/js/units/minions.js?v=0.2.87"></script>
-<script src="assets/js/combat/projectiles-zones.js?v=0.2.87"></script>
-<script src="assets/js/render/render.js?v=0.2.87"></script>
-<script src="assets/js/screens/hud-card-ui.js?v=0.2.87"></script>
-<script src="assets/js/screens/screens.js?v=0.2.87"></script>
-<script src="assets/js/screens/world-map.js?v=0.2.87"></script>
-<script src="assets/js/screens/world-map-fx.js?v=0.2.87"></script>
-<script src="assets/js/progression/skilltree.js?v=0.2.87"></script>
-<script src="assets/js/progression/workshop-ui.js?v=0.2.87"></script>
-<script src="assets/js/screens/baucua.js?v=0.2.87"></script>
-<script src="assets/js/screens/settings-events.js?v=0.2.87"></script>
-<script src="assets/js/core/story-debug.js?v=0.2.87"></script>
-<script src="assets/js/core/loop-boot.js?v=0.2.87"></script>
+<script src="assets/js/core/i18n.js?v=0.2.88"></script>
+<script src="assets/js/core/core-save.js?v=0.2.88"></script>
+<script src="assets/js/core/spatial-grid.js?v=0.2.88"></script>
+<script src="assets/js/data/balance-workshop.js?v=0.2.88"></script>
+<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.88"></script>
+<script src="assets/pvfx/manifest.js?v=0.2.88"></script>
+<script src="assets/js/effects/pvfx.js?v=0.2.88"></script>
+<script src="assets/js/audio/audio.js?v=0.2.88"></script>
+<script src="assets/js/render/graphics.js?v=0.2.88"></script>
+<script src="assets/js/data/units-data.js?v=0.2.88"></script>
+<script src="assets/js/data/relics-data.js?v=0.2.88"></script>
+<script src="assets/js/data/stage-missions.js?v=0.2.88"></script>
+<script src="assets/js/data/registry.js?v=0.2.88"></script>
+<script src="assets/js/combat/state-combat.js?v=0.2.88"></script>
+<script src="assets/js/combat/desert-map2.js?v=0.2.88"></script>
+<script src="assets/js/combat/frost-map3.js?v=0.2.88"></script>
+<script src="assets/js/core/balance-log.js?v=0.2.88"></script>
+<script src="assets/js/units/enemies.js?v=0.2.88"></script>
+<script src="assets/js/skills/skills.js?v=0.2.88"></script>
+<script src="assets/js/skills/advanced-systems.js?v=0.2.88"></script>
+<script src="assets/js/cards/roguelite-cards.js?v=0.2.88"></script>
+<script src="assets/js/combat/update-game-enemies.js?v=0.2.88"></script>
+<script src="assets/js/units/towers.js?v=0.2.88"></script>
+<script src="assets/js/units/minions.js?v=0.2.88"></script>
+<script src="assets/js/combat/projectiles-zones.js?v=0.2.88"></script>
+<script src="assets/js/render/render.js?v=0.2.88"></script>
+<script src="assets/js/screens/hud-card-ui.js?v=0.2.88"></script>
+<script src="assets/js/screens/screens.js?v=0.2.88"></script>
+<script src="assets/js/screens/world-map.js?v=0.2.88"></script>
+<script src="assets/js/screens/world-map-fx.js?v=0.2.88"></script>
+<script src="assets/js/progression/skilltree.js?v=0.2.88"></script>
+<script src="assets/js/progression/workshop-ui.js?v=0.2.88"></script>
+<script src="assets/js/screens/baucua.js?v=0.2.88"></script>
+<script src="assets/js/screens/settings-events.js?v=0.2.88"></script>
+<script src="assets/js/screens/pixel-ui-skin.js?v=0.2.88"></script>
+<script src="assets/js/core/story-debug.js?v=0.2.88"></script>
+<script src="assets/js/core/loop-boot.js?v=0.2.88"></script>
 </body>
 </html>

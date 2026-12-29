@@ -921,7 +921,8 @@ function onBossKilled(m){
  setTimeout(()=>{if(G===bossRun&&!G.over)gameOver(true)},1600);
 }
 function banner(txt,ms){
- const b=$("wavebanner");b.textContent=txt;b.style.opacity=1;
+ if(typeof setWaveBannerText==="function"){setWaveBannerText(txt)}
+ else{const b=$("wavebanner");if(b){b.textContent=txt;b.style.opacity=1}}
  clearTimeout(banner._t);
- banner._t=setTimeout(()=>b.style.opacity=0,ms||2100);
+ banner._t=setTimeout(()=>{const b=$("wavebanner");if(b)b.style.opacity=0},ms||2100);
 }
