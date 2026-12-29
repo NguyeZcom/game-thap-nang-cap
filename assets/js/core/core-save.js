@@ -472,10 +472,15 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.2.88";
+const GAME_VERSION="0.2.89";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.89",time:"29/12/2026 19:33",items:[
+  "Ra mắt Boss 2-1: Bọ Cạp Chúa Cát Độc theo phong cách Anime Cel-Shaded Chibi độ phân giải cao 256px (32 khung hoạt ảnh: Đứng / Đi bộ / Kẹp Càng Độc / Quất Đuôi Tia Độc, bật làm mịn nét anime sắc nét)",
+  "Áp dụng bộ giao diện nút & banner True 3-Slice Pixel Art (hệ Teal) đồng bộ cho 100% nút bấm và 19 tiêu đề modal trên toàn game (Cài Đặt, HUD, Cây Kỹ Năng, Bầu Cua, Sách Chiến Tích, Cổ Vật, Nhiệm Vụ, Lên Cấp, Tổng Kết...)",
+  "Đổi tên tùy chọn 'Chỉnh xa gần' thành 'Tầm nhìn' và reset sạch save cũ 1 lần để trải nghiệm bản cân bằng & giao diện mới"
+ ]},
  {version:"0.2.88",time:"29/12/2026 13:47",items:[
   "Áp dụng bộ giao diện nút True 3-Slice Pixel Art đồng bộ hệ màu Teal (tự động nâng từ bộ Cơ Bản lên bộ Nâng Cao ở Menu chính sau khi qua 1-1; thay banner lá cờ cũ bằng Banner Thành Trì & Cuộn Giấy co giãn ngang; lớp phủ Grunge 10–20% & Vết Nứt 10–30% thở mượt 30 giây)",
   "Gom 3 mục Ô Lưu Dữ Liệu, Báo cáo trận đấu (kèm 1-Click Upload) và Reset lần chơi thành cụm 3 thẻ cân đối trong Cài Đặt",
@@ -802,12 +807,12 @@ let saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:nu
 function persistSlotsMeta(){
  try{localStorage.setItem(SAVE_SLOTS_META_KEY,JSON.stringify(saveSlotsMeta))}catch(e){}
 }
-/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.2.85, Ngài chốt 28/12/2026):
+/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.2.89, Ngài chốt 29/12/2026):
    Xóa toàn bộ save cũ ở cả 3 slot + save legacy + nhật ký trận,
    chỉ giữ lại cài đặt (âm thanh, đồ họa, tỉ lệ UI, ngôn ngữ). */
-const WIPE_0285_KEY=SAVE_KEY+"-wipe-0285";
+const WIPE_0289_KEY=SAVE_KEY+"-wipe-0289";
 try{
- if(!localStorage.getItem(WIPE_0285_KEY)){
+ if(!localStorage.getItem(WIPE_0289_KEY)){
   let keptSettings=null;
   try{
    const curMetaRaw=localStorage.getItem(SAVE_SLOTS_META_KEY);
@@ -825,7 +830,7 @@ try{
   localStorage.setItem(SAVE_KEY,str);
   saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:Date.now()}};
   persistSlotsMeta();
-  localStorage.setItem(WIPE_0285_KEY,"1");
+  localStorage.setItem(WIPE_0289_KEY,"1");
  }
 }catch(e){}
 try{

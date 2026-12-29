@@ -383,7 +383,8 @@ function updateDesertBossSkills(m,dt,tx,ty,targetKind,target){
    addText(m.x,m.y-70,"Triệu Hồi Ổ Bọ Cạp!","#ffae52",17);
    for(let i=0;i<8;i++)if(aliveMonsters()<MONSTER_ALIVE_CAP)spawnMonster("d_scorpion",m.x+rand(-90,90),m.y+rand(-70,70));
   }else{
-   // Quất đuôi 3–5 tia độc
+   // Quất đuôi 3–5 tia độc (kích hoạt hoạt ảnh Skill 2 cho Boss 2-1 Anime)
+   m.skill2AnimT=0.95;m.skill2Dur=0.95;
    const nBolts=phase>=5?5:3;
    for(let i=0;i<nBolts;i++){
     const off=(i-(nBolts-1)/2)*52;

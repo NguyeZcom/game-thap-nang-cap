@@ -55,10 +55,11 @@ Object.keys(BOSS11_STRIPS).forEach(k=>{
  IMG["boss12_"+k]=loadImg("assets/ts/boss12-"+k+".png");
  IMG["boss13_"+k]=loadImg("assets/ts/boss13-"+k+".png");
  IMG["boss13p2_"+k]=loadImg("assets/ts/boss13p2-"+k+".png");
+ IMG["boss21_"+k]=loadImg("assets/bosses/boss_2_1/boss_2_1_"+(k==="run"?"walk":k)+".png");
 });
-/* Boss Map 2-3: dùng bộ Tiny Swords đủ animation idle/run/attack */
+/* Boss Map 2-3: dùng bộ Tiny Swords đủ animation idle/run/attack (trừ boss_2_1 đã có bộ Anime 256px riêng) */
 const TS_BOSS_MAP={
- boss_2_1:"ogre",boss_2_2:"shaman",boss_2_3:"bomber",
+ boss_2_2:"shaman",boss_2_3:"bomber",
  boss_3_1:"ogre",boss_3_2:"shaman",boss_3_3:"bomber"
 };
 Object.values(TS_BOSS_MAP).forEach(tsId=>{
@@ -454,19 +455,21 @@ function drawChar(id,x,y,o){
     Object.assign({},o,{outline:HERO_OUTLINE});
    blitFrame(img,f*fs,row*fs,fs,fs,-w/2,-cfg.anchorY*s,w,w,oo,id,c);
   }
- }else if(id==="boss"||id==="boss_1_2"||id==="boss_1_3"){
+ }else if(id==="boss"||id==="boss_1_2"||id==="boss_1_3"||id==="boss_2_1"){
   const isP2=id==="boss_1_3"&&(o.bossForm||1)>=2;
-  const bPref=id==="boss_1_3"?(isP2?"boss13p2":"boss13"):id==="boss_1_2"?"boss12":"boss11";
+  const isB21=id==="boss_2_1";
+  const bPref=isB21?"boss21":id==="boss_1_3"?(isP2?"boss13p2":"boss13"):id==="boss_1_2"?"boss12":"boss11";
   const stKey=BOSS11_STRIPS[anim]?anim:(anim==="attack"?"attack":anim==="run"?"run":"idle");
   const cfg=BOSS11_STRIPS[stKey],img=IMG[bPref+"_"+stKey];
   if(img&&img.complete&&img.naturalWidth){
-   const fw=96,fh=96,ax=48,ay=84;
+   const fw=isB21?256:96,fh=isB21?256:96,ax=isB21?128:48,ay=isB21?244:84;
    const f=(stKey==="attack"||stKey==="skill2")
     ?Math.min(cfg.frames-1,Math.floor(clamp(o.prog||0,0,0.999)*cfg.frames))
     :Math.floor(t*cfg.fps+(o.phase||0))%cfg.frames;
-   const bs=s*(id==="boss_1_3"?(isP2?2.62:2.48):id==="boss_1_2"?2.45:2.35);
+   const bs=s*(isB21?0.94:id==="boss_1_3"?(isP2?2.62:2.48):id==="boss_1_2"?2.45:2.35);
    const prevSmooth=c.imageSmoothingEnabled;
-   c.imageSmoothingEnabled=false;
+   c.imageSmoothingEnabled=isB21;
+   if(isB21)c.imageSmoothingQuality="high";
    c.translate(x,y);if(o.flip)c.scale(-1,1);
    blitFrame(img,f*fw,0,fw,fh,-ax*bs,-ay*bs,fw*bs,fh*bs,o,bPref,c);
    c.imageSmoothingEnabled=prevSmooth;

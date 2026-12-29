@@ -2248,7 +2248,7 @@ function render(dt){
    }
    const attacking=G.state==="playing"&&(m.atkAnimT||0)>0;
    const a=entityAnim(m,dt,attacking,attacking?1-(m.atkAnimT||0)/0.43:0);
-   if(m.boss&&(m.def.id==="boss"||m.def.id==="boss_1_2"||m.def.id==="boss_1_3")&&(m.skill2AnimT||0)>0){
+   if(m.boss&&(m.def.id==="boss"||m.def.id==="boss_1_2"||m.def.id==="boss_1_3"||m.def.id==="boss_2_1")&&(m.skill2AnimT||0)>0){
     a.anim="skill2";
     a.prog=clamp(1-m.skill2AnimT/(m.skill2Dur||1.4),0,0.999);
    }
