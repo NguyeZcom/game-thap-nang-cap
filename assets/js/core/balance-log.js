@@ -38,12 +38,12 @@ function initBalanceState(g){
   deaths:[],result:null};
  return g;
 }
-/* ----- LOG NGẦM MỌI TRẬN (TINH GỌN ~6-12KB/TRẬN -> 1MB LƯU ĐỦ 80-100 TRẬN) -----
+/* ----- LOG NGẦM MỌI TRẬN (TINH GỌN ~15-22KB/TRẬN, TRẦN 5MB / 250 TRẬN) -----
    Mỗi trận kết thúc (thắng, thua, thoát giữa trận) ghi ngầm toàn
-   bộ chỉ số cân bằng + lỗi + lag vào kho riêng. Giữ tối đa 100 trận hoặc 1MB. */
+   bộ chỉ số cân bằng + lỗi + lag vào kho riêng. Giữ tối đa 250 trận hoặc 5MB. */
 const RUN_LOG_KEY=(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE)
  ?"thap-nang-cap-run-logs-debug":"thap-nang-cap-run-logs";
-const RUN_LOG_MAX_RUNS=100,RUN_LOG_MAX_BYTES=1024*1024;
+const RUN_LOG_MAX_RUNS=250,RUN_LOG_MAX_BYTES=5*1024*1024;
 function compactChestSummary(chests){
  if(!Array.isArray(chests))return chests&&typeof chests==="object"?chests:{total:0,byTier:{}};
  const byTier={};
@@ -74,9 +74,9 @@ function compactRunLogEntry(e){
   };
   delete out.permanent;
  }
- /* Giới hạn perfSpikes còn tối đa 25 đỉnh lag nặng nhất */
- if(Array.isArray(out.perfSpikes)&&out.perfSpikes.length>25){
-  out.perfSpikes=out.perfSpikes.slice().sort((a,b)=>(b.dtMs||0)-(a.dtMs||0)).slice(0,25);
+ /* Giới hạn perfSpikes còn tối đa 30 đỉnh lag nặng nhất theo rawGapMs */
+ if(Array.isArray(out.perfSpikes)&&out.perfSpikes.length>30){
+  out.perfSpikes=out.perfSpikes.slice().sort((a,b)=>(b.rawGapMs||b.workMs||0)-(a.rawGapMs||a.workMs||0)).slice(0,30);
  }
  return out;
 }
