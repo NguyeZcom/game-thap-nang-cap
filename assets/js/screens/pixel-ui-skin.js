@@ -40,6 +40,15 @@
   ".sw-toggle",
   ".sw-step",
   ".skill",
+  ".card",
+  ".tt-card",
+  ".tt-btn",
+  ".pact-card",
+  ".perm",
+  ".ptclose",
+  ".ss-edit",
+  ".cl-head",
+  ".bc-chip",
   "[data-no-px3]"
  ].join(",");
 
