@@ -38,18 +38,23 @@ function syncSettings(){
    b.setAttribute("aria-pressed",on?"true":"false");
   });
  }
- /* tỉ lệ UI trong trận (0.1.47): chỉ bản PC mới hiện hàng
-    100/125/150/175/200%, mặc định 150%; điện thoại ẩn hẳn và
-    HUD giữ nguyên. Áp dụng ngay cả khi đang tạm dừng. */
+ /* tỉ lệ UI trong trận: thanh trượt 5 mốc 100/125/150/175/200%
+    (nhỏ gọn cho cả mobile và PC). Áp dụng ngay cả khi đang tạm dừng. */
+ const UI_SCALE_STEPS=[
+  {key:"small",label:"100%"},
+  {key:"s125",label:"125%"},
+  {key:"default",label:"150%"},
+  {key:"s175",label:"175%"},
+  {key:"large",label:"200%"}
+ ];
  const uiRow=$("pcUiRow");
  if(uiRow){
   uiRow.classList.remove("hidden");
   const key=uiScaleKey();
-  uiRow.querySelectorAll("[data-ui-scale]").forEach(b=>{
-   const on=b.dataset.uiScale===key;
-   b.classList.toggle("on",on);
-   b.setAttribute("aria-pressed",on?"true":"false");
-  });
+  const idx=Math.max(0,UI_SCALE_STEPS.findIndex(s=>s.key===key));
+  const inp=$("setUiScale"),lab=$("uiScaleVal");
+  if(inp&&document.activeElement!==inp)inp.value=idx;
+  if(lab)lab.textContent=UI_SCALE_STEPS[idx].label;
  }
  applyUiScale();
  /* thanh kéo âm lượng nhạc/SFX 0-10, mặc định 5 */
@@ -795,12 +800,11 @@ function bindUI(){
 let editingSaveSlotId=3;
 function renderSaveSlots(){
  if(typeof readSaveSlotInfo!=="function")return;
- const corner=$("saveSlotCorner");
- const btn=$("btnSaveSlots");
- if(corner)corner.textContent=String(activeSaveSlot||3);
- if(btn){
+ const setBtn=$("btnSettingsSaveSlots");
+ if(setBtn){
   const cur=readSaveSlotInfo(activeSaveSlot||3);
-  btn.title="Ô Lưu Dữ Liệu · Đang dùng Slot "+cur.id+" ("+cur.label+")";
+  setBtn.textContent="Slot "+cur.id+" · Quản lý";
+  setBtn.title="Ô Lưu Dữ Liệu · Đang dùng Slot "+cur.id+" ("+cur.label+")";
  }
  const list=$("saveSlotsList");
  if(!list)return;
@@ -839,10 +843,10 @@ function renderSaveSlots(){
   list.appendChild(card);
  });
 }
-if($("btnSaveSlots"))$("btnSaveSlots").onclick=()=>{
+if($("btnSettingsSaveSlots"))$("btnSettingsSaveSlots").onclick=()=>{
  audioInit();sfx("click");
  renderSaveSlots();
-if(typeof initBaucua==="function")initBaucua();
+ if(typeof initBaucua==="function")initBaucua();
  show("saveSlotsPopup",true);
 };
 function openSaveSlotModal(slotId){
@@ -901,11 +905,14 @@ if(typeof initBaucua==="function")initBaucua();
   $("dpsToggle").textContent=box.classList.contains("collapsed")?"+":"–";
   sfx("click")};
  $("btnLogJson").onclick=()=>{sfx("click");exportBalanceLog("summary")};
+ if($("btnLogUpload"))$("btnLogUpload").onclick=e=>{sfx("click");if(typeof uploadBalanceLogOneClick==="function")uploadBalanceLogOneClick("summary",e.currentTarget)};
  /* xuất báo cáo JSON ngay trong Cài đặt: mở từ menu (chưa vào
     trận) vẫn xuất được lịch sử trận + tiến trình, mở lúc tạm
     dừng thì kèm trận đang chơi */
  $("btnSettingsLogJson").onclick=()=>{
   audioInit();sfx("click");exportBalanceLog("settings")};
+ if($("btnSettingsLogUpload"))$("btnSettingsLogUpload").onclick=e=>{
+  audioInit();sfx("click");if(typeof uploadBalanceLogOneClick==="function")uploadBalanceLogOneClick("settings",e.currentTarget)};
  /* Gift Code: bấm Nhận hoặc Enter trong ô nhập đều đổi mã */
  $("btnGiftCode").onclick=redeemGiftCode;
  $("giftCodeInput").addEventListener("keydown",e=>{
@@ -1007,15 +1014,21 @@ if(typeof initBaucua==="function")initBaucua();
    persist();resize();syncSettings();sfx("click");
   };
  });
- /* chọn tỉ lệ UI trong trận bản PC: lưu ngay, áp dụng ngay,
-    kể cả đang tạm dừng giữa trận; menu/thẻ không đổi */
- document.querySelectorAll("[data-ui-scale]").forEach(b=>{
-  b.onclick=()=>{
+ /* thanh trượt tỉ lệ UI 5 mốc 100/125/150/175/200%: lưu ngay,
+    áp dụng ngay cả khi đang tạm dừng giữa trận */
+ (function bindUiScaleSlider(){
+  const inp=$("setUiScale");if(!inp)return;
+  const steps=["small","s125","default","s175","large"];
+  const labels=["100%","125%","150%","175%","200%"];
+  inp.addEventListener("input",()=>{
    audioInit();
-   save.settings.uiScale=b.dataset.uiScale;
-   persist();syncSettings();sfx("click");
-  };
- });
+   const idx=clamp(Math.round(Number(inp.value))||0,0,steps.length-1);
+   save.settings.uiScale=steps[idx];
+   const lab=$("uiScaleVal");if(lab)lab.textContent=labels[idx];
+   persist();applyUiScale();
+  });
+  inp.addEventListener("change",()=>{sfx("click")});
+ })();
  /* thanh kéo âm lượng nhạc/SFX 0-10 (mặc định 5): kéo tới
     đâu nghe tới đó, thả tay nghe thử một tiếng click SFX */
  [["setMusicVol","musicVol","musicVolVal"],
@@ -1181,3 +1194,20 @@ setTimeout(syncSwarmControls,80);
 
 if($("btnUpRelics"))$("btnUpRelics").onclick=()=>{if(typeof openRelicsModal==="function")openRelicsModal()};
 if($("btnRelicsClose"))$("btnRelicsClose").onclick=()=>show("relicsModal",false);
+if($("btnUpMissions"))$("btnUpMissions").onclick=()=>{audioInit();sfx("click");if(typeof openMissionsModal==="function")openMissionsModal("all")};
+if($("btnMissionsClose"))$("btnMissionsClose").onclick=()=>show("missionsModal",false);
+if($("btnBanCard"))$("btnBanCard").onclick=()=>{if(typeof toggleBanCardMode==="function")toggleBanCardMode()};
+
+/* ==================== CẤM THẺ TRONG TRẬN ("Tao nghỉ chơi với mày" - 025) ==================== */
+function cardBanMaxSlots(){
+ if(typeof skillLevel==="function")return clamp(skillLevel("025"),0,3);
+ const lv=Number((typeof save!=="undefined"&&save&&save.skilltree&&save.skilltree.n025)||0);
+ return clamp(Math.floor(lv),0,3);
+}
+function isCardBanned(kind,id){
+ if(!kind||!id||typeof G==="undefined"||!G||!G.bannedInRun)return false;
+ return !!G.bannedInRun[kind+":"+id];
+}
+function syncBanCardsButton(){
+ /* Giữ hàm trống tương thích ngược khi nâng cây kỹ năng; nút cấm thẻ nằm trong trận (#btnBanCard) */
+}

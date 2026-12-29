@@ -472,10 +472,17 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.2.86";
+const GAME_VERSION="0.2.87";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.2.87",time:"29/12/2026 12:45",items:[
+  "Cân bằng lại toàn bộ kinh tế Cây Kỹ Năng 63 nút & thưởng Đá Đỏ Boss khớp Sheet 3901 - Boss (tổng 100% cây 30,36M Vàng / 1,96M LT / 735 ĐĐ; cắt đoạn 85%→100% từ 372M xuống 6,68M; nâng đất đầu tư Lâu Đài & Tướng lên 15,3%)",
+  "Chỉnh độ khó Map 3 mượt hơn (+20% từ 2-3 sang 3-1: 2.35 → 2.82 → 3.38 → 4.10) và cố định phá băng 5–7 đòn cho Trụ/Tướng, Rãnh Băng, Chòi Băng và Rương Đóng Băng",
+  "Thêm nút cấm thẻ 'Tao nghỉ chơi với mày' (025, nối từ 012, tối đa 3 cấm/màn) lọc khỏi mọi lượt chọn thẻ (khởi đầu, rương, reroll, trước Boss)",
+  "Ra mắt Hệ thống Nhiệm Vụ Phụ từng màn (35 nhiệm vụ, đủ 10 loại thử thách) kiểm chứng trực tiếp bằng log trận",
+  "Khoá Hệ thống Cổ Vật chỉ mở khi sang Map 3; dời nút 3 Slot Save vào Cài Đặt và đổi tỉ lệ UI sang thanh trượt 5 mốc"
+ ]},
  {version:"0.2.86",time:"28/12/2026 21:06",items:[
   "Hoàn thiện bộ 3 Boss Map 1 phong cách pixel siêu chibi 8 khung/động tác: Boss 1-2 Chiến Tướng Giáp Đỏ (Song Rìu + VFX cầu lửa đỏ) và Boss 1-3 Quỷ Vương Thuốc Nổ (2 Hình thái: Phase 1 Bom Đen → vỡ giáp lập tức thức tỉnh Phase 2 Hoàng Kim sừng dài sọc vàng & bom vàng)",
   "Nâng cấp AI & bộ chiêu Boss 1-3: giữ tầm xa ném bom parabol từ tay ném, chiêu Rải Bom AOE (3–4 quả) và Ulti Siêu Bom Địa Ngục kiểu Ziggs khóa cụm Tháp (không dính sát thương Lâu Đài chính)"
@@ -776,7 +783,7 @@ function freshSaveTemplate(keepSettings){
   mobileView:"balanced",graphics:"ram8",musicVol:3,sfxVol:5,
   uiScale:"default",language:"vi"};
  return{version:SAVE_VERSION,coins:49,starterGold49:true,starterGold50:true,lifetimeGoldEarned:0,gems:0,shards:0,recordWave:0,recordStage:0,runs:0,stats:null,
-  swarmEnabled:false,swarmLevel:0,relics:{},
+  swarmEnabled:false,swarmLevel:0,relics:{},bannedCards:[],stageMissions:{},
   meta:{},tree:{},workshop:{},labs:{done:{},queue:null},
   cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},tier:1,maxTier:1,skilltree:{},tree58:true,
   giftCodes:{},worldMap:null,book:null,

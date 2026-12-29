@@ -45,7 +45,17 @@ function frostHeroRateMul(def){
  return 1;
 }
 
-/* ==================== 1. ĐÓNG BĂNG TRỤ & TƯỚNG (MAX 3, 5-10 ĐÒN) ==================== */
+/* ==================== 1. ĐÓNG BĂNG TRỤ & TƯỚNG (MAX 3, CỐ ĐỊNH 5-7 ĐÒN) ==================== */
+function frostBreakHitsForStage(){
+ const sid=(G&&G.worldStageId)||"3-1";
+ if(sid==="3-3")return 7;
+ if(sid==="3-2")return 6;
+ return 5;
+}
+function frostMouseHitInterval(){
+ const rate=Math.max(1.5,Number((G&&G.mouseRate)||1.5));
+ return clamp(1/rate,0.22,0.66);
+}
 function countFrozenAllies(){
  if(!G)return 0;
  let cnt=0;
@@ -66,7 +76,7 @@ function freezeRandomAlly(dur){
  if(!pool.length)return false;
  const pickItem=pool[irand(0,pool.length-1)];
  const u=pickItem.ref;
- const hits=irand(5,10);
+ const hits=irand(5,7);
  u.frozenT=dur||14;
  u.frozenMaxHits=hits;
  u.frozenHits=hits;
@@ -86,8 +96,8 @@ function tickFrozenAlly(u,dt,label){
  u.frozenHitCd=Math.max(0,(u.frozenHitCd||0)-dt);
  const breakR=62+(G.mouseRadius||70)*0.45;
  if(mouse&&mouse.inside&&Math.hypot(mouse.x-u.x,mouse.y-u.y)<=breakR&&u.frozenHitCd<=0){
-  u.frozenHitCd=0.22;
-  const maxH=u.frozenMaxHits||7;
+  u.frozenHitCd=frostMouseHitInterval();
+  const maxH=u.frozenMaxHits||6;
   u.frozenHits=Math.max(0,(u.frozenHits||maxH)-1);
   fx("impacts/hit-spark",u.x+rand(-14,14),u.y-24+rand(-12,12),{scale:0.78,layer:3});
   if(u.frozenHits<=0){
@@ -117,8 +127,7 @@ function frostRiftPickPoint(otherPt){
   :{x:clamp(CX-300,110,W-110),y:clamp(CY-120,120,H-110)};
 }
 function frostRiftNodeHp(){
- const w=Math.max(1,G.wave||1);
- return Math.ceil((260+w*145)*((worldStageConfig()||{}).globalMul||2.5));
+ return frostBreakHitsForStage();
 }
 function spawnFrostRift(){
  const pA=frostRiftPickPoint(null);
@@ -154,14 +163,13 @@ function updateFrostRift(dt){
   return;
  }
  const rf=G.frostRift;
- const mouseR=42+(G.mouseRadius||70)*0.45;
- const dmg=Math.max(25,Math.ceil((G.mouseDmg||40)*1.35));
+ const mouseR=48+(G.mouseRadius||70)*0.45;
  [rf.a,rf.b].forEach(pt=>{
   if(!pt.alive)return;
   pt.hitCd=Math.max(0,(pt.hitCd||0)-dt);
   if(mouse&&mouse.inside&&Math.hypot(mouse.x-pt.x,mouse.y-pt.y)<=mouseR&&pt.hitCd<=0){
-   pt.hitCd=0.24;
-   pt.hp-=dmg;
+   pt.hitCd=frostMouseHitInterval();
+   pt.hp-=1;
    fx("impacts/hit-spark",pt.x+rand(-10,10),pt.y-10+rand(-10,10),{scale:0.75,layer:3});
    if(pt.hp<=0){
     pt.alive=false;pt.hp=0;
@@ -223,7 +231,7 @@ function spawnFrostHut(){
  const rad=rand(Math.min(W,H)*0.28,Math.min(W,H)*0.40);
  const x=clamp(CX+Math.cos(a)*rad*1.28,110,W-110);
  const y=clamp(CY+Math.sin(a)*rad*0.88,120,H-110);
- const hp=Math.ceil((320+(G.wave||1)*165)*((worldStageConfig()||{}).globalMul||2.5));
+ const hp=frostBreakHitsForStage();
  G.frostHutSeq=(G.frostHutSeq||0)+1;
  G.frostHuts.push({id:G.frostHutSeq,x,y,hp,maxHp:hp,hitCd:0,buffsGiven:0});
  fx("ice/frost-nova",x,y,{scale:1.1,layer:1});
@@ -236,15 +244,14 @@ function updateFrostHuts(dt){
   G.frostHutCd=34;
   spawnFrostHut();
  }
- const mouseR=46+(G.mouseRadius||70)*0.45;
- const dmg=Math.max(25,Math.ceil((G.mouseDmg||40)*1.35));
+ const mouseR=50+(G.mouseRadius||70)*0.45;
  for(let i=G.frostHuts.length-1;i>=0;i--){
   const h=G.frostHuts[i];
   h.hitCd=Math.max(0,(h.hitCd||0)-dt);
-  // Người chơi dùng chuột phá chòi băng
+  // Người chơi dùng chuột phá chòi băng (5-7 đòn cố định)
   if(mouse&&mouse.inside&&Math.hypot(mouse.x-h.x,mouse.y-h.y)<=mouseR&&h.hitCd<=0){
-   h.hitCd=0.24;
-   h.hp-=dmg;
+   h.hitCd=frostMouseHitInterval();
+   h.hp-=1;
    fx("impacts/hit-spark",h.x+rand(-12,12),h.y-12+rand(-10,10),{scale:0.75,layer:3});
    if(h.hp<=0){
     fx("ice/ice-shatter",h.x,h.y,{scale:1.5,layer:3});

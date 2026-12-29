@@ -34,15 +34,15 @@ const STAGE1_DIFF_MUL=1.3;
    thường (tinh anh/khổng lồ suy theo) và sức bền/sát thương
    Boss tạm thời, trong lúc chờ Ngài chọn Boss riêng. */
 const WORLD_STAGE_CONFIG={
- "1-1":{map:1,globalMul:1,timeScaleMul:1,goldMul:1.00,bossTime:180,eliteRate:0.052,eliteCap:12,eliteShardChance:0,bossNormalSpawn:false},
- "1-2":{map:1,globalMul:1.15,timeScaleMul:1.08,goldMul:1.25,bossTime:195,eliteRate:0.052,eliteCap:12,eliteShardChance:0,bossNormalSpawn:true},
- "1-3":{map:1,globalMul:1.42,timeScaleMul:1.18,goldMul:1.50,bossTime:215,bossHpMul:0.78,bossDmgMul:0.70,eliteRate:0.075,eliteCap:15,eliteShardChance:0,bossNormalSpawn:true},
- "2-1":{map:2,globalMul:1.65,timeScaleMul:1.18,goldMul:1.65,bossTime:200,eliteRate:0.075,eliteCap:16,eliteShardChance:0.12,bossNormalSpawn:true},
- "2-2":{map:2,globalMul:1.95,timeScaleMul:1.24,goldMul:1.85,bossTime:215,eliteRate:0.085,eliteCap:18,eliteShardChance:0.16,bossNormalSpawn:true},
- "2-3":{map:2,globalMul:2.35,timeScaleMul:1.32,goldMul:2.10,bossTime:235,eliteRate:0.095,eliteCap:20,eliteShardChance:0.22,bossNormalSpawn:true},
- "3-1":{map:3,globalMul:3.10,timeScaleMul:1.36,goldMul:2.35,bossTime:215,eliteRate:0.10,eliteCap:20,eliteShardChance:0.26,bossNormalSpawn:true},
- "3-2":{map:3,globalMul:3.85,timeScaleMul:1.42,goldMul:2.65,bossTime:230,eliteRate:0.11,eliteCap:22,eliteShardChance:0.32,bossNormalSpawn:true},
- "3-3":{map:3,globalMul:4.75,timeScaleMul:1.50,goldMul:3.00,bossTime:245,eliteRate:0.12,eliteCap:24,eliteShardChance:0.38,bossNormalSpawn:true},
+ "1-1":{map:1,globalMul:1,timeScaleMul:1,goldMul:1.25,bossTime:180,eliteRate:0.052,eliteCap:12,eliteShardChance:0,bossNormalSpawn:false},
+ "1-2":{map:1,globalMul:1.15,timeScaleMul:1.08,goldMul:1.65,bossTime:195,eliteRate:0.052,eliteCap:12,eliteShardChance:0,bossNormalSpawn:true},
+ "1-3":{map:1,globalMul:1.42,timeScaleMul:1.18,goldMul:2.20,bossTime:215,bossHpMul:0.78,bossDmgMul:0.70,eliteRate:0.075,eliteCap:15,eliteShardChance:0,bossNormalSpawn:true},
+ "2-1":{map:2,globalMul:1.65,timeScaleMul:1.18,goldMul:2.85,bossTime:200,eliteRate:0.075,eliteCap:16,eliteShardChance:0.12,bossNormalSpawn:true},
+ "2-2":{map:2,globalMul:1.95,timeScaleMul:1.24,goldMul:3.65,bossTime:215,eliteRate:0.085,eliteCap:18,eliteShardChance:0.16,bossNormalSpawn:true},
+ "2-3":{map:2,globalMul:2.35,timeScaleMul:1.32,goldMul:4.70,bossTime:235,eliteRate:0.095,eliteCap:20,eliteShardChance:0.22,bossNormalSpawn:true},
+ "3-1":{map:3,globalMul:2.82,timeScaleMul:1.35,goldMul:6.00,bossTime:215,eliteRate:0.10,eliteCap:20,eliteShardChance:0.26,bossNormalSpawn:true},
+ "3-2":{map:3,globalMul:3.38,timeScaleMul:1.40,goldMul:7.60,bossTime:230,eliteRate:0.11,eliteCap:22,eliteShardChance:0.32,bossNormalSpawn:true},
+ "3-3":{map:3,globalMul:4.10,timeScaleMul:1.46,goldMul:9.60,bossTime:245,eliteRate:0.12,eliteCap:24,eliteShardChance:0.38,bossNormalSpawn:true},
 };
 function worldStageConfig(){
  const id=G&&G.worldStageId;

@@ -326,6 +326,7 @@ function syncWorldMapButtons(){
   const btn=$(id);
   if(btn)btn.classList.toggle("hidden",!unlocked);
  });
+ if(typeof syncRelicsButton==="function")syncRelicsButton();
  return unlocked;
 }
 function worldStageTitle(def){
@@ -390,6 +391,7 @@ function worldStageTooltipHTML(def){
   html+='<div class="world-tip-row world-tip-muted">'+escHTML(tr(available
    ?"WORLD_NOT_COMPLETED":"WORLD_NOT_OPEN"))+"</div>";
  }
+ if(typeof stageMissionsTooltipHTML==="function")html+=stageMissionsTooltipHTML(def.id);
  return html;
 }
 function positionWorldMapTip(def){

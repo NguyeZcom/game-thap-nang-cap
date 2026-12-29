@@ -793,6 +793,14 @@ function makeCardOptions(context,chestRank){
  const rank=isChest?clamp(Math.floor(chestRank),1,5):null;
  const pickThree=firstFilter=>{
   let T=towerCardOptions(),M=minionCardOptions(),P=powerCardOptions();
+  /* Lọc thẻ đã cấm từ nút "Tao nghỉ chơi với mày" (025) cho MỌI lượt:
+     khởi đầu, rương, reroll và lượt trước Boss. */
+  if(typeof isCardBanned==="function"){
+   const fT=T.filter(c=>!isCardBanned("tower",c.def.id));
+   const fM=M.filter(c=>!isCardBanned("minion",c.def.id));
+   const fP=P.filter(c=>!isCardBanned("power",c.def.id));
+   if(fT.length+fM.length+fP.length>=3){T=fT;M=fM;P=fP}
+  }
   if(context==="start")P=P.filter(c=>!c.exclusive||c.exclusive<=2);
   if(!Object.keys(G.towers).length&&!Object.keys(G.minions).length&&
    rank!==5)

@@ -2944,6 +2944,11 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
  .modal .panel{max-height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
  #pausePanel{max-height:calc(100dvh - 12px);overflow-y:auto}
 }
+#levelup.ban-mode #cards .card{border-color:#ef4444!important;box-shadow:0 0 18px rgba(239,68,68,.65)!important;cursor:crosshair}
+#btnBanCard{padding:10px 16px;border-radius:10px;border:2px solid #f87171;background:rgba(127,29,29,.88);color:#fee2e2;font-weight:800;font-size:14.5px;cursor:pointer}
+#btnBanCard:hover:not(:disabled){background:#b91c1c;color:#fff}
+#btnBanCard:disabled{opacity:.45;cursor:not-allowed}
+#btnBanCard.ban-active{background:#dc2626!important;color:#fff!important;border-color:#fecaca!important;box-shadow:0 0 14px rgba(239,68,68,.75)}
 </style>
 </head>
 <body>
@@ -3457,18 +3462,6 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
     <button class="mbtn danger" id="btnExit"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span data-i18n="MENU_EXIT">Bạn Sợ À?</span></button>
     <div class="versionline"><span class="version-badge" id="menuVersion" role="button" tabindex="0" title="Xem lịch sử cập nhật">v0.2.80</span></div>
   </div>
-  <button id="btnSaveSlots" type="button" aria-label="Chọn 1 trong 3 Slot Save" title="Quản lý 3 Slot Save">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
-      <g stroke="#2a1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-        <path d="M10 8 H46 L56 18 V54 A4 4 0 0 1 52 58 H12 A4 4 0 0 1 8 54 V12 A4 4 0 0 1 12 8 Z" fill="#3b5b7c"/>
-        <rect x="18" y="8" width="24" height="17" rx="2" fill="#e5edf5"/>
-        <rect x="33" y="11" width="5" height="11" rx="1" fill="#3b5b7c"/>
-        <rect x="16" y="33" width="32" height="21" rx="3" fill="#f6ecd7"/>
-        <path d="M21 40 H43 M21 47 H38" fill="none" stroke="#9c7a4c" stroke-width="2.6"/>
-      </g>
-    </svg>
-    <span class="ss-corner" id="saveSlotCorner">3</span>
-  </button>
   <canvas id="menuSwarm" aria-hidden="true"></canvas>
 </div>
 
@@ -3534,7 +3527,8 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
       <button class="mbtn" id="btnUpMenu"><span class="ic" aria-hidden="true"><img src="assets/ui/icon-back.png" alt=""></span><span data-i18n="MENU_BACK_MAIN">Về Menu Chính</span></button>
       <button class="mbtn hidden" id="btnUpWorldMap"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 14 L24 8 L40 14 L56 8 L56 50 L40 56 L24 50 L8 56Z" fill="#f6ecd7"/><path d="M24 8 L24 50 M40 14 L40 56" fill="none" stroke="#b09a72"/><path d="M13 38 C20 30 27 42 34 34 C40 27 46 34 52 28" fill="none" stroke="#58b368" stroke-width="4"/><circle cx="18" cy="24" r="5" fill="#4dd8ff"/><path d="M43 20 L48 12 L53 20Z" fill="#e05252"/><circle cx="34" cy="34" r="3.5" fill="#f5b921"/></g></svg></span><span data-i18n="MENU_WORLD_MAP">Bản Đồ</span></button>
       <button class="mbtn hidden" id="btnUpThanThong"><span>⚡ Thần Thông</span></button>
-      <button class="mbtn" id="btnUpRelics"><span>🏺 Cổ Vật</span></button>
+      <button class="mbtn" id="btnUpMissions"><span>📋 Nhiệm Vụ</span></button>
+      <button class="mbtn hidden" id="btnUpRelics"><span>🏺 Cổ Vật</span></button>
       <button class="mbtn primary" id="btnUpPlay"><span class="ic" aria-hidden="true"><img src="assets/ui/icon-play.png" alt=""></span><span data-i18n="MENU_PLAY">Đốt Thời Gian</span></button>
   </div>
 </div>
@@ -3542,6 +3536,20 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 <!-- THANH THẦN THÔNG 3 Ô & CỘNG HƯỞNG ĐỘI HÌNH TRONG TRẬN -->
 <div id="synergyBar" class="hidden" aria-label="Cộng hưởng đội hình"></div>
 <div id="ttBar" class="hidden" aria-label="Thần Thông chủ động"></div>
+
+<!-- POPUP DANH SÁCH NHIỆM VỤ PHỤ 9 MÀN (MỤC #11) -->
+<div id="missionsModal" class="overlay modal hidden"><div class="panel" style="max-width:740px">
+  <h2>📋 Nhiệm Vụ Phụ 9 Màn</h2>
+  <p id="missionsSummaryMeta" style="margin:0 0 8px;opacity:.92;font-size:14px">Hoàn thành thử thách từng màn để nhận thưởng Vàng, Linh Thạch &amp; Đá Đỏ (mỗi nhiệm vụ nhận 1 lần).</p>
+  <div id="missionsTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+    <button class="mbtn primary" data-m-filter="all" type="button" style="width:auto;padding:6px 12px;min-height:34px;font-size:13px">Tất cả (9 màn)</button>
+    <button class="mbtn" data-m-filter="1" type="button" style="width:auto;padding:6px 12px;min-height:34px;font-size:13px">Map 1 · Rừng Cổ</button>
+    <button class="mbtn" data-m-filter="2" type="button" style="width:auto;padding:6px 12px;min-height:34px;font-size:13px">Map 2 · Sa Mạc</button>
+    <button class="mbtn" data-m-filter="3" type="button" style="width:auto;padding:6px 12px;min-height:34px;font-size:13px">Map 3 · Đỉnh Tuyết</button>
+  </div>
+  <div id="missionsModalList" style="display:flex;flex-direction:column;gap:10px;max-height:56dvh;overflow-y:auto;padding-right:4px"></div>
+  <button class="mbtn primary" id="btnMissionsClose" type="button" style="margin-top:12px">Đóng</button>
+</div></div>
 
 <!-- POPUP HỆ THỐNG CỔ VẬT NGOÀI MAP (v0.2.82) -->
 <div id="relicsModal" class="overlay modal hidden"><div class="panel" style="max-width:560px">
@@ -3732,9 +3740,10 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
   <div class="toggle"><span data-i18n="SETTINGS_CHEST_AUTO">Tự mở rương khi lên cấp</span><button id="setChestAuto">Tắt</button></div>
   <div class="toggle gfxrow"><span data-i18n="SETTINGS_GRAPHICS">Đồ họa</span><div class="gfxseg" role="group" data-i18n-aria-label="SETTINGS_GRAPHICS" aria-label="Đồ họa"><button data-graphics="potato" aria-pressed="false" data-i18n="Củ Khoai Tây">Củ Khoai Tây</button><button data-graphics="ram8" aria-pressed="true" data-i18n="Máy tính RAM 8Gb">Máy tính RAM 8Gb</button><button data-graphics="nasa" aria-pressed="false" data-i18n="Siêu Máy Tính Nasa">Siêu Máy Tính Nasa</button></div></div>
   <div class="toggle" id="mobileViewRow"><span data-i18n="SETTINGS_VIEW">Chỉnh xa gần</span><div class="viewseg" role="group" data-i18n-aria-label="SETTINGS_VIEW" aria-label="Chỉnh xa gần"><button data-mobile-view="near" aria-pressed="false" data-i18n="VIEW_NEAR">Gần</button><button data-mobile-view="balanced" aria-pressed="true" data-i18n="VIEW_BALANCED">Cân bằng</button><button data-mobile-view="far" aria-pressed="false" data-i18n="VIEW_FAR">Xa</button></div></div>
-  <div class="toggle" id="pcUiRow"><span data-i18n="SETTINGS_UI_SCALE">Kích thước HUD</span><div class="viewseg" role="group" data-i18n-aria-label="SETTINGS_UI_SCALE" aria-label="Tỉ lệ UI trong trận"><button data-ui-scale="small" aria-pressed="false">100%</button><button data-ui-scale="s125" aria-pressed="false">125%</button><button data-ui-scale="default" aria-pressed="true">150%</button><button data-ui-scale="s175" aria-pressed="false">175%</button><button data-ui-scale="large" aria-pressed="false">200%</button></div></div>
+  <div class="toggle" id="pcUiRow"><span data-i18n="SETTINGS_UI_SCALE">Kích thước HUD</span><div class="volctl"><input type="range" id="setUiScale" min="0" max="4" step="1" value="2" data-i18n-aria-label="SETTINGS_UI_SCALE" aria-label="Tỉ lệ UI trong trận"><b id="uiScaleVal">150%</b></div></div>
+  <div class="toggle"><span>Ô Lưu Dữ Liệu (3 Slot)</span><button id="btnSettingsSaveSlots" type="button">Slot 3 · Đổi…</button></div>
   <div class="toggle giftrow"><span data-i18n="SETTINGS_GIFT_CODE">Gift Code</span><div class="giftctl"><input id="giftCodeInput" type="text" data-i18n-placeholder="SETTINGS_GIFT_PLACEHOLDER" placeholder="Nhập Gift Code" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-aria-label="SETTINGS_GIFT_CODE" aria-label="Gift Code"><button id="btnGiftCode" data-i18n="SETTINGS_GIFT_CLAIM">Nhận</button></div><div class="giftmsg hidden" id="giftCodeMsg" role="status" aria-live="polite"></div></div>
-  <div class="toggle"><span data-i18n="SETTINGS_REPORT">Báo cáo trận đấu</span><button id="btnSettingsLogJson" data-i18n="SETTINGS_REPORT_EXPORT">Xuất (.json)</button></div>
+  <div class="toggle"><span data-i18n="SETTINGS_REPORT">Báo cáo trận đấu</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="btnSettingsLogUpload" type="button">📤 Gửi nhanh</button><button id="btnSettingsLogJson" data-i18n="SETTINGS_REPORT_EXPORT">Xuất (.json)</button></div></div>
   <div class="toggle"><span data-i18n="SETTINGS_RESET_RUN">Reset lần chơi</span><button id="btnResetRun" class="dangerbtn" data-i18n="SETTINGS_RESET_BTN">Reset…</button></div>
   <div class="toggle"><span></span><span class="version-badge" id="settingsVersion" role="button" tabindex="0" title="Xem lịch sử cập nhật">v0.2.80</span></div>
   <div class="rowbtns"><button class="mbtn primary" data-close="settings" data-i18n="COMMON_DONE">Xong</button></div>
@@ -3784,6 +3793,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
   <div id="pickLayout"><aside id="baseStats" aria-label="Thông số cơ bản"></aside><div id="cards"></div></div>
   <div class="cardActions">
    <button id="btnReroll">Thay Lòng Đổi Dạ · còn 2 lượt</button>
+   <button id="btnBanCard" class="hidden" type="button">🚫 Tao nghỉ chơi với mày · còn 0 lượt</button>
    <button id="btnDeferChest" class="hidden" data-i18n="LEVELUP_DEFER">Ẩn xuống, chọn phần thưởng sau</button>
   </div>
 </div></div>
@@ -3796,6 +3806,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
     <h3 data-i18n="SUMMARY_REPORT">Báo cáo trận đấu</h3>
     <span class="logbtns">
       <button class="logexport" id="btnLogToggle" aria-expanded="false" data-i18n="SUMMARY_DETAIL_SHOW">Xem thống kê chi tiết</button>
+      <button class="logexport" id="btnLogUpload" type="button">📤 Gửi báo cáo (1-Click)</button>
       <button class="logexport" id="btnLogJson" data-i18n="SUMMARY_EXPORT">Xuất báo cáo (.json)</button>
     </span>
   </div>
@@ -3905,40 +3916,41 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 /* 0.1.71: font Chim Bien da nhung base64 trong CSS (UVNChimBienNguyeZ0171), khong tai file ngoai. Chi kich hoat nap som de menu hien dung net ngay tu dau. */
 if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');}
 </script>
-<script src="assets/js/core/i18n.js?v=0.2.86"></script>
-<script src="assets/js/core/core-save.js?v=0.2.86"></script>
-<script src="assets/js/core/spatial-grid.js?v=0.2.86"></script>
-<script src="assets/js/data/balance-workshop.js?v=0.2.86"></script>
-<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.86"></script>
-<script src="assets/pvfx/manifest.js?v=0.2.86"></script>
-<script src="assets/js/effects/pvfx.js?v=0.2.86"></script>
-<script src="assets/js/audio/audio.js?v=0.2.86"></script>
-<script src="assets/js/render/graphics.js?v=0.2.86"></script>
-<script src="assets/js/data/units-data.js?v=0.2.86"></script>
-<script src="assets/js/data/relics-data.js?v=0.2.86"></script>
-<script src="assets/js/data/registry.js?v=0.2.86"></script>
-<script src="assets/js/combat/state-combat.js?v=0.2.86"></script>
-<script src="assets/js/combat/desert-map2.js?v=0.2.86"></script>
-<script src="assets/js/combat/frost-map3.js?v=0.2.86"></script>
-<script src="assets/js/core/balance-log.js?v=0.2.86"></script>
-<script src="assets/js/units/enemies.js?v=0.2.86"></script>
-<script src="assets/js/skills/skills.js?v=0.2.86"></script>
-<script src="assets/js/skills/advanced-systems.js?v=0.2.86"></script>
-<script src="assets/js/cards/roguelite-cards.js?v=0.2.86"></script>
-<script src="assets/js/combat/update-game-enemies.js?v=0.2.86"></script>
-<script src="assets/js/units/towers.js?v=0.2.86"></script>
-<script src="assets/js/units/minions.js?v=0.2.86"></script>
-<script src="assets/js/combat/projectiles-zones.js?v=0.2.86"></script>
-<script src="assets/js/render/render.js?v=0.2.86"></script>
-<script src="assets/js/screens/hud-card-ui.js?v=0.2.86"></script>
-<script src="assets/js/screens/screens.js?v=0.2.86"></script>
-<script src="assets/js/screens/world-map.js?v=0.2.86"></script>
-<script src="assets/js/screens/world-map-fx.js?v=0.2.86"></script>
-<script src="assets/js/progression/skilltree.js?v=0.2.86"></script>
-<script src="assets/js/progression/workshop-ui.js?v=0.2.86"></script>
-<script src="assets/js/screens/baucua.js?v=0.2.86"></script>
-<script src="assets/js/screens/settings-events.js?v=0.2.86"></script>
-<script src="assets/js/core/story-debug.js?v=0.2.86"></script>
-<script src="assets/js/core/loop-boot.js?v=0.2.86"></script>
+<script src="assets/js/core/i18n.js?v=0.2.87"></script>
+<script src="assets/js/core/core-save.js?v=0.2.87"></script>
+<script src="assets/js/core/spatial-grid.js?v=0.2.87"></script>
+<script src="assets/js/data/balance-workshop.js?v=0.2.87"></script>
+<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.87"></script>
+<script src="assets/pvfx/manifest.js?v=0.2.87"></script>
+<script src="assets/js/effects/pvfx.js?v=0.2.87"></script>
+<script src="assets/js/audio/audio.js?v=0.2.87"></script>
+<script src="assets/js/render/graphics.js?v=0.2.87"></script>
+<script src="assets/js/data/units-data.js?v=0.2.87"></script>
+<script src="assets/js/data/relics-data.js?v=0.2.87"></script>
+<script src="assets/js/data/stage-missions.js?v=0.2.87"></script>
+<script src="assets/js/data/registry.js?v=0.2.87"></script>
+<script src="assets/js/combat/state-combat.js?v=0.2.87"></script>
+<script src="assets/js/combat/desert-map2.js?v=0.2.87"></script>
+<script src="assets/js/combat/frost-map3.js?v=0.2.87"></script>
+<script src="assets/js/core/balance-log.js?v=0.2.87"></script>
+<script src="assets/js/units/enemies.js?v=0.2.87"></script>
+<script src="assets/js/skills/skills.js?v=0.2.87"></script>
+<script src="assets/js/skills/advanced-systems.js?v=0.2.87"></script>
+<script src="assets/js/cards/roguelite-cards.js?v=0.2.87"></script>
+<script src="assets/js/combat/update-game-enemies.js?v=0.2.87"></script>
+<script src="assets/js/units/towers.js?v=0.2.87"></script>
+<script src="assets/js/units/minions.js?v=0.2.87"></script>
+<script src="assets/js/combat/projectiles-zones.js?v=0.2.87"></script>
+<script src="assets/js/render/render.js?v=0.2.87"></script>
+<script src="assets/js/screens/hud-card-ui.js?v=0.2.87"></script>
+<script src="assets/js/screens/screens.js?v=0.2.87"></script>
+<script src="assets/js/screens/world-map.js?v=0.2.87"></script>
+<script src="assets/js/screens/world-map-fx.js?v=0.2.87"></script>
+<script src="assets/js/progression/skilltree.js?v=0.2.87"></script>
+<script src="assets/js/progression/workshop-ui.js?v=0.2.87"></script>
+<script src="assets/js/screens/baucua.js?v=0.2.87"></script>
+<script src="assets/js/screens/settings-events.js?v=0.2.87"></script>
+<script src="assets/js/core/story-debug.js?v=0.2.87"></script>
+<script src="assets/js/core/loop-boot.js?v=0.2.87"></script>
 </body>
 </html>

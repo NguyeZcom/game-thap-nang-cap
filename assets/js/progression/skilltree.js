@@ -323,6 +323,17 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
    baseVal:2,effLabel:"Thay Lòng Đổi Dạ",
    lines:["Chọn lại phần thưởng"]});
  treeLink("001","012");
+ /* Nút 025 — Cấm Thẻ ("Tao nghỉ chơi với mày", nối từ 012, tối đa 3 cấm/màn) */
+ treeNode("025","chung","Tao nghỉ chơi với mày","icons/p_reroll.svg",-1440,-1920,
+  {vals:[1,2,3],kind:"cardBan",important:true,max:3,
+   costs:[
+    {coins:12000,gems:800},
+    {coins:65000,gems:4200,shards:3},
+    {coins:240000,gems:15000,shards:8}
+   ],
+   effLabel:"Số lượt cấm thẻ trong trận (tối đa 3)",
+   lines:["Bấm nút Cấm lúc chọn thẻ (như Reroll) để loại vĩnh viễn thẻ đó khỏi trận đấu"]});
+ treeLink("012","025");
  /* An Ủi Vàng Bậc 1 (013) + nhánh lên trên An Ủi Linh Thạch Bậc 1 (019) */
  treeNode("013","chung","An Ủi Vàng Bậc 1","icons/tree/013-comfort-coin.svg",-2880,-960,
   {vals:[19,49,99,219,399],kind:"comfort",max:5,
@@ -638,49 +649,83 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
    lines:["Đầu trận có sẵn 1 Tướng Kiếm Sĩ (chuột phải để hoàn 100% tài nguyên)"]});
  treeLink("302","314");
  treeLink("305","311");treeLink("310","311");treeLink("309","311");
- /* Cân đối tài nguyên toàn Cây Kỹ Năng (v0.2.79):
-    - Bổ sung Linh Thạch từ Lv4+ (hoặc Lv3+ với nút max<=5) cho các nút quan trọng
-      theo tỉ lệ hài hòa ~1/15 giá Vàng để tránh dư 97% Linh Thạch.
-    - Bổ sung Đá Đỏ vào các nút quan trọng ở cả 4 nhánh (Nhân Phẩm, Chuột Lv11+,
-      Thần Thông, Cung Lâu Đài, Toàn Bộ Tháp, Tháp Sử Thi, Tướng lõi). */
+ /* Cân đối lại toàn bộ kinh tế Cây Kỹ Năng (v0.2.87 — Mục #7 & #12):
+    - Cắt mạnh tường cày số ở 9 nút siêu đắt (giảm từ 93% tổng vàng xuống ~45%,
+      cắt đoạn 85%->100% từ 372 triệu xuống mức hợp lý cho 9 màn).
+    - Nâng đất đầu tư cho nhánh Lâu Đài & Tướng từ Lv5+ (từ 2.42% tổng cây
+      lên ~26-30% tổng cây, vẫn giữ nguyên giá rất rẻ ở Lv1-4 cho Map 1).
+    - Chuẩn hóa Linh Thạch (~1/15 Vàng) & Đá Đỏ (~500-580 toàn cây) khớp
+      tổng thu thực từ Boss (Pha+Hạ) + Tinh Anh Map 2-3 + Nhiệm Vụ Phụ. */
  (function applyBalancedCurrencyCosts(){
   const roundNice=v=>{
+   if(v>=1000000)return Math.round(v/50000)*50000;
    if(v>=100000)return Math.round(v/5000)*5000;
    if(v>=10000)return Math.round(v/500)*500;
    if(v>=1000)return Math.round(v/100)*100;
    if(v>=200)return Math.round(v/50)*50;
    return Math.max(20,Math.round(v/10)*10);
   };
+  /* Nén mềm các cấp cao > 25k vàng để cắt tường cày số 15M-45M,
+     giữ tổng 100% cây ~25-30 triệu vàng, đoạn 85%->100% chỉ ~8-10 triệu */
+  const softCapGold=v=>{
+   if(v<=25000)return v;
+   return roundNice(25000+Math.pow(v-25000,0.52)*28);
+  };
   const SHARD_TABLES={
-   "004":{from:10,vals:[1,1,2,2,3,4,5,6,8,10,12,15,18,22,26,30,35,40,46,52]},
-   "019":{from:0,vals:[1,2,4,7,12]},
-   "108":{from:6,vals:[2,4,7,10]},
-   "201":{from:6,vals:[1,2,3,5]},
-   "218":{from:6,vals:[1,2,3,5]},
-   "210":{from:5,vals:[1,2,3,5,8]},
-   "211":{from:5,vals:[1,2,3,5,8]},
-   "212":{from:5,vals:[1,2,3,5,8]},
-   "301":{from:6,vals:[1,2,3,5]},
-   "302":{from:6,vals:[1,2,3,5]},
-   "303":{from:6,vals:[1,2,3,5]},
-   "306":{from:6,vals:[1,2,3,5]},
-   "309":{from:6,vals:[1,2,3,5]}
+   "004":{from:16,vals:[1,1,1,1,2,2,2,2,3,3,3,4,4,5]},
+   "019":{from:2,vals:[1,1,2]},
+   "108":{from:6,vals:[1,2,2,3]},
+   "201":{from:6,vals:[1,1,2,2]},
+   "218":{from:6,vals:[1,1,2,2]},
+   "210":{from:5,vals:[1,1,2,2,3]},
+   "211":{from:5,vals:[1,1,2,2,3]},
+   "212":{from:5,vals:[1,1,2,2,3]},
+   "301":{from:6,vals:[1,1,2,2]},
+   "302":{from:6,vals:[1,1,2,2]},
+   "303":{from:6,vals:[1,1,2,2]},
+   "306":{from:6,vals:[1,1,2,2]},
+   "309":{from:6,vals:[1,1,2,2]}
   };
   const SKIP_GEMS=new Set(["003","010","011","013","020","021","024","101","107","214","221","312","314"]);
+  const HEAVY_NODES=new Set(["001","003","004","009","202","203","213","216","217"]);
   SKILL_NODES.forEach(n=>{
    if(!Array.isArray(n.costs)||!n.costs.length)return;
    const code=String(n.code||"");
+   const branch=n.branch||"";
    const maxLv=n.max||n.costs.length;
-   const gemFrom=maxLv<=5?2:3; // Lv3+ cho nút <=5 cấp, Lv4+ cho nút >=10 cấp
+   const gemFrom=maxLv<=5?2:3;
    const sTab=SHARD_TABLES[code];
    n.costs=n.costs.map((c,idx)=>{
     const out=Object.assign({},c);
-    if(!SKIP_GEMS.has(code)&&idx>=gemFrom&&out.coins>0&&!out.gems){
+    if(out.coins>0){
+     if(HEAVY_NODES.has(code)){
+      out.coins=softCapGold(out.coins);
+     }else if((branch==="castle"||branch==="minions")&&code!=="107"&&code!=="214"&&code!=="314"&&idx>=3){
+      /* Nâng đất đầu tư nhánh Lâu Đài & Tướng từ Lv4+ cho Map 2-3, giữ Lv1-3 rẻ cho Map 1 */
+      const t=(idx-2)/Math.max(1,maxLv-3);
+      const boost=1+t*1.15;
+      out.coins=softCapGold(roundNice(out.coins*boost));
+     }else if(out.coins>250000){
+      out.coins=softCapGold(out.coins);
+     }
+    }
+    /* Cân lại đá đỏ toàn cây (~500-600) khớp tổng thu Boss + Tinh Anh + Nhiệm vụ phụ */
+    if(HEAVY_NODES.has(code)&&out.shards>0){
+     out.shards=Math.max(1,Math.min(7,Math.round(Math.pow(out.shards,0.48))));
+    }else if((code==="017"||code==="018"||code==="219"||code==="220")&&out.shards>0){
+     out.shards=Math.max(1,Math.round(out.shards*0.25));
+    }else if(out.shards>10){
+     out.shards=Math.max(1,Math.round(Math.pow(out.shards,0.62)));
+    }
+    /* Tính lại Linh Thạch đồng nhất theo giá Vàng sau cân bằng (~1/15) */
+    if(!SKIP_GEMS.has(code)&&idx>=gemFrom&&out.coins>0){
+     out.gems=roundNice(out.coins/15);
+    }else if(out.gems>0&&HEAVY_NODES.has(code)){
      out.gems=roundNice(out.coins/15);
     }
     if(sTab&&idx>=sTab.from){
      const sVal=sTab.vals[idx-sTab.from];
-     if(sVal&&!(out.shards>=sVal))out.shards=sVal;
+     if(sVal)out.shards=sVal;
     }
     return out;
    });
@@ -1118,6 +1163,7 @@ function buySkillNode(node){
  persist();
  audioInit();sfx("coin");currencyPills();
  if(typeof syncSwarmControls==="function")syncSwarmControls();
+ if(typeof syncBanCardsButton==="function")syncBanCardsButton();
  const newlyVisible=SKILL_NODES.filter(
   n=>!visibleBefore.has(n.id)&&treeNodeVisible(n));
  if(newlyVisible.length)startTreeReveal(node,newlyVisible);

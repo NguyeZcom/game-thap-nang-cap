@@ -622,7 +622,7 @@ function spawnMapChest(){
  const tier=rollChestTierForSource("map");
  const hp=mapChestHpFor(G.wave,G.stage,G.level,tier);
  const isFrost=typeof isFrostRun==="function"&&isFrostRun();
- const iceMax=isFrost?(G.worldStageId==="3-3"?8:G.worldStageId==="3-2"?6:5):0;
+ const iceMax=isFrost?(G.worldStageId==="3-3"?7:G.worldStageId==="3-2"?6:5):0;
  const chest={isChest:true,def:{id:"mapchest",name:"Rương Bản Đồ",scale:3.4},
   x,y,hp,maxHp:hp,options:null,tier:tier,
   tierName:CHEST_TIERS[tier],duration:chestOpenDuration(tier),
@@ -802,6 +802,82 @@ function updateRerollBtn(){
  const left=G?Math.max(0,G.rerollsLeft||0):0;
  b.textContent=tr("LEVELUP_REROLL",{n:left});
  b.disabled=left<=0||chestInteractionLocked();
+ updateBanBtn();
+}
+function updateBanBtn(){
+ const b=$("btnBanCard");if(!b)return;
+ const maxS=typeof cardBanMaxSlots==="function"?cardBanMaxSlots():0;
+ const left=G?Math.max(0,G.bansLeft||0):0;
+ const showBtn=!!G&&(maxS>0||left>0||(G.bansUsed||0)>0);
+ b.classList.toggle("hidden",!showBtn);
+ if(!showBtn)return;
+ const active=!!(G&&G.banMode);
+ b.classList.toggle("ban-active",active);
+ const lv=$("levelup");
+ if(lv)lv.classList.toggle("ban-mode",active);
+ b.textContent=active
+  ?("🚫 Chọn 1 thẻ để CẤM (bấm lại để hủy)")
+  :("🚫 Tao nghỉ chơi với mày · còn "+left+" lượt");
+ b.disabled=(!active&&left<=0)||chestInteractionLocked();
+}
+function toggleBanCardMode(){
+ if(!G||G.over||G.pausedFlag||G.bot)return false;
+ if(chestInteractionLocked())return false;
+ if($("levelup").classList.contains("hidden"))return false;
+ if(!G.banMode&&(G.bansLeft||0)<=0)return false;
+ G.banMode=!G.banMode;
+ updateBanBtn();
+ const hint=$("lvHint");
+ if(hint){
+  if(G.banMode){
+   hint.textContent="🚫 Đang chọn thẻ để CẤM vĩnh viễn trong trận này (không nhận thẻ, thay bằng thẻ mới)";
+   hint.classList.remove("hidden");
+  }else{
+   hint.textContent="Chọn 1 thẻ nâng cấp";
+  }
+ }
+ sfx("click");
+ return true;
+}
+function banSelectedCard(card,context){
+ if(!G||!card||!card.def)return false;
+ if(card.kind==="restore"||card.kind==="restoreAll"){
+  const hint=$("lvHint");
+  if(hint){hint.textContent="Không thể cấm thẻ khôi phục tháp vỡ!";hint.classList.remove("hidden")}
+  sfx("click");
+  return false;
+ }
+ if(!G.bannedInRun)G.bannedInRun={};
+ const key=card.kind+":"+card.def.id;
+ G.bannedInRun[key]=true;
+ G.bansLeft=Math.max(0,(G.bansLeft||0)-1);
+ G.bansUsed=(G.bansUsed||0)+1;
+ G.banMode=false;
+ logEvent("card_ban",{detail:"Tao nghỉ chơi với mày: cấm "+card.def.name+" ("+key+") suốt trận, còn "+G.bansLeft+" lượt"});
+ /* Thay thế riêng ô thẻ vừa cấm bằng 1 thẻ mới không bị cấm,
+    giữ nguyên 2 lá còn lại và giữ nguyên bậc rương nếu đang mở rương */
+ const curOpts=(pickMode==="reward"&&G.openChest&&Array.isArray(G.openChest.options))
+  ?G.openChest.options.slice()
+  :(Array.isArray(lastCardOptions)?lastCardOptions.slice():[]);
+ const idx=curOpts.indexOf(card);
+ const chestTier=(pickMode==="reward"&&G.openChest)?G.openChest.tier:null;
+ const fresh=makeCardOptions(context||lastCardContext||"normal",chestTier);
+ const usedKeys=new Set(curOpts.filter(c=>c&&c!==card&&c.def).map(c=>c.kind+":"+c.def.id));
+ usedKeys.add(key);
+ const replacement=fresh.find(c=>c&&c.def&&!usedKeys.has(c.kind+":"+c.def.id))||fresh[0]||null;
+ if(idx>=0){
+  if(replacement)curOpts[idx]=replacement;
+  else curOpts.splice(idx,1);
+ }
+ if(pickMode==="reward"&&G.openChest)G.openChest.options=curOpts;
+ sfx("boom");
+ renderCardOptions(curOpts,context||lastCardContext||"normal");
+ const hint=$("lvHint");
+ if(hint){
+  hint.textContent="🚫 Đã cấm "+card.def.name+" khỏi trận này! Chọn 1 thẻ để tiếp tục.";
+  hint.classList.remove("hidden");
+ }
+ return true;
 }
 function rerollCardOptions(){
  if(!G||G.over||G.pausedFlag||G.bot)return false;
@@ -1185,6 +1261,10 @@ function renderCardOptions(options,context){
 }
 function chooseCard(card,context){
  if(chestInteractionLocked())return;
+ if(G&&G.banMode){
+  banSelectedCard(card,context);
+  return;
+ }
  if($("levelup").classList.contains("hidden"))return;
  /* CHỐT CHẶN LÚC BẤM THẺ (0.1.93): thẻ khôi phục/thẻ tháp
     đã hết hiệu lực (tháp đã dựng lại, vỡ lại lần khác, hết

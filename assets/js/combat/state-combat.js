@@ -169,6 +169,8 @@ function newRun(stage){
   /* Thay Lòng Đổi Dạ (0.1.75): lượt reroll phần thưởng mỗi
      trận = mặc định 2 + cấp nút 012, tối đa 12 */
   rerollsLeft:(typeof treeFx==="function"?treeFx().rerollMax:2),
+  bansLeft:(typeof cardBanMaxSlots==="function"?cardBanMaxSlots():0),
+  bansUsed:0,bannedInRun:{},banMode:false,
   rerollsUsed:0,
   mapChest:null,mapChestTimer:rand(18,24),mapChestsOpened:0,mapChestsMissed:0,
   /* bẫy 4 đoạn cung giữa hai đường: mỗi ô null hoặc {type,level};

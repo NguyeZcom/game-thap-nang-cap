@@ -402,6 +402,15 @@ function renderBalanceReport(){
  /* ----- hàng thẻ chỉ số chính: icon rõ nghĩa, gọn diện tích ----- */
  if(hero){
   hero.innerHTML="";
+  if(typeof stageMissionsSummaryHTML==="function"){
+   const mHtml=stageMissionsSummaryHTML();
+   if(mHtml){
+    const wrap=document.createElement("div");
+    wrap.style.gridColumn="1 / -1";
+    wrap.innerHTML=mHtml;
+    hero.appendChild(wrap);
+   }
+  }
   const bossDur=G.bossStartTime!=null
    ?fmtT((G.bossKillTime!=null?G.bossKillTime:G.time)-G.bossStartTime):null;
   const tiles=[
@@ -902,4 +911,93 @@ function exportBalanceLog(source){
  downloadReportFile("thap-thap-thap-bao-cao-"+stamp+".json",
   text,"application/json;charset=utf-8");
  return text;
+}
+
+/* ==================== 1-CLICK UPLOAD LOG NGƯỜI CHƠI (MỤC #5) ====================
+   Sau khi deploy tools/player_log_apps_script.gs thành Web App (Anyone),
+   dán URL Web App vào PLAYER_LOG_UPLOAD_URL bên dưới là nút 1-click hoạt động ngay. */
+const PLAYER_LOG_UPLOAD_URL="https://script.google.com/macros/s/AKfycbxOp9M-b14DQGN0uCd_9w9YMVob84WWNf3HfGOLdlksM3wwkEbyBIp_DpojcG1hAU98/exec";
+const PLAYER_LOG_PUBLIC_KEY="TTT_PLAYER_LOG_2026_PUBLIC";
+let lastLogUploadAt=0;
+
+function makeShortLogId(){
+ const d=new Date();
+ const p=n=>String(n).padStart(2,"0");
+ const rnd=Math.floor(100+Math.random()*900);
+ return "TTT-"+String(d.getFullYear()).slice(-2)+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+"-"+rnd;
+}
+
+async function uploadBalanceLogOneClick(source,btnEl){
+ const now=Date.now();
+ if(now-lastLogUploadAt<30000){
+  const wait=Math.ceil((30000-(now-lastLogUploadAt))/1000);
+  if(btnEl){
+   const old=btnEl.dataset.origLabel||btnEl.textContent;
+   btnEl.dataset.origLabel=old;
+   btnEl.textContent="⏳ Chờ "+wait+"s";
+   setTimeout(()=>{if(btnEl)btnEl.textContent=old},1800);
+  }
+  return {ok:false,reason:"cooldown"};
+ }
+ const endpoint=(typeof window!=="undefined"&&window.TTT_LOG_UPLOAD_URL)||PLAYER_LOG_UPLOAD_URL;
+ if(!endpoint){
+  if(btnEl){
+   const old=btnEl.dataset.origLabel||btnEl.textContent;
+   btnEl.dataset.origLabel=old;
+   btnEl.textContent="⚠ Chưa gắn URL (đã tải .json)";
+   setTimeout(()=>{if(btnEl)btnEl.textContent=old},2600);
+  }
+  exportBalanceLog(source);
+  return {ok:false,reason:"no_endpoint"};
+ }
+ const logId=makeShortLogId();
+ const origLabel=(btnEl&&(btnEl.dataset.origLabel||btnEl.textContent))||"Gửi báo cáo";
+ if(btnEl){btnEl.dataset.origLabel=origLabel;btnEl.disabled=true;btnEl.textContent="⏳ Đang gửi..."}
+ try{
+  const doc=buildBalanceReportJson(source);
+  if(Array.isArray(doc.runHistory)&&doc.runHistory.length>5){
+   doc.runHistory=doc.runHistory.slice(0,5);
+  }
+  const cur=doc.currentRun||(doc.runHistory&&doc.runHistory[0])||null;
+  const payload={
+   key:PLAYER_LOG_PUBLIC_KEY,
+   logId,
+   meta:{
+    version:typeof GAME_VERSION!=="undefined"?GAME_VERSION:"",
+    stage:(G&&G.worldStageId)||(cur&&cur.stage)||"",
+    result:(G&&G.victory?"Thắng":G&&G.over?"Thua":source)||"",
+    timeSec:Math.round((G&&G.time)||0),
+    wave:(G&&G.wave)||0,
+    coins:Math.round((G&&G.coinsEarned)||0),
+    gems:Math.round((G&&G.gemsEarned)||0),
+    shards:Number((G&&G.shardsEarned)||0),
+    device:(typeof isMobileLayout==="function"&&isMobileLayout()?"Mobile":"PC")+" · "+(typeof navigator!=="undefined"?(navigator.platform||""):"")
+   },
+   report:doc
+  };
+  let body=JSON.stringify(payload);
+  if(body.length>200000){
+   payload.report={currentRun:doc.currentRun,playerProgress:doc.playerProgress,trimmed:true};
+   body=JSON.stringify(payload);
+  }
+  /* text/plain + no-cors tránh lỗi CORS preflight với Google Apps Script Web App */
+  await fetch(endpoint,{
+   method:"POST",
+   mode:"no-cors",
+   headers:{"Content-Type":"text/plain;charset=utf-8"},
+   body
+  });
+  lastLogUploadAt=Date.now();
+  if(btnEl){
+   btnEl.textContent="✅ Đã gửi ("+logId+")";
+   setTimeout(()=>{if(btnEl){btnEl.disabled=false;btnEl.textContent=origLabel}},4000);
+  }
+  return {ok:true,logId};
+ }catch(err){
+  if(btnEl){
+   btnEl.textContent="❌ Lỗi gửi (thử tải .json)";
+   setTimeout(()=>{if(btnEl){btnEl.disabled=false;btnEl.textContent=origLabel}},3000);
+  }
+  return {ok:false,error:String(err)};
+ }
 }

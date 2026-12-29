@@ -85,7 +85,17 @@ function migrateRelicsFromSkillTree(targetSave){
  return changed;
 }
 
+function relicsUnlocked(){
+ return typeof worldMap2Completed==="function"&&worldMap2Completed();
+}
+
+function syncRelicsButton(){
+ const btn=typeof $==="function"?$("btnUpRelics"):null;
+ if(btn)btn.classList.toggle("hidden",!relicsUnlocked());
+}
+
 function relicLevel(id){
+ if(!relicsUnlocked())return 0;
  if(typeof save==="undefined"||!save)return 0;
  if(!save.relics)migrateRelicsFromSkillTree(save);
  const def=relicDef(id);
@@ -110,6 +120,7 @@ function relicCanAfford(def){
 }
 
 function upgradeRelic(id){
+ if(!relicsUnlocked())return false;
  const def=relicDef(id);
  if(!def||!relicCanAfford(def))return false;
  const c=relicNextCost(def);
@@ -313,9 +324,11 @@ function renderRelicsModal(){
 }
 
 function openRelicsModal(){
+ if(!relicsUnlocked())return;
  migrateRelicsFromSkillTree();
  renderRelicsModal();
  show("relicsModal",true);
 }
 
 migrateRelicsFromSkillTree();
+if(typeof setTimeout==="function")setTimeout(syncRelicsButton,80);

@@ -18,6 +18,8 @@ function menuStats(){
  currencyPills();
  if(typeof syncWorldMapButtons==="function")syncWorldMapButtons();
  if(typeof syncThanThongButtons==="function")syncThanThongButtons();
+ if(typeof syncRelicsButton==="function")syncRelicsButton();
+ if(typeof syncBanCardsButton==="function")syncBanCardsButton();
  if(typeof renderSaveSlots==="function")renderSaveSlots();
 }
 function toMenu(){
@@ -191,15 +193,27 @@ function awardRunGold(countRun){
  const baseGems=Math.ceil((Math.min(10,G.wave)*3+G.bossKills*35)*stageGoldMul);
  const ratioGems=Math.ceil((G.coinsEarned||0)/15);
  G.gemsEarned=Math.max(baseGems,ratioGems)+Math.ceil(G.comfortGems||0);
- /* Đá đỏ: màn 1 chỉ rớt khi hạ Boss (1-1: 1, 1-2: 1, 1-3: 2,
-    cày lại Boss vẫn nhận); từ màn 2+ cộng thêm đá đỏ rớt từ tinh anh. */
+ /* Đá đỏ thưởng hạ Boss theo đúng Sheet tab 3901 - Boss
+    (cộng thêm +0.5/pha phá trong trận = 1-1:2, 1-2:3.5, 1-3:4.5,
+    2-1:4.5, 2-2:5.5, 2-3:6.5, 3-1:6.5, 3-2:7.5, 3-3:8.5) */
+ const BOSS_KILL_SHARDS={"1-1":1,"1-2":1,"1-3":2,"2-1":2,"2-2":3,"2-3":4,"3-1":4,"3-2":5,"3-3":6};
  let bossShards=0;
  if(G.victory){
-  if(G.worldStageId==="1-1"||G.worldStageId==="1-2")bossShards=1;
-  else if(G.worldStageId==="1-3")bossShards=2;
-  else bossShards=Math.max(1,G.stage||1);
+  bossShards=BOSS_KILL_SHARDS[G.worldStageId]!=null
+   ?BOSS_KILL_SHARDS[G.worldStageId]
+   :Math.max(1,G.stage||1);
  }
  G.shardsEarned=Math.round(((G.shardsRun||0)+bossShards)*10)/10;
+ /* Nhiệm vụ phụ từng màn (Mục #11): kiểm chứng & cộng thưởng 1 lần/nhiệm vụ */
+ if(typeof evaluateStageMissionsOnEnd==="function"){
+  const mRes=evaluateStageMissionsOnEnd();
+  const rw=mRes&&mRes.rewardTotal;
+  if(rw){
+   G.coinsEarned+=(rw.coins||0);
+   G.gemsEarned+=(rw.gems||0);
+   G.shardsEarned=Math.round((G.shardsEarned+(rw.shards||0))*10)/10;
+  }
+ }
  save.coins+=G.coinsEarned;
  addLifetimeGold(G.coinsEarned); /* tổng tích lũy, tiêu không giảm */
  save.gems=(save.gems||0)+G.gemsEarned;

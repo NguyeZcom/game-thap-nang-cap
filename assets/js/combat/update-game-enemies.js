@@ -299,6 +299,7 @@ function updateGame(dt){
  /* ----- rương bản đồ: xuất hiện ngẫu nhiên, đếm ngược biến mất ----- */
  if(typeof updateMapChest==="function")updateMapChest(dt);
  if(typeof updateRelics==="function")updateRelics(dt);
+ if(typeof updateStageMissionsTrack==="function")updateStageMissionsTrack();
  /* ----- wave / thả quái ----- */
  if(G.wave<=9){
   /* portal quái theo hướng + đợt quái xen kẽ tinh anh đúng
