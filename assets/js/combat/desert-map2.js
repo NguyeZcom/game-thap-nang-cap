@@ -93,9 +93,17 @@ function updateDesertEnvironment(dt){
   }
  }
 
- // Cập nhật vùng Cát Lún (#3)
+ // Cập nhật vùng Cát Lún (#3) — gắn hiệu ứng PVFX nature/quicksand xoay xoáy liên tục
  if(G.quicksandZones&&G.quicksandZones.length){
-  G.quicksandZones=G.quicksandZones.filter(z=>{z.life-=dt;return z.life>0});
+  G.quicksandZones=G.quicksandZones.filter(z=>{
+   z.life-=dt;
+   z.fxT=(z.fxT||0)-dt;
+   if(z.life>0&&z.fxT<=0){
+    z.fxT=1.35;
+    fx("nature/quicksand",z.x,z.y,{scale:Math.max(1.1,(z.r||80)/52),layer:0,life:1.45,alpha:0.9});
+   }
+   return z.life>0;
+  });
  }
  // Ụ Cát / Cổng Cát: mọc định kỳ mỗi 40s (tối đa 2 ụ cùng lúc), càng về sau càng trâu;
  // quái đi ngang qua được buff Giáp Cát -> người chơi cần phá sớm để tránh rủi ro
@@ -383,8 +391,8 @@ function updateDesertBossSkills(m,dt,tx,ty,targetKind,target){
    addText(m.x,m.y-70,"Triệu Hồi Ổ Bọ Cạp!","#ffae52",17);
    for(let i=0;i<8;i++)if(aliveMonsters()<MONSTER_ALIVE_CAP)spawnMonster("d_scorpion",m.x+rand(-90,90),m.y+rand(-70,70));
   }else{
-   // Quất đuôi 3–5 tia độc (kích hoạt hoạt ảnh Skill 2 cho Boss 2-1 Anime)
-   m.skill2AnimT=0.95;m.skill2Dur=0.95;
+   // Quất đuôi 3–5 tia độc (kích hoạt hoạt ảnh Skill 2 chậm mượt phi tuyến cho Boss 2-1 Anime)
+   m.skill2AnimT=1.65;m.skill2Dur=1.65;
    const nBolts=phase>=5?5:3;
    for(let i=0;i<nBolts;i++){
     const off=(i-(nBolts-1)/2)*52;
@@ -395,6 +403,7 @@ function updateDesertBossSkills(m,dt,tx,ty,targetKind,target){
    }
   }
  }else if(sp==="pharaoh_sand"){
+  m.skill2AnimT=1.75;m.skill2Dur=1.75;
   if(phase>=4&&Math.random()<0.48){
    // Tia Nắng Hủy Diệt (telegraph đỏ 1.8s -> bắn)
    const aliveT=Object.values(G.towers||{}).filter(t=>t&&t.hp>0);
@@ -411,6 +420,7 @@ function updateDesertBossSkills(m,dt,tx,ty,targetKind,target){
    for(let i=0;i<6;i++)if(aliveMonsters()<MONSTER_ALIVE_CAP)spawnMonster(i%2?"d_mummy":"d_mummyarcher",m.x+rand(-110,110),m.y+rand(-80,80));
   }
  }else if(sp==="dune_leviathan"){
+  m.skill2AnimT=1.75;m.skill2Dur=1.75;
   if(phase>=2&&Math.random()<0.48){
    // Nuốt Chửng Vùng Cát (Xoáy Cát kéo Tướng + nổ)
    if(!G.sandVortices)G.sandVortices=[];

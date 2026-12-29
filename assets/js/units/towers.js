@@ -255,9 +255,10 @@ function updateFxWaves(dt){
     if(m.dead||w.hit.has(m))continue;
     if(Math.abs(distFast(m.x-w.x,m.y-w.y)-w.r)<34){
      w.hit.add(m);
-     const pct=m.boss?w.slowPct/2:w.slowPct;
-     m.slowT=Math.max(m.slowT,2.6);m.slowF=Math.min(m.slowF||1,1-pct/100);
-     m.atkSlowT=2.6;m.atkSlowF=1-pct/100;
+     const pct=m.boss?w.slowPct*0.20:w.slowPct;
+     const dur=m.boss?2.6*0.20:2.6;
+     m.slowT=Math.max(m.slowT,dur);m.slowF=Math.min(m.slowF||1,1-pct/100);
+     m.atkSlowT=Math.max(m.atkSlowT||0,dur);m.atkSlowF=Math.min(m.atkSlowF||1,1-pct/100);
      if((w.fxCount||0)<6&&Math.random()<0.15){
       w.fxCount=(w.fxCount||0)+1;
       fx("ice/frost-nova",m.x,m.y-14,{scale:0.55,layer:2,alpha:0.65});
@@ -469,6 +470,7 @@ function updateTowers(dt){
      slow:slowFactor,
      slowDur:1.5,
      freeze:freezeCh,
+     quietFx:vi>=6&&!m.boss,
      source:"Tháp · "+def.name,dmgType:def.dmgType});
    }
    if(hasChest)

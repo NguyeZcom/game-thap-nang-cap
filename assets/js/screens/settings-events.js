@@ -1197,11 +1197,18 @@ if($("btnRelicsClose"))$("btnRelicsClose").onclick=()=>show("relicsModal",false)
 if($("btnUpMissions"))$("btnUpMissions").onclick=()=>{audioInit();sfx("click");if(typeof openMissionsModal==="function")openMissionsModal("all")};
 if($("btnMissionsClose"))$("btnMissionsClose").onclick=()=>show("missionsModal",false);
 if($("btnBanCard"))$("btnBanCard").onclick=()=>{if(typeof toggleBanCardMode==="function")toggleBanCardMode()};
+if($("btnBanConfirm"))$("btnBanConfirm").onclick=()=>{if(typeof confirmPendingBan==="function")confirmPendingBan()};
+if($("btnBanCancel"))$("btnBanCancel").onclick=()=>{if(typeof cancelPendingBan==="function")cancelPendingBan()};
 
 /* ==================== CẤM THẺ TRONG TRẬN ("Tao nghỉ chơi với mày" - 025) ==================== */
 function cardBanMaxSlots(){
- if(typeof skillLevel==="function")return clamp(skillLevel("025"),0,3);
- const lv=Number((typeof save!=="undefined"&&save&&save.skilltree&&save.skilltree.n025)||0);
+ if(typeof nodeLv==="function")return clamp(nodeLv("025"),0,3);
+ if(typeof treeFx==="function"){
+  const fx=treeFx();
+  if(fx&&typeof fx.cardBanMax==="number")return clamp(fx.cardBanMax,0,3);
+ }
+ const st=typeof save!=="undefined"&&save&&save.skilltree;
+ const lv=Number((st&&(st["025"]||st.n025))||0);
  return clamp(Math.floor(lv),0,3);
 }
 function isCardBanned(kind,id){

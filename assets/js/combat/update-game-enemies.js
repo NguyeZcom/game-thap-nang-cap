@@ -700,7 +700,7 @@ function updateMonsters(dt){
   if(m.buffT>0){m.buffT-=dt;
    if(m.buffT<=0){m.buffSpeed=1;m.buffArmor=0}}
   if(m.freezeT>0){m.freezeT-=dt;
-   if(Math.random()<dt*2.2)fx("ice/freeze-encase",m.x,m.y-14,
+   if(Math.random()<dt*(m.boss?2.0:0.85)&&(!G.fx||G.fx.length<70))fx("ice/freeze-encase",m.x,m.y-14,
     {scale:0.85,life:0.8,layer:2});
    continue}
   if(m.stunT>0){m.stunT-=dt;
@@ -858,6 +858,11 @@ function updateMonsters(dt){
   if(m.def.behavior==="ranged"&&!m.boss&&m.def.atkRange){
    stopD=Math.max(stopD,m.def.atkRange);
   }
+  /* Boss 3-1 Băng Kiếm Tiên: đứng giữ tầm ra lệnh Phi Kiếm rất xa (~360px)
+     để ngoài tầm phần lớn Trụ đứng yên -> Tướng cơ động lao lên đánh có lợi thế rõ rệt */
+  if(m.boss&&m.def&&m.def.id==="boss_3_1"){
+   stopD=Math.max(stopD,360);
+  }
   if(typeof checkDesertBurrowSurface==="function")checkDesertBurrowSurface(m,d);
   if(m.boss){
    /* Boss không đứng yên ăn đạn (0.1.33): vào tầm đánh được vài
@@ -889,7 +894,7 @@ function updateMonsters(dt){
       delta=dir*rand(0.95,1.75);
      }
      m.dashDelta=delta;
-     m.dashR=(m.def&&m.def.id==="boss_1_3"?300:150)+((m.phaseScale||1)-1)*46;
+     m.dashR=(m.def&&m.def.id==="boss_1_3"?300:m.def&&m.def.id==="boss_3_1"?375:150)+((m.phaseScale||1)-1)*46;
      const dashSpeed=m.speed*4.0*(1+0.18*((m.phase||1)-1));
      m.dashDur=Math.max(0.55,distFast(Math.abs(m.dashDelta)*m.dashR,Math.abs(m.dashFromR-m.dashR))/dashSpeed);
      m.dashT=m.dashDur;m.dashFxT=0;
@@ -969,7 +974,7 @@ function updateMonsters(dt){
     if(m.atkT<=0){
      if(m.def&&m.def.id==="boss_1_3"){
       /* Boss 1-3 đánh thường tầm xa: ném bom parabol từ đúng tay ném, nổ AOE tại đích */
-      m.atkT=0.92;m.atkAnimT=0.58;
+      m.atkT=0.92;m.atkAnimT=0.88;m.atkAnimDur=0.88;
       const isGold=(m.bossForm||1)>=2;
       const sx=m.x+(m.face||1)*28*bs,sy=m.y-68*bs;
       const pctHit=!!m.atkFlip;m.atkFlip=!m.atkFlip;
@@ -981,8 +986,26 @@ function updateMonsters(dt){
        pctMaxHp:pctHit?Math.round(bossTowerShotPct(m,false)*0.65*10)/10:0,dead:false,
        targetKind:targetKind||"castle",targetRef:target,attacker:m});
       sfx("whoosh");
+     }else if(m.def&&m.def.id==="boss_3_1"){
+      /* Boss 3-1 Băng Kiếm Tiên đánh thường: Phi Kiếm phóng ra TỪ ĐÚNG ĐẦU NGÓN TAY CHỈ + PVFX + CHÉM RÁCH MÀN HÌNH */
+      m.atkT=0.82;m.atkAnimT=0.92;m.atkAnimDur=0.92;
+      const sx=m.x+(m.face||1)*62*bs,sy=m.y-142*bs;
+      const pctHit=!!m.atkFlip;m.atkFlip=!m.atkFlip;
+      fx("ice/ice-shatter",sx,sy,{scale:0.85*bs,layer:3});
+      fx("projectiles/holy-lance-impact",sx,sy,{scale:0.75*bs,layer:3});
+      fx("melee/quickdraw-slash",tx,ty-18,{scale:1.15,layer:3});
+      G.eProjectiles.push({x:sx,y:sy,tx,ty,speed:480,bossAoeR:88,impactX:tx,impactY:ty,
+       dmg:percentOfInt(m.dmg,105),
+       towerDmg:percentOfInt(m.dmg,Math.round(118*bossTowerBasicMul())),
+       pctMaxHp:pctHit?Math.round(bossTowerShotPct(m,false)*0.6*10)/10:0,dead:false,isFrostSword:true,
+       targetKind:targetKind||"castle",targetRef:target,attacker:m,
+       fxInst:fx("projectiles/holy-lance-flight",sx,sy,{scale:1.2,layer:3,loop:true,life:2.2})});
+      if(!G.screenRifts)G.screenRifts=[];
+      G.screenRifts.push({x:tx,y:ty-18,ang:rand(-0.85,0.85),len:195,t:0.38,maxT:0.38,heavy:false});
+      G.shake=Math.max(G.shake,save.settings.shake?5:0);
+      sfx("whoosh");
      }else{
-      m.atkT=0.62;m.atkAnimT=0.42;
+      m.atkT=0.68;m.atkAnimT=0.82;m.atkAnimDur=0.82;
       const pctHit=!!m.atkFlip;m.atkFlip=!m.atkFlip;
       const phase=m.phase||1;
       fx("impacts/ground-slam",tx,ty,{scale:1.55*bs,layer:2});
@@ -1246,15 +1269,16 @@ function updateBoss(m,dt){
   m.phaseScale=p>=1?target:
    from+(target-from)*ease+Math.sin(p*Math.PI)*0.16*(target-from);
  }
- /* Boss 1-3: VỠ GIÁP LÀ CHUYỂN NGAY SANG PHASE 2 (HÌNH THÁI HOÀNG KIM) */
- if(m.def&&m.def.id==="boss_1_3"&&(m.bossForm||1)<2&&
+ /* Boss 1-3 & Boss 2-3: VỠ GIÁP LÀ CHUYỂN NGAY SANG PHASE 2 */
+ if(m.def&&(m.def.id==="boss_1_3"||m.def.id==="boss_2_3")&&(m.bossForm||1)<2&&
     ((m.maxArmor>0&&(m.armor||0)<=0)||(m.phase||1)>=2)){
   m.bossForm=2;
   const gSc=m.phaseScale||1;
   fx("explosions/fire-nova",m.x,m.y-40*gSc,{scale:1.9*gSc,layer:3});
   fx("telegraphs/super-flash-ring",m.x,m.y-20,{scale:1.6*gSc,layer:3});
   fx("status/power-up-aura",m.x,m.y-36*gSc,{scale:1.5*gSc,life:1.8,layer:3});
-  addText(m.x,m.y-155*gSc,"🔥 VỠ GIÁP · QUỶ VƯƠNG HOÀNG KIM!","#ffe066",22);
+  const txt=m.def.id==="boss_2_3"?"🔥 VỠ GIÁP · NỮ VƯƠNG LONG CÁT THỨC TỈNH!":"🔥 VỠ GIÁP · QUỶ VƯƠNG HOÀNG KIM!";
+  addText(m.x,m.y-155*gSc,txt,"#ffe066",22);
   sfx("roar");G.shake=Math.max(G.shake,save.settings.shake?12:0);
  }
  /* giai đoạn theo tổng hai lớp giáp + máu còn lại:

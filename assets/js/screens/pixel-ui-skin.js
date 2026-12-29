@@ -79,7 +79,7 @@
   const m=bg.querySelector(".px3-m");
   const r=bg.querySelector(".px3-r");
   const p=typeof assetURL==="function"?assetURL(basePath):basePath;
-  const srcL=p+"_L.png",srcM=p+"_M.png",srcR=p+"_R.png";
+  const srcL=p+"_L.webp",srcM=p+"_M.webp",srcR=p+"_R.webp";
   if(l&&l.dataset.src!==srcL){l.src=srcL;l.dataset.src=srcL}
   if(m&&m.dataset.src!==srcM){m.style.backgroundImage="url('"+srcM+"')";m.dataset.src=srcM}
   if(r&&r.dataset.src!==srcR){r.src=srcR;r.dataset.src=srcR}
@@ -102,14 +102,14 @@
   const gr=document.createElement("span");
   gr.className="g-grunge";
   gr.setAttribute("aria-hidden","true");
-  gr.style.backgroundImage="url('"+u("assets/ui/buttons_demo/grunge_btn_"+pad(gL)+".png")+"'),url('"+u("assets/ui/buttons_demo/grunge_btn_"+pad(gR)+".png")+"')";
+  gr.style.backgroundImage="url('"+u("assets/ui/buttons_demo/grunge_btn_"+pad(gL)+".webp")+"'),url('"+u("assets/ui/buttons_demo/grunge_btn_"+pad(gR)+".webp")+"')";
   gr.style.backgroundPosition="0% "+topR+",100% "+topL;
   gr.style.backgroundSize="48% auto,48% auto";
 
   const wr=document.createElement("span");
   wr.className="g-wear";
   wr.setAttribute("aria-hidden","true");
-  wr.style.backgroundImage="url('"+u("assets/ui/buttons_demo/wear_"+pad(wL)+".png")+"'),url('"+u("assets/ui/buttons_demo/wear_"+pad(wM)+".png")+"'),url('"+u("assets/ui/buttons_demo/wear_"+pad(wR)+".png")+"')";
+  wr.style.backgroundImage="url('"+u("assets/ui/buttons_demo/wear_"+pad(wL)+".webp")+"'),url('"+u("assets/ui/buttons_demo/wear_"+pad(wM)+".webp")+"'),url('"+u("assets/ui/buttons_demo/wear_"+pad(wR)+".webp")+"')";
   wr.style.backgroundPosition="0% "+topL+",50% "+midY+",100% "+topR;
   wr.style.backgroundSize="38% auto,42% auto,38% auto";
 
@@ -313,7 +313,19 @@
  window.syncMenuPixelUiTier=syncMenuPixelUiTier;
  window.setWaveBannerText=setWaveBannerText;
 
+ function preloadCoreUiSlices(){
+  const u=p=>typeof assetURL==="function"?assetURL(p):p;
+  const bases=[
+   "assets/ui/buttons_pixel3/basic_1_gold","assets/ui/buttons_pixel3/basic_1_red","assets/ui/buttons_pixel3/basic_1_teal",
+   "assets/ui/buttons_pixel3/basic_2_gold","assets/ui/buttons_pixel3/basic_2_red","assets/ui/buttons_pixel3/basic_2_teal",
+   "assets/ui/buttons_pixel3/basic_3_teal","assets/ui/buttons_pixel3/basic_4_teal","assets/ui/buttons_pixel3/basic_4_gold",
+   "assets/ui/buttons_pixel3/custom1_1_teal","assets/ui/buttons_pixel3/custom2_1_teal"
+  ];
+  bases.forEach(b=>["_L.webp","_M.webp","_R.webp"].forEach(s=>{const im=new Image();im.decoding="async";im.src=u(b+s)}));
+ }
+
  function boot(){
+  preloadCoreUiSlices();
   syncMenuPixelUiTier();
   startObserver();
   requestAnimationFrame(breathLoop);

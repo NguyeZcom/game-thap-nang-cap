@@ -217,6 +217,7 @@ function updateFrostRift(dt){
    G.frostRiftSeq=(G.frostRiftSeq||0)+1;
    rf.id=G.frostRiftSeq;
    fx("ice/frost-nova",newPos.x,newPos.y,{scale:1.3,layer:2});
+   fx("ice/frost-armor",newPos.x,newPos.y-12,{scale:1.25,layer:2});
    addText(newPos.x,newPos.y-42,"Rãnh Băng tái tạo kết nối mới!","#7ce8ff",16);
    sfx("freeze");
   }
@@ -233,8 +234,9 @@ function spawnFrostHut(){
  const y=clamp(CY+Math.sin(a)*rad*0.88,120,H-110);
  const hp=frostBreakHitsForStage();
  G.frostHutSeq=(G.frostHutSeq||0)+1;
- G.frostHuts.push({id:G.frostHutSeq,x,y,hp,maxHp:hp,hitCd:0,buffsGiven:0});
+ G.frostHuts.push({id:G.frostHutSeq,x,y,hp,maxHp:hp,hitCd:0,buffsGiven:0,fxT:0});
  fx("ice/frost-nova",x,y,{scale:1.1,layer:1});
+ fx("ice/freeze-encase",x,y-8,{scale:1.35,layer:2,life:1.4});
  addText(x,y-44,"Chòi Băng xuất hiện! Phá ngay!","#aeeeff",16);
 }
 function updateFrostHuts(dt){
@@ -248,6 +250,11 @@ function updateFrostHuts(dt){
  for(let i=G.frostHuts.length-1;i>=0;i--){
   const h=G.frostHuts[i];
   h.hitCd=Math.max(0,(h.hitCd||0)-dt);
+  h.fxT=(h.fxT||0)-dt;
+  if(h.fxT<=0){
+   h.fxT=1.6;
+   fx("ice/freeze-encase",h.x,h.y-8,{scale:1.25,layer:2,life:1.4,alpha:0.85});
+  }
   // Người chơi dùng chuột phá chòi băng (5-7 đòn cố định)
   if(mouse&&mouse.inside&&Math.hypot(mouse.x-h.x,mouse.y-h.y)<=mouseR&&h.hitCd<=0){
    h.hitCd=frostMouseHitInterval();
@@ -376,15 +383,93 @@ function updateFrostEnvironment(dt){
  Object.values(G.minions||{}).forEach(mn=>{if(mn&&mn.alive)tickFrozenAlly(mn,dt,"tướng")});
 
  updateFrostRift(dt);
+ /* Cổng Băng (2 đầu Rãnh Băng) luôn phát vòng ice/frost-armor định kỳ */
+ if(G.frostRift){
+  G.frostRift._armorFxT=(G.frostRift._armorFxT||0)-dt;
+  if(G.frostRift._armorFxT<=0){
+   G.frostRift._armorFxT=1.5;
+   [G.frostRift.a,G.frostRift.b].forEach(pt=>{
+    if(pt&&pt.alive)fx("ice/frost-armor",pt.x,pt.y-8,{scale:1.2,layer:2,life:1.3,alpha:0.88});
+   });
+  }
+ }
  updateFrostHuts(dt);
  updateFrostGeyser(dt);
+ updateFrostPlantedSwords(dt);
+}
+
+/* ==================== CỰ KIẾM BĂNG CẮM ĐẤT (BOSS 3-1 ULTI — PHÁ 10 HIT CHUỘT) ==================== */
+function spawnPlantedFrostSword(targetTower){
+ if(!G||!targetTower||targetTower.hp<=0)return;
+ if(!G.frostPlantedSwords)G.frostPlantedSwords=[];
+ /* Giới hạn tối đa 2 thanh cắm đất cùng lúc để tránh rối màn */
+ if(G.frostPlantedSwords.length>=2)return;
+ const ang=Math.atan2(targetTower.y-CY,targetTower.x-CX)+rand(-0.6,0.6);
+ const x=clamp(targetTower.x+Math.cos(ang)*52,70,W-70);
+ const y=clamp(targetTower.y+Math.sin(ang)*46,85,H-70);
+ G.frostPlantedSwords.push({
+  x,y,targetId:targetTower.def?targetTower.def.id:null,targetRef:targetTower,
+  hp:10,maxHp:10,hitCd:0,dmgTick:0.45,shakeT:0,stormFxT:0
+ });
+ /* Holy sword fall — Phi kiếm rơi cắm phập xuống đất gây dmg liên tục */
+ fx("holy/holy-sword-fall",x,y-18,{scale:1.55,layer:3});
+ fx("impacts/ground-slam",x,y,{scale:1.4,layer:2});
+ fx("lightning/storm-field",x,y-6,{scale:1.35,layer:2,life:1.2});
+ addText(x,y-76,"⚔️ CỰ KIẾM CẮM ĐẤT! PHÁ NGAY 10 HIT!","#ff6b81",19);
+ sfx("boom");
+}
+function updateFrostPlantedSwords(dt){
+ if(!G||!G.frostPlantedSwords||!G.frostPlantedSwords.length)return;
+ const mouseR=52+(G.mouseRadius||70)*0.45;
+ for(let i=G.frostPlantedSwords.length-1;i>=0;i--){
+  const sw=G.frostPlantedSwords[i];
+  const t=sw.targetRef||(sw.targetId&&G.towers?G.towers[sw.targetId]:null);
+  if(!t||t.hp<=0){
+   fx("holy/spirit-mend",sw.x,sw.y-24,{scale:1.35,layer:3});
+   G.frostPlantedSwords.splice(i,1);
+   continue;
+  }
+  sw.hitCd=Math.max(0,(sw.hitCd||0)-dt);
+  sw.shakeT=Math.max(0,(sw.shakeT||0)-dt);
+  /* Storm field — Khi phi kiếm đang cắm, vòng sét liên tục đánh vào Trụ */
+  sw.stormFxT=(sw.stormFxT||0)-dt;
+  if(sw.stormFxT<=0){
+   sw.stormFxT=0.95;
+   fx("lightning/storm-field",sw.x,sw.y-4,{scale:1.35,layer:2,life:1.05,alpha:0.9});
+   fx("lightning/storm-field",t.x,t.y-18,{scale:1.05,layer:2,life:0.85,alpha:0.75});
+  }
+  /* Gây sát thương băng-sét liên tục vào Trụ mục tiêu (~9.5% max HP/giây -> không phá chắc chắn vỡ trụ!) */
+  sw.dmgTick-=dt;
+  if(sw.dmgTick<=0){
+   sw.dmgTick=0.5;
+   const dmg=Math.max(20,Math.ceil(t.maxHp*0.0475));
+   damageSubTower(t,dmg,{dmgType:"magic",fromBoss:true});
+   fx("ice/ice-shatter",t.x+rand(-14,14),t.y-36+rand(-10,10),{scale:0.7,layer:2});
+  }
+  /* Người chơi phá Cự Kiếm bằng chuột (đúng 10 hit) */
+  if(mouse&&mouse.inside&&Math.hypot(mouse.x-sw.x,mouse.y-sw.y)<=mouseR&&sw.hitCd<=0){
+   sw.hitCd=frostMouseHitInterval();
+   sw.hp-=1;
+   sw.shakeT=0.14;
+   fx("impacts/hit-spark",sw.x+rand(-12,12),sw.y-28+rand(-14,14),{scale:0.9,layer:3});
+   sfx("click");
+   if(sw.hp<=0){
+    /* Spirit mend — Khi Phi kiếm biến mất / bị phá vỡ */
+    fx("holy/spirit-mend",sw.x,sw.y-24,{scale:1.65,layer:3});
+    fx("ice/ice-shatter",sw.x,sw.y-20,{scale:1.4,layer:3});
+    addText(sw.x,sw.y-64,"💥 ĐÃ PHÁ CỰ KIẾM BĂNG!","#7bf19a",18);
+    sfx("boom");
+    G.frostPlantedSwords.splice(i,1);
+   }
+  }
+ }
 }
 
 /* Kỹ năng 5 Phase cho 3 Boss Map 3 */
 function updateFrostBossSkills(m,dt,tx,ty,targetKind,target){
  if(!m||!m.boss||!m.def||!m.def.special)return;
  const sp=m.def.special;
- if(sp!=="frost_yeti"&&sp!=="frost_witch"&&sp!=="frost_dragon")return;
+ if(sp!=="frost_swordsman"&&sp!=="frost_yeti"&&sp!=="frost_witch"&&sp!=="frost_dragon")return;
  const phase=m.phase||1;
  m.frostSkillCd=(m.frostSkillCd==null?5.5:m.frostSkillCd)-dt;
  if(sp==="frost_dragon"&&phase>=5&&!G.blizzardPermanent){
@@ -392,17 +477,49 @@ function updateFrostBossSkills(m,dt,tx,ty,targetKind,target){
   addText(CX,CY-150,"BĂNG LONG GỌI BÃO TUYẾT VĨNH VIỄN!","#99e9ff",22);
  }
  if(m.frostSkillCd>0)return;
- m.frostSkillCd=phase>=5?4.8:6.6;
+ m.frostSkillCd=(sp==="frost_swordsman"||sp==="frost_yeti")?(phase>=4?4.2:5.4):(phase>=5?4.8:6.6);
 
- if(sp==="frost_yeti"){
-  if(phase>=2&&Math.random()<0.45){
-   addText(m.x,m.y-72,"Triệu Hồi Đàn Sói Tuyết!","#99e9ff",17);
-   for(let i=0;i<7;i++)if(aliveMonsters()<MONSTER_ALIVE_CAP)spawnMonster("f_snowwolf",m.x+rand(-100,100),m.y+rand(-75,75));
-  }else{
-   fx("ice/blizzard",m.x,m.y,{scale:1.6,layer:2});
-   const aoe=bossAoeTargets(tx,ty,130,0);
-   aoe.minions.forEach(mn=>damageMinion(mn,percentOfInt(m.dmg,95),{dmgType:"magic"}));
-   if(phase>=4)freezeRandomAlly(10);
+ if(sp==="frost_swordsman"||sp==="frost_yeti"){
+  /* BĂNG KIẾM TIÊN — ULTI PHÂN BẬC: 1 Kiếm (P1) → 2 Kiếm (P2) → 3 Kiếm (P3) → 6 Kiếm (P4–5)
+     Nhịp hoạt ảnh chậm phi tuyến (1.75s) + Phi kiếm phóng từ đầu tay + Cự Kiếm cắm đất (Holy sword fall + Storm field + Spirit mend) */
+  m.skill2AnimT=1.75;m.skill2Dur=1.75;
+  const swordCount=phase>=4?6:phase>=3?3:phase>=2?2:1;
+  const ultLabel=swordCount>=6?"⚔️ LỤC KIẾM QUY TÔNG (6 KIẾM)!"
+   :swordCount===3?"⚔️ TAM TÀI PHI KIẾM (3 KIẾM)!"
+   :swordCount===2?"⚔️ SONG KIẾM BĂNG HÀ (2 KIẾM)!"
+   :"⚔️ NHẤT KIẾM PHÁ KHÔNG (1 KIẾM)!";
+  addText(m.x,m.y-86,ultLabel,"#7dd3fc",21);
+  sfx("boom");G.shake=Math.max(G.shake,save.settings.shake?(swordCount>=6?15:10):0);
+  fx("telegraphs/super-flash-ring",m.x,m.y-30,{scale:1.6+swordCount*0.1,layer:3});
+  if(!G.screenRifts)G.screenRifts=[];
+  const aliveT=Object.values(G.towers||{}).filter(t=>t&&t.hp>0);
+  const aliveM=Object.values(G.minions||{}).filter(mn=>mn&&mn.alive);
+  const poolTargets=[];
+  aliveT.forEach(t=>poolTargets.push({x:t.x,y:t.y,kind:"tower",ref:t}));
+  aliveM.forEach(mn=>poolTargets.push({x:mn.x,y:mn.y,kind:"minion",ref:mn}));
+  const bs=m.phaseScale||1;
+  const handX=m.x+(m.face||1)*62*bs,handY=m.y-142*bs;
+  fx("ice/ice-shatter",handX,handY,{scale:1.25*bs,layer:3});
+  fx("projectiles/holy-lance-impact",handX,handY,{scale:1.05*bs,layer:3});
+  for(let i=0;i<swordCount;i++){
+   const pick=poolTargets.length?poolTargets[i%poolTargets.length]:{x:tx+rand(-90,90),y:ty+rand(-70,70),kind:"castle",ref:null};
+   const offX=swordCount>1?rand(-26,26):0,offY=swordCount>1?rand(-22,22):0;
+   const gx=clamp(pick.x+offX,60,W-60),gy=clamp(pick.y+offY,70,H-60);
+   const spreadY=swordCount>1?(i-(swordCount-1)/2)*14:0;
+   G.eProjectiles.push({x:handX,y:handY+spreadY,tx:gx,ty:gy,speed:440+i*18,bossAoeR:92,impactX:gx,impactY:gy,
+    dmg:percentOfInt(m.dmg,swordCount>=6?92:118),towerDmg:percentOfInt(m.dmg,swordCount>=6?105:130),
+    pctMaxHp:pick.kind==="tower"?6:0,dead:false,isFrostSword:true,
+    targetKind:pick.kind,targetRef:pick.ref,attacker:m,
+    fxInst:fx("projectiles/holy-lance-flight",handX,handY+spreadY,{scale:1.25,layer:3,loop:true,life:2.5})});
+   fx(swordCount>=3?"melee/x-slash":"melee/quickdraw-slash",gx,gy-16,{scale:1.15,layer:3});
+   G.screenRifts.push({x:gx,y:gy,ang:rand(-0.95,0.95),len:165+swordCount*14,t:0.42+i*0.06,maxT:0.42+i*0.06,heavy:swordCount>=3});
+  }
+  freezeRandomAlly(10);
+  if(phase>=3)freezeRandomAlly(10);
+  /* Cắm 1 thanh Cự Kiếm Băng xuống đất cạnh 1 Trụ phụ -> gây sát thương liên tục, phải phá bằng chuột 10 hit */
+  if(aliveT.length){
+   const pickTower=aliveT[irand(0,aliveT.length-1)];
+   spawnPlantedFrostSword(pickTower);
   }
  }else if(sp==="frost_witch"){
   if(phase>=2&&Math.random()<0.45){
@@ -531,6 +648,106 @@ function drawFrostOverlays(c,tsec){
  };
  Object.values(G.towers||{}).forEach(t=>{if(t&&t.hp>0)drawFrozenBox(t,68,84,76)});
  Object.values(G.minions||{}).forEach(mn=>{if(mn&&mn.alive)drawFrozenBox(mn,52,68,62)});
+
+ // 5. Phi Kiếm Băng bay ra từ tay Boss 3-1 (vẽ trực quan kiếm băng + vệt mực tàu)
+ (G.eProjectiles||[]).forEach(p=>{
+  if(!p||p.dead||!p.isFrostSword)return;
+  const ang=Math.atan2((p.ty||p.y)-p.y,(p.tx||p.x)-p.x);
+  c.save();
+  c.translate(p.x,p.y);
+  c.rotate(ang);
+  // Vệt mực tàu thủy mặc phía sau
+  c.fillStyle="rgba(10,18,32,0.75)";
+  c.beginPath();c.moveTo(-46,0);c.lineTo(-10,-7);c.lineTo(-10,7);c.closePath();c.fill();
+  // Hào quang băng lam
+  c.fillStyle="rgba(56,225,255,0.85)";
+  c.beginPath();c.moveTo(26,0);c.lineTo(-16,-8);c.lineTo(-22,0);c.lineTo(-16,8);c.closePath();c.fill();
+  // Lưỡi phi kiếm băng trắng sắc
+  c.fillStyle="#ecfeff";
+  c.beginPath();c.moveTo(22,0);c.lineTo(-12,-4);c.lineTo(-12,4);c.closePath();c.fill();
+  // Chuôi kiếm vàng lam
+  c.fillStyle="#38bdf8";c.fillRect(-20,-7,5,14);
+  c.fillStyle="#fde047";c.fillRect(-27,-2,8,4);
+  c.restore();
+ });
+
+ // 6. Cự Kiếm Băng cắm đất (Ulti Boss 3-1 — phá bằng chuột 10 hit)
+ (G.frostPlantedSwords||[]).forEach(sw=>{
+  const t=sw.targetRef||(sw.targetId&&G.towers?G.towers[sw.targetId]:null);
+  const pulse=1+Math.sin(tsec*10)*0.08;
+  const sx=sw.x+(sw.shakeT>0?rand(-4,4):0);
+  const sy=sw.y;
+  // Tia nối sát thương từ Cự Kiếm sang Trụ mục tiêu
+  if(t&&t.hp>0){
+   c.save();
+   c.strokeStyle="rgba(255,75,110,0.78)";c.lineWidth=4;c.setLineDash([8,6]);c.lineDashOffset=-tsec*42;
+   c.beginPath();c.moveTo(sx,sy-36);c.lineTo(t.x,t.y-36);c.stroke();
+   c.strokeStyle="rgba(125,240,255,0.9)";c.lineWidth=2;
+   c.beginPath();c.moveTo(sx,sy-36);c.lineTo(t.x,t.y-36);c.stroke();
+   c.restore();
+  }
+  c.save();
+  // Vòng mực tàu + băng dưới chân kiếm
+  c.fillStyle="rgba(12,22,38,0.55)";
+  c.beginPath();c.ellipse(sx,sy+2,34*pulse,13*pulse,0,0,Math.PI*2);c.fill();
+  c.strokeStyle="rgba(56,225,255,0.88)";c.lineWidth=2.5;c.stroke();
+  // Thân Cự Kiếm cắm dọc xuống đất
+  c.fillStyle="#38bdf8";
+  c.beginPath();c.moveTo(sx,sy+4);c.lineTo(sx-11,sy-52);c.lineTo(sx+11,sy-52);c.closePath();c.fill();
+  c.fillStyle="#e0f9ff";
+  c.beginPath();c.moveTo(sx,sy-2);c.lineTo(sx-5,sy-50);c.lineTo(sx+5,sy-50);c.closePath();c.fill();
+  // Chắn kiếm & chuôi kiếm
+  c.fillStyle="#0f172a";c.strokeStyle="#7dd3fc";c.lineWidth=2;
+  c.beginPath();c.roundRect(sx-20,sy-58,40,9,4);c.fill();c.stroke();
+  c.fillStyle="#facc15";c.fillRect(sx-4,sy-74,8,16);
+  // Thanh đếm 10 hit chuột
+  const bw=64,frac=clamp(sw.hp/Math.max(1,sw.maxHp),0,1);
+  c.fillStyle="rgba(0,0,0,0.8)";c.fillRect(sx-bw/2,sy-88,bw,7);
+  c.fillStyle="#ff5277";c.fillRect(sx-bw/2,sy-88,bw*frac,7);
+  c.font='800 12px "UVNChimBienNguyeZ0171",sans-serif';
+  c.fillStyle="#fff";c.textAlign="center";
+  c.fillText("⚔️ PHÁ KIẾM "+sw.hp+"/"+sw.maxHp,sx,sy-93);
+  c.restore();
+ });
+
+ // 7. Vết Chém Rách Màn Hình của Boss 3-1 Băng Kiếm Tiên (Mực tàu + Tia băng trắng xanh)
+ if(G.screenRifts&&G.screenRifts.length){
+  const dtRift=0.016;
+  G.screenRifts=G.screenRifts.filter(rf=>{
+   rf.t-=dtRift;
+   if(rf.t<=0)return false;
+   const prog=clamp(rf.t/Math.max(0.05,rf.maxT||0.36),0,1);
+   const halfL=(rf.len||180)*(0.72+(1-prog)*0.38)*0.5;
+   const wCore=(rf.heavy?11:7)*prog;
+   c.save();
+   c.translate(rf.x,rf.y);
+   c.rotate(rf.ang||0);
+   c.globalAlpha=Math.min(1,prog*1.35);
+   // Viền rách mực tàu đen thủy mặc
+   c.fillStyle="rgba(8,14,26,0.92)";
+   c.beginPath();
+   c.moveTo(-halfL*1.12,0);
+   c.quadraticCurveTo(-halfL*0.2,-wCore*2.2,halfL*1.12,0);
+   c.quadraticCurveTo(halfL*0.2,wCore*2.2,-halfL*1.12,0);
+   c.closePath();c.fill();
+   // Vệt sáng băng lam rách không gian
+   c.fillStyle="rgba(56,225,255,0.92)";
+   c.beginPath();
+   c.moveTo(-halfL,0);
+   c.quadraticCurveTo(0,-wCore*1.25,halfL,0);
+   c.quadraticCurveTo(0,wCore*1.25,-halfL,0);
+   c.closePath();c.fill();
+   // Lõi trắng chói sắc lẹm
+   c.fillStyle="#ffffff";
+   c.beginPath();
+   c.moveTo(-halfL*0.86,0);
+   c.quadraticCurveTo(0,-wCore*0.48,halfL*0.86,0);
+   c.quadraticCurveTo(0,wCore*0.48,-halfL*0.86,0);
+   c.closePath();c.fill();
+   c.restore();
+   return true;
+  });
+ }
 
  // Tuyết rơi nhẹ (tăng mạnh khi Bão Tuyết)
  const storm=isFrostBlizzard();

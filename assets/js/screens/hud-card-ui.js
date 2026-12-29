@@ -804,13 +804,27 @@ function updateRerollBtn(){
  b.disabled=left<=0||chestInteractionLocked();
  updateBanBtn();
 }
+let pendingBanCard=null;
+let pendingBanContext="normal";
+function clearPendingBanUI(){
+ pendingBanCard=null;
+ const bar=$("banConfirmBar");
+ if(bar)bar.classList.add("hidden");
+ document.querySelectorAll("#cards .card.ban-target").forEach(el=>{
+  el.classList.remove("ban-target");
+  const xm=el.querySelector(".ban-x-mark");
+  if(xm)xm.remove();
+ });
+}
 function updateBanBtn(){
  const b=$("btnBanCard");if(!b)return;
  const maxS=typeof cardBanMaxSlots==="function"?cardBanMaxSlots():0;
+ if(G&&G.bansLeft==null)G.bansLeft=maxS;
+ if(G&&(G.bansUsed||0)===0&&(G.bansLeft||0)<maxS)G.bansLeft=maxS;
  const left=G?Math.max(0,G.bansLeft||0):0;
  const showBtn=!!G&&(maxS>0||left>0||(G.bansUsed||0)>0);
  b.classList.toggle("hidden",!showBtn);
- if(!showBtn)return;
+ if(!showBtn){clearPendingBanUI();return;}
  const active=!!(G&&G.banMode);
  b.classList.toggle("ban-active",active);
  const lv=$("levelup");
@@ -819,6 +833,7 @@ function updateBanBtn(){
   ?("🚫 Chọn 1 thẻ để CẤM (bấm lại để hủy)")
   :("🚫 Tao nghỉ chơi với mày · còn "+left+" lượt");
  b.disabled=(!active&&left<=0)||chestInteractionLocked();
+ if(!active)clearPendingBanUI();
 }
 function toggleBanCardMode(){
  if(!G||G.over||G.pausedFlag||G.bot)return false;
@@ -826,11 +841,12 @@ function toggleBanCardMode(){
  if($("levelup").classList.contains("hidden"))return false;
  if(!G.banMode&&(G.bansLeft||0)<=0)return false;
  G.banMode=!G.banMode;
+ if(!G.banMode)clearPendingBanUI();
  updateBanBtn();
  const hint=$("lvHint");
  if(hint){
   if(G.banMode){
-   hint.textContent="🚫 Đang chọn thẻ để CẤM vĩnh viễn trong trận này (không nhận thẻ, thay bằng thẻ mới)";
+   hint.textContent="🚫 Bấm vào 1 thẻ bên dưới để đánh dấu CẤM vĩnh viễn khỏi trận này";
    hint.classList.remove("hidden");
   }else{
    hint.textContent="Chọn 1 thẻ nâng cấp";
@@ -838,6 +854,54 @@ function toggleBanCardMode(){
  }
  sfx("click");
  return true;
+}
+function selectCardToBan(card,context,btnEl){
+ if(!G||!card||!card.def)return false;
+ if(card.kind==="restore"||card.kind==="restoreAll"){
+  const hint=$("lvHint");
+  if(hint){hint.textContent="Không thể cấm thẻ khôi phục tháp vỡ!";hint.classList.remove("hidden")}
+  sfx("click");
+  return false;
+ }
+ clearPendingBanUI();
+ pendingBanCard=card;
+ pendingBanContext=context||lastCardContext||"normal";
+ if(btnEl){
+  btnEl.classList.add("ban-target");
+  const xm=document.createElement("span");
+  xm.className="ban-x-mark";
+  xm.setAttribute("aria-hidden","true");
+  xm.innerHTML='<span class="ban-x-glyph">✕</span><span class="ban-x-lbl">CẤM KHỎI TRẬN</span>';
+  btnEl.appendChild(xm);
+ }
+ const bar=$("banConfirmBar");
+ const msg=$("banConfirmText");
+ const cardName=card.title||card.def.name||"Thẻ này";
+ if(msg){
+  msg.textContent="Xác nhận CẤM \""+cardName+"\"? Thẻ này sẽ KHÔNG xuất hiện lại trong suốt trận này!";
+ }
+ if(bar)bar.classList.remove("hidden");
+ const hint=$("lvHint");
+ if(hint){
+  hint.textContent="⚠️ Đang chọn cấm \""+cardName+"\" — bấm Xác nhận bên dưới để loại vĩnh viễn khỏi trận này";
+  hint.classList.remove("hidden");
+ }
+ sfx("click");
+ return true;
+}
+function confirmPendingBan(){
+ if(!pendingBanCard)return false;
+ const c=pendingBanCard,ctx=pendingBanContext;
+ clearPendingBanUI();
+ return banSelectedCard(c,ctx);
+}
+function cancelPendingBan(){
+ clearPendingBanUI();
+ const hint=$("lvHint");
+ if(hint&&G&&G.banMode){
+  hint.textContent="🚫 Bấm vào 1 thẻ bên dưới để đánh dấu CẤM vĩnh viễn khỏi trận này";
+ }
+ sfx("click");
 }
 function banSelectedCard(card,context){
  if(!G||!card||!card.def)return false;
@@ -853,7 +917,9 @@ function banSelectedCard(card,context){
  G.bansLeft=Math.max(0,(G.bansLeft||0)-1);
  G.bansUsed=(G.bansUsed||0)+1;
  G.banMode=false;
- logEvent("card_ban",{detail:"Tao nghỉ chơi với mày: cấm "+card.def.name+" ("+key+") suốt trận, còn "+G.bansLeft+" lượt"});
+ clearPendingBanUI();
+ const cardName=card.title||card.def.name||key;
+ logEvent("card_ban",{detail:"Tao nghỉ chơi với mày: cấm "+cardName+" ("+key+") suốt trận, còn "+G.bansLeft+" lượt"});
  /* Thay thế riêng ô thẻ vừa cấm bằng 1 thẻ mới không bị cấm,
     giữ nguyên 2 lá còn lại và giữ nguyên bậc rương nếu đang mở rương */
  const curOpts=(pickMode==="reward"&&G.openChest&&Array.isArray(G.openChest.options))
@@ -874,7 +940,7 @@ function banSelectedCard(card,context){
  renderCardOptions(curOpts,context||lastCardContext||"normal");
  const hint=$("lvHint");
  if(hint){
-  hint.textContent="🚫 Đã cấm "+card.def.name+" khỏi trận này! Chọn 1 thẻ để tiếp tục.";
+  hint.textContent="🚫 Đã cấm \""+cardName+"\" — thẻ này sẽ KHÔNG xuất hiện lại trong trận này! Chọn 1 thẻ để tiếp tục.";
   hint.classList.remove("hidden");
  }
  return true;
@@ -1174,8 +1240,9 @@ function renderCardOptions(options,context){
    G.openChest.options=options;
  }
  syncChestTitleFromCards(options);
+ clearPendingBanUI();
  lastCardOptions=options;lastCardContext=context;
- renderBaseStats();renderPermBar();
+ renderBaseStats();renderPermBar();updateRerollBtn();
  const wrap=$("cards");wrap.innerHTML="";
  options.forEach(card=>{
   const b=document.createElement("button");
@@ -1237,7 +1304,7 @@ function renderCardOptions(options,context){
     (card.kind==="restore"||card.kind==="restoreAll"?"tower":card.kind)+"-"+card.def.id)+".svg");
   }
   if(rarityKey==="legend"||rarityKey==="mythic")fx("ui/loot-beam",CX,CY-60,{scale:1.4,layer:3});
-  b.addEventListener("click",()=>chooseCard(card,context));
+  b.addEventListener("click",()=>chooseCard(card,context,b));
   wrap.appendChild(b);
  });
  $("levelup").classList.remove("hidden");
@@ -1259,10 +1326,10 @@ function renderCardOptions(options,context){
   chooseCard(c,context);
  },60);
 }
-function chooseCard(card,context){
+function chooseCard(card,context,btnEl){
  if(chestInteractionLocked())return;
  if(G&&G.banMode){
-  banSelectedCard(card,context);
+  selectCardToBan(card,context,btnEl);
   return;
  }
  if($("levelup").classList.contains("hidden"))return;

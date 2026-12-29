@@ -59,9 +59,14 @@ h1,h2,h3,h4,.baloo{font-family:var(--font-title)}
    lệ trong từng bảng giữ nguyên. Màn chọn thẻ phóng cùng tỉ
    lệ này (0.2.29); menu Cài đặt và menu ngoài trận không phóng.
    Điện thoại JS đặt --hud-zoom về 1, HUD mobile giữ nguyên. */
-:root{--hud-zoom:1.5}
+:root{--hud-zoom:1.5;--ui-zoom:1}
 #topbar,#dpsBox,#btnPause,#hudbtns,#permBar,#skillbar,#btnSpeed,#rewardBtn,
 #bosswrap,#placeBar,#wavebanner{zoom:var(--hud-zoom,1)}
+#menu .panel,.modal .panel{
+ zoom:var(--ui-zoom,1);
+ max-height:calc(96dvh / var(--ui-zoom,1));
+ max-width:calc(96vw / var(--ui-zoom,1));
+}
 #topbar{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:8px 76px 8px 10px;flex-wrap:wrap}
 .pill{background:rgba(16,24,38,.88);border:2px solid rgba(245,185,33,.55);border-radius:999px;padding:5px 12px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:7px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .pill .lab{opacity:.75;font-weight:600;font-size:12px}
@@ -2956,7 +2961,16 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
  .modal .panel{max-height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
  #pausePanel{max-height:calc(100dvh - 12px);overflow-y:auto}
 }
-#levelup.ban-mode #cards .card{border-color:#ef4444!important;box-shadow:0 0 18px rgba(239,68,68,.65)!important;cursor:crosshair}
+#levelup.ban-mode #cards .card{outline:3px solid rgba(239,68,68,.75)!important;box-shadow:0 0 18px rgba(239,68,68,.55)!important;cursor:crosshair}
+#levelup #cards .card.ban-target{position:relative!important;outline:5px solid #ef4444!important;box-shadow:0 0 30px rgba(239,68,68,.95),inset 0 0 26px rgba(220,38,38,.45)!important;transform:translateY(-4px) scale(1.02)}
+#levelup #cards .card.ban-target::after{content:"";position:absolute;inset:0;background:rgba(153,27,27,.42);pointer-events:none;z-index:4}
+#levelup #cards .card .ban-x-mark{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:none;z-index:5}
+#levelup #cards .card .ban-x-glyph{font-size:clamp(54px,7vw,92px);font-weight:900;line-height:1;color:#ff2d2d;text-shadow:0 0 14px rgba(0,0,0,.95),0 0 26px rgba(255,45,45,.9);-webkit-text-stroke:3px #fff}
+#levelup #cards .card .ban-x-lbl{padding:3px 10px;border-radius:6px;background:rgba(127,29,29,.95);border:2px solid #fca5a5;color:#fff;font-family:var(--font-title);font-size:13px;letter-spacing:.4px;text-shadow:0 1px 2px #000}
+#banConfirmBar{margin:10px auto 4px;padding:10px 14px;max-width:680px;border-radius:12px;background:rgba(69,10,10,.94);border:2px solid #ef4444;box-shadow:0 8px 26px rgba(0,0,0,.6);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+#banConfirmBar.hidden{display:none!important}
+#banConfirmText{flex:1 1 280px;font-size:14.5px;font-weight:700;color:#fecaca;text-align:center;line-height:1.35}
+#banConfirmBar .ban-cfm-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #btnBanCard{padding:10px 16px;border-radius:10px;border:2px solid #f87171;background:rgba(127,29,29,.88);color:#fee2e2;font-weight:800;font-size:14.5px;cursor:pointer}
 #btnBanCard:hover:not(:disabled){background:#b91c1c;color:#fff}
 #btnBanCard:disabled{opacity:.45;cursor:not-allowed}
@@ -3048,10 +3062,10 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
  position:absolute;width:clamp(48px,5.5vw,78px);height:clamp(48px,5.5vw,78px);
  pointer-events:none;z-index:1;background-size:contain;background-repeat:no-repeat;opacity:.75;
 }
-#menu .panel.px-menu-panel > .panel-corner.tl{top:2px;left:2px;background-image:url(assets/ui/buttons_demo/grunge_corner_tl.png)}
-#menu .panel.px-menu-panel > .panel-corner.tr{top:2px;right:2px;background-image:url(assets/ui/buttons_demo/grunge_corner_tr.png)}
-#menu .panel.px-menu-panel > .panel-corner.bl{bottom:2px;left:2px;background-image:url(assets/ui/buttons_demo/grunge_corner_bl.png)}
-#menu .panel.px-menu-panel > .panel-corner.br{bottom:2px;right:2px;background-image:url(assets/ui/buttons_demo/grunge_corner_br.png)}
+#menu .panel.px-menu-panel > .panel-corner.tl{top:2px;left:2px;background-image:url(assets/ui/buttons_demo/grunge_corner_tl.webp)}
+#menu .panel.px-menu-panel > .panel-corner.tr{top:2px;right:2px;background-image:url(assets/ui/buttons_demo/grunge_corner_tr.webp)}
+#menu .panel.px-menu-panel > .panel-corner.bl{bottom:2px;left:2px;background-image:url(assets/ui/buttons_demo/grunge_corner_bl.webp)}
+#menu .panel.px-menu-panel > .panel-corner.br{bottom:2px;right:2px;background-image:url(assets/ui/buttons_demo/grunge_corner_br.webp)}
 
 /* Toàn bộ Tiêu đề Modal & Ribbon Banner (.modal h2, .bc-ribbon) — True 3-Slice Tuỳ Biến 98 & 99 */
 .px3-modal-banner{
@@ -3962,6 +3976,13 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
   <h2 id="lvTitle">Lên Cấp!</h2>
   <div class="hint" id="lvHint">Chọn 1 thẻ nâng cấp</div>
   <div id="pickLayout"><aside id="baseStats" aria-label="Thông số cơ bản"></aside><div id="cards"></div></div>
+  <div id="banConfirmBar" class="hidden" role="alertdialog" aria-live="polite">
+   <div id="banConfirmText">Xác nhận cấm thẻ này?</div>
+   <div class="ban-cfm-btns">
+    <button id="btnBanConfirm" class="danger" type="button">✕ Xác nhận cấm</button>
+    <button id="btnBanCancel" type="button">Hủy</button>
+   </div>
+  </div>
   <div class="cardActions">
    <button id="btnReroll">Thay Lòng Đổi Dạ · còn 2 lượt</button>
    <button id="btnBanCard" class="hidden" type="button">🚫 Tao nghỉ chơi với mày · còn 0 lượt</button>
@@ -4087,42 +4108,42 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
 /* 0.1.71: font Chim Bien da nhung base64 trong CSS (UVNChimBienNguyeZ0171), khong tai file ngoai. Chi kich hoat nap som de menu hien dung net ngay tu dau. */
 if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');}
 </script>
-<script src="assets/js/core/i18n.js?v=0.2.89"></script>
-<script src="assets/js/core/core-save.js?v=0.2.89"></script>
-<script src="assets/js/core/spatial-grid.js?v=0.2.89"></script>
-<script src="assets/js/data/balance-workshop.js?v=0.2.89"></script>
-<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.89"></script>
-<script src="assets/pvfx/manifest.js?v=0.2.89"></script>
-<script src="assets/js/effects/pvfx.js?v=0.2.89"></script>
-<script src="assets/js/audio/audio.js?v=0.2.89"></script>
-<script src="assets/js/render/graphics.js?v=0.2.89"></script>
-<script src="assets/js/data/units-data.js?v=0.2.89"></script>
-<script src="assets/js/data/relics-data.js?v=0.2.89"></script>
-<script src="assets/js/data/stage-missions.js?v=0.2.89"></script>
-<script src="assets/js/data/registry.js?v=0.2.89"></script>
-<script src="assets/js/combat/state-combat.js?v=0.2.89"></script>
-<script src="assets/js/combat/desert-map2.js?v=0.2.89"></script>
-<script src="assets/js/combat/frost-map3.js?v=0.2.89"></script>
-<script src="assets/js/core/balance-log.js?v=0.2.89"></script>
-<script src="assets/js/units/enemies.js?v=0.2.89"></script>
-<script src="assets/js/skills/skills.js?v=0.2.89"></script>
-<script src="assets/js/skills/advanced-systems.js?v=0.2.89"></script>
-<script src="assets/js/cards/roguelite-cards.js?v=0.2.89"></script>
-<script src="assets/js/combat/update-game-enemies.js?v=0.2.89"></script>
-<script src="assets/js/units/towers.js?v=0.2.89"></script>
-<script src="assets/js/units/minions.js?v=0.2.89"></script>
-<script src="assets/js/combat/projectiles-zones.js?v=0.2.89"></script>
-<script src="assets/js/render/render.js?v=0.2.89"></script>
-<script src="assets/js/screens/hud-card-ui.js?v=0.2.89"></script>
-<script src="assets/js/screens/screens.js?v=0.2.89"></script>
-<script src="assets/js/screens/world-map.js?v=0.2.89"></script>
-<script src="assets/js/screens/world-map-fx.js?v=0.2.89"></script>
-<script src="assets/js/progression/skilltree.js?v=0.2.89"></script>
-<script src="assets/js/progression/workshop-ui.js?v=0.2.89"></script>
-<script src="assets/js/screens/baucua.js?v=0.2.89"></script>
-<script src="assets/js/screens/settings-events.js?v=0.2.89"></script>
-<script src="assets/js/screens/pixel-ui-skin.js?v=0.2.89b"></script>
-<script src="assets/js/core/story-debug.js?v=0.2.89"></script>
-<script src="assets/js/core/loop-boot.js?v=0.2.89"></script>
+<script src="assets/js/core/i18n.js?v=0.2.90"></script>
+<script src="assets/js/core/core-save.js?v=0.2.90"></script>
+<script src="assets/js/core/spatial-grid.js?v=0.2.90"></script>
+<script src="assets/js/data/balance-workshop.js?v=0.2.90"></script>
+<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.90"></script>
+<script src="assets/pvfx/manifest.js?v=0.2.90"></script>
+<script src="assets/js/effects/pvfx.js?v=0.2.90"></script>
+<script src="assets/js/audio/audio.js?v=0.2.90"></script>
+<script src="assets/js/render/graphics.js?v=0.2.90"></script>
+<script src="assets/js/data/units-data.js?v=0.2.90"></script>
+<script src="assets/js/data/relics-data.js?v=0.2.90"></script>
+<script src="assets/js/data/stage-missions.js?v=0.2.90"></script>
+<script src="assets/js/data/registry.js?v=0.2.90"></script>
+<script src="assets/js/combat/state-combat.js?v=0.2.90"></script>
+<script src="assets/js/combat/desert-map2.js?v=0.2.90"></script>
+<script src="assets/js/combat/frost-map3.js?v=0.2.90"></script>
+<script src="assets/js/core/balance-log.js?v=0.2.90"></script>
+<script src="assets/js/units/enemies.js?v=0.2.90"></script>
+<script src="assets/js/skills/skills.js?v=0.2.90"></script>
+<script src="assets/js/skills/advanced-systems.js?v=0.2.90"></script>
+<script src="assets/js/cards/roguelite-cards.js?v=0.2.90"></script>
+<script src="assets/js/combat/update-game-enemies.js?v=0.2.90"></script>
+<script src="assets/js/units/towers.js?v=0.2.90"></script>
+<script src="assets/js/units/minions.js?v=0.2.90"></script>
+<script src="assets/js/combat/projectiles-zones.js?v=0.2.90"></script>
+<script src="assets/js/render/render.js?v=0.2.90"></script>
+<script src="assets/js/screens/hud-card-ui.js?v=0.2.90"></script>
+<script src="assets/js/screens/screens.js?v=0.2.90"></script>
+<script src="assets/js/screens/world-map.js?v=0.2.90"></script>
+<script src="assets/js/screens/world-map-fx.js?v=0.2.90"></script>
+<script src="assets/js/progression/skilltree.js?v=0.2.90"></script>
+<script src="assets/js/progression/workshop-ui.js?v=0.2.90"></script>
+<script src="assets/js/screens/baucua.js?v=0.2.90"></script>
+<script src="assets/js/screens/settings-events.js?v=0.2.90"></script>
+<script src="assets/js/screens/pixel-ui-skin.js?v=0.2.90"></script>
+<script src="assets/js/core/story-debug.js?v=0.2.90"></script>
+<script src="assets/js/core/loop-boot.js?v=0.2.90"></script>
 </body>
 </html>

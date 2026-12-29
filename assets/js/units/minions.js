@@ -605,7 +605,7 @@ function castMinionSkill(mn,list,guard){
        {slow:0.45,slowDur:3.2,atkSlowF:0.6,atkSlowDur:3.2,
         vulnAmp:30,vulnDur:4.6,source:"Tướng · "+def.name,
         dmgType:def.dmgType});
-      if(!m.dead){m.freezeT=Math.max(m.freezeT||0,m.boss?0.6:1.4);
+      if(!m.dead){m.freezeT=Math.max(m.freezeT||0,m.boss?1.4*0.20:1.4);
        fx("ice/freeze-encase",m.x,m.y-14,{scale:0.9,life:1.2,layer:2})}
      }else{
       /* chậm cả tốc chạy lẫn tốc đánh diện rộng */

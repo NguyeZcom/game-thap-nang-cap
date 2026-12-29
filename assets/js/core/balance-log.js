@@ -1,7 +1,33 @@
 /* core/balance-log.js: DPS theo nguồn + báo cáo trận đấu tiếng Việt
-   đọc ngay trong game + xuất báo cáo JSON chuẩn cho agent đọc */
+   đọc ngay trong game + xuất báo cáo JSON tinh gọn chuyên kiểm lỗi & cân bằng */
 "use strict";
 const DPS_WINDOW=10;
+/* Bắt lỗi runtime toàn cục (chỉ lưu tối đa 25 lỗi khác nhau/phiên để kiểm lỗi) */
+const RUNTIME_ERRORS=[];
+if(typeof window!=="undefined"){
+ const pushRuntimeErr=(kind,msg,src,line,col)=>{
+  const key=kind+"|"+String(msg||"").slice(0,140)+"|"+(line||0);
+  const prev=RUNTIME_ERRORS.find(e=>e._k===key);
+  if(prev){prev.count++;prev.lastAt=new Date().toISOString();return;}
+  if(RUNTIME_ERRORS.length>=25)return;
+  RUNTIME_ERRORS.push({_k:key,kind,msg:String(msg||"").slice(0,220),
+   src:src?String(src).split("/").pop():null,line:line||0,col:col||0,
+   count:1,at:new Date().toISOString()});
+ };
+ window.addEventListener("error",e=>{
+  pushRuntimeErr("error",e&&e.message,e&&e.filename,e&&e.lineno,e&&e.colno);
+ });
+ window.addEventListener("unhandledrejection",e=>{
+  const r=e&&e.reason;
+  pushRuntimeErr("promise",r&&(r.message||String(r)),null,0,0);
+ });
+}
+/* Các loại event rác gây phình dung lượng (kill ~2.200 dòng/trận, elite_spawn ~200 dòng/trận...) */
+const LOG_NOISE_TYPES=new Set([
+ "kill","elite_spawn","minion_hit","mouse_effect",
+ "chest_queue","chest_defer","map_chest_spawn",
+ "unit_intro","boss_intro","pickup_missed"
+]);
 function initBalanceState(g){
  g.dmgStats={};g.dmgEvents=[];g.dpsUiT=0;g.unitKills={};
  g.damageTaken={castle:0,subTower:0,minion:0,shieldAbsorbed:0};
@@ -12,17 +38,52 @@ function initBalanceState(g){
   deaths:[],result:null};
  return g;
 }
-/* ----- LOG NGẦM MỌI TRẬN -----
+/* ----- LOG NGẦM MỌI TRẬN (TINH GỌN ~6-12KB/TRẬN -> 1MB LƯU ĐỦ 80-100 TRẬN) -----
    Mỗi trận kết thúc (thắng, thua, thoát giữa trận) ghi ngầm toàn
-   bộ log vào kho riêng. Giữ tối đa 100 trận hoặc 1MB: đủ ngưỡng
-   thì xóa trận cũ nhất rồi ghi tiếp, thống kê luôn có số chuẩn. */
+   bộ chỉ số cân bằng + lỗi + lag vào kho riêng. Giữ tối đa 100 trận hoặc 1MB. */
 const RUN_LOG_KEY=(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE)
  ?"thap-nang-cap-run-logs-debug":"thap-nang-cap-run-logs";
 const RUN_LOG_MAX_RUNS=100,RUN_LOG_MAX_BYTES=1024*1024;
+function compactChestSummary(chests){
+ if(!Array.isArray(chests))return chests&&typeof chests==="object"?chests:{total:0,byTier:{}};
+ const byTier={};
+ chests.forEach(c=>{
+  const k=(c&&(c.tierName||("T"+(c.tier||1))))||"Khác";
+  byTier[k]=(byTier[k]||0)+1;
+ });
+ return{total:chests.length,byTier};
+}
+function compactRunLogEntry(e){
+ if(!e||typeof e!=="object")return e;
+ const out=Object.assign({},e);
+ /* Lọc sạch event rác từ log cũ & giới hạn tối đa 200 mốc quan trọng */
+ if(Array.isArray(out.events)){
+  out.events=out.events.filter(ev=>ev&&!LOG_NOISE_TYPES.has(ev.type)).slice(-200);
+ }
+ /* Gom rương về thống kê theo bậc thay vì lưu 40 mảng options rườm rà */
+ if(Array.isArray(out.chests))out.chests=compactChestSummary(out.chests);
+ /* Bỏ permanent chi tiết lặp lại ở từng trận (đã có 1 bản ở playerProgress) */
+ if(out.permanent){
+  const p=out.permanent;
+  const sumVals=o=>Object.values(o||{}).reduce((a,v)=>a+(Number(v)||0),0);
+  out.permSummary={
+   workshopLv:sumVals(p.workshop),
+   skillNodes:sumVals(p.skilltree),
+   labsDone:Object.keys(p.labs||{}).length,
+   cardsEq:Array.isArray(p.cardsEquipped)?p.cardsEquipped.length:0
+  };
+  delete out.permanent;
+ }
+ /* Giới hạn perfSpikes còn tối đa 25 đỉnh lag nặng nhất */
+ if(Array.isArray(out.perfSpikes)&&out.perfSpikes.length>25){
+  out.perfSpikes=out.perfSpikes.slice().sort((a,b)=>(b.dtMs||0)-(a.dtMs||0)).slice(0,25);
+ }
+ return out;
+}
 function loadRunLogs(){
  try{const raw=localStorage.getItem(RUN_LOG_KEY);
   const arr=raw?JSON.parse(raw):[];
-  return Array.isArray(arr)?arr:[]}catch(e){return[]}
+  return Array.isArray(arr)?arr.map(compactRunLogEntry):[]}catch(e){return[]}
 }
 function runLogsBytes(logs){
  try{return new Blob([JSON.stringify(logs)]).size}
@@ -31,7 +92,7 @@ function runLogsBytes(logs){
 function appendRunLog(){
  if(!G||G.logged)return loadRunLogs();
  G.logged=true;
- const entry=balanceLogObject();
+ const entry=compactRunLogEntry(balanceLogObject());
  if(!entry.result)entry.result="thoát giữa trận";
  entry.gemsEarned=Math.ceil(G.gemsEarned||0);
  entry.shardsEarned=Math.ceil(G.shardsEarned||0);
@@ -71,11 +132,11 @@ function runLogStats(){
   bestStage:logs.reduce((a,l)=>Math.max(a,l.stage||0),0)};
 }
 function logEvent(type,data){
- if(!G||!G.balanceLog)return;
+ if(!G||!G.balanceLog||LOG_NOISE_TYPES.has(type))return;
  const ev=Object.assign({t:Math.ceil(G.time||0),
   wave:G.wave,stage:G.stage,type},data||{});
  G.balanceLog.events.push(ev);
- if(G.balanceLog.events.length>2500)G.balanceLog.events.splice(0,500);
+ if(G.balanceLog.events.length>200)G.balanceLog.events.splice(0,40);
  return ev;
 }
 /* DPS tách hai loại sát thương: vật lý và phép, theo từng nguồn
@@ -705,45 +766,24 @@ function normalizeRunForJson(raw,options){
    towers:Array.isArray(raw.towers)?jsonSafeValue(raw.towers):[],
    minions:Array.isArray(raw.minions)?jsonSafeValue(raw.minions):[],
    traps:Array.isArray(raw.traps)?jsonSafeValue(raw.traps):[]},
-  permanentUpgrades:jsonSafeValue(raw.permanent||{}),
+  permanentSummary:raw.permSummary||null,
   skillsCast:Object.keys(raw.skillsCast||{})
    .map(name=>({name:name,count:jsonInt(raw.skillsCast[name],0)}))
    .sort((a,b)=>b.count-a.count),
   waves:Array.isArray(raw.waves)?jsonSafeValue(raw.waves):[],
   cardsPickedDetail:Array.isArray(raw.cards)?jsonSafeValue(raw.cards):[],
-  chestsOpenedDetail:(Array.isArray(raw.chests)?raw.chests:[])
-   .map(chest=>{
-    chest=chest&&typeof chest==="object"?chest:{};
-    return{timeSeconds:jsonInt(chest.t,null),
-     tier:jsonInt(chest.tier,null),
-     tierNameVi:typeof chest.tierName==="string"?chest.tierName:null,
-     source:typeof chest.source==="string"?chest.source:"unknown",
-     context:typeof chest.context==="string"?chest.context:null,
-     chestRank:jsonInt(chest.chestRank,null),
-     openingDurationSeconds:jsonNum(chest.duration,null),
-     options:(Array.isArray(chest.options)?chest.options:[])
-      .map(option=>{
-       if(typeof option==="string")
-        return{title:option,rarity:null,tier:null,gain:null,
-         kind:null,code:null};
-       option=option&&typeof option==="object"?option:{};
-       return{title:typeof option.title==="string"?option.title:"",
-        rarity:typeof option.rarity==="string"?option.rarity:null,
-        tier:jsonInt(option.tier,null),gain:jsonInt(option.gain,null),
-        kind:typeof option.kind==="string"?option.kind:null,
-        code:jsonInt(option.code,null)};})};}),
+  chestsSummary:compactChestSummary(raw.chests),
   buildsDetail:Array.isArray(raw.builds)?jsonSafeValue(raw.builds):[],
   minionEvents:Array.isArray(raw.minionEvents)
    ?jsonSafeValue(raw.minionEvents):[],
   deaths:Array.isArray(raw.deaths)?jsonSafeValue(raw.deaths):[],
   perfSpikes:Array.isArray(raw.perfSpikes)?jsonSafeValue(raw.perfSpikes):[],
-  events:(Array.isArray(raw.events)?raw.events:[]).map(e=>{
-   e=e&&typeof e==="object"?e:{};
-   return{timeSeconds:jsonInt(e.t,null),
-    stage:jsonInt(e.stage,null),wave:jsonInt(e.wave,null),
+  events:(Array.isArray(raw.events)?raw.events:[])
+   .filter(e=>e&&!LOG_NOISE_TYPES.has(e.type))
+   .slice(-200)
+   .map(e=>({t:jsonInt(e.t,null),w:jsonInt(e.wave,null),
     type:typeof e.type==="string"?e.type:"unknown",
-    labelVi:reportEventLabelVi(e.type),
-    detailVi:typeof e.detail==="string"?e.detail:""}}),
+    detail:typeof e.detail==="string"?e.detail:""})),
  };
 }
 
@@ -784,15 +824,14 @@ function playerStatisticsForJson(){
    crystalShards:jsonInt(save&&save.shards,0)},
   achievements:{
    unlockedCount:achievements.filter(a=>a.unlocked).length,
-   totalCount:achievements.length,
-   items:achievements}};
+   totalCount:achievements.length}};
 }
 function buildBalanceReportJson(source){
  const history=loadRunLogs().map((entry,i)=>
   normalizeRunForJson(entry,{historyIndex:i}));
  const hasCurrent=typeof G!=="undefined"&&!!G;
  const currentRun=hasCurrent
-  ?normalizeRunForJson(balanceLogObject(),{isCurrentRun:true}):null;
+  ?normalizeRunForJson(compactRunLogEntry(balanceLogObject()),{isCurrentRun:true}):null;
  if(currentRun)currentRun.alreadyInRunHistory=!!G.logged;
  const countBy=code=>history.filter(r=>r.result.code===code).length;
  const sumHistory=pick=>history.reduce(
@@ -807,27 +846,8 @@ function buildBalanceReportJson(source){
   exportSource:source==="settings"||source==="summary"
    ?source:"unknown",
   language:getLocale(),
-  units:{time:"seconds from run start unless the field name says At",
-   timestamps:"ISO 8601 UTC",damage:"damage points",
-   percent:"0-100",gold:"vàng",gems:"Linh Thạch",
-   crystalShards:"Mảnh Vỡ Tinh Thể"},
-  glossary:{
-   resultCodes:{victory:"thắng boss",defeat:"lâu đài sụp đổ",
-    abandoned:"thoát giữa trận",in_progress:"đang chơi",
-    unknown:"log cũ không ghi kết quả"},
-   damageTypeCodes:{physical:"Vật lý (số xanh dương trong game)",
-    magic:"Phép (số cam trong game)",
-    mixed:"50% Vật lý · 50% Phép",unknown:"chưa rõ loại"},
-   eventTypes:REPORT_EVENT_LABELS_VI,
-   notes:[
-    "runHistory is ordered oldest to newest; the last entry is the latest finished run.",
-    "currentRun is null when exported from Settings at the main menu with no run open.",
-    "If currentRun.alreadyInRunHistory is true, currentRun duplicates the last runHistory entry.",
-    "waveDisplay is capped at 10 for display; waveRaw is the recorded value.",
-    "null means the value was not recorded (for example in logs from older game versions), not zero.",
-    "detailVi and name fields keep the original Vietnamese game text.",
-    "playerStatistics is durable account progress; historySummary only covers run logs still stored.",
-    "historyIsLowerBound true means older play before detailed tracking could not be reconstructed exactly."]},
+  runtimeErrors:RUNTIME_ERRORS.map(e=>({
+   kind:e.kind,msg:e.msg,src:e.src,line:e.line,col:e.col,count:e.count,at:e.at})),
   historySummary:{
    runCount:history.length,
    victoryCount:countBy("victory"),
@@ -843,7 +863,7 @@ function buildBalanceReportJson(source){
    totalDurationSeconds:sumHistory(r=>r.timing.durationSeconds),
    totalCardsPicked:sumHistory(r=>r.progress.cardsPicked),
    totalChestsOpened:history.reduce(
-    (a,r)=>a+r.chestsOpenedDetail.length,0),
+    (a,r)=>a+((r.chestsSummary&&r.chestsSummary.total)||0),0),
    totalBossKills:sumHistory(r=>r.progress.bossKills),
    averageDurationSeconds:history.length
     ?jsonRound2(sumHistory(r=>r.timing.durationSeconds)
@@ -853,7 +873,6 @@ function buildBalanceReportJson(source){
   currentRun:currentRun,
   runHistory:history,
   playerStatistics:playerStatistics,
-  achievements:playerStatistics.achievements,
   playerProgress:{
    coins:jsonInt(save&&save.coins,0),
    gems:jsonInt(save&&save.gems,0),
@@ -894,7 +913,7 @@ function balanceReportJsonText(source){
    error:String((e&&e.message)||e),
    currentRun:null,runHistory:[]};
  }
- const text=JSON.stringify(doc,null,2)+"\n";
+ const text=JSON.stringify(doc,null,1)+"\n";
  JSON.parse(text); /* kiểm chứng hợp lệ trước khi tải xuống */
  return text;
 }

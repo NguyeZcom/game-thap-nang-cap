@@ -1031,8 +1031,9 @@ function treeFx(){
   thienDinhLv:lv("016"),thienDinhDmgPct:v("016"),
   thienDinhSizeMul:lv("016")?MOUSE_EFFECT_SIZE_MUL[lv("016")-1]:0,
   /* Thay Lòng Đổi Dạ: mặc định 2 lượt/trận + cấp nút 012,
-     tối đa 12 (0.1.75) */
+     tối đa 12 (0.1.75) · Cấm thẻ 025 tối đa 3 lượt/trận */
   rerollMax:Math.min(12,2+lv("012")),
+  cardBanMax:Math.min(3,lv("025")),
   bowDmgPct:v("101"),bowDmgFlat:v("108"),
   bowArrowsExtra:bowArrowsExtra(lv("101")),
   shieldMax:v("102"),bowRatePct:v("103"),

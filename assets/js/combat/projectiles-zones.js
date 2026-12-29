@@ -224,10 +224,11 @@ function updateZonesTraps(dt){
   }
   if(z.kind==="crack"){
    gridForEachInRadius(z.x,z.y,z.r,m=>{
-    m.slowT=Math.max(m.slowT||0,0.6);
-    m.slowF=Math.min(m.slowF||1,0.65);
-    m.atkSlowT=Math.max(m.atkSlowT||0,0.6);
-    m.atkSlowF=Math.min(m.atkSlowF||1,0.75);
+    const ccM=m.boss?0.20:1;
+    m.slowT=Math.max(m.slowT||0,0.6*ccM);
+    m.slowF=Math.min(m.slowF||1,m.boss?(1-0.35*0.20):0.65);
+    m.atkSlowT=Math.max(m.atkSlowT||0,0.6*ccM);
+    m.atkSlowF=Math.min(m.atkSlowF||1,m.boss?(1-0.25*0.20):0.75);
     m.vulnT=Math.max(m.vulnT||0,0.6);
     m.vulnAmp=Math.max(m.vulnAmp||0,25);
    });

@@ -44,23 +44,37 @@ function iconImg(name){if(!ICON_IMG[name])ICON_IMG[name]=loadImg("assets/icons/"
 const TS_UNITS=[];
 const TS_LANCERS=[];
 /* Boss 1-1, 1-2 & 1-3 (P1 + P2 Hoàng Kim): pixel siêu chibi chuẩn nb3-pixel-craft (96x96, anchor 48,84) */
+/* Nhịp hoạt ảnh Boss chậm mượt & uy nghi (idle 5 FPS, walk 6 FPS, attack/skill2 dùng nhịp phi tuyến tụ lực chậm -> vung đòn gắt) */
 const BOSS11_STRIPS={
- idle:{frames:8,fps:7},
- run:{frames:8,fps:10},
- attack:{frames:8,fps:11},
- skill2:{frames:8,fps:9}
+ idle:{frames:8,fps:5},
+ run:{frames:8,fps:6},
+ attack:{frames:8,fps:8},
+ skill2:{frames:8,fps:6}
 };
+function bossNonLinearFrame(prog,frames){
+ const p=clamp(prog||0,0,0.999);
+ /* 0..0.48: pha tụ lực chậm (khung 0..3) | 0.48..0.72: pha vung đòn chớp nhoáng (khung 4..5) | 0.72..1: thu đòn đầm chắc (khung 6..7) */
+ let norm;
+ if(p<0.48)norm=(p/0.48)*0.45;
+ else if(p<0.72)norm=0.45+((p-0.48)/0.24)*0.30;
+ else norm=0.75+((p-0.72)/0.28)*0.25;
+ return Math.min(frames-1,Math.floor(norm*frames));
+}
 Object.keys(BOSS11_STRIPS).forEach(k=>{
+ const bk=k==="run"?"walk":k;
  IMG["boss11_"+k]=loadImg("assets/ts/boss11-"+k+".png");
  IMG["boss12_"+k]=loadImg("assets/ts/boss12-"+k+".png");
  IMG["boss13_"+k]=loadImg("assets/ts/boss13-"+k+".png");
  IMG["boss13p2_"+k]=loadImg("assets/ts/boss13p2-"+k+".png");
- IMG["boss21_"+k]=loadImg("assets/bosses/boss_2_1/boss_2_1_"+(k==="run"?"walk":k)+".png");
+ IMG["boss21_"+k]=loadImg("assets/bosses/boss_2_1/boss_2_1_"+bk+".png");
+ IMG["boss22_"+k]=loadImg("assets/bosses/boss_2_2/boss_2_2_"+bk+".png");
+ IMG["boss23_"+k]=loadImg("assets/bosses/boss_2_3/boss_2_3_p1_"+bk+".png");
+ IMG["boss23p2_"+k]=loadImg("assets/bosses/boss_2_3/boss_2_3_p2_"+bk+".png");
+ IMG["boss31_"+k]=loadImg("assets/bosses/boss_3_1/boss_3_1_"+bk+".png");
 });
-/* Boss Map 2-3: dùng bộ Tiny Swords đủ animation idle/run/attack (trừ boss_2_1 đã có bộ Anime 256px riêng) */
+/* Boss Map 3 (3-2, 3-3): dùng bộ Tiny Swords tạm trong lúc chờ vẽ bộ Thủy Mặc */
 const TS_BOSS_MAP={
- boss_2_2:"shaman",boss_2_3:"bomber",
- boss_3_1:"ogre",boss_3_2:"shaman",boss_3_3:"bomber"
+ boss_3_2:"shaman",boss_3_3:"bomber"
 };
 Object.values(TS_BOSS_MAP).forEach(tsId=>{
  tsImg(tsId+"-idle");tsImg(tsId+"-run");tsImg(tsId+"-attack");
@@ -455,22 +469,26 @@ function drawChar(id,x,y,o){
     Object.assign({},o,{outline:HERO_OUTLINE});
    blitFrame(img,f*fs,row*fs,fs,fs,-w/2,-cfg.anchorY*s,w,w,oo,id,c);
   }
- }else if(id==="boss"||id==="boss_1_2"||id==="boss_1_3"||id==="boss_2_1"){
-  const isP2=id==="boss_1_3"&&(o.bossForm||1)>=2;
-  const isB21=id==="boss_2_1";
-  const bPref=isB21?"boss21":id==="boss_1_3"?(isP2?"boss13p2":"boss13"):id==="boss_1_2"?"boss12":"boss11";
+ }else if(id==="boss"||id==="boss_1_2"||id==="boss_1_3"||id==="boss_2_1"||id==="boss_2_2"||id==="boss_2_3"||id==="boss_3_1"){
+  const isP2=(id==="boss_1_3"||id==="boss_2_3")&&(o.bossForm||1)>=2;
+  const isHiRes256=id==="boss_2_1"||id==="boss_2_2"||id==="boss_2_3"||id==="boss_3_1";
+  const bPref=id==="boss_3_1"?"boss31":id==="boss_2_3"?(isP2?"boss23p2":"boss23"):id==="boss_2_2"?"boss22":id==="boss_2_1"?"boss21":id==="boss_1_3"?(isP2?"boss13p2":"boss13"):id==="boss_1_2"?"boss12":"boss11";
   const stKey=BOSS11_STRIPS[anim]?anim:(anim==="attack"?"attack":anim==="run"?"run":"idle");
   const cfg=BOSS11_STRIPS[stKey],img=IMG[bPref+"_"+stKey];
   if(img&&img.complete&&img.naturalWidth){
-   const fw=isB21?256:96,fh=isB21?256:96,ax=isB21?128:48,ay=isB21?244:84;
+   const fw=isHiRes256?256:96,fh=isHiRes256?256:96,ax=isHiRes256?128:48,ay=isHiRes256?244:84;
    const f=(stKey==="attack"||stKey==="skill2")
-    ?Math.min(cfg.frames-1,Math.floor(clamp(o.prog||0,0,0.999)*cfg.frames))
+    ?bossNonLinearFrame(o.prog||0,cfg.frames)
     :Math.floor(t*cfg.fps+(o.phase||0))%cfg.frames;
-   const bs=s*(isB21?0.94:id==="boss_1_3"?(isP2?2.62:2.48):id==="boss_1_2"?2.45:2.35);
+   /* Cân tỉ lệ tăng dần tự nhiên: 2-1 (0.72) < 2-2 (0.80) < 2-3 (0.86/0.94) < 3-1 (0.88) */
+   const bs=s*(id==="boss_3_1"?0.88:id==="boss_2_3"?(isP2?0.94:0.86):id==="boss_2_2"?0.80:id==="boss_2_1"?0.72:id==="boss_1_3"?(isP2?2.62:2.48):id==="boss_1_2"?2.45:2.35);
    const prevSmooth=c.imageSmoothingEnabled;
-   c.imageSmoothingEnabled=isB21;
-   if(isB21)c.imageSmoothingQuality="high";
-   c.translate(x,y);if(o.flip)c.scale(-1,1);
+   c.imageSmoothingEnabled=isHiRes256;
+   if(isHiRes256)c.imageSmoothingQuality="high";
+   /* Boss 3-1 cưỡi Phi Kiếm có nhịp nhấp nhô mượt 60 FPS kết hợp animation chậm 5-6 FPS */
+   const hoverY=id==="boss_3_1"?Math.sin(t*2.6+(o.phase||0))*4.5:0;
+   /* Toàn bộ strip Boss (Map 1, 2, 3) đã chuẩn hóa quay mặt PHẢI -> o.flip=false là PHẢI, o.flip=true là TRÁI */
+   c.translate(x,y+hoverY);if(o.flip)c.scale(-1,1);
    blitFrame(img,f*fw,0,fw,fh,-ax*bs,-ay*bs,fw*bs,fh*bs,o,bPref,c);
    c.imageSmoothingEnabled=prevSmooth;
   }
@@ -533,8 +551,10 @@ function entityAnim(e,dt,attacking,attackProg){
  e._px=e.x;e._py=e.y;
  const sp=Math.hypot(vx,vy);
  if(e.boss){
-  /* Boss luôn nhìn đúng hướng m.face đã khóa theo hướng đi thật -> tuyệt đối không đi lùi */
-  e._flip=(e.face||1)<0;
+  /* Boss luôn quay mặt theo đúng chiều dịch chuyển thực tế vx (vx < 0 nhìn trái, vx > 0 nhìn phải);
+     chỉ dùng e.face khi đứng yên -> tuyệt đối không bao giờ đi giật lùi */
+  if(Math.abs(vx)>4)e._flip=vx<0;
+  else e._flip=(e.face||1)<0;
   if(sp>14)e._angle=Math.atan2(vy,vx);
  }else if(sp>14){e._angle=Math.atan2(vy,vx);e._flip=vx<-6?true:vx>6?false:(e._flip||false)}
  const a=e._angle==null?Math.PI/2:e._angle;

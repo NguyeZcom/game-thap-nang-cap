@@ -1850,12 +1850,14 @@ function render(dt){
  /* sóng hào quang Băng / laze Ánh Sáng / bóng hố đen vòng cung */
  if(G.fxWaves)for(const w of G.fxWaves){
   if(w.kind==="frostWave"){
-   ctx.fillStyle="rgba(120,200,255,.13)";
-   ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,7);ctx.fill();
-   ctx.strokeStyle="rgba(110,205,255,.95)";ctx.lineWidth=22;
-   ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,7);ctx.stroke();
-   ctx.strokeStyle="rgba(255,255,255,.98)";ctx.lineWidth=8;
-   ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,7);ctx.stroke();
+   /* Tối ưu GPU/Skia cho Tablet & Mobile: bỏ fill() toàn màn hình 4800x4800px và sửa cung 0..7 (>2PI) thành Math.PI*2 */
+   const wr=Math.max(1,w.r||1);
+   ctx.strokeStyle="rgba(110,205,255,.88)";ctx.lineWidth=10;
+   ctx.beginPath();ctx.arc(w.x,w.y,wr,0,Math.PI*2);ctx.stroke();
+   if(wr<900){
+    ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(w.x,w.y,wr,0,Math.PI*2);ctx.stroke();
+   }
   }else if(w.kind==="laserSweep"){
    /* tia sáng ngang/dọc cố định quét toàn bản đồ: dải sáng dài
       hết màn hình chạy đều, mép dẫn đầu sáng nhất */
@@ -2247,8 +2249,9 @@ function render(dt){
     continue;
    }
    const attacking=G.state==="playing"&&(m.atkAnimT||0)>0;
-   const a=entityAnim(m,dt,attacking,attacking?1-(m.atkAnimT||0)/0.43:0);
-   if(m.boss&&(m.def.id==="boss"||m.def.id==="boss_1_2"||m.def.id==="boss_1_3"||m.def.id==="boss_2_1")&&(m.skill2AnimT||0)>0){
+   const atkDenom=m.boss?(m.atkAnimDur||0.85):0.43;
+   const a=entityAnim(m,dt,attacking,attacking?1-(m.atkAnimT||0)/atkDenom:0);
+   if(m.boss&&(m.def.id==="boss"||m.def.id==="boss_1_2"||m.def.id==="boss_1_3"||m.def.id==="boss_2_1"||m.def.id==="boss_2_2"||m.def.id==="boss_2_3"||m.def.id==="boss_3_1")&&(m.skill2AnimT||0)>0){
     a.anim="skill2";
     a.prog=clamp(1-m.skill2AnimT/(m.skill2Dur||1.4),0,0.999);
    }

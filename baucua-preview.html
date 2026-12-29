@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bầu Cua Tháp Tháp Tháp — Demo Xí Ngầu 3D 6 Mặt</title>
+<style>
+:root{
+  --bg:#12171d;
+  --panel:#1b232c;
+  --panel2:#222c37;
+  --gold:#f3c451;
+  --gold-soft:#ffd97a;
+  --border:#3c4a59;
+  --text:#f3efe6;
+  --muted:#a6b2be;
+  --win:#5ce085;
+  --lose:#ff6b6b;
+  --cyan:#6cd9ff;
+  --die-size:88px;
+}
+*{box-sizing:border-box;user-select:none}
+html,body{
+  margin:0;padding:0;min-height:100vh;
+  background:radial-gradient(circle at 50% 18%,#24313f 0%,#12171d 68%,#0c1015 100%);
+  color:var(--text);
+  font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+
+/* TOP BAR */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 20px;background:rgba(12,16,21,.82);
+  border-bottom:1px solid rgba(243,196,81,.22);
+  backdrop-filter:blur(8px);position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-badge{
+  background:linear-gradient(135deg,#e5a932,#b96e14);
+  color:#1a1103;font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;
+  box-shadow:0 2px 10px rgba(229,169,50,.35);letter-spacing:.2px;
+}
+.brand h1{margin:0;font-size:18px;font-weight:800;color:var(--gold-soft)}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill-btn{
+  background:var(--panel2);color:var(--text);border:1px solid var(--border);
+  padding:7px 13px;border-radius:10px;font-size:13px;font-weight:600;
+  transition:.15s transform,.15s border-color,.15s background;
+}
+.pill-btn:hover{border-color:var(--gold);background:#293645}
+.pill-btn:active{transform:scale(.97)}
+.pill-btn.active{background:#342b16;border-color:var(--gold);color:var(--gold-soft)}
+.pill-btn.primary{
+  background:linear-gradient(180deg,#f5c856,#cf8d1c);color:#1e1304;border-color:#ffe28a;font-weight:800;
+}
+
+/* MAIN LAYOUT */
+.wrap{
+  max-width:1280px;margin:18px auto;padding:0 16px 28px;
+  display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;
+}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}}
+
+.card-box{
+  background:linear-gradient(180deg,rgba(29,38,48,.96),rgba(19,25,33,.98));
+  border:1px solid rgba(243,196,81,.22);
+  border-radius:18px;padding:16px 18px;
+  box-shadow:0 14px 36px rgba(0,0,0,.42);
+}
+
+/* DEALER + SPEECH */
+.dealer-row{
+  display:flex;align-items:center;gap:14px;margin-bottom:14px;
+  background:rgba(10,14,19,.52);border:1px solid rgba(255,255,255,.08);
+  border-radius:14px;padding:10px 14px;
+}
+.dealer-avt{
+  width:62px;height:62px;border-radius:50%;flex:0 0 62px;
+  border:2px solid var(--gold);background:#0f141a;padding:2px;
+  box-shadow:0 0 18px rgba(243,196,81,.25);
+  transition:transform .2s;
+}
+.dealer-avt.talk{animation:catBounce .35s ease}
+@keyframes catBounce{0%{transform:scale(1)}40%{transform:scale(1.1) rotate(-4deg)}100%{transform:scale(1)}}
+.dealer-info{flex:1;min-width:0}
+.dealer-name{font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
+.dealer-speech{
+  font-size:15px;line-height:1.4;color:#fff8e6;font-weight:500;
+  min-height:22px;
+}
+.dealer-speech.poor{color:#ff7c7c;font-weight:800;font-size:16px}
+
+/* SETUP BAR */
+.setup-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:14px;padding:10px 12px;border-radius:12px;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+}
+.seg-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.seg-label{font-size:12px;color:var(--muted);font-weight:600;margin-right:2px}
+.seg-btn{
+  padding:5px 10px;border-radius:8px;font-size:12.5px;font-weight:700;
+  background:#222c37;color:#cfd8e3;border:1px solid #384656;
+  transition:.15s;
+}
+.seg-btn.on{background:#3a2e14;color:var(--gold-soft);border-color:var(--gold)}
+.seg-btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* 3D DICE ARENA */
+.arena{
+  position:relative;height:255px;border-radius:16px;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 62%,rgba(243,196,81,.16) 0%,rgba(24,33,43,.85) 56%,#0f151c 100%);
+  border:1px solid rgba(243,196,81,.26);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:16px;
+}
+/* Ceramic plate */
+.plate{
+  position:relative;width:430px;max-width:92%;height:190px;
+  border-radius:50%;
+  background:radial-gradient(ellipse at 50% 45%,#f4efe3 0%,#dfd4be 64%,#b9ab90 100%);
+  border:6px solid #8a6c3e;
+  box-shadow:
+    inset 0 8px 20px rgba(255,255,255,.65),
+    inset 0 -14px 24px rgba(82,58,24,.38),
+    0 18px 34px rgba(0,0,0,.6);
+  display:flex;align-items:center;justify-content:center;
+}
+.plate::after{
+  content:"";position:absolute;inset:14px;border-radius:50%;
+  border:2px dashed rgba(138,108,62,.35);pointer-events:none;
+}
+.plate.shake{animation:plateShake .14s infinite linear}
+@keyframes plateShake{
+  0%{transform:translate(0,0) rotate(0deg)}
+  25%{transform:translate(-5px,-3px) rotate(-1.2deg)}
+  50%{transform:translate(5px,2px) rotate(1.2deg)}
+  75%{transform:translate(-3px,3px) rotate(-.8deg)}
+  100%{transform:translate(0,0) rotate(0deg)}
+}
+
+/* 3D Dice Stage */
+.dice-stage{
+  position:relative;width:360px;height:150px;
+  perspective:950px;
+  display:flex;align-items:center;justify-content:space-around;
+  z-index:2;
+}
+.die-slot{
+  position:relative;width:var(--die-size);height:var(--die-size);
+  transform-style:preserve-3d;
+}
+.die-shadow{
+  position:absolute;left:50%;bottom:-14px;
+  width:76px;height:22px;margin-left:-38px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(25,18,8,.52) 0%,rgba(25,18,8,0) 72%);
+  filter:blur(2px);pointer-events:none;
+  transform:scale(1);
+}
+.die-mover{
+  position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;
+}
+.die-cube{
+  position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;
+}
+.die-face{
+  position:absolute;inset:0;
+  border-radius:16px;
+  background:linear-gradient(145deg,#fffdf8 0%,#f1e7d2 68%,#dfd0b0 100%);
+  border:2.5px solid #bfa474;
+  box-shadow:inset 0 0 12px rgba(140,104,48,.22),inset 0 2px 3px rgba(255,255,255,.9);
+  display:flex;align-items:center;justify-content:center;
+  padding:8px;
+  backface-visibility:hidden;
+}
+.die-face img{
+  width:100%;height:100%;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.22));
+}
+.die-face.f0{transform:rotateY(0deg) translateZ(calc(var(--die-size)/2))}
+.die-face.f1{transform:rotateY(180deg) translateZ(calc(var(--die-size)/2))}
+.die-face.f2{transform:rotateY(90deg) translateZ(calc(var(--die-size)/2))}
+.die-face.f3{transform:rotateY(-90deg) translateZ(calc(var(--die-size)/2))}
+.die-face.f4{transform:rotateX(90deg) translateZ(calc(var(--die-size)/2))}
+.die-face.f5{transform:rotateX(-90deg) translateZ(calc(var(--die-size)/2))}
+
+/* Optional Bowl Lid */
+.bowl-lid{
+  position:absolute;left:50%;top:50%;
+  width:360px;height:185px;margin-left:-180px;margin-top:-102px;
+  border-radius:50% 50% 44% 44% / 62% 62% 38% 38%;
+  background:radial-gradient(ellipse at 38% 28%,#547699 0%,#263b52 55%,#14212f 100%);
+  border:4px solid #d4a64a;
+  box-shadow:0 18px 34px rgba(0,0,0,.65),inset 0 10px 24px rgba(255,255,255,.18);
+  z-index:6;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;
+  opacity:0;transform:translateY(-190px) scale(.92);
+  transition:transform .42s cubic-bezier(.22,.88,.32,1),opacity .28s ease;
+}
+.bowl-lid.closed{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;cursor:pointer}
+.bowl-lid.shaking{animation:bowlShake .12s infinite linear}
+@keyframes bowlShake{
+  0%{transform:translate(0,0) rotate(0deg)}
+  25%{transform:translate(-8px,-5px) rotate(-2.5deg)}
+  50%{transform:translate(8px,3px) rotate(2.5deg)}
+  75%{transform:translate(-5px,4px) rotate(-1.5deg)}
+  100%{transform:translate(0,0) rotate(0deg)}
+}
+.bowl-knob{
+  width:52px;height:20px;border-radius:999px;
+  background:linear-gradient(180deg,#ffe08a,#b97b18);
+  border:2px solid #fff2c2;margin-bottom:6px;
+  box-shadow:0 3px 10px rgba(0,0,0,.45);
+}
+.bowl-hint{font-size:13px;font-weight:800;color:var(--gold-soft);text-shadow:0 1px 4px #000}
+
+.arena-badge{
+  position:absolute;top:10px;left:12px;z-index:8;
+  font-size:12px;font-weight:700;color:var(--gold-soft);
+  background:rgba(12,16,21,.75);border:1px solid rgba(243,196,81,.3);
+  padding:4px 10px;border-radius:999px;
+}
+.arena-mode{
+  position:absolute;top:10px;right:12px;z-index:8;
+  display:flex;gap:6px;
+}
+.result-banner{
+  position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:8;
+  padding:5px 14px;border-radius:999px;font-size:13.5px;font-weight:800;
+  background:rgba(12,16,21,.86);border:1px solid rgba(255,255,255,.18);
+  opacity:0;transition:opacity .22s;white-space:nowrap;
+}
+.result-banner.show{opacity:1}
+.result-banner.win{color:var(--win);border-color:rgba(92,224,133,.55)}
+.result-banner.lose{color:var(--lose);border-color:rgba(255,107,107,.55)}
+.result-banner.neutral{color:var(--gold-soft);border-color:rgba(243,196,81,.45)}
+
+/* 6-CELL BETTING BOARD */
+.board{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px;
+}
+.cell{
+  position:relative;aspect-ratio:1.22/1;min-height:118px;
+  border-radius:16px;
+  background:radial-gradient(circle at 50% 42%,#2a3746 0%,#1a222c 88%);
+  border:2px solid #3c4d60;
+  display:flex;align-items:center;justify-content:center;
+  padding:14px;cursor:pointer;
+  transition:transform .14s,border-color .16s,box-shadow .16s,background .16s;
+}
+.cell:hover{
+  transform:translateY(-2px);border-color:var(--gold);
+  box-shadow:0 8px 22px rgba(243,196,81,.18);
+}
+.cell:active{transform:scale(.97)}
+.cell.has-bet{
+  border-color:#e5b242;
+  background:radial-gradient(circle at 50% 42%,#3a3522 0%,#221f17 90%);
+  box-shadow:0 0 0 1px rgba(243,196,81,.35),0 8px 22px rgba(0,0,0,.35);
+}
+.cell.hit{
+  border-color:var(--win);
+  box-shadow:0 0 24px rgba(92,224,133,.48),inset 0 0 18px rgba(92,224,133,.22);
+  animation:hitPulse .65s ease 2;
+}
+@keyframes hitPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.cell img{
+  width:84%;height:84%;max-width:104px;max-height:104px;object-fit:contain;
+  pointer-events:none;transition:transform .18s;
+  filter:drop-shadow(0 5px 8px rgba(0,0,0,.45));
+}
+.cell:hover img{transform:scale(1.06)}
+
+/* Hover-only name tooltip */
+.cell-name{
+  position:absolute;bottom:8px;left:50%;transform:translateX(-50%) translateY(6px);
+  background:rgba(10,14,19,.92);color:var(--gold-soft);
+  border:1px solid rgba(243,196,81,.55);
+  font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;
+  white-space:nowrap;pointer-events:none;
+  opacity:0;transition:opacity .16s,transform .16s;
+  box-shadow:0 4px 12px rgba(0,0,0,.5);
+}
+.cell:hover .cell-name{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.cell-bet{
+  position:absolute;top:8px;right:8px;
+  background:linear-gradient(180deg,#f5c856,#c98216);color:#1d1203;
+  font-size:12px;font-weight:900;padding:3px 8px;border-radius:999px;
+  box-shadow:0 2px 8px rgba(0,0,0,.45);display:none;
+}
+.cell.has-bet .cell-bet{display:block}
+.cell-mult{
+  position:absolute;top:8px;left:8px;
+  background:var(--win);color:#092613;
+  font-size:12px;font-weight:900;padding:3px 8px;border-radius:999px;
+  box-shadow:0 2px 10px rgba(92,224,133,.5);display:none;
+}
+.cell.hit .cell-mult{display:block}
+
+/* Ô MÈO NGUYEZ: ANIMATION THÁI ĐỘ MỒM MÉP + BONG BÓNG THOẠI */
+.cell.cat-cell{overflow:visible}
+.cell.cat-cell.sassy{
+  z-index:18;
+  border-color:#ff9f2e;
+  box-shadow:0 0 22px rgba(255,159,46,.45),inset 0 0 16px rgba(255,159,46,.18);
+}
+.cell.cat-cell.sassy img{
+  animation:meoSassy 1.05s cubic-bezier(.36,.07,.19,.97) 2;
+  transform-origin:50% 62%;
+}
+@keyframes meoSassy{
+  0%{transform:scale(1,1) rotate(0deg)}
+  12%{transform:scale(1.09,.92) rotate(-8deg) translateY(-3px)}
+  26%{transform:scale(.95,1.08) rotate(7deg) translateY(-5px)}
+  40%{transform:scale(1.08,.93) rotate(-6deg) translateY(-2px)}
+  54%{transform:scale(.96,1.07) rotate(6deg) translateY(-4px)}
+  70%{transform:scale(1.06,.95) rotate(-4deg) translateY(-1px)}
+  85%{transform:scale(.98,1.03) rotate(3deg)}
+  100%{transform:scale(1,1) rotate(0deg)}
+}
+.cat-bubble{
+  position:absolute;left:50%;bottom:calc(100% + 10px);
+  transform:translateX(-50%) translateY(8px) scale(.82);
+  min-width:170px;max-width:270px;width:max-content;
+  background:linear-gradient(180deg,#fffef6 0%,#f7e7c1 100%);
+  color:#231405;border:2.5px solid #2b1a09;border-radius:14px;
+  padding:8px 12px;font-size:13.5px;font-weight:800;line-height:1.32;
+  text-align:center;pointer-events:none;z-index:25;
+  box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 0 2px rgba(255,200,80,.35);
+  opacity:0;transition:opacity .18s ease,transform .28s cubic-bezier(.34,1.56,.64,1);
+}
+.cat-bubble::before{
+  content:"";position:absolute;left:50%;top:100%;margin-left:-9px;
+  border:9px solid transparent;border-top-color:#2b1a09;
+}
+.cat-bubble::after{
+  content:"";position:absolute;left:50%;top:calc(100% - 2px);margin-left:-7px;
+  border:7px solid transparent;border-top-color:#f7e7c1;
+}
+.cat-bubble.show{
+  opacity:1;
+  transform:translateX(-50%) translateY(0) scale(1);
+}
+
+/* CONTROLS */
+.controls{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding-top:6px;
+}
+.chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{
+  padding:7px 11px;border-radius:10px;font-size:12.5px;font-weight:800;
+  background:#232e3a;color:var(--text);border:1px solid #3f5063;
+  transition:.14s;
+}
+.chip:hover{border-color:var(--gold)}
+.chip.on{background:#433212;color:var(--gold-soft);border-color:var(--gold);box-shadow:0 0 10px rgba(243,196,81,.25)}
+
+.action-btns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.roll-btn{
+  padding:11px 22px;border-radius:12px;font-size:15px;font-weight:900;
+  background:linear-gradient(180deg,#ffd466,#d68b16);color:#1f1202;
+  border:2px solid #ffe9a8;box-shadow:0 6px 20px rgba(214,139,22,.4);
+  transition:.15s;
+}
+.roll-btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06)}
+.roll-btn:active:not(:disabled){transform:scale(.97)}
+.roll-btn:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+
+/* RIGHT SIDEBAR: STATS */
+.side{display:flex;flex-direction:column;gap:14px}
+.bal-card{
+  background:rgba(10,14,19,.55);border:1px solid rgba(243,196,81,.26);
+  border-radius:14px;padding:12px 14px;
+}
+.bal-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.bal-label{font-size:12.5px;color:var(--muted);font-weight:600}
+.bal-val{font-size:20px;font-weight:900;color:var(--gold-soft)}
+.bal-val.gem{color:var(--cyan)}
+.bal-tools{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.mini-btn{
+  flex:1;padding:5px 8px;border-radius:8px;font-size:11.5px;font-weight:700;
+  background:#202a35;color:#cfd8e3;border:1px solid #354454;
+}
+.mini-btn:hover{border-color:var(--gold);color:#fff}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-item{
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+  border-radius:10px;padding:9px 10px;
+}
+.stat-k{font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.stat-v{font-size:16px;font-weight:800}
+.stat-v.win{color:var(--win)}
+.stat-v.lose{color:var(--lose)}
+
+.hist-title{font-size:13px;font-weight:800;color:var(--gold-soft);margin:0 0 8px;display:flex;justify-content:space-between}
+.hist-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;padding-right:2px}
+.hist-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:rgba(10,14,19,.45);border:1px solid rgba(255,255,255,.07);
+  border-radius:10px;padding:6px 10px;font-size:12.5px;
+}
+.hist-dice{display:flex;align-items:center;gap:5px}
+.hist-dice img{width:24px;height:24px;object-fit:contain;background:#f3ead7;border-radius:6px;padding:2px}
+.hist-net{font-weight:800}
+.hist-net.win{color:var(--win)}
+.hist-net.lose{color:var(--lose)}
+
+/* MODALS */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(6,9,13,.76);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;z-index:50;padding:16px;
+}
+.modal-bg.open{display:flex}
+.modal{
+  width:520px;max-width:100%;background:var(--panel);
+  border:2px solid var(--gold);border-radius:18px;padding:20px 22px;
+  box-shadow:0 20px 50px rgba(0,0,0,.65);
+}
+.modal h2{margin:0 0 12px;font-size:19px;color:var(--gold-soft)}
+.modal ul{margin:0 0 16px;padding-left:18px;line-height:1.6;color:#e6e1d5;font-size:14px}
+.modal li{margin-bottom:6px}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px}
+
+.poor-box{text-align:center}
+.poor-box img{width:110px;height:110px;border-radius:50%;border:3px solid var(--lose);margin-bottom:10px}
+.poor-quote{font-size:20px;font-weight:900;color:#ff7e7e;margin:6px 0 10px}
+.poor-sub{font-size:13.5px;color:var(--muted);margin-bottom:16px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="brand-badge">99% người chơi dừng lại trước khi chiến thắng</span>
+    <h1>Bầu Cua Tháp Tháp Tháp · Demo Xí Ngầu 3D</h1>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn active" id="btnCurrGold">Vàng</button>
+    <button class="pill-btn" id="btnCurrGem">Linh Thạch (15:1)</button>
+    <button class="pill-btn" id="btnSfx">Âm thanh: Bật</button>
+    <button class="pill-btn primary" id="btnGuide">Hướng dẫn</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- LEFT: TABLE -->
+  <div class="card-box">
+    <!-- DEALER -->
+    <div class="dealer-row">
+      <img class="dealer-avt" id="dealerAvt" src="assets/baucua/meo-nguyez.webp" alt="Mèo NguyeZ">
+      <div class="dealer-info">
+        <div class="dealer-name">Nhà Cái · Mèo NguyeZ</div>
+        <div class="dealer-speech" id="dealerSpeech">"Chọn sới, đặt cửa rồi lắc đi. 99% người chơi dừng lại ngay trước khi trúng lớn đấy!"</div>
+      </div>
+    </div>
+
+    <!-- SESSION SETUP -->
+    <div class="setup-bar">
+      <div class="seg-group">
+        <span class="seg-label">Tối thiểu:</span>
+        <button class="seg-btn on" data-minrounds="3">3 ván</button>
+        <button class="seg-btn" data-minrounds="7">7 ván</button>
+      </div>
+      <div class="seg-group">
+        <span class="seg-label">Cược tối thiểu:</span>
+        <button class="seg-btn on" data-tier="0" id="tier0">1.000 Vàng</button>
+        <button class="seg-btn" data-tier="1" id="tier1">5.000 Vàng</button>
+        <button class="seg-btn" data-tier="2" id="tier2">50.000 Vàng</button>
+      </div>
+      <button class="pill-btn" id="btnLeave" disabled>Rời sới (0/3)</button>
+    </div>
+
+    <!-- 3D DICE ARENA -->
+    <div class="arena">
+      <div class="arena-badge" id="roundBadge">Ván 0 · Tối thiểu 3 ván</div>
+      <div class="arena-mode">
+        <button class="seg-btn on" id="btnModeOpen">Lắc mở (xem 3D)</button>
+        <button class="seg-btn" id="btnModeBowl">Úp bát</button>
+      </div>
+
+      <div class="plate" id="plate">
+        <div class="dice-stage" id="diceStage">
+          <!-- 3 3D cubes injected by JS -->
+        </div>
+      </div>
+
+      <div class="bowl-lid" id="bowlLid" title="Bấm để mở bát">
+        <div class="bowl-knob"></div>
+        <div class="bowl-hint" id="bowlHint">Bấm để mở bát!</div>
+      </div>
+
+      <div class="result-banner" id="resultBanner"></div>
+    </div>
+
+    <!-- 6 CELLS (ICON ONLY, HOVER SHOWS NAME) -->
+    <div class="board" id="board"></div>
+
+    <!-- BET CONTROLS -->
+    <div class="controls">
+      <div class="chips" id="chipBar"></div>
+      <div class="action-btns">
+        <button class="pill-btn" id="btnClearBet">Xóa cược</button>
+        <button class="pill-btn" id="btnRebet">Đặt lại</button>
+        <button class="pill-btn" id="btnDemoRoll" title="Lắc thử 3 viên xí ngầu 3D không cần cược">Lắc thử 3D</button>
+        <button class="roll-btn" id="btnRoll">🎲 LẮC XÍ NGẦU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: STATS -->
+  <div class="side">
+    <div class="card-box">
+      <div class="bal-card">
+        <div class="bal-row">
+          <span class="bal-label" id="balLabel">Số dư Vàng (Demo)</span>
+          <span class="bal-val" id="balVal">100.000</span>
+        </div>
+        <div class="bal-row" style="margin-bottom:0">
+          <span class="bal-label">Đang đặt ván này</span>
+          <span style="font-weight:800;color:#ffd97a" id="curBetVal">0</span>
+        </div>
+        <div class="bal-tools">
+          <button class="mini-btn" id="btnAdd10k">+50k</button>
+          <button class="mini-btn" id="btnAdd500k">+500k</button>
+          <button class="mini-btn" id="btnTestPoor">Test hết tiền</button>
+          <button class="mini-btn" id="btnTestTaunt">Test Mèo gáy</button>
+        </div>
+      </div>
+
+      <div class="stat-grid" style="margin-top:12px">
+        <div class="stat-item">
+          <div class="stat-k">Số ván đã chơi</div>
+          <div class="stat-v" id="stRounds">0 / 3</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-k">Thắng / Thua</div>
+          <div class="stat-v"><span class="win" id="stWins">0</span> / <span class="lose" id="stLosses">0</span></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-k">Tổng đã cược</div>
+          <div class="stat-v" id="stWagered">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-k">Lời / Lỗ ròng</div>
+          <div class="stat-v" id="stNet">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-box" style="flex:1">
+      <div class="hist-title">
+        <span>Lịch sử ván chơi</span>
+        <span style="color:var(--muted);font-weight:600" id="histCount">0 ván</span>
+      </div>
+      <div class="hist-list" id="histList">
+        <div style="color:var(--muted);font-size:12.5px;text-align:center;padding:24px 8px">
+          Chưa có ván nào. Đặt ô rồi bấm <b>Lắc Xí Ngầu</b> (hoặc bấm <b>Lắc thử 3D</b> để xem xí ngầu quay).
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GUIDE MODAL -->
+<div class="modal-bg" id="guideModal">
+  <div class="modal">
+    <h2>Hướng Dẫn Chơi Bầu Cua</h2>
+    <ul>
+      <li><b>6 ô biểu tượng:</b> Rồng, Lâu Đài, Golem, Tháp Ánh Sáng, Mèo NguyeZ, Tháp Hố Đen (rê chuột vào ô để xem tên).</li>
+      <li><b>Cách đặt cược:</b> Chọn mệnh giá chip rồi bấm chuột trái vào ô muốn đặt (chuột phải để rút bớt). Không giới hạn mức trần.</li>
+      <li><b>Cách tính thưởng:</b> Nhà cái lắc <b>3 viên xí ngầu 6 mặt</b>. Ô bạn đặt xuất hiện <b>1 / 2 / 3 lần</b> sẽ thắng tương ứng <b>x1 / x2 / x3</b> tiền cược ở ô đó (cộng hoàn tiền gốc). Không xuất hiện thì mất cược ô đó.</li>
+      <li><b>Luật sới:</b> Bắt buộc chơi tối thiểu <b>3 hoặc 7 ván</b> theo lựa chọn với mức cược tối thiểu <b>1.000 / 5.000 / 50.000 Vàng</b> (hoặc Linh Thạch tỉ lệ 15:1). Sau khi đủ số ván tối thiểu, bạn có thể dừng lúc nào cũng được.</li>
+      <li><b>Hết tiền giữa chừng:</b> Nếu số dư không còn đủ mức cược tối thiểu, Mèo NguyeZ sẽ mời bạn rời sới ngay lập tức.</li>
+    </ul>
+    <div class="modal-foot">
+      <button class="pill-btn primary" id="btnCloseGuide">Đã hiểu</button>
+    </div>
+  </div>
+</div>
+
+<!-- POOR KICK MODAL -->
+<div class="modal-bg" id="poorModal">
+  <div class="modal poor-box">
+    <img src="assets/baucua/meo-nguyez.webp" alt="Mèo NguyeZ">
+    <div class="poor-quote">"Thằng Nghèo, tránh ra chỗ khác..."</div>
+    <div class="poor-sub" id="poorSub">Số dư không còn đủ mức cược tối thiểu của sới này.</div>
+    <div class="modal-foot" style="justify-content:center">
+      <button class="pill-btn primary" id="btnClosePoor">Đi cày tiền tiếp</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* 6 faces matching cube transforms:
+   0: front  (rx:0,   ry:0)
+   1: back   (rx:0,   ry:180)
+   2: right  (rx:0,   ry:-90)
+   3: left   (rx:0,   ry:90)
+   4: top    (rx:-90, ry:0)
+   5: bottom (rx:90,  ry:0) */
+const FACES = [
+  { id: "rong",          name: "Rồng",           img: "assets/baucua/rong.webp",          rx: 0,   ry: 0   },
+  { id: "lau-dai",       name: "Lâu Đài",        img: "assets/baucua/lau-dai.webp",       rx: 0,   ry: 180 },
+  { id: "golem",         name: "Golem",          img: "assets/baucua/golem.webp",         rx: 0,   ry: -90 },
+  { id: "thap-anh-sang", name: "Tháp Ánh Sáng",  img: "assets/baucua/thap-anh-sang.webp", rx: 0,   ry: 90  },
+  { id: "meo-nguyez",    name: "Mèo NguyeZ",     img: "assets/baucua/meo-nguyez.webp",    rx: -90, ry: 0   },
+  { id: "thap-ho-den",   name: "Tháp Hố Đen",    img: "assets/baucua/thap-ho-den.webp",   rx: 90,  ry: 0   }
+];
+
+const TIERS_GOLD = [1000, 5000, 50000];
+const GEM_RATIO = 15; // 15 gold = 1 gem
+
+/* DANH SÁCH CÂU CÀ KHỊA CỦA Ô MÈO NGUYEZ (mỗi dòng 1 câu, dễ cập nhật thêm) */
+const MEO_TAUNT_LINES = [
+  "Bạn không tin tôi à?",
+  "Tôi lừa bạn bao giờ chưa?",
+  "Trust me Bro",
+  "Đã bảo rồi mà không nghe",
+  "99% người chơi đều...",
+  "Liệu bạn có là 1% còn lại",
+  "Làm giàu không khó, khó thì cày tiếp",
+  "Thắng làm Vua - Thua đi cày",
+  "Đặt vào tôi đây này, đã bảo đặt tôi cơ mà",
+  "Chơi thua cay cú Refund",
+  "Bạn sợ à?",
+  "Sao phải xoắn?!?!"
+];
+
+const CAT_QUOTES = {
+  idle: [
+    "Chọn sới, đặt cửa rồi lắc đi. 99% người chơi dừng lại ngay trước khi trúng lớn đấy!",
+    "Mặt Mèo NguyeZ hôm nay sáng lắm, không đặt hơi phí.",
+    "Còn thở là còn gỡ, đặt mạnh tay lên nào!",
+    "Tỉ lệ hoàn toàn công bằng, chỉ có nhân phẩm của bạn là hên xui thôi."
+  ],
+  rolling: [
+    "Lắc đều tay nào... cầu trời đừng ra 3 mặt lệch hết!",
+    "Tiếng xí ngầu nghe giòn tan, sắp đổi đời chưa?",
+    "Bình tĩnh nào, tim đập nhanh thế?"
+  ],
+  winBig: [
+    "Ối giời ơi, nhà cái toát mồ hôi rồi! Làm thêm ván nữa xem có đỏ tiếp không?",
+    "Nhân phẩm bùng nổ! Đừng dừng lúc đang son nhé!",
+    "Trúng đậm rồi kìa, khao Mèo NguyeZ gói pate đi!"
+  ],
+  winSmall: [
+    "Có lời là vui rồi, đánh tiếp cho nóng tay nào.",
+    "Ăn nhẹ một nhịp, ván sau nhân đôi không?",
+    "Khởi động thế là ổn áp đấy!"
+  ],
+  lose: [
+    "Xui thôi, ván sau chắc chắn về bờ! Tin tôi đi!",
+    "Gần trúng rồi đó, lệch đúng một mặt xí ngầu thôi à.",
+    "Thua keo này ta bày keo khác, 99% người chơi bỏ cuộc ngay lúc này đấy!"
+  ],
+  triple: [
+    "BÃO 3 MẶT GIỐNG NHAU! Hôm nay trời đất rung chuyển rồi!",
+    "Tam hoa xuất hiện! Quá khét luôn!"
+  ],
+  catFace: [
+    "Ra mặt Mèo NguyeZ kìa! Quá uy tín luôn!",
+    "Bản mặt đẹp trai của nhà cái lại xuất hiện!"
+  ],
+  poor: "Thằng Nghèo, tránh ra chỗ khác..."
+};
+
+const state = {
+  currency: "gold", // "gold" | "gem"
+  gold: 100000,
+  gem: 6700,
+  minRounds: 3,
+  tierIdx: 0,
+  bowlMode: false, // false = open 3D roll, true = closed bowl
+  sfx: true,
+  chipMul: 1,
+  bets: [0, 0, 0, 0, 0, 0],
+  lastBets: [0, 0, 0, 0, 0, 0],
+  sessionLocked: false,
+  rounds: 0,
+  wins: 0,
+  losses: 0,
+  wagered: 0,
+  net: 0,
+  history: [],
+  rolling: false,
+  awaitingOpen: false,
+  pendingOutcome: null,
+  roundsSinceTaunt: 0,
+  lastTauntIdx: -1,
+  catBubbleTimer: null
+};
+
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString("vi-VN");
+const currUnit = () => state.currency === "gold" ? "Vàng" : "Linh Thạch";
+const minBet = () => {
+  const g = TIERS_GOLD[state.tierIdx];
+  return state.currency === "gold" ? g : Math.max(1, Math.round(g / GEM_RATIO));
+};
+const getBal = () => state.currency === "gold" ? state.gold : state.gem;
+const setBal = v => { if (state.currency === "gold") state.gold = v; else state.gem = v; };
+const totalBet = () => state.bets.reduce((a, b) => a + b, 0);
+
+/* SIMPLE WEB AUDIO SFX */
+let actx = null;
+function playTone(freq, dur, type = "triangle", vol = 0.08, slide = 0) {
+  if (!state.sfx) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, actx.currentTime);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), actx.currentTime + dur);
+    g.gain.setValueAtTime(vol, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + dur);
+  } catch (e) {}
+}
+function sfxClack() {
+  playTone(620 + Math.random() * 340, 0.045, "square", 0.035, -240);
+}
+function sfxChip() { playTone(880, 0.055, "sine", 0.06, 180); }
+function sfxWin() {
+  playTone(523, 0.12, "triangle", 0.08);
+  setTimeout(() => playTone(659, 0.12, "triangle", 0.08), 90);
+  setTimeout(() => playTone(784, 0.22, "triangle", 0.09), 180);
+}
+function sfxLose() {
+  playTone(260, 0.18, "sawtooth", 0.05, -90);
+  setTimeout(() => playTone(190, 0.24, "sawtooth", 0.05, -60), 140);
+}
+
+function catSay(text, isPoor = false) {
+  const el = $("dealerSpeech"), avt = $("dealerAvt");
+  el.textContent = '"' + text + '"';
+  el.classList.toggle("poor", isPoor);
+  avt.classList.remove("talk");
+  void avt.offsetWidth;
+  avt.classList.add("talk");
+}
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+/* BUILD 3D DICE DOM */
+const diceState = [0, 1, 2].map(() => ({
+  rx: -18, ry: 22, rz: 0,
+  faceIdx: 0,
+  cubeEl: null, moverEl: null, shadowEl: null
+}));
+
+function buildDiceStage() {
+  const stage = $("diceStage");
+  stage.innerHTML = "";
+  const initFaces = [0, 4, 1];
+  diceState.forEach((d, idx) => {
+    const slot = document.createElement("div");
+    slot.className = "die-slot";
+    const shadow = document.createElement("div");
+    shadow.className = "die-shadow";
+    const mover = document.createElement("div");
+    mover.className = "die-mover";
+    const cube = document.createElement("div");
+    cube.className = "die-cube";
+    FACES.forEach((f, fi) => {
+      const face = document.createElement("div");
+      face.className = "die-face f" + fi;
+      const img = document.createElement("img");
+      img.src = f.img;
+      img.alt = f.name;
+      face.appendChild(img);
+      cube.appendChild(face);
+    });
+    mover.appendChild(cube);
+    slot.appendChild(shadow);
+    slot.appendChild(mover);
+    stage.appendChild(slot);
+    d.cubeEl = cube;
+    d.moverEl = mover;
+    d.shadowEl = shadow;
+    d.faceIdx = initFaces[idx];
+    const f = FACES[d.faceIdx];
+    d.rx = f.rx - 10;
+    d.ry = f.ry + (idx - 1) * 14;
+    d.rz = 0;
+    cube.style.transform = `rotateX(${d.rx}deg) rotateY(${d.ry}deg) rotateZ(0deg)`;
+  });
+}
+
+/* SMOOTH 3D DICE ROLL ANIMATION (60-120fps physics) */
+function animateDiceRoll(targetFaces, onDone) {
+  const duration = 1550;
+  const startTime = performance.now();
+  let lastClack = 0;
+
+  const params = diceState.map((d, i) => {
+    const target = FACES[targetFaces[i]];
+    // Normalize current angles and add 3-5 full spins for smooth deceleration
+    const spinsX = (3 + Math.floor(Math.random() * 2)) * 360 * (Math.random() < .5 ? 1 : -1);
+    const spinsY = (3 + Math.floor(Math.random() * 2)) * 360 * (Math.random() < .5 ? 1 : -1);
+    const curX = d.rx, curY = d.ry;
+    const baseTargetX = target.rx + Math.round((curX - target.rx) / 360) * 360;
+    const baseTargetY = target.ry + Math.round((curY - target.ry) / 360) * 360;
+    // Slight natural resting tilt on Z so it looks organic while face is 100% readable
+    const endZ = (Math.random() - 0.5) * 14;
+    return {
+      startX: curX, startY: curY, startZ: d.rz || 0,
+      endX: baseTargetX + spinsX,
+      endY: baseTargetY + spinsY,
+      endZ,
+      peakY: 78 + i * 10 + Math.random() * 18,
+      driftX: (Math.random() - 0.5) * 28,
+      delay: i * 55
+    };
+  });
+
+  function easeOutQuint(t) { return 1 - Math.pow(1 - t, 5); }
+  function bounceHeight(t) {
+    // 3 realistic damped bounces
+    if (t < 0.52) {
+      const u = t / 0.52;
+      return Math.sin(u * Math.PI);
+    } else if (t < 0.78) {
+      const u = (t - 0.52) / 0.26;
+      return 0.36 * Math.sin(u * Math.PI);
+    } else if (t < 0.94) {
+      const u = (t - 0.78) / 0.16;
+      return 0.12 * Math.sin(u * Math.PI);
+    }
+    return 0;
+  }
+
+  function frame(now) {
+    const elapsed = now - startTime;
+    let allDone = true;
+
+    if (elapsed < duration * 0.78 && now - lastClack > 95 + (elapsed / duration) * 90) {
+      sfxClack();
+      lastClack = now;
+    }
+
+    diceState.forEach((d, i) => {
+      const p = params[i];
+      const local = Math.max(0, Math.min(1, (elapsed - p.delay) / (duration - p.delay)));
+      if (local < 1) allDone = false;
+
+      const e = easeOutQuint(local);
+      const rx = p.startX + (p.endX - p.startX) * e;
+      const ry = p.startY + (p.endY - p.startY) * e;
+      const rz = p.startZ + (p.endZ - p.startZ) * e;
+      const h = bounceHeight(local) * p.peakY;
+      const dx = Math.sin(local * Math.PI) * p.driftX;
+
+      d.rx = rx; d.ry = ry; d.rz = rz; d.faceIdx = targetFaces[i];
+      d.moverEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${(-h).toFixed(1)}px, ${(h * 0.45).toFixed(1)}px)`;
+      d.cubeEl.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
+
+      const shScale = Math.max(0.45, 1 - h / 145);
+      d.shadowEl.style.transform = `translateX(${dx.toFixed(1)}px) scale(${shScale.toFixed(2)})`;
+      d.shadowEl.style.opacity = (0.35 + shScale * 0.65).toFixed(2);
+    });
+
+    if (!allDone) {
+      requestAnimationFrame(frame);
+    } else {
+      // Snap cleanly to exact canonical face angles (modulo 360)
+      diceState.forEach((d, i) => {
+        const f = FACES[targetFaces[i]];
+        d.rx = f.rx; d.ry = f.ry; d.rz = params[i].endZ;
+        d.moverEl.style.transform = "translate3d(0,0,0)";
+        d.cubeEl.style.transform = `rotateX(${f.rx}deg) rotateY(${f.ry}deg) rotateZ(${d.rz.toFixed(2)}deg)`;
+        d.shadowEl.style.transform = "scale(1)";
+        d.shadowEl.style.opacity = "1";
+      });
+      if (onDone) onDone();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* BUILD 6-CELL BOARD */
+function buildBoard() {
+  const board = $("board");
+  board.innerHTML = "";
+  FACES.forEach((f, idx) => {
+    const cell = document.createElement("div");
+    cell.className = "cell" + (f.id === "meo-nguyez" ? " cat-cell" : "");
+    cell.dataset.idx = idx;
+    cell.innerHTML = `
+      <img src="${f.img}" alt="${f.name}">
+      <div class="cell-name">${f.name}</div>
+      <div class="cell-bet" id="bet-${idx}">0</div>
+      <div class="cell-mult" id="mult-${idx}"></div>
+      ${f.id === "meo-nguyez" ? '<div class="cat-bubble" id="catCellBubble"></div>' : ""}
+    `;
+    cell.addEventListener("click", () => addBet(idx, 1));
+    cell.addEventListener("contextmenu", e => { e.preventDefault(); addBet(idx, -1); });
+    board.appendChild(cell);
+  });
+}
+
+function hideCatCellTaunt() {
+  if (state.catBubbleTimer) { clearTimeout(state.catBubbleTimer); state.catBubbleTimer = null; }
+  const b = $("catCellBubble");
+  const cell = document.querySelector(".cell.cat-cell");
+  if (b) b.classList.remove("show");
+  if (cell) cell.classList.remove("sassy");
+}
+
+function triggerCatCellTaunt(forceLine) {
+  const b = $("catCellBubble");
+  const cell = document.querySelector(".cell.cat-cell");
+  if (!b || !cell) return;
+  hideCatCellTaunt();
+  let line = forceLine;
+  if (!line) {
+    let idx = Math.floor(Math.random() * MEO_TAUNT_LINES.length);
+    if (idx === state.lastTauntIdx && MEO_TAUNT_LINES.length > 1) {
+      idx = (idx + 1) % MEO_TAUNT_LINES.length;
+    }
+    state.lastTauntIdx = idx;
+    line = MEO_TAUNT_LINES[idx];
+  }
+  b.textContent = line;
+  void cell.offsetWidth;
+  cell.classList.add("sassy");
+  b.classList.add("show");
+  playTone(540, 0.06, "triangle", 0.05, 190);
+  setTimeout(() => playTone(680, 0.07, "triangle", 0.04, -120), 80);
+  state.catBubbleTimer = setTimeout(hideCatCellTaunt, 3800);
+}
+
+function getChipStep() {
+  const m = minBet();
+  return state.chipMul === "all" ? getBal() : m * state.chipMul;
+}
+
+function addBet(idx, dir) {
+  if (state.rolling || state.awaitingOpen) return;
+  const step = getChipStep();
+  if (dir > 0) {
+    const avail = getBal();
+    if (avail <= 0) {
+      if (totalBet() < minBet()) triggerPoor();
+      return;
+    }
+    const amt = Math.min(avail, Math.max(1, step));
+    setBal(avail - amt);
+    state.bets[idx] += amt;
+    sfxChip();
+  } else {
+    if (state.bets[idx] <= 0) return;
+    const dec = Math.min(state.bets[idx], Math.max(1, step));
+    state.bets[idx] -= dec;
+    setBal(getBal() + dec);
+    sfxChip();
+  }
+  clearCellHits();
+  renderAll();
+}
+
+function clearBets() {
+  if (state.rolling || state.awaitingOpen) return;
+  const sum = totalBet();
+  if (sum > 0) {
+    setBal(getBal() + sum);
+    state.bets.fill(0);
+    sfxChip();
+    renderAll();
+  }
+}
+
+function rebet() {
+  if (state.rolling || state.awaitingOpen) return;
+  const prevSum = state.lastBets.reduce((a, b) => a + b, 0);
+  if (prevSum <= 0) return;
+  clearBets();
+  if (getBal() < prevSum) {
+    catSay("Không đủ số dư để đặt lại y hệt ván trước rồi!");
+    return;
+  }
+  state.lastBets.forEach((v, i) => { state.bets[i] = v; });
+  setBal(getBal() - prevSum);
+  sfxChip();
+  renderAll();
+}
+
+function clearCellHits() {
+  document.querySelectorAll(".cell").forEach(c => c.classList.remove("hit"));
+}
+
+function triggerPoor() {
+  catSay(CAT_QUOTES.poor, true);
+  $("poorSub").textContent = `Bạn cần tối thiểu ${fmt(minBet())} ${currUnit()} để tiếp tục chơi ở sới này.`;
+  $("poorModal").classList.add("open");
+}
+
+function startRoll(isDemoOnly = false) {
+  if (state.rolling || state.awaitingOpen) return;
+  const betSum = totalBet();
+
+  if (!isDemoOnly) {
+    if (betSum <= 0) {
+      if (getBal() < minBet()) { triggerPoor(); return; }
+      catSay(`Đặt ít nhất ${fmt(minBet())} ${currUnit()} vào ô bạn thích trước khi lắc nhé!`);
+      return;
+    }
+    if (betSum < minBet()) {
+      catSay(`Sới này yêu cầu tổng cược tối thiểu ${fmt(minBet())} ${currUnit()} mỗi ván!`);
+      return;
+    }
+    state.lastBets = state.bets.slice();
+    state.sessionLocked = true;
+  }
+
+  state.rolling = true;
+  clearCellHits();
+  hideCatCellTaunt();
+  $("resultBanner").className = "result-banner";
+  catSay(pick(CAT_QUOTES.rolling));
+  renderAll();
+
+  const results = [
+    Math.floor(Math.random() * 6),
+    Math.floor(Math.random() * 6),
+    Math.floor(Math.random() * 6)
+  ];
+
+  if (state.bowlMode) {
+    const lid = $("bowlLid");
+    lid.classList.add("closed", "shaking");
+    $("bowlHint").textContent = "Đang lắc bát...";
+    $("plate").classList.add("shake");
+    let c = 0;
+    const clackIv = setInterval(() => {
+      sfxClack();
+      if (++c >= 9) clearInterval(clackIv);
+    }, 95);
+
+    // Pre-position dice under closed lid
+    results.forEach((fi, i) => {
+      const f = FACES[fi];
+      diceState[i].rx = f.rx; diceState[i].ry = f.ry; diceState[i].rz = (Math.random() - 0.5) * 16;
+      diceState[i].cubeEl.style.transform = `rotateX(${f.rx}deg) rotateY(${f.ry}deg) rotateZ(${diceState[i].rz.toFixed(1)}deg)`;
+    });
+
+    setTimeout(() => {
+      lid.classList.remove("shaking");
+      $("plate").classList.remove("shake");
+      $("bowlHint").textContent = "Bấm vào bát để mở!";
+      state.rolling = false;
+      state.awaitingOpen = true;
+      state.pendingOutcome = { results, isDemoOnly };
+      renderAll();
+    }, 950);
+  } else {
+    $("plate").classList.add("shake");
+    setTimeout(() => $("plate").classList.remove("shake"), 420);
+    animateDiceRoll(results, () => {
+      state.rolling = false;
+      resolveRound(results, isDemoOnly);
+    });
+  }
+}
+
+function openBowl() {
+  if (!state.awaitingOpen || !state.pendingOutcome) return;
+  const { results, isDemoOnly } = state.pendingOutcome;
+  state.awaitingOpen = false;
+  state.pendingOutcome = null;
+  $("bowlLid").classList.remove("closed");
+  sfxChip();
+  resolveRound(results, isDemoOnly);
+}
+
+function resolveRound(results, isDemoOnly) {
+  const counts = [0, 0, 0, 0, 0, 0];
+  results.forEach(fi => counts[fi]++);
+
+  // Highlight hit cells
+  counts.forEach((cnt, idx) => {
+    if (cnt > 0) {
+      const cell = document.querySelector(`.cell[data-idx="${idx}"]`);
+      if (cell) cell.classList.add("hit");
+      const mEl = $("mult-" + idx);
+      if (mEl) mEl.textContent = "x" + cnt;
+    }
+  });
+
+  if (isDemoOnly) {
+    const names = results.map(i => FACES[i].name).join(" · ");
+    const b = $("resultBanner");
+    b.textContent = `Lắc thử: ${names}`;
+    b.className = "result-banner show neutral";
+    catSay(`Kết quả lắc thử: ${names}. Thấy xí ngầu 3D quay mượt không?`);
+    renderAll();
+    return;
+  }
+
+  const betSum = totalBet();
+  let payout = 0;
+  state.bets.forEach((amt, idx) => {
+    if (amt > 0 && counts[idx] > 0) {
+      payout += amt * (1 + counts[idx]); // return stake + profit x1/x2/x3
+    }
+  });
+
+  const betOnCat = state.bets[4] > 0;
+  const net = payout - betSum;
+  setBal(getBal() + payout);
+  state.bets.fill(0);
+
+  state.rounds++;
+  state.roundsSinceTaunt++;
+  state.wagered += betSum;
+  state.net += net;
+  if (net > 0) state.wins++;
+  else if (net < 0) state.losses++;
+
+  /* Ô con Mèo bật bong bóng cà khịa sau kết quả: ưu tiên rất cao khi người chơi lỗ
+     hoặc ra mặt Mèo mà không đặt Mèo; còn lại cứ 2-3 ván gáy 1 lần */
+  const shouldTaunt = (net < 0 && (state.roundsSinceTaunt >= 1 && Math.random() < 0.78))
+    || (counts[4] > 0 && !betOnCat && Math.random() < 0.85)
+    || state.roundsSinceTaunt >= 3;
+  if (shouldTaunt) {
+    state.roundsSinceTaunt = 0;
+    const customLine = (counts[4] > 0 && !betOnCat)
+      ? "Đặt vào tôi đây này, đã bảo đặt tôi cơ mà"
+      : null;
+    setTimeout(() => triggerCatCellTaunt(customLine), 220);
+  }
+
+  state.history.unshift({ round: state.rounds, results: results.slice(), betSum, net, unit: currUnit() });
+  if (state.history.length > 30) state.history.pop();
+
+  const b = $("resultBanner");
+  if (net > 0) {
+    b.textContent = `THẮNG +${fmt(net)} ${currUnit()}!`;
+    b.className = "result-banner show win";
+    sfxWin();
+  } else if (net < 0) {
+    b.textContent = `THUA ${fmt(net)} ${currUnit()}`;
+    b.className = "result-banner show lose";
+    sfxLose();
+  } else {
+    b.textContent = `HÒA VỐN (0 ${currUnit()})`;
+    b.className = "result-banner show neutral";
+  }
+
+  const isTriple = results[0] === results[1] && results[1] === results[2];
+  if (getBal() < minBet()) {
+    setTimeout(triggerPoor, 420);
+  } else if (isTriple) {
+    catSay(pick(CAT_QUOTES.triple));
+  } else if (counts[4] > 0 && Math.random() < 0.55) {
+    catSay(pick(CAT_QUOTES.catFace));
+  } else if (net >= betSum) {
+    catSay(pick(CAT_QUOTES.winBig));
+  } else if (net > 0) {
+    catSay(pick(CAT_QUOTES.winSmall));
+  } else {
+    catSay(pick(CAT_QUOTES.lose));
+  }
+
+  renderAll();
+}
+
+function renderChips() {
+  const bar = $("chipBar");
+  const m = minBet();
+  const defs = [
+    { mul: 1, label: "+" + fmt(m) },
+    { mul: 2, label: "+" + fmt(m * 2) },
+    { mul: 5, label: "+" + fmt(m * 5) },
+    { mul: 10, label: "+" + fmt(m * 10) },
+    { mul: "all", label: "Tất tay" }
+  ];
+  bar.innerHTML = "";
+  defs.forEach(d => {
+    const btn = document.createElement("button");
+    btn.className = "chip" + (state.chipMul === d.mul ? " on" : "");
+    btn.textContent = d.label;
+    btn.onclick = () => { state.chipMul = d.mul; sfxChip(); renderChips(); };
+    bar.appendChild(btn);
+  });
+}
+
+function renderAll() {
+  const unit = currUnit();
+  $("balLabel").textContent = `Số dư ${unit} (Demo)`;
+  const balEl = $("balVal");
+  balEl.textContent = fmt(getBal());
+  balEl.classList.toggle("gem", state.currency === "gem");
+  $("curBetVal").textContent = `${fmt(totalBet())} ${unit}`;
+
+  TIERS_GOLD.forEach((g, i) => {
+    const v = state.currency === "gold" ? g : Math.round(g / GEM_RATIO);
+    $("tier" + i).textContent = `${fmt(v)} ${unit}`;
+    $("tier" + i).classList.toggle("on", state.tierIdx === i);
+    $("tier" + i).disabled = state.sessionLocked && state.rounds < state.minRounds;
+  });
+
+  document.querySelectorAll("[data-minrounds]").forEach(btn => {
+    btn.classList.toggle("on", Number(btn.dataset.minrounds) === state.minRounds);
+    btn.disabled = state.sessionLocked && state.rounds < state.minRounds;
+  });
+
+  $("roundBadge").textContent = `Ván ${state.rounds} · Tối thiểu ${state.minRounds} ván`;
+  const leaveBtn = $("btnLeave");
+  if (!state.sessionLocked || state.rounds >= state.minRounds) {
+    leaveBtn.disabled = false;
+    leaveBtn.textContent = state.sessionLocked ? "Rời sới (Đủ điều kiện)" : "Đặt lại phiên";
+  } else {
+    leaveBtn.disabled = true;
+    leaveBtn.textContent = `Rời sới (${state.rounds}/${state.minRounds})`;
+  }
+
+  FACES.forEach((f, idx) => {
+    const cell = document.querySelector(`.cell[data-idx="${idx}"]`);
+    const betEl = $("bet-" + idx);
+    if (!cell || !betEl) return;
+    cell.classList.toggle("has-bet", state.bets[idx] > 0);
+    betEl.textContent = fmt(state.bets[idx]);
+  });
+
+  $("stRounds").textContent = `${state.rounds} / ${state.minRounds}`;
+  $("stWins").textContent = state.wins;
+  $("stLosses").textContent = state.losses;
+  $("stWagered").textContent = fmt(state.wagered);
+  const netEl = $("stNet");
+  netEl.textContent = (state.net > 0 ? "+" : "") + fmt(state.net);
+  netEl.className = "stat-v" + (state.net > 0 ? " win" : state.net < 0 ? " lose" : "");
+
+  $("histCount").textContent = state.history.length + " ván";
+  const hl = $("histList");
+  if (state.history.length > 0) {
+    hl.innerHTML = state.history.map(h => `
+      <div class="hist-row">
+        <span style="color:var(--muted);font-weight:700">#${h.round}</span>
+        <div class="hist-dice">
+          ${h.results.map(i => `<img src="${FACES[i].img}" title="${FACES[i].name}">`).join("")}
+        </div>
+        <span class="hist-net ${h.net > 0 ? "win" : h.net < 0 ? "lose" : ""}">
+          ${h.net > 0 ? "+" : ""}${fmt(h.net)}
+        </span>
+      </div>
+    `).join("");
+  }
+
+  $("btnRoll").disabled = state.rolling || state.awaitingOpen;
+  $("btnDemoRoll").disabled = state.rolling || state.awaitingOpen;
+  renderChips();
+}
+
+/* EVENT BINDINGS */
+$("btnCurrGold").onclick = () => {
+  if (state.rolling || state.awaitingOpen) return;
+  clearBets(); state.currency = "gold";
+  $("btnCurrGold").classList.add("active"); $("btnCurrGem").classList.remove("active");
+  renderAll();
+};
+$("btnCurrGem").onclick = () => {
+  if (state.rolling || state.awaitingOpen) return;
+  clearBets(); state.currency = "gem";
+  $("btnCurrGem").classList.add("active"); $("btnCurrGold").classList.remove("active");
+  renderAll();
+};
+$("btnSfx").onclick = () => {
+  state.sfx = !state.sfx;
+  $("btnSfx").textContent = "Âm thanh: " + (state.sfx ? "Bật" : "Tắt");
+};
+$("btnModeOpen").onclick = () => {
+  if (state.rolling || state.awaitingOpen) return;
+  state.bowlMode = false;
+  $("btnModeOpen").classList.add("on"); $("btnModeBowl").classList.remove("on");
+};
+$("btnModeBowl").onclick = () => {
+  if (state.rolling || state.awaitingOpen) return;
+  state.bowlMode = true;
+  $("btnModeBowl").classList.add("on"); $("btnModeOpen").classList.remove("on");
+};
+
+document.querySelectorAll("[data-minrounds]").forEach(btn => {
+  btn.onclick = () => {
+    if (state.sessionLocked && state.rounds < state.minRounds) return;
+    state.minRounds = Number(btn.dataset.minrounds);
+    renderAll();
+  };
+});
+document.querySelectorAll("[data-tier]").forEach(btn => {
+  btn.onclick = () => {
+    if (state.sessionLocked && state.rounds < state.minRounds) return;
+    clearBets();
+    state.tierIdx = Number(btn.dataset.tier);
+    renderAll();
+  };
+});
+
+$("btnLeave").onclick = () => {
+  if (state.sessionLocked && state.rounds < state.minRounds) return;
+  clearBets();
+  state.sessionLocked = false;
+  state.rounds = 0;
+  catSay("Đã mở khóa rời sới! Muốn đổi mức cược hay chơi tiếp sới mới đều được.");
+  renderAll();
+};
+
+$("btnClearBet").onclick = clearBets;
+$("btnRebet").onclick = rebet;
+$("btnRoll").onclick = () => startRoll(false);
+$("btnDemoRoll").onclick = () => startRoll(true);
+$("bowlLid").onclick = openBowl;
+
+$("btnAdd10k").onclick = () => { setBal(getBal() + (state.currency === "gold" ? 50000 : 3500)); renderAll(); };
+$("btnAdd500k").onclick = () => { setBal(getBal() + (state.currency === "gold" ? 500000 : 35000)); renderAll(); };
+$("btnTestPoor").onclick = () => { clearBets(); setBal(0); renderAll(); triggerPoor(); };
+$("btnTestTaunt").onclick = () => triggerCatCellTaunt();
+
+$("btnGuide").onclick = () => $("guideModal").classList.add("open");
+$("btnCloseGuide").onclick = () => $("guideModal").classList.remove("open");
+$("guideModal").onclick = e => { if (e.target === $("guideModal")) $("guideModal").classList.remove("open"); };
+$("btnClosePoor").onclick = () => $("poorModal").classList.remove("open");
+
+buildDiceStage();
+buildBoard();
+renderAll();
+</script>
+</body>
+</html>

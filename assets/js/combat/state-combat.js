@@ -474,21 +474,35 @@ function damageMonster(m,amount,el,opts){
  }
  m.flash=0.09;m.lastHitSource=opts.source||"Khác";
  m.lastHitType=dmgType;
- if(opts.knock&&!m.boss){
+ /* MỌI BOSS KHÁNG 50% ĐẨY LÙI & 80% HIỆU ỨNG BẤT LỢI (CC: làm chậm, giảm tốc đánh, đóng băng, choáng).
+    Các hiệu ứng gây sát thương đơn thuần (cháy, độc, sát thương trực tiếp, chí mạng) giữ nguyên 100%. */
+ if(opts.knock){
+  const kbMul=m.boss?0.5:1;
   if(typeof opts.knockX==="number"){
-   m.x+=opts.knockX;m.y+=opts.knockY||0;
+   m.x+=opts.knockX*kbMul;m.y+=(opts.knockY||0)*kbMul;
   }else{
    const a=Math.atan2(m.y-CY,m.x-CX);
-   m.x+=Math.cos(a)*opts.knock;m.y+=Math.sin(a)*opts.knock;
+   m.x+=Math.cos(a)*opts.knock*kbMul;m.y+=Math.sin(a)*opts.knock*kbMul;
   }
   if(Math.random()<0.4)fx("impacts/shockwave-ring",m.x,m.y,{scale:0.8,layer:1});
  }
- if(opts.slow){m.slowT=Math.max(m.slowT,opts.slowDur||1.2);m.slowF=Math.min(m.slowF||1,opts.slow)}
- if(opts.atkSlowF){m.atkSlowT=Math.max(m.atkSlowT||0,opts.atkSlowDur||2.4);
-  m.atkSlowF=Math.min(m.atkSlowF||1,opts.atkSlowF)}
+ const ccMul=m.boss?0.20:1;
+ if(opts.slow){
+  const effSlow=m.boss?(1-(1-opts.slow)*0.20):opts.slow;
+  m.slowT=Math.max(m.slowT,(opts.slowDur||1.2)*ccMul);
+  m.slowF=Math.min(m.slowF||1,effSlow);
+ }
+ if(opts.atkSlowF){
+  const effAtkSlow=m.boss?(1-(1-opts.atkSlowF)*0.20):opts.atkSlowF;
+  m.atkSlowT=Math.max(m.atkSlowT||0,(opts.atkSlowDur||2.4)*ccMul);
+  m.atkSlowF=Math.min(m.atkSlowF||1,effAtkSlow);
+ }
  if(opts.vulnAmp){m.vulnT=Math.max(m.vulnT||0,opts.vulnDur||3);
   m.vulnAmp=Math.max(m.vulnAmp||0,opts.vulnAmp)}
- if(opts.freeze&&Math.random()<opts.freeze){m.freezeT=Math.max(m.freezeT,opts.freezeDur||1);fx("status/frozen-chill",m.x,m.y-14,{scale:0.8,life:1,layer:2})}
+ if(opts.freeze&&Math.random()<opts.freeze){
+  m.freezeT=Math.max(m.freezeT,(opts.freezeDur||1)*ccMul);
+  if(!opts.quietFx)fx("status/frozen-chill",m.x,m.y-14,{scale:0.8,life:m.boss?0.35:1,layer:2});
+ }
  if(opts.burn){const burnPower=opts.burn===true?1:
    Math.min(1,Math.max(0,Number(opts.burn)||0));
   m.burnT=Math.max(m.burnT,3);
@@ -499,15 +513,15 @@ function damageMonster(m,amount,el,opts){
    Math.ceil(m.maxHp*(opts.poisonPct||0.015)+baseAmount*20/100));
   m.poisonPierce=!!opts.poisonPierce;
   m.poisonSource=opts.source||m.poisonSource}
- if(opts.stun)m.stunT=Math.max(m.stunT,opts.stun);
+ if(opts.stun)m.stunT=Math.max(m.stunT,opts.stun*ccMul);
  const now=G.time;
- if(!m.lastHitFx||now-m.lastHitFx>0.16){
+ if(!opts.quietFx&&(!m.lastHitFx||now-m.lastHitFx>0.16)){
   m.lastHitFx=now;
   if(crit){fxPool("crit",m.x,m.y-18,{scale:0.9,layer:2});sfx("crit")}
   else if(Math.random()<0.35)fx("impacts/hit-spark",m.x,m.y-16,{scale:0.55,layer:2,alpha:0.85});
   else fxPool("hit",m.x,m.y-16,{scale:0.75,layer:2});
  }
- if(crit||dealt>=40)addText(m.x+rand(-8,8),m.y-44,fmtN(dealt),
+ if((!opts.quietFx||crit||m.boss)&&(crit||dealt>=40))addText(m.x+rand(-8,8),m.y-44,fmtN(dealt),
   dmgType==="physical"?"#5ea8ff":dmgType==="mixed"?(physAmt>=magicAmt?"#5ea8ff":"#ff9a3d"):"#ff9a3d",crit?20:15);
  if(m.hp<=0)killMonster(m);
 }

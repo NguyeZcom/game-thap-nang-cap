@@ -472,7 +472,7 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.2.89";
+const GAME_VERSION="0.2.90";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
@@ -807,12 +807,12 @@ let saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:nu
 function persistSlotsMeta(){
  try{localStorage.setItem(SAVE_SLOTS_META_KEY,JSON.stringify(saveSlotsMeta))}catch(e){}
 }
-/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.2.89, Ngài chốt 29/12/2026):
-   Xóa toàn bộ save cũ ở cả 3 slot + save legacy + nhật ký trận,
+/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.2.90, Ngài chốt 29/12/2026):
+   Xóa toàn bộ save cũ ở cả 3 slot + save legacy + nhật ký trận cũ,
    chỉ giữ lại cài đặt (âm thanh, đồ họa, tỉ lệ UI, ngôn ngữ). */
-const WIPE_0289_KEY=SAVE_KEY+"-wipe-0289";
+const WIPE_0290_KEY=SAVE_KEY+"-wipe-0290";
 try{
- if(!localStorage.getItem(WIPE_0289_KEY)){
+ if(!localStorage.getItem(WIPE_0290_KEY)){
   let keptSettings=null;
   try{
    const curMetaRaw=localStorage.getItem(SAVE_SLOTS_META_KEY);
@@ -830,7 +830,7 @@ try{
   localStorage.setItem(SAVE_KEY,str);
   saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:Date.now()}};
   persistSlotsMeta();
-  localStorage.setItem(WIPE_0289_KEY,"1");
+  localStorage.setItem(WIPE_0290_KEY,"1");
  }
 }catch(e){}
 try{
@@ -1510,6 +1510,10 @@ function uiScaleKey(){
 function uiScaleFactor(){return UI_SCALE_FACTOR[uiScaleKey()]}
 function applyUiScale(){
  const mobile=typeof isMobileLayout==="function"&&isMobileLayout();
- document.documentElement.style.setProperty("--hud-zoom",
-  String(mobile?uiScaleFactor()/1.5:uiScaleFactor()));
+ const raw=uiScaleFactor();
+ const hudZ=mobile?raw/1.5:raw;
+ const uiMap={1:0.80,1.25:0.90,1.5:1.0,1.75:1.12,2:1.25};
+ const uiZ=uiMap[raw]||clamp(raw/1.5,0.78,1.28);
+ document.documentElement.style.setProperty("--hud-zoom",String(hudZ));
+ document.documentElement.style.setProperty("--ui-zoom",String(uiZ));
 }
