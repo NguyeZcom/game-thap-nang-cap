@@ -2961,13 +2961,14 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 #btnBanCard:hover:not(:disabled){background:#b91c1c;color:#fff}
 #btnBanCard:disabled{opacity:.45;cursor:not-allowed}
 #btnBanCard.ban-active{background:#dc2626!important;color:#fff!important;border-color:#fecaca!important;box-shadow:0 0 14px rgba(239,68,68,.75)}
-/* ==================== TRUE 3-SLICE PIXEL UI SKIN (TEAL + RESPONSIVE CLAMP) ==================== */
-.px3-bg{position:absolute;inset:0;display:flex;align-items:stretch;gap:0;font-size:0;pointer-events:none;z-index:0;image-rendering:pixelated}
+/* ==================== TRUE 3-SLICE PIXEL UI SKIN (TOÀN GAME — TEAL + RESPONSIVE CLAMP) ==================== */
+.px3-bg{position:absolute;inset:0;display:flex;align-items:stretch;gap:0;font-size:0;pointer-events:none;z-index:-3;image-rendering:pixelated}
 .px3-bg .px3-l,.px3-bg .px3-r{height:100%;width:auto;flex:0 0 auto;display:block;image-rendering:pixelated}
 .px3-bg .px3-m{flex:1 1 auto;min-width:0;height:100%;margin:0 -1px;background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated}
 
+/* Toàn bộ nút .mbtn (Menu chính + mọi Modal + HUD chân màn) */
 .mbtn.px3-mbtn{
- position:relative!important;background:transparent!important;border:0!important;box-shadow:none!important;
+ position:relative!important;isolation:isolate;background:transparent!important;border:0!important;border-image:none!important;box-shadow:none!important;border-radius:0!important;
  overflow:hidden;image-rendering:pixelated;
  min-height:clamp(44px,4.4vw,58px)!important;
  height:clamp(44px,4.4vw,58px)!important;
@@ -2976,28 +2977,70 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
  line-height:1.1;color:#fff!important;text-shadow:0 2px 3px rgba(0,0,0,.95);
  transition:transform .08s ease,filter .12s ease;
 }
-.mbtn.px3-mbtn:hover{filter:brightness(1.12);transform:translateY(-1px)}
-.mbtn.px3-mbtn:active{transform:translateY(1px) scale(.99)}
+.mbtn.px3-mbtn:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+.mbtn.px3-mbtn:active:not(:disabled){transform:translateY(1px) scale(.99)}
 #menu .mbtn.px3-mbtn.primary{
  min-height:clamp(50px,5.1vw,66px)!important;
  height:clamp(50px,5.1vw,66px)!important;
  font-size:clamp(17px,1.6vw,23px)!important;
 }
-.mbtn.px3-mbtn > .ic,
-.mbtn.px3-mbtn > span:not(.px3-bg):not(.g-wear):not(.g-grunge){position:relative;z-index:3}
 .mbtn.px3-mbtn > .ic{width:clamp(22px,2vw,28px)!important;height:clamp(22px,2vw,28px)!important;flex:0 0 auto}
 .mbtn.px3-mbtn.px3-sub{
- min-height:clamp(40px,3.8vw,50px)!important;
- height:clamp(40px,3.8vw,50px)!important;
- padding:0 clamp(14px,1.6vw,24px)!important;
- font-size:clamp(13.5px,1.15vw,17px)!important;
+ min-height:clamp(42px,3.8vw,50px)!important;
+ height:clamp(42px,3.8vw,50px)!important;
+ padding:0 clamp(16px,1.8vw,26px)!important;
+ font-size:clamp(14px,1.2vw,17.5px)!important;
 }
-.mbtn.px3-mbtn .g-wear,
 .mbtn.px3-mbtn .g-grunge{
- position:absolute;inset:0;pointer-events:none;z-index:2;background-repeat:no-repeat;mix-blend-mode:multiply;
+ position:absolute;inset:0;pointer-events:none;z-index:-2;background-repeat:no-repeat;mix-blend-mode:multiply;
  -webkit-mask-image:radial-gradient(ellipse 56% 48% at 50% 50%,transparent 0%,transparent 42%,rgba(0,0,0,.65) 72%,#000 100%);
  mask-image:radial-gradient(ellipse 56% 48% at 50% 50%,transparent 0%,transparent 42%,rgba(0,0,0,.65) 72%,#000 100%);
 }
+.mbtn.px3-mbtn .g-wear{
+ position:absolute;inset:0;pointer-events:none;z-index:-1;background-repeat:no-repeat;mix-blend-mode:multiply;
+ -webkit-mask-image:radial-gradient(ellipse 56% 48% at 50% 50%,transparent 0%,transparent 42%,rgba(0,0,0,.65) 72%,#000 100%);
+ mask-image:radial-gradient(ellipse 56% 48% at 50% 50%,transparent 0%,transparent 42%,rgba(0,0,0,.65) 72%,#000 100%);
+}
+
+/* Toàn bộ nút UI còn lại trong game (Cài Đặt, Bầu Cua, Sách, Lên Cấp, Tổng Kết, HUD, Cây Kỹ Năng, Động JS) */
+button.px3-ui-btn{
+ position:relative!important;isolation:isolate;
+ background:transparent!important;border:0!important;border-image:none!important;
+ box-shadow:none!important;border-radius:0!important;outline:none!important;
+ overflow:hidden;image-rendering:pixelated;
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ min-width:82px;
+ min-height:clamp(38px,3.4vw,44px);
+ height:clamp(38px,3.4vw,44px);
+ padding:0 clamp(14px,1.5vw,22px);
+ font-family:var(--font-title);
+ font-size:clamp(13px,1.1vw,15.5px);
+ line-height:1.1;color:#fff!important;
+ text-shadow:0 2px 2px rgba(0,0,0,.95);
+ transition:transform .08s ease,filter .12s ease;
+}
+button.px3-ui-btn:hover:not(:disabled){filter:brightness(1.13);transform:translateY(-1px)}
+button.px3-ui-btn:active:not(:disabled){transform:translateY(1px) scale(.98)}
+button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
+ filter:grayscale(.78) brightness(.72)!important;opacity:.72!important;cursor:not-allowed!important;transform:none!important;
+}
+#settings .toggle button.px3-ui-btn{min-width:84px;height:auto;min-height:40px;padding:6px 14px;font-size:14.5px}
+.settings-data-group .sd-btns button.px3-ui-btn{flex:1 1 0;min-width:84px;height:42px;min-height:42px;padding:0 12px;font-size:13.5px}
+#btnReroll.px3-ui-btn,#btnBanCard.px3-ui-btn,#btnDeferChest.px3-ui-btn{
+ height:clamp(42px,3.8vw,50px)!important;min-height:clamp(42px,3.8vw,50px)!important;
+ padding:0 clamp(18px,2vw,28px)!important;font-size:clamp(13.5px,1.2vw,16.5px)!important;
+}
+#btnBanCard.px3-ui-btn.ban-active{filter:brightness(1.22) drop-shadow(0 0 10px rgba(239,68,68,.85))}
+#btnSpeed.px3-ui-btn{min-width:78px!important;width:auto!important;height:42px!important;padding:0 16px!important;font-size:16px!important}
+.sbuy.px3-ui-btn,.tdbuy.px3-ui-btn,.packbtn.px3-ui-btn{
+ height:auto!important;min-height:48px!important;padding:8px 20px!important;flex-direction:column;gap:2px;
+}
+.booktab.px3-ui-btn{
+ margin-left:0!important;justify-content:flex-start;min-width:128px;height:42px!important;padding:0 18px!important;
+}
+.booktab.px3-ui-btn.on{transform:translateX(6px);filter:brightness(1.08)}
+.logexport.px3-ui-btn{min-width:110px;height:40px!important;padding:0 16px!important;font-size:14px!important}
+.bc-roll.px3-ui-btn,.bc-cont.px3-ui-btn{height:48px!important;min-height:48px!important;padding:0 26px!important;font-size:17px!important}
 
 /* 4 góc hoa văn vàng nứt trên khung Menu */
 #menu .panel.px-menu-panel{position:relative}
@@ -3010,8 +3053,29 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 #menu .panel.px-menu-panel > .panel-corner.bl{bottom:2px;left:2px;background-image:url(assets/ui/buttons_demo/grunge_corner_bl.png)}
 #menu .panel.px-menu-panel > .panel-corner.br{bottom:2px;right:2px;background-image:url(assets/ui/buttons_demo/grunge_corner_br.png)}
 
+/* Toàn bộ Tiêu đề Modal & Ribbon Banner (.modal h2, .bc-ribbon) — True 3-Slice Tuỳ Biến 98 & 99 */
+.px3-modal-banner{
+ position:relative!important;isolation:isolate;
+ background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;
+ display:inline-flex!important;align-items:center;justify-content:center;gap:8px;
+ width:auto!important;max-width:96%!important;min-width:clamp(220px,28vw,340px);
+ height:clamp(46px,4.4vw,60px)!important;
+ padding:0 clamp(38px,4vw,60px)!important;
+ margin-left:auto!important;margin-right:auto!important;
+ font-size:clamp(18px,2vw,26px)!important;line-height:1.15!important;
+ color:#fff8e6!important;text-shadow:0 2px 3px rgba(0,0,0,.95)!important;
+ filter:drop-shadow(0 5px 10px rgba(0,0,0,.45));
+ white-space:nowrap;
+}
+#settings h2.px3-modal-banner{grid-column:1/-1;justify-self:center;margin:0 0 6px!important}
+.px3-modal-banner.px3-castle-banner{
+ height:clamp(54px,5.2vw,72px)!important;
+ padding:0 clamp(46px,5vw,74px)!important;
+}
+
 /* Banner Thông Báo Trong Trận (#wavebanner) — True 3-Slice Thành Trì (99), kéo giãn đồng bộ */
 #wavebanner.px3-wavebanner{
+ position:absolute;isolation:isolate;
  background:none!important;border:0!important;box-shadow:none!important;
  display:inline-flex;align-items:center;justify-content:center;
  width:auto!important;max-width:min(92vw,960px)!important;min-width:clamp(240px,32vw,420px);
@@ -3026,6 +3090,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 
 /* Tiêu đề Cây Kỹ Năng (.tree-banner) — True 3-Slice Tuỳ Biến 98 (Cuộn Giấy) */
 #upgrades #upTitle.px3-treebanner{
+ isolation:isolate;
  background:none!important;border:0!important;box-shadow:none!important;
  display:inline-flex;align-items:center;justify-content:center;
  width:auto!important;min-width:clamp(240px,28vw,380px);max-width:92vw;
@@ -3040,6 +3105,8 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 @media (max-width:680px){
  .mbtn.px3-mbtn{min-height:46px!important;height:46px!important;padding:0 18px!important;font-size:15.5px!important}
  #menu .mbtn.px3-mbtn.primary{min-height:52px!important;height:52px!important;font-size:17.5px!important}
+ button.px3-ui-btn{min-width:74px;height:40px;min-height:40px;padding:0 12px;font-size:13.5px}
+ .px3-modal-banner{min-width:200px;height:48px!important;padding:0 34px!important;font-size:18px!important;white-space:normal}
  #wavebanner.px3-wavebanner{height:60px!important;padding:0 42px!important;font-size:15.5px!important;white-space:normal}
 }
 </style>
@@ -3832,7 +3899,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
   <div class="toggle"><span data-i18n="SETTINGS_CHEST_INSTANT">Mở rương ngay lập tức</span><button id="setChestInstant">Tắt</button></div>
   <div class="toggle"><span data-i18n="SETTINGS_CHEST_AUTO">Tự mở rương khi lên cấp</span><button id="setChestAuto">Tắt</button></div>
   <div class="toggle gfxrow"><span data-i18n="SETTINGS_GRAPHICS">Đồ họa</span><div class="gfxseg" role="group" data-i18n-aria-label="SETTINGS_GRAPHICS" aria-label="Đồ họa"><button data-graphics="potato" aria-pressed="false" data-i18n="Củ Khoai Tây">Củ Khoai Tây</button><button data-graphics="ram8" aria-pressed="true" data-i18n="Máy tính RAM 8Gb">Máy tính RAM 8Gb</button><button data-graphics="nasa" aria-pressed="false" data-i18n="Siêu Máy Tính Nasa">Siêu Máy Tính Nasa</button></div></div>
-  <div class="toggle" id="mobileViewRow"><span data-i18n="SETTINGS_VIEW">Chỉnh xa gần</span><div class="viewseg" role="group" data-i18n-aria-label="SETTINGS_VIEW" aria-label="Chỉnh xa gần"><button data-mobile-view="near" aria-pressed="false" data-i18n="VIEW_NEAR">Gần</button><button data-mobile-view="balanced" aria-pressed="true" data-i18n="VIEW_BALANCED">Cân bằng</button><button data-mobile-view="far" aria-pressed="false" data-i18n="VIEW_FAR">Xa</button></div></div>
+  <div class="toggle" id="mobileViewRow"><span data-i18n="SETTINGS_VIEW">Tầm nhìn</span><div class="viewseg" role="group" data-i18n-aria-label="SETTINGS_VIEW" aria-label="Tầm nhìn"><button data-mobile-view="near" aria-pressed="false" data-i18n="VIEW_NEAR">Gần</button><button data-mobile-view="balanced" aria-pressed="true" data-i18n="VIEW_BALANCED">Cân bằng</button><button data-mobile-view="far" aria-pressed="false" data-i18n="VIEW_FAR">Xa</button></div></div>
   <div class="toggle" id="pcUiRow"><span data-i18n="SETTINGS_UI_SCALE">Kích thước HUD</span><div class="volctl"><input type="range" id="setUiScale" min="0" max="4" step="1" value="2" data-i18n-aria-label="SETTINGS_UI_SCALE" aria-label="Tỉ lệ UI trong trận"><b id="uiScaleVal">150%</b></div></div>
   <div class="toggle giftrow"><span data-i18n="SETTINGS_GIFT_CODE">Gift Code</span><div class="giftctl"><input id="giftCodeInput" type="text" data-i18n-placeholder="SETTINGS_GIFT_PLACEHOLDER" placeholder="Nhập Gift Code" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-aria-label="SETTINGS_GIFT_CODE" aria-label="Gift Code"><button id="btnGiftCode" data-i18n="SETTINGS_GIFT_CLAIM">Nhận</button></div><div class="giftmsg hidden" id="giftCodeMsg" role="status" aria-live="polite"></div></div>
   <div class="settings-data-group" aria-label="Dữ liệu &amp; Báo cáo">

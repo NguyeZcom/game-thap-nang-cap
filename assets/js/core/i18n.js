@@ -264,7 +264,7 @@ const TRANSLATION_ROWS=[
  ["SETTINGS_CHEST_INSTANT","Mở rương ngay lập tức","Open chests instantly"],
  ["SETTINGS_CHEST_AUTO","Tự mở rương khi lên cấp","Auto-open chest on level up"],
  ["SETTINGS_GRAPHICS","Đồ họa","Graphics"],
- ["SETTINGS_VIEW","Chỉnh xa gần","Camera distance"],
+ ["SETTINGS_VIEW","Tầm nhìn","Camera view"],
  ["VIEW_NEAR","Gần","Near"],
  ["VIEW_BALANCED","Cân bằng","Balanced"],
  ["VIEW_FAR","Xa","Far"],
