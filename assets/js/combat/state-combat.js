@@ -440,14 +440,20 @@ function damageMonster(m,amount,el,opts){
   }else dmg=percentOfInt(dmg,critMul);
  }
  if(dmgType==="mixed")dmg=physAmt+magicAmt;
- /* Synergy Băng Sét: quái bị chậm/đóng băng nhận thêm +30%/+55% ST Sét */
+ /* Synergy Băng Sét: quái bị chậm/đóng băng nhận thêm +30%/+55% ST Sét (hỗ trợ cả mixed của Tháp Sét) */
  if(G&&G.synergies&&G.synergies.frost_bolt>0&&(m.slowT>0||m.freezeT>0)&&
-    (kind==="lightning"||String(opts.source||"").indexOf("Sét")>=0)){
-  dmg=percentOfInt(dmg,G.synergies.frost_bolt>=2?155:130);
+    (el==="lightning"||String(opts.source||"").indexOf("Sét")>=0)){
+  const fbPct=G.synergies.frost_bolt>=2?155:130;
+  if(dmgType==="mixed"){
+   physAmt=percentOfInt(physAmt,fbPct);magicAmt=percentOfInt(magicAmt,fbPct);dmg=physAmt+magicAmt;
+  }else dmg=percentOfInt(dmg,fbPct);
  }
  /* Nút 023 Thợ Săn Ụ Cát & Tinh Anh: +10..50% ST lên Rương & Quái Tinh Anh */
  if((m.elite||m.isChest)&&typeof treeFx==="function"&&treeFx().gateEliteDmgPct>0){
-  dmg=percentOfInt(dmg,100+treeFx().gateEliteDmgPct);
+  const gePct=100+treeFx().gateEliteDmgPct;
+  if(dmgType==="mixed"){
+   physAmt=percentOfInt(physAmt,gePct);magicAmt=percentOfInt(magicAmt,gePct);dmg=physAmt+magicAmt;
+  }else dmg=percentOfInt(dmg,gePct);
  }
  if(typeof desertModifyIncomingDamage==="function"){
   dmg=desertModifyIncomingDamage(m,dmg,dmgType,opts);
@@ -631,6 +637,7 @@ function killMonster(m){
   goldTimeValueMul()*lv10Gold*GLOBAL_GOLD_MUL*stageGoldMul*bonusGoldMul*achGoldMul)):0;
  if(typeof desertOnMonsterDeath==="function")desertOnMonsterDeath(m);
  if(typeof triggerFireSynergyExplosion==="function")triggerFireSynergyExplosion(m);
+ if(typeof onMonsterKilledAlliedHooks==="function")onMonsterKilledAlliedHooks(m);
  if(m.giant){
   /* khổng lồ chết: vàng + EXP tung thành nhiều hạt quanh
      xác cho đã tay, cộng 1 rương Hiếm trở lên chắc chắn

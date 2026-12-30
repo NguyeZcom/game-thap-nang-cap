@@ -674,7 +674,18 @@ body:not(.playing) #ttBar{display:none!important}
 .tt-bcd{position:absolute;inset:0;border-radius:10px;background:rgba(0,0,0,.62);color:#ffd94d;font-size:16px;font-weight:900;display:none;align-items:center;justify-content:center}
 .tt-btn.cooling .tt-bcd{display:flex}
 #synergyBar{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:11;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
-body:not(.playing) #synergyBar{display:none!important}
+body:not(.playing) #synergyBar,body:not(.playing) #btnResonanceHud{display:none!important}
+#btnResonanceHud{position:fixed;right:14px;top:106px;z-index:14;padding:6px 12px;font-size:13px;font-weight:800;border-radius:10px;border:1.5px solid rgba(56,189,212,.6);background:rgba(8,28,36,.9);color:#ffd966;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#btnResonanceHud:hover{background:rgba(14,52,64,.95);transform:translateY(-1px)}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;max-height:58vh;overflow-y:auto;padding:4px 2px}
+.res-item{padding:10px 12px;border-radius:10px;border:1px solid rgba(56,189,212,.25);background:rgba(8,22,28,.82);text-align:left}
+.res-item.active{border-color:#ffd966;background:rgba(28,54,42,.92);box-shadow:0 0 14px rgba(255,217,102,.25)}
+.res-item.discovered{border-color:rgba(56,189,212,.55)}
+.res-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px;color:#fff;margin-bottom:4px}
+.res-st{font-size:11px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.1);color:#94c5cf}
+.res-item.active .res-st{background:#ffd966;color:#1c1917}
+.res-rec{font-size:12px;color:#7dd3fc;margin-bottom:4px;font-weight:700}
+.res-desc{font-size:12px;color:#cbd5e1;line-height:1.4}
 .syn-pill{font-family:var(--font-title);font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(16,28,26,.88);border:1.5px solid #ffd94d;color:#ffe9a8;box-shadow:0 3px 10px rgba(0,0,0,.4)}
 .syn-pill.lv2{background:rgba(68,36,12,.94);border-color:#ff9f2e;color:#fff2b2}
 #thanThongModal,#meoPactModal{z-index:60}
@@ -3123,9 +3134,94 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
  .px3-modal-banner{min-width:200px;height:48px!important;padding:0 34px!important;font-size:18px!important;white-space:normal}
  #wavebanner.px3-wavebanner{height:60px!important;padding:0 42px!important;font-size:15.5px!important;white-space:normal}
 }
+/* ==================== MÀN HÌNH LOADING ĐẦU GAME (CHỐNG VỠ NỀN & CHỚP NÚT) ==================== */
+#bootLoader{
+ position:fixed;inset:0;z-index:99999;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:24px 20px;
+ background:radial-gradient(ellipse at 50% 38%,#10343d 0%,#081c22 55%,#040d11 100%);
+ color:#e8f6f8;
+ font-family:var(--font-ui,Segoe UI,system-ui,sans-serif);
+ transition:opacity .4s ease,visibility .4s ease;
+ user-select:none;
+}
+#bootLoader.done{opacity:0;visibility:hidden;pointer-events:none}
+.bl-card{
+ width:min(460px,92vw);
+ display:flex;flex-direction:column;align-items:center;text-align:center;
+ padding:28px 24px 22px;
+ border-radius:16px;
+ background:linear-gradient(180deg,rgba(14,42,50,.88) 0%,rgba(7,22,28,.94) 100%);
+ border:1.5px solid rgba(56,189,212,.38);
+ box-shadow:0 22px 60px rgba(0,0,0,.65),inset 0 1px 0 rgba(165,243,252,.2);
+}
+.bl-logo{
+ width:76px;height:76px;border-radius:18px;object-fit:contain;
+ margin-bottom:10px;
+ filter:drop-shadow(0 6px 16px rgba(34,211,238,.35));
+ animation:blFloat 2.4s ease-in-out infinite;
+}
+@keyframes blFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.bl-title{
+ font-family:"UVNChimBienNguyeZ0171",var(--font-title,serif);
+ font-size:clamp(28px,5vw,40px);font-weight:900;letter-spacing:1.5px;
+ color:#ffd966;
+ text-shadow:0 3px 0 #3a2307,0 0 18px rgba(255,204,77,.35);
+ margin:0 0 6px;
+}
+.bl-sub{
+ font-size:13.5px;color:#99d5df;margin-bottom:18px;min-height:19px;
+}
+.bl-bar-wrap{
+ width:100%;height:16px;border-radius:999px;overflow:hidden;
+ background:rgba(3,12,16,.85);
+ border:1.5px solid rgba(56,189,212,.45);
+ box-shadow:inset 0 2px 6px rgba(0,0,0,.7);
+ position:relative;
+}
+.bl-bar-fill{
+ height:100%;width:6%;border-radius:999px;
+ background:linear-gradient(90deg,#0e7490 0%,#22d3ee 55%,#ffd966 100%);
+ box-shadow:0 0 14px rgba(34,211,238,.65);
+ transition:width .18s ease-out;
+}
+.bl-meta{
+ width:100%;display:flex;justify-content:space-between;align-items:center;
+ margin-top:8px;font-size:12.5px;color:#bfeaf0;font-weight:700;
+}
+.bl-tip{
+ margin-top:16px;padding-top:12px;width:100%;
+ border-top:1px solid rgba(56,189,212,.2);
+ font-size:12.5px;line-height:1.45;color:#8ab7c2;
+}
+.bl-credit{
+ position:fixed;left:12px;right:12px;bottom:16px;
+ text-align:center;font-size:12.5px;line-height:1.5;
+ color:#94c5cf;letter-spacing:.2px;
+ text-shadow:0 1px 3px rgba(0,0,0,.85);
+}
+.bl-credit a{color:#ffd966;text-decoration:none;font-weight:700}
+.bl-credit a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
+<!-- Màn hình Loading khởi động (ẩn tự động khi nền + nút UI cốt lõi đã tải xong) -->
+<div id="bootLoader" role="status" aria-live="polite">
+  <div class="bl-card">
+    <img class="bl-logo" src="icon.webp" alt="Tháp Tháp Tháp">
+    <div class="bl-title">THÁP THÁP THÁP</div>
+    <div class="bl-sub" id="bootLoadStatus">Đang khởi động tài nguyên...</div>
+    <div class="bl-bar-wrap"><div class="bl-bar-fill" id="bootLoadFill"></div></div>
+    <div class="bl-meta">
+      <span id="bootLoadDetail">Chuẩn bị giao diện &amp; bản đồ</span>
+      <span id="bootLoadPct">6%</span>
+    </div>
+    <div class="bl-tip" id="bootLoadTip">Mẹo: Nâng cấp Cây Kỹ Năng &amp; dùng Chuột phá Băng / Cự Kiếm Boss để sống sót lâu hơn!</div>
+  </div>
+  <div class="bl-credit">
+    Game làm bởi <b>Ncn - NguyeZ Gaming</b> | <a href="https://NguyeZ.com" target="_blank" rel="noopener">NguyeZ.com</a> | <a href="https://youtube.com/ncn1992vn" target="_blank" rel="noopener">https://youtube.com/ncn1992vn</a>
+  </div>
+</div>
 <canvas id="game"></canvas>
 
 <!-- HUD -->
@@ -3709,6 +3805,15 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
 
 <!-- THANH THẦN THÔNG 3 Ô & CỘNG HƯỞNG ĐỘI HÌNH TRONG TRẬN -->
 <div id="synergyBar" class="hidden" aria-label="Cộng hưởng đội hình"></div>
+<button id="btnResonanceHud" type="button" class="hidden" data-no-px3 onclick="if(typeof renderResonanceModalList==='function')renderResonanceModalList();document.getElementById('resonanceModal').classList.remove('hidden');">✨ Cộng Hưởng (0)</button>
+<div id="resonanceModal" class="overlay modal hidden" role="dialog" aria-label="Hệ Cộng Hưởng Map 3">
+  <div class="panel" style="width:min(820px,94vw)">
+    <h2>✨ CỘNG HƯỞNG ĐỘI HÌNH (MAP 3+)</h2>
+    <p class="sub" style="margin:-6px 0 10px;font-size:13px;color:#99d5df">Kích hoạt từ Map 3 khi sở hữu đủ thành viên và ít nhất <b>2/3 đơn vị đạt Lv10</b> (+15% mọi chỉ số có lợi + hiệu ứng riêng).</p>
+    <div id="resList" class="res-grid"></div>
+    <div class="btnrow" style="margin-top:12px"><button type="button" class="primary" onclick="document.getElementById('resonanceModal').classList.add('hidden')">Đóng</button></div>
+  </div>
+</div>
 <div id="ttBar" class="hidden" aria-label="Thần Thông chủ động"></div>
 
 <!-- POPUP DANH SÁCH NHIỆM VỤ PHỤ 9 MÀN (MỤC #11) -->
@@ -4108,42 +4213,43 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
 /* 0.1.71: font Chim Bien da nhung base64 trong CSS (UVNChimBienNguyeZ0171), khong tai file ngoai. Chi kich hoat nap som de menu hien dung net ngay tu dau. */
 if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "UVNChimBienNguyeZ0171"','Đốt Thời Gian Chiến Tích');}
 </script>
-<script src="assets/js/core/i18n.js?v=0.2.91"></script>
-<script src="assets/js/core/core-save.js?v=0.2.91"></script>
-<script src="assets/js/core/spatial-grid.js?v=0.2.91"></script>
-<script src="assets/js/data/balance-workshop.js?v=0.2.91"></script>
-<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.91"></script>
-<script src="assets/pvfx/manifest.js?v=0.2.91"></script>
-<script src="assets/js/effects/pvfx.js?v=0.2.91"></script>
-<script src="assets/js/audio/audio.js?v=0.2.91"></script>
-<script src="assets/js/render/graphics.js?v=0.2.91"></script>
-<script src="assets/js/data/units-data.js?v=0.2.91"></script>
-<script src="assets/js/data/relics-data.js?v=0.2.91"></script>
-<script src="assets/js/data/stage-missions.js?v=0.2.91"></script>
-<script src="assets/js/data/registry.js?v=0.2.91"></script>
-<script src="assets/js/combat/state-combat.js?v=0.2.91"></script>
-<script src="assets/js/combat/desert-map2.js?v=0.2.91"></script>
-<script src="assets/js/combat/frost-map3.js?v=0.2.91"></script>
-<script src="assets/js/core/balance-log.js?v=0.2.91"></script>
-<script src="assets/js/units/enemies.js?v=0.2.91"></script>
-<script src="assets/js/skills/skills.js?v=0.2.91"></script>
-<script src="assets/js/skills/advanced-systems.js?v=0.2.91"></script>
-<script src="assets/js/cards/roguelite-cards.js?v=0.2.91"></script>
-<script src="assets/js/combat/update-game-enemies.js?v=0.2.91"></script>
-<script src="assets/js/units/towers.js?v=0.2.91"></script>
-<script src="assets/js/units/minions.js?v=0.2.91"></script>
-<script src="assets/js/combat/projectiles-zones.js?v=0.2.91"></script>
-<script src="assets/js/render/render.js?v=0.2.91"></script>
-<script src="assets/js/screens/hud-card-ui.js?v=0.2.91"></script>
-<script src="assets/js/screens/screens.js?v=0.2.91"></script>
-<script src="assets/js/screens/world-map.js?v=0.2.91"></script>
-<script src="assets/js/screens/world-map-fx.js?v=0.2.91"></script>
-<script src="assets/js/progression/skilltree.js?v=0.2.91"></script>
-<script src="assets/js/progression/workshop-ui.js?v=0.2.91"></script>
-<script src="assets/js/screens/baucua.js?v=0.2.91"></script>
-<script src="assets/js/screens/settings-events.js?v=0.2.91"></script>
-<script src="assets/js/screens/pixel-ui-skin.js?v=0.2.91"></script>
-<script src="assets/js/core/story-debug.js?v=0.2.91"></script>
-<script src="assets/js/core/loop-boot.js?v=0.2.91"></script>
+<script src="assets/js/core/i18n.js?v=0.2.92"></script>
+<script src="assets/js/core/core-save.js?v=0.2.92"></script>
+<script src="assets/js/core/spatial-grid.js?v=0.2.92"></script>
+<script src="assets/js/data/balance-workshop.js?v=0.2.92"></script>
+<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.92"></script>
+<script src="assets/pvfx/manifest.js?v=0.2.92"></script>
+<script src="assets/js/effects/pvfx.js?v=0.2.92"></script>
+<script src="assets/js/audio/audio.js?v=0.2.92"></script>
+<script src="assets/js/render/graphics.js?v=0.2.92"></script>
+<script src="assets/js/data/units-data.js?v=0.2.92"></script>
+<script src="assets/js/data/relics-data.js?v=0.2.92"></script>
+<script src="assets/js/data/stage-missions.js?v=0.2.92"></script>
+<script src="assets/js/data/registry.js?v=0.2.92"></script>
+<script src="assets/js/combat/state-combat.js?v=0.2.92"></script>
+<script src="assets/js/combat/desert-map2.js?v=0.2.92"></script>
+<script src="assets/js/combat/frost-map3.js?v=0.2.92"></script>
+<script src="assets/js/core/balance-log.js?v=0.2.92"></script>
+<script src="assets/js/units/enemies.js?v=0.2.92"></script>
+<script src="assets/js/skills/skills.js?v=0.2.92"></script>
+<script src="assets/js/skills/advanced-systems.js?v=0.2.92"></script>
+<script src="assets/js/skills/resonance.js?v=0.2.92"></script>
+<script src="assets/js/cards/roguelite-cards.js?v=0.2.92"></script>
+<script src="assets/js/combat/update-game-enemies.js?v=0.2.92"></script>
+<script src="assets/js/units/towers.js?v=0.2.92"></script>
+<script src="assets/js/units/minions.js?v=0.2.92"></script>
+<script src="assets/js/combat/projectiles-zones.js?v=0.2.92"></script>
+<script src="assets/js/render/render.js?v=0.2.92"></script>
+<script src="assets/js/screens/hud-card-ui.js?v=0.2.92"></script>
+<script src="assets/js/screens/screens.js?v=0.2.92"></script>
+<script src="assets/js/screens/world-map.js?v=0.2.92"></script>
+<script src="assets/js/screens/world-map-fx.js?v=0.2.92"></script>
+<script src="assets/js/progression/skilltree.js?v=0.2.92"></script>
+<script src="assets/js/progression/workshop-ui.js?v=0.2.92"></script>
+<script src="assets/js/screens/baucua.js?v=0.2.92"></script>
+<script src="assets/js/screens/settings-events.js?v=0.2.92"></script>
+<script src="assets/js/screens/pixel-ui-skin.js?v=0.2.92"></script>
+<script src="assets/js/core/story-debug.js?v=0.2.92"></script>
+<script src="assets/js/core/loop-boot.js?v=0.2.92"></script>
 </body>
 </html>

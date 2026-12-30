@@ -345,14 +345,15 @@ function desertOnMonsterDeath(m){
  }
  // Xác Ướp chết bung bụi cát
  if(d.dustCloud){
-  fx("ambient/dust-cloud",m.x,m.y,{scale:1.1,layer:1,alpha:0.8});
+  fx("smoke/dust-puff",m.x,m.y,{scale:1.2,layer:1,alpha:0.85});
  }
- // Tinh Anh Map 2 có tỉ lệ rơi thẳng 0,5 Đá Đỏ
- if(m.elite&&!m.boss&&isDesertRun()){
+ // Tinh Anh Map 2 có tỉ lệ rơi thẳng 0,5 Đá Đỏ (trần 4 Đá Đỏ/trận để tránh lạm phát)
+ if(m.elite&&!m.boss&&isDesertRun()&&(G.desertEliteShards||0)<4){
   const cfg=worldStageConfig();
   const ch=cfg&&cfg.eliteShardChance?cfg.eliteShardChance:0;
   if(ch>0&&Math.random()<ch){
-   G.shardsEarned=Math.round(((G.shardsEarned||0)+0.5)*10)/10;
+   G.desertEliteShards=Math.round(((G.desertEliteShards||0)+0.5)*10)/10;
+   G.shardsRun=Math.round(((G.shardsRun||0)+0.5)*10)/10;
    addText(m.x,m.y-52,"+0,5 Đá Đỏ!","#ff7878",17);
   }
  }
@@ -374,35 +375,43 @@ function updateDesertBossSkills(m,dt,tx,ty,targetKind,target){
  m.desertSkillCd=phase>=5?4.5:6.2;
 
  if(sp==="scorpion_empress"){
+  const bs=m.phaseScale||1;
   if(phase>=2&&Math.random()<0.45){
    // Lặn Cát Đột Kích sang gần 1 tháp phụ ngẫu nhiên
    const aliveT=Object.values(G.towers||{}).filter(t=>t&&t.hp>0);
    if(aliveT.length){
+    fx("nature/quicksand",m.x,m.y,{scale:1.4*bs,layer:2});
     const pickT=aliveT[irand(0,aliveT.length-1)];
     const ang=Math.atan2(pickT.y-CY,pickT.x-CX);
     m.x=clamp(pickT.x+Math.cos(ang)*70,60,W-60);
     m.y=clamp(pickT.y+Math.sin(ang)*70,70,H-60);
     m.prevX=m.x;m.prevY=m.y;
-    fx("impacts/ground-slam",m.x,m.y,{scale:1.6,layer:2});
+    fx("nature/earth-spike",m.x,m.y,{scale:1.6*bs,layer:3});
+    fx("impacts/rock-shatter",m.x,m.y+4,{scale:1.5*bs,layer:2});
     addText(m.x,m.y-70,"Lặn Cát Đột Kích!","#ffd266",17);
    }
   }else if(phase>=3&&Math.random()<0.45){
    // Triệu hồi 8 Bọ Cạp Cát
+   fx("nature/fissure",m.x,m.y,{scale:1.5*bs,layer:2});
+   fx("nature/spore-burst",m.x,m.y-24,{scale:1.4*bs,layer:3});
    addText(m.x,m.y-70,"Triệu Hồi Ổ Bọ Cạp!","#ffae52",17);
    for(let i=0;i<8;i++)if(aliveMonsters()<MONSTER_ALIVE_CAP)spawnMonster("d_scorpion",m.x+rand(-90,90),m.y+rand(-70,70));
   }else{
    // Quất đuôi 3–5 tia độc (kích hoạt hoạt ảnh Skill 2 chậm mượt phi tuyến cho Boss 2-1 Anime)
    m.skill2AnimT=1.65;m.skill2Dur=1.65;
+   fx("melee/whip-crack",m.x+(m.face||1)*34*bs,m.y-46*bs,{scale:1.4*bs,layer:3});
    const nBolts=phase>=5?5:3;
    for(let i=0;i<nBolts;i++){
     const off=(i-(nBolts-1)/2)*52;
-    G.eProjectiles.push({x:m.x,y:m.y-42,tx:tx+off,ty:ty-20,speed:290,bossAoeR:72,impactX:tx+off,impactY:ty,
+    G.eProjectiles.push({x:m.x,y:m.y-42,tx:tx+off,ty:ty-20,speed:310,bossAoeR:76,impactX:tx+off,impactY:ty,
+     impactFx:"explosions/toxic-explosion",
      dmg:percentOfInt(m.dmg,75),towerDmg:percentOfInt(m.dmg,90),pctMaxHp:0,dead:false,
      targetKind:targetKind||"castle",targetRef:target,attacker:m,
-     fxInst:fx("nature/acid-spit",m.x,m.y-42,{scale:0.95,layer:2,loop:true,life:3})});
+     fxInst:fx("projectiles/acid-glob-flight",m.x,m.y-42,{scale:1.15,layer:3,loop:true,life:3})});
    }
   }
  }else if(sp==="pharaoh_sand"){
+  const bs=m.phaseScale||1;
   m.skill2AnimT=1.75;m.skill2Dur=1.75;
   if(phase>=4&&Math.random()<0.48){
    // Tia Nắng Hủy Diệt (telegraph đỏ 1.8s -> bắn)
@@ -410,36 +419,57 @@ function updateDesertBossSkills(m,dt,tx,ty,targetKind,target){
    const pt=aliveT.length?aliveT[irand(0,aliveT.length-1)]:{x:tx,y:ty};
    if(!G.bossBeams)G.bossBeams=[];
    G.bossBeams.push({sx:m.x,sy:m.y-60,tx:pt.x,ty:pt.y,t:1.8,fired:false,dmg:percentOfInt(m.dmg,140)});
+   fx("holy/holy-cast",m.x,m.y-58*bs,{scale:1.35*bs,layer:3});
+   fx("telegraphs/lock-on-reticle",pt.x,pt.y-18,{scale:1.3,life:1.75,layer:3});
    addText(m.x,m.y-74,"Tia Nắng Hủy Diệt!","#ffe066",18);
   }else if(phase>=2&&Math.random()<0.5){
    // Lời Nguyền Cát Lún + Giáp Cát
    G.quicksandCurseT=6;
    m.sandShield=Math.min(m.maxSandShield||m.maxHp*0.15,(m.sandShield||0)+Math.ceil(m.maxHp*0.08));
+   fx("holy/aegis-ward",m.x,m.y-34*bs,{scale:1.45*bs,layer:3});
+   fx("wind/tornado",m.x,m.y,{scale:1.5*bs,layer:2});
    addText(m.x,m.y-74,"Lời Nguyền Cát Lún!","#f5c451",17);
   }else if(phase>=3){
-   for(let i=0;i<6;i++)if(aliveMonsters()<MONSTER_ALIVE_CAP)spawnMonster(i%2?"d_mummy":"d_mummyarcher",m.x+rand(-110,110),m.y+rand(-80,80));
+   fx("shadow/grave-rise",m.x,m.y,{scale:1.6*bs,layer:2});
+   for(let i=0;i<6;i++)if(aliveMonsters()<MONSTER_ALIVE_CAP){
+    const mx=m.x+rand(-110,110),my=m.y+rand(-80,80);
+    spawnMonster(i%2?"d_mummy":"d_mummyarcher",mx,my);
+    fx("shadow/necro-summon-circle",mx,my,{scale:0.9,layer:2});
+   }
   }
  }else if(sp==="dune_leviathan"){
+  const bs=m.phaseScale||1;
   m.skill2AnimT=1.75;m.skill2Dur=1.75;
   if(phase>=2&&Math.random()<0.48){
    // Nuốt Chửng Vùng Cát (Xoáy Cát kéo Tướng + nổ)
    if(!G.sandVortices)G.sandVortices=[];
    G.sandVortices.push({x:tx,y:ty,r:130,life:2.6,dmg:percentOfInt(m.dmg,120)});
+   fx("wind/whirlwind",tx,ty,{scale:1.8,life:2.5,layer:2});
+   fx("wind/vacuum-pull",tx,ty-8,{scale:1.5,life:1.8,layer:3});
    addText(tx,ty-46,"Xoáy Cát Nuốt Chửng!","#ffb347",17);
   }else if(phase>=3&&Math.random()<0.48){
    // Đào Hầm Xuyên Sân để lại 3 vũng cát lún + gọi Giun Cát
    if(!G.quicksandZones)G.quicksandZones=[];
-   for(let i=0;i<3;i++)G.quicksandZones.push({x:clamp(CX+rand(-220,220),80,W-80),y:clamp(CY+rand(-160,160),90,H-80),r:84,life:10});
+   fx("nature/fissure",m.x,m.y,{scale:1.7*bs,layer:2});
+   fx("impacts/rock-shatter",m.x,m.y,{scale:1.5*bs,layer:3});
+   for(let i=0;i<3;i++){
+    const qx=clamp(CX+rand(-220,220),80,W-80),qy=clamp(CY+rand(-160,160),90,H-80);
+    G.quicksandZones.push({x:qx,y:qy,r:84,life:10});
+    fx("nature/quicksand",qx,qy,{scale:1.5,life:2.2,layer:1});
+   }
    for(let i=0;i<4;i++)if(aliveMonsters()<MONSTER_ALIVE_CAP)spawnMonster("d_sandworm",m.x+rand(-100,100),m.y+rand(-80,80));
    addText(m.x,m.y-74,"Đào Hầm Xuyên Sân!","#ffd266",18);
   }else{
-   // Mưa Đá Cát
+   // Mưa Thiên Thạch Cát
+   fx("fire/fire-cast",m.x,m.y-55*bs,{scale:1.35*bs,layer:3});
    for(let i=0;i<4;i++){
     const ox=tx+rand(-110,110),oy=ty+rand(-80,80);
-    G.eProjectiles.push({x:m.x,y:m.y-50,tx:ox,ty:oy,speed:260,bossAoeR:85,impactX:ox,impactY:oy,
+    fx("telegraphs/meteor-shadow",ox,oy+6,{scale:1.3,life:1.1,layer:1});
+    G.eProjectiles.push({x:m.x,y:m.y-50,tx:ox,ty:oy,speed:290,bossAoeR:88,impactX:ox,impactY:oy,
+     impactFx:"fire/lava-burst",
      dmg:percentOfInt(m.dmg,85),towerDmg:percentOfInt(m.dmg,100),pctMaxHp:0,dead:false,
      targetKind:"castle",targetRef:null,attacker:m,
-     fxInst:fx("fire/meteor-strike",m.x,m.y-50,{scale:0.9,layer:2,loop:true,life:3})});
+     fxInst:fx("fire/meteor-strike",m.x,m.y-50,{scale:1.05,layer:3,loop:true,life:3})});
    }
   }
  }

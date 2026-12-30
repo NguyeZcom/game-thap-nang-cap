@@ -2573,26 +2573,27 @@ function render(dt){
      và tô lại mỗi khung. Sprite co giãn toàn màn cho cùng vệt
      nắng, đổi mốc mới vẽ lại sprite một lần. */
   const sun=sunState();
-  const bucket=Math.round(sun.t/0.03);
-  if(!sunOverlayCache||sunOverlayCache.bucket!==bucket||
-     sunOverlayCache.w!==W||sunOverlayCache.h!==H){
-   const c=document.createElement("canvas");c.width=384;c.height=384;
+  const bucket=Math.round(sun.t/0.06);
+  if(!sunOverlayCache||sunOverlayCache.bucket!==bucket){
+   const c=(sunOverlayCache&&sunOverlayCache.canvas)||document.createElement("canvas");
+   if(c.width!==192||c.height!==192){c.width=192;c.height=192;}
    const x=c.getContext("2d");
-   const sx=(sun.t<0.5?0.92:0.08)*384,sy=0.16*384;
-   const glow=x.createRadialGradient(sx,sy,16,sx,sy,384*0.85);
+   x.clearRect(0,0,192,192);
+   const sx=(sun.t<0.5?0.92:0.08)*192,sy=0.16*192;
+   const glow=x.createRadialGradient(sx,sy,8,sx,sy,192*0.85);
    const warmA=0.05+sun.warm*0.10;
    glow.addColorStop(0,"rgba(255,"+Math.round(214-sun.warm*40)+
     ",150,"+warmA+")");
    glow.addColorStop(1,"rgba(255,200,130,0)");
-   x.fillStyle=glow;x.fillRect(0,0,384,384);
+   x.fillStyle=glow;x.fillRect(0,0,192,192);
    if(sun.dusk>0){
     x.fillStyle="rgba(70,50,90,"+(sun.dusk*0.10)+")";
-    x.fillRect(0,0,384,384);
+    x.fillRect(0,0,192,192);
    }
    if(sun.elev>0.85){
-    x.fillStyle="rgba(255,252,235,0.05)";x.fillRect(0,0,384,384);
+    x.fillStyle="rgba(255,252,235,0.05)";x.fillRect(0,0,192,192);
    }
-   sunOverlayCache={bucket:bucket,w:W,h:H,canvas:c};
+   sunOverlayCache={bucket:bucket,canvas:c};
   }
   ctx.save();ctx.imageSmoothingEnabled=true;
   ctx.drawImage(sunOverlayCache.canvas,0,0,W,H);
@@ -2600,6 +2601,8 @@ function render(dt){
  }
  /* chữ sát thương: gom thiết lập stroke + chỉ đổi font khi đổi cỡ */
  if(typeof drawDesertOverlays==="function")drawDesertOverlays(ctx,tsec);
+ if(typeof drawAlliedUnits==="function")drawAlliedUnits(ctx,tsec);
+ if(typeof drawResonanceFx==="function")drawResonanceFx(ctx,tsec);
  if(typeof drawFrostOverlays==="function")drawFrostOverlays(ctx,tsec);
  if(typeof drawThanThongOverlays==="function")drawThanThongOverlays(ctx,tsec);
  ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(0,0,0,.55)";

@@ -137,15 +137,19 @@ function updateProjectiles(dt){
    if(p.ziggsUlti){
     fx("explosions/big-explosion",p.tx,p.ty,{scale:2.4,layer:3});
     fx("fire/lava-burst",p.tx,p.ty+10,{scale:2.1,layer:3});
-    fx("explosions/fire-nova",p.tx,p.ty,{scale:2.2,layer:2});
+    fx("fire/fire-pillar",p.tx,p.ty+4,{scale:1.9,layer:3});
+    fx("impacts/crater-impact",p.tx,p.ty+8,{scale:2.2,layer:2});
     G.shake=Math.max(G.shake,save.settings.shake?18:0);
     sfx("boom");
    }else if(p.clusterBomb){
     fx("explosions/cluster-bomb",p.tx,p.ty,{scale:1.35,layer:2});
+    fx("explosions/shrapnel-blast",p.tx,p.ty,{scale:1.1,layer:3});
     sfx("boom");
    }else if(p.bombVisual){
     fx("explosions/barrel-explosion",p.tx,p.ty,{scale:1.25,layer:2});
     sfx("boom");
+   }else if(p.impactFx){
+    fx(p.impactFx,p.tx,p.ty,{scale:1.35,layer:3});
    }else{
     fx("projectiles/shadow-bolt-impact",p.tx,p.ty,{scale:1,layer:2});
    }

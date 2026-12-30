@@ -472,7 +472,7 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.2.91";
+const GAME_VERSION="0.2.92";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
@@ -692,9 +692,11 @@ function assetURL(path){
 /* đường dẫn ảnh tháp Ngài duyệt theo hình thái:
    Lv1-9 dạng thường, Lv10 Tiến hoá. Mọi thẻ/sổ tay/báo cáo
    dùng chung hàm này, không icon tháp cũ. */
+const TOWER_SPRITE_ALIAS={wind:"frost",spear:"archer",barracks:"quake",tech:"cannon"};
 function towerAssetPath(id,level){
+ const sid=TOWER_SPRITE_ALIAS[id]||id;
  const lv=(level||1)>=10?"-lv10":"";
- return "assets/towers/tower-"+id+lv+".webp";
+ return "assets/towers/tower-"+sid+lv+".webp";
 }
 /* =====================================================================
    GAME THÁP NÂNG CẤP: bản mẫu trình duyệt

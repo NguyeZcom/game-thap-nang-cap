@@ -407,7 +407,7 @@ function initDemoPVFX(){
   DPV.cats = m.cats || [];
   m.effects.forEach(e => { DPV.byId[e.id] = e; });
   DPV.ready = true;
-  ["holy","lightning","ice","melee","projectiles","impacts","telegraphs"].forEach(ensureDemoAtlas);
+  ["holy","lightning","ice","melee","projectiles","impacts","telegraphs","fire","explosions","nature","wind","shadow"].forEach(ensureDemoAtlas);
 }
 function ensureDemoAtlas(cat){
   if(DPV.atlases[cat]) return DPV.atlases[cat];
@@ -977,6 +977,7 @@ function loop(now){
           S.shake = Math.max(S.shake, 7);
           sfxWhoosh();
           const ix = bx + (S.flip ? -72 : 72)*S.scale;
+          spawnPvfx("melee/axe-smear", ix, by - 36*S.scale, { scale: 1.4*S.scale, layer: 3 });
           S.rings.push({x:ix, y:by-20, r:10, maxR:70*S.scale, t:0, dur:0.32, col:bCol});
         }
         if(!a.flags.hit && fIdx >= 4){
@@ -984,6 +985,8 @@ function loop(now){
           S.shake = Math.max(S.shake, 11);
           sfxHammerSmash();
           const ix = bx + (S.flip ? -82 : 82)*S.scale;
+          spawnPvfx("melee/x-slash", ix, by - 30*S.scale, { scale: 1.45*S.scale, layer: 3 });
+          spawnPvfx("fire/fireball-impact", ix, by - 16*S.scale, { scale: 1.25*S.scale, layer: 3 });
           S.rings.push({x:ix, y:by, r:12, maxR:98*S.scale, t:0, dur:0.42, col:bCol});
           addFloat(ix, by - 65, curBoss().atkLabel, bCol, 18);
         }
@@ -992,6 +995,25 @@ function loop(now){
         S.shake = Math.max(S.shake, 11);
         sfxHammerSmash();
         const ix = bx + (S.flip ? -78 : 78)*S.scale;
+        if(curBossId === "boss11"){
+          spawnPvfx("melee/hammer-smash", ix, by - 24*S.scale, { scale: 1.45*S.scale, layer: 3 });
+          spawnPvfx("lightning/arc-discharge", ix, by - 34*S.scale, { scale: 1.35*S.scale, layer: 3 });
+          spawnPvfx("impacts/crater-impact", ix, by + 4, { scale: 1.4*S.scale, layer: 2 });
+        }else if(curBossId === "boss21"){
+          spawnPvfx("melee/dual-claw-rend", ix, by - 26*S.scale, { scale: 1.45*S.scale, layer: 3 });
+          spawnPvfx("nature/acid-splash", ix, by - 8, { scale: 1.35*S.scale, layer: 2 });
+        }else if(curBossId === "boss22"){
+          spawnPvfx("holy/holy-smite", ix, by - 18*S.scale, { scale: 1.45*S.scale, layer: 3 });
+          spawnPvfx("holy/radiant-burst", ix, by - 26*S.scale, { scale: 1.25*S.scale, layer: 3 });
+        }else if(curBossId === "boss23"){
+          if(S.phase >= 2){
+            spawnPvfx("melee/blade-beam-slash", ix, by - 30*S.scale, { scale: 1.55*S.scale, layer: 3 });
+            spawnPvfx("fire/phoenix-burst", ix, by - 18*S.scale, { scale: 1.35*S.scale, layer: 3 });
+          }else{
+            spawnPvfx("melee/greatsword-sweep", ix, by - 26*S.scale, { scale: 1.5*S.scale, layer: 3 });
+            spawnPvfx("impacts/crater-impact", ix, by + 4, { scale: 1.45*S.scale, layer: 2 });
+          }
+        }
         S.rings.push({x:ix, y:by, r:12, maxR:95*S.scale, t:0, dur:0.42, col:bCol});
         addFloat(ix, by - 65, curBoss().atkLabel, bCol, 18);
       }
@@ -1053,6 +1075,27 @@ function loop(now){
         sfxThunderSlam();
         const ix = bx + (S.flip ? -64 : 64)*S.scale;
         const sr = Math.round((220 + 25*(S.phase-1))*0.9);
+        if(curBossId === "boss11"){
+          spawnPvfx("lightning/thunderclap", ix, by - 20*S.scale, { scale: 2.2*S.scale, layer: 3 });
+          spawnPvfx("lightning/emp-shock-ring", ix, by + 4, { scale: 2.1*S.scale, layer: 2 });
+          spawnPvfx("impacts/crater-impact", ix, by + 6, { scale: 2.0*S.scale, layer: 2 });
+        }else if(curBossId === "boss12"){
+          spawnPvfx("melee/whirlwind-cyclone-slash", ix, by - 24*S.scale, { scale: 2.1*S.scale, layer: 3 });
+          spawnPvfx("fire/flame-ring", ix, by + 4, { scale: 2.1*S.scale, layer: 2 });
+          spawnPvfx("impacts/heavy-punch-ring", ix, by, { scale: 1.8*S.scale, layer: 2 });
+        }else if(curBossId === "boss21"){
+          spawnPvfx("melee/whip-crack", ix, by - 40*S.scale, { scale: 1.6*S.scale, layer: 3 });
+          spawnPvfx("explosions/toxic-explosion", ix, by - 8, { scale: 2.0*S.scale, layer: 3 });
+          spawnPvfx("nature/poison-cloud", ix, by, { scale: 1.9*S.scale, layer: 2 });
+        }else if(curBossId === "boss22"){
+          spawnPvfx("holy/holy-nova", ix, by - 12, { scale: 2.1*S.scale, layer: 3 });
+          spawnPvfx("holy/divine-beam", S.towers[0].nx*cv.width, S.towers[0].ny*cv.height - 20, { scale: 1.8, layer: 3 });
+          spawnPvfx("wind/tornado", ix, by, { scale: 1.7*S.scale, layer: 2 });
+        }else if(curBossId === "boss23"){
+          spawnPvfx("impacts/crater-impact", ix, by + 6, { scale: 2.2*S.scale, layer: 2 });
+          spawnPvfx(S.phase >= 2 ? "fire/phoenix-burst" : "nature/fissure", ix, by - 14, { scale: 2.1*S.scale, layer: 3 });
+          spawnPvfx("wind/whirlwind", S.golem.nx*cv.width, S.golem.ny*cv.height, { scale: 1.7, layer: 2 });
+        }
         S.rings.push({x:ix, y:by, r:20, maxR:sr, t:0, dur:0.60, col:bCol});
         S.rings.push({x:ix, y:by, r:10, maxR:sr*0.72, t:0, dur:0.45, col:"#ffffff"});
         addFloat(ix, by - 125*S.scale, curBoss().s2Label, bCol, 22);
@@ -1125,9 +1168,15 @@ function loop(now){
       S.rings.push({x:mb.tx, y:mb.ty, r:14, maxR, t:0, dur:mb.big?0.68:0.38, col:"#ff6b2b"});
       if(mb.big) S.rings.push({x:mb.tx, y:mb.ty, r:8, maxR:maxR*0.65, t:0, dur:0.48, col:"#ffe066"});
       if(mb.big){
+        spawnPvfx("explosions/big-explosion", mb.tx, mb.ty, { scale: 2.3, layer: 3 });
+        spawnPvfx("fire/lava-burst", mb.tx, mb.ty + 10, { scale: 2.0, layer: 3 });
+        spawnPvfx("fire/fire-pillar", mb.tx, mb.ty + 4, { scale: 1.85, layer: 3 });
+        spawnPvfx("impacts/crater-impact", mb.tx, mb.ty + 8, { scale: 2.1, layer: 2 });
         addFloat(mb.tx, mb.ty - 95, "☄️ SIÊU BOM ĐỊA NGỤC! (CHỈ DÍNH THÁP)", "#ffe066", 20);
         S.towers.forEach(tw => { tw.hitT = 0.42; addFloat(tw.nx*cv.width, tw.ny*cv.height - 85, "-28% HP Tháp!", "#ff6b2b", 15); });
       }else if(mb.tw){
+        spawnPvfx("explosions/cluster-bomb", mb.tx, mb.ty, { scale: 1.35, layer: 3 });
+        spawnPvfx("explosions/shrapnel-blast", mb.tx, mb.ty, { scale: 1.1, layer: 3 });
         mb.tw.hitT = 0.25;
         addFloat(mb.tx, mb.ty - 62, "💥 BOM AOE!", "#ff9a3d", 15);
       }
@@ -1286,13 +1335,45 @@ function loop(now){
   const fh = bCfg.fh || FH;
   const ax = bCfg.anchorX != null ? bCfg.anchorX : ANCHOR_X;
   const ay = bCfg.anchorY != null ? bCfg.anchorY : ANCHOR_Y;
-  const hoverY = (curBossId === "boss31" && !S.action) ? Math.sin(S.t * 2.6) * 4.5 : 0;
+  const isFloater = curBossId === "boss31" || curBossId === "boss22" || (curBossId === "boss23" && S.phase >= 2);
+  let offX = 0, offY = 0, scX = 1, scY = 1, tilt = 0;
+  if(S.action){
+    const pr = Math.max(0, Math.min(1, (S.action.t || 0) / (S.action.dur || 1)));
+    const isHeavy = S.action.kind === "skill2";
+    const lungeAmt = (curBossId === "boss31" || curBossId === "boss13") ? (isHeavy ? 6 : 4) : (isHeavy ? 15 : 11);
+    if(pr < 0.42){
+      const k = pr / 0.42;
+      offX = -5 * k; offY = isHeavy ? 3 * k : 1.5 * k;
+      scX = 1 + 0.045 * k; scY = 1 - 0.045 * k; tilt = -0.045 * k;
+    }else if(pr < 0.74){
+      const k = Math.sin(((pr - 0.42) / 0.32) * Math.PI);
+      offX = lungeAmt * k; offY = -4.5 * k;
+      scX = 1 + 0.065 * k; scY = 1 - 0.04 * k; tilt = 0.06 * k;
+    }else{
+      const k = 1 - (pr - 0.74) / 0.26;
+      offX = lungeAmt * 0.25 * k;
+    }
+  }else if(isFloater){
+    offY = Math.sin(S.t * 2.6) * (curBossId === "boss31" ? 4.5 : 5.2);
+    if(curKey === "run") tilt = 0.045;
+  }else if(curKey === "run"){
+    const step = Math.abs(Math.sin(S.t * S.fps * 0.78));
+    offY = -step * 5.5;
+    scX = 1 + (1 - step) * 0.035; scY = 1 - (1 - step) * 0.035;
+    tilt = 0.03 * (step - 0.5);
+  }else{
+    const br = Math.sin(S.t * 2.2);
+    scX = 1 + br * 0.015; scY = 1 - br * 0.015;
+  }
   if(st.img.complete && st.img.naturalWidth){
     ctx.save();
     ctx.imageSmoothingEnabled = !!bCfg.smooth;
     if(bCfg.smooth) ctx.imageSmoothingQuality = "high";
-    ctx.translate(bx, by + hoverY);
+    ctx.translate(bx, by + offY);
     if(S.flip) ctx.scale(-1, 1);
+    if(offX) ctx.translate(offX, 0);
+    if(tilt) ctx.rotate(tilt);
+    if(scX !== 1 || scY !== 1) ctx.scale(scX, scY);
     ctx.drawImage(
       st.img,
       fIdx * fw, 0, fw, fh,

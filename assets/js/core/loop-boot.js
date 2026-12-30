@@ -236,6 +236,83 @@ menuStats();
 if(typeof syncWorldMapButtons==="function")syncWorldMapButtons();
 loadPVFX();
 requestAnimationFrame(loop);
+/* ==================== MÀN HÌNH LOADING KHỞI ĐỘNG (CHỐNG VỠ NỀN & CHỚP NÚT) ==================== */
+(function runBootLoader(){
+ const el=$("bootLoader");
+ if(!el)return;
+ const fill=$("bootLoadFill"),pctEl=$("bootLoadPct"),stEl=$("bootLoadStatus"),detEl=$("bootLoadDetail"),tipEl=$("bootLoadTip");
+ const tips=[
+  "Mẹo: Dùng chuột quét lên đồng minh bị đóng băng hoặc Cự Kiếm Boss Map 3 để phá giải!",
+  "Mẹo: Mở khóa kỹ năng 'Tao nghỉ chơi với mày' để cấm thẻ không muốn xuất hiện trong trận.",
+  "Mẹo: Sát thương Phép phá Giáp cực mạnh (x1,5), Sát thương Vật Lý vào Máu rất thấm (x1,25).",
+  "Mẹo: Tháp Hố Đen kéo quái và tự đẩy ngược ra xa Lâu Đài — cực mạnh khi thủ wave đông!"
+ ];
+ if(tipEl)tipEl.textContent=tips[Math.floor(Math.random()*tips.length)];
+ const tier=(typeof worldStageCompleted==="function"&&worldStageCompleted("1-1"))?"adv":"basic";
+ const sliceBases=[
+  tier+"_1_gold",tier+"_1_red",
+  tier+"_1_teal",tier+"_2_teal",tier+"_3_teal",tier+"_4_teal",tier+"_5_teal",tier+"_6_teal",
+  "custom1_1_teal","custom2_1_teal"
+ ];
+ const urls=[
+  "assets/maps/map-01.webp",
+  "assets/towers/castle-form1.webp",
+  "assets/towers/castle-form2.webp",
+  "assets/towers/castle-form3.webp",
+  "assets/ui/buttons_demo/grunge_btn_01.webp",
+  "assets/ui/buttons_demo/wear_01.webp",
+  "assets/ui/buttons_demo/wear_02.webp"
+ ];
+ sliceBases.forEach(b=>{
+  urls.push("assets/ui/buttons_pixel3/"+b+"_L.webp");
+  urls.push("assets/ui/buttons_pixel3/"+b+"_M.webp");
+  urls.push("assets/ui/buttons_pixel3/"+b+"_R.webp");
+ });
+ const total=urls.length+1; /* +1 cho font chữ */
+ let done=0,finished=false;
+ const startMs=performance.now();
+ const setProg=(p,status,detail)=>{
+  const clamped=Math.max(6,Math.min(100,Math.round(p)));
+  if(fill)fill.style.width=clamped+"%";
+  if(pctEl)pctEl.textContent=clamped+"%";
+  if(status&&stEl)stEl.textContent=status;
+  if(detail&&detEl)detEl.textContent=detail;
+ };
+ const finish=()=>{
+  if(finished)return;
+  finished=true;
+  setProg(100,"Sẵn sàng chiến đấu!","Hoàn tất nạp giao diện");
+  const waitMore=Math.max(0,380-(performance.now()-startMs));
+  setTimeout(()=>{
+   if(typeof window.__refreshPixelUiSkin==="function")window.__refreshPixelUiSkin();
+   el.classList.add("done");
+   setTimeout(()=>{if(el.parentNode)el.parentNode.removeChild(el);},450);
+  },waitMore);
+ };
+ const tick=(label)=>{
+  done++;
+  const pct=6+(done/total)*94;
+  setProg(pct,done>=total?"Hoàn tất tải tài nguyên!":"Đang tải giao diện & bản đồ...",label||("Đã nạp "+done+"/"+total));
+  if(done>=total)finish();
+ };
+ /* 1. Chờ Font chữ tiếng Việt (giới hạn 1,8s phòng lỗi font) */
+ let fontDone=false;
+ const markFont=()=>{if(fontDone)return;fontDone=true;tick("Đã nạp phông chữ Việt");};
+ if(document.fonts&&document.fonts.ready){
+  document.fonts.ready.then(markFont).catch(markFont);
+  setTimeout(markFont,1800);
+ }else markFont();
+ /* 2. Tải song song gói ảnh cốt lõi của Menu */
+ urls.forEach(u=>{
+  const im=new Image();
+  const onEnd=()=>tick("Đang nạp tài nguyên ("+done+"/"+total+")");
+  im.onload=onEnd;
+  im.onerror=onEnd;
+  im.src=typeof assetURL==="function"?assetURL(u):u;
+ });
+ /* 3. Timeout an toàn tuyệt đối (tối đa 5,5s không bao giờ treo màn hình) */
+ setTimeout(finish,5500);
+})();
 /* móc kiểm chứng kỹ thuật (không hiện trong giao diện) */
 window.__game={
  get G(){return G},get save(){return save},PV,FX_POOLS,FX_POOL_USE,

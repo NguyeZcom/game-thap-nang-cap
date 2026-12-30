@@ -56,7 +56,8 @@ function towerDamageFor(def,level,percent){
 function towerDmg(t){
  const base=towerDamageFor(t.def,t.level);
  let mul=(typeof desertTowerDmgMul==="function"?desertTowerDmgMul(t.def):1)*
-  (typeof frostTowerDmgMul==="function"?frostTowerDmgMul(t.def):1);
+  (typeof frostTowerDmgMul==="function"?frostTowerDmgMul(t.def):1)*
+  (typeof resonanceStatMul==="function"?resonanceStatMul("tower",t.def.id):1);
  if(G&&G.ttFrenzyT>0)mul*=1.20;
  return mul===1?base:Math.max(1,Math.round(base*mul));
 }
@@ -418,6 +419,58 @@ function updateTowers(dt){
    }else{t.beamTarget=null;t.beamTargets=null}
    continue;
   }
+  if(def.behavior==="tech"){
+   /* THÁP CÔNG NGHỆ (Sử thi): 3 vũ khí chạy song song độc lập (Súng + Bom + Mìn) */
+   const lv=t.level||1;
+   const src="Tháp · "+def.name;
+   /* 1. Bãi Mìn quanh tháp (mỗi 7.5s, Lv10 mỗi 6.0s; rải 2/3/4 quả, trần 8 quả trên sân) */
+   t.mineT=(t.mineT==null?1.2:t.mineT)-dt;
+   if(t.mineT<=0){
+    t.mineT=lv>=10?6.0:7.5;
+    const mCount=lv>=10?4:lv>=5?3:2;
+    const mDmg=Math.max(12,Math.ceil(dmg*1.70));
+    if(typeof spawnTechMine==="function"){
+     for(let mi=0;mi<mCount;mi++)spawnTechMine(t,mDmg,lv>=10);
+    }
+   }
+   /* 2. Bom Hạng Nặng (chậm 4.2s nhưng tầm xa 355+ & nổ siêu rộng 135/165) */
+   t.bombT=(t.bombT==null?1.6:t.bombT)-dt;
+   if(t.bombT<=0){
+    const bombRange=Math.round(range*1.34);
+    const bTgt=nearestMonster(t.x,t.y,bombRange);
+    if(bTgt){
+     t.bombT=4.2;
+     towerAttackAnim(t,0.48,bTgt);
+     const bDmg=Math.max(24,Math.ceil(dmg*3.40));
+     fireProjectile(t.x,t.y-50,bTgt,{dmg:bDmg,el:"fire",
+      splash:lv>=10?165:135,speed:290,
+      stunChance:1.0,stunDur:0.5,burn:lv>=10?2.0:0,
+      projFx:"smoke/gunpowder-smoke",
+      hitFx:lv>=10?"explosions/big-explosion":"explosions/cluster-bomb",
+      hitFx2:"explosions/shrapnel-blast",
+      projScale:0.85,projKind:"tower",projLevel:lv,source:src,dmgType:"magic"});
+     sfx("boom");
+    }else t.bombT=0.25;
+   }
+   /* 3. Súng Liên Thanh (0.35s, yếu hơn Cung 30% dmgBase = 6 gốc, bắn 2/3/4 mục tiêu cùng lúc) */
+   if(t.timer<=0){
+    const gunTargets=gridQueryRadius(t.x,t.y,range);
+    if(gunTargets.length){
+     t.timer=def.rate;
+     const gCount=lv>=10?4:lv>=5?3:2;
+     const gDmg=Math.max(3,Math.ceil(dmg*0.30));
+     for(let gi=0;gi<Math.min(gCount,gunTargets.length);gi++){
+      const gt=gunTargets[gi];
+      if(!gt||gt.dead)continue;
+      fireProjectile(t.x+(gi-1)*6,t.y-42,gt,{dmg:gDmg,el:"lightning",speed:540,
+       projFx:"projectiles/arrow-flight",hitFx:"impacts/hit-spark",
+       projScale:0.55,projKind:"tower",projLevel:lv,source:src,dmgType:"physical"});
+     }
+     sfx("arrow");
+    }else t.timer=0.14;
+   }
+   continue;
+  }
   if(t.timer>0)continue;
   if(def.behavior==="heal"){
    /* Hồi Phục Sử thi: hồi máu theo % + phẳng & phục hồi Giáp
@@ -444,12 +497,78 @@ function updateTowers(dt){
     if(Math.random()<0.4)fx("holy/regen-aura",mn.x,mn.y-30,{scale:0.75,layer:2})}
    fx("holy/healing-circle",CX,CY,{scale:1.7,layer:0,alpha:0.8});
    fx("holy/consecrated-ground",t.x,t.y,{scale:1.6,layer:0,alpha:0.9});
+   /* Hỗ trợ Tháp Doanh Trại: hồi máu & bơm giáp ảo cho lính */
+   if(typeof supportHealBarracksSoldiers==="function")supportHealBarracksSoldiers(0.28,0.22);
    if(!t.healFxAt||G.time-t.healFxAt>=1.2){
     t.healFxAt=G.time;
     fx("holy/regen-aura",t.x,t.y-30,{scale:0.68,layer:2,alpha:0.45});
     if(Math.random()<0.35)fx("holy/aegis-ward",CX,CY-44,{scale:0.85,layer:2,alpha:0.45});
    }
    sfx("heal");
+   continue;
+  }
+  if(def.behavior==="barracks"){
+   t.timer=typeof barracksSpawnInterval==="function"?barracksSpawnInterval(t):def.rate;
+   towerAttackAnim(t,0.45,null);
+   if(typeof spawnBarracksWave==="function")spawnBarracksWave(t);
+   sfx("level");
+   continue;
+  }
+  if(def.behavior==="wind"){
+   const victims=gridQueryRadius(t.x,t.y,range);
+   if(!victims.length){t.timer=0.18;continue}
+   t.timer=def.rate;towerAttackAnim(t,0.42,victims[0]);
+   const pushDist=t.level>=10?125:t.level>=5?92:68;
+   for(let wi=0;wi<victims.length;wi++){
+    const m=victims[wi];if(m.dead)continue;
+    const dx=m.x-CX,dy=m.y-CY,d=distFast(dx,dy)||1;
+    damageMonster(m,dmg,"wind",{knock:pushDist,knockX:(dx/d)*pushDist,knockY:(dy/d)*pushDist,
+     slow:0.75,slowDur:1.2,quietFx:wi>=5&&!m.boss,source:"Tháp · "+def.name,dmgType:def.dmgType});
+   }
+   fx("wind/air-burst",t.x,t.y-20,{scale:1.35*projectileVisualMultiplier("tower",t.level),layer:2});
+   /* Tạo lốc nhỏ gom quái nhẹ (Lv5+: 1 lốc, Lv10: 2 lốc) */
+   const torCnt=t.level>=10?2:1;
+   for(let ti=0;ti<torCnt;ti++){
+    const pickV=victims[ti%victims.length];
+    fx("wind/tornado",pickV.x,pickV.y,{scale:t.level>=10?1.3:0.95,layer:2,life:1.1});
+    const pullNear=gridQueryRadius(pickV.x,pickV.y,95);
+    for(let pi=0;pi<pullNear.length;pi++){
+     const pm=pullNear[pi];if(pm.dead||pm.boss)continue;
+     pm.x+=(pickV.x-pm.x)*0.22;pm.y+=(pickV.y-pm.y)*0.22;
+    }
+   }
+   sfx("whoosh");
+   continue;
+  }
+  if(def.behavior==="spear"){
+   const target=nearestMonster(t.x,t.y,range);
+   if(!target){t.timer=0.14;continue}
+   t.timer=def.rate;towerAttackAnim(t,0.4,target);
+   const spears=t.level>=10?2:1;
+   const stepBonus=t.level>=10?0.20:t.level>=5?0.15:0.12;
+   const capBonus=t.level>=10?1.40:t.level>=5?0.90:0.60;
+   const baseAng=Math.atan2(target.y-t.y,target.x-t.x);
+   for(let si=0;si<spears;si++){
+    const ang=baseAng+(spears>1?(si===0?-0.14:0.14):0);
+    const ux=Math.cos(ang),uy=Math.sin(ang);
+    const lineLen=range+90,halfW=t.level>=5?38:28;
+    const lineHits=[];
+    for(let mi=0;mi<G.monsters.length;mi++){
+     const m=G.monsters[mi];if(m.dead)continue;
+     const rx=m.x-t.x,ry=m.y-t.y;
+     const proj=rx*ux+ry*uy;
+     if(proj<0||proj>lineLen)continue;
+     const perp=Math.abs(rx*(-uy)+ry*ux);
+     if(perp<=halfW+(m.r||18))lineHits.push({m,proj});
+    }
+    lineHits.sort((a,b)=>a.proj-b.proj);
+    for(let hi=0;hi<lineHits.length;hi++){
+     const mult=1+Math.min(capBonus,hi*stepBonus);
+     damageMonster(lineHits[hi].m,Math.ceil(dmg*mult),"nature",{pierce:true,quietFx:hi>=5&&!lineHits[hi].m.boss,source:"Tháp · "+def.name,dmgType:def.dmgType});
+    }
+    fx("melee/lance-charge-cone",t.x+ux*65,t.y-28+uy*65,{scale:1.25*projectileVisualMultiplier("tower",t.level),layer:2});
+   }
+   sfx("arrow");
    continue;
   }
   if(def.behavior==="slowAura"){
@@ -582,7 +701,7 @@ function updateTowers(dt){
    const stunDur=t.level>=10?5:3;
    fx("smoke/gunpowder-smoke",t.x,t.y-56,{scale:1.1,layer:2});
    fireProjectile(t.x,t.y-44,target,{dmg,el:"fire",
-    splash:isEvolvedTower(t)?130:def.splash,speed:360,
+    splash:isEvolvedTower(t)?115:def.splash,speed:360,
     stunChance:stunCh,stunDur:stunDur,
     projFx:"smoke/gunpowder-smoke",
     hitFx:t.level>=10?"explosions/big-explosion":"explosions/small-explosion",
@@ -591,14 +710,14 @@ function updateTowers(dt){
    /* Lv5 ẩn: loạt pháo AOE thêm đạn vào cụm quái khác */
    if(t.level>=5){
     fx("smoke/gunpowder-smoke",t.x,t.y-56,{scale:1.2,layer:2});
-    const extra=t.level>=10?4:2;
+    const extra=t.level>=10?3:2;
     const pool=G.monsters.filter(m=>!m.dead&&m!==target&&
      ((m.x-t.x)*(m.x-t.x)+(m.y-t.y)*(m.y-t.y))<=range*range)
      .sort((a,b)=>dist2(a.x,a.y,target.x,target.y)-dist2(b.x,b.y,target.x,target.y));
     for(let i=0;i<extra;i++){
      const tgt=pool[i%Math.max(1,pool.length)]||target;
      fireProjectile(t.x+rand(-8,8),t.y-52,tgt,
-      {dmg:percentOfInt(dmg,60),el:"fire",splash:def.splash,speed:330,
+      {dmg:percentOfInt(dmg,50),el:"fire",splash:def.splash,speed:330,
        stunChance:stunCh,stunDur:stunDur,
        projFx:"smoke/gunpowder-smoke",
        hitFx:t.level>=10?"explosions/big-explosion":"explosions/cluster-bomb",
@@ -630,7 +749,7 @@ function updateTowers(dt){
     for(let i=1;i<arrows;i++){
      const tgt=pool[i-1]||target;
      fireProjectile(t.x+(i-(arrows-1)/2)*10,t.y-52,tgt,
-      {dmg:percentOfInt(dmg,t.level>=10?50:30),
+      {dmg:percentOfInt(dmg,t.level>=10?40:30),
        el:def.el,projFx:def.proj,hitFx:def.hit,ballistic:true,
        projKind:"tower",projLevel:t.level,
        source:"Tháp · "+def.name,dmgType:def.dmgType});

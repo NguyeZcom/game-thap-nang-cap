@@ -32,7 +32,7 @@ const MINION_EVO_TOTAL_PERCENT=750;
    lao skill Kỵ Sĩ 240% -> 120% trên sát thương mới, hồi máu
    skill Mục Sư 50% -> 25% máu tối đa mới) cho tới khi Ngài
    chốt lại số skill. */
-const MINION_POWER_MUL=2;
+const MINION_POWER_MUL=3.2;
 function minionEvoThreshold(def){
  const early=(typeof relicLevel==="function")?relicLevel("relic_hero_evo"):0;
  if(!def)return 9;
@@ -95,13 +95,18 @@ function isLv10KillerSource(source){
 function minionDamageFor(def,level,percent){
  if(!def.dmg)return 0;
  const v=percentOfInt(def.dmg,minionChainPercent(level));
- return percentOfInt(v,percent==null?G.minionDmgPercent:percent)
-  *MINION_POWER_MUL;
+ /* Tướng kế thừa thêm 35% phần tăng trưởng vượt 100% của nút lõi Tháp để cuối Map 2-3 không bị tụt xuống <1% DPS */
+ const towerSpill=(percent==null&&typeof G!=="undefined"&&G&&G.towerDmgPercent>100)
+  ?Math.round((G.towerDmgPercent-100)*0.35):0;
+ const effPct=(percent==null?G.minionDmgPercent:percent)+towerSpill;
+ return Math.round(percentOfInt(v,effPct)*MINION_POWER_MUL);
 }
 function minionDmg(mn){
  const base=minionDamageFor(mn.def,mn.level);
  let mul=(typeof desertHeroDmgMul==="function"?desertHeroDmgMul(mn.def):1)*
-  (typeof frostHeroDmgMul==="function"?frostHeroDmgMul(mn.def):1);
+  (typeof frostHeroDmgMul==="function"?frostHeroDmgMul(mn.def):1)*
+  (typeof resonanceStatMul==="function"?resonanceStatMul("hero",mn.def.id):1);
+ if(mn.bardBuffT>0)mul*=(mn.bardDmgMul||1.15);
  if(G&&G.ttFrenzyT>0)mul*=1.35;
  return mul===1?base:Math.max(1,Math.round(base*mul));
 }
@@ -780,7 +785,8 @@ function updateMinions(dt){
   mn.coverT=Math.max(0,(mn.coverT||0)-dt);
   mn.bannerT=Math.max(0,(mn.bannerT||0)-dt);
   mn.hasteT=Math.max(0,(mn.hasteT||0)-dt);
-  if(mn.hasteT>0)mn.timer-=dt*0.35; /* cờ trận Kỵ Sĩ Lv10: +35% tốc đánh */
+  mn.bardBuffT=Math.max(0,(mn.bardBuffT||0)-dt);
+  if(mn.hasteT>0)mn.timer-=dt*0.35; /* cờ trận Kỵ Sĩ Lv10 / Thi Sĩ: +35% tốc đánh */
   mn.stealthT=Math.max(0,(mn.stealthT||0)-dt);
   mn.buffT-=dt;
   if(mn.buffT<=0){mn.buffT=rand(5,9);
@@ -894,6 +900,8 @@ function updateMinions(dt){
     mn.timer=def.rate;
     if(hurt){hurt.hp=Math.min(hurt.maxHp,hurt.hp+minionHealAmount(55,mn.level)*(heroSkillTier(mn)>=2?2:1));
      priestHealFx(hurt.x,hurt.y-18,0.95,2);sfx("heal")}
+    /* Mục Sư hỗ trợ hồi máu & bơm giáp ảo cho lính Doanh Trại */
+    if(typeof supportHealBarracksSoldiers==="function")supportHealBarracksSoldiers(0.24,0.24);
     else if(G.hp<G.maxHp||Object.values(G.towers).some(t=>t.hp<t.maxHp)){healTower(minionHealAmount(14,mn.level)*(heroSkillTier(mn)>=2?2:1));
      const hurtT=Object.values(G.towers).filter(t=>t.hp<t.maxHp)
       .sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
@@ -1032,6 +1040,80 @@ function updateMinions(dt){
      moveMinion(mn,dest.x,dest.y,dt,1.05);
     }
    }else moveMinion(mn,guard.x,guard.y,dt);
+   return;
+  }
+  /* 5 Tướng mới (STT 14-15): Thợ Săn, Nhà Giả Kim, Thi Sĩ, Kỹ Sư, Tử Linh Sư */
+  if(def.behavior==="bard"){
+   /* Thi Sĩ: định kỳ gảy đàn buff Tướng quanh mình + bắn nốt nhạc vào quái */
+   mn.bardSongT=(mn.bardSongT||0)-dt;
+   if(mn.bardSongT<=0){
+    mn.bardSongT=mn.level>=10?3.2:4.2;
+    const dmgMul=mn.level>=10?1.25:mn.level>=5?1.18:1.12;
+    const dur=mn.level>=10?4.5:3.5;
+    list.forEach(o=>{
+     if(!o.alive)return;
+     if(dist2(o.x,o.y,mn.x,mn.y)<=280*280){
+      o.hasteT=Math.max(o.hasteT||0,dur);
+      o.bardBuffT=Math.max(o.bardBuffT||0,dur);
+      o.bardDmgMul=Math.max(o.bardDmgMul||1,dmgMul);
+      if(mn.level>=10&&o.maxHp)o.shield=Math.min(Math.ceil(o.maxHp*0.35),(o.shield||0)+Math.ceil(o.maxHp*0.12));
+     }
+    });
+    fx("holy/sacred-bell-ring",mn.x,mn.y-22,{scale:1.15,layer:2});
+   }
+  }
+  if(def.behavior==="engineer"){
+   /* Kỹ Sư: sửa Tháp hư hại gần nhất + đặt Ụ Súng Tự Động */
+   mn.turretCd=(mn.turretCd||0)-dt;
+   if(mn.turretCd<=0){
+    mn.turretCd=mn.level>=10?6.5:8.5;
+    if(typeof spawnEngineerTurret==="function")spawnEngineerTurret(mn,mn.x+rand(-32,32),mn.y+rand(-24,24));
+   }
+   const hurtT=Object.values(G.towers||{}).filter(t=>t&&t.hp>0&&t.hp<t.maxHp*0.95)
+    .sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+   if(hurtT&&mn.timer<=0&&dist2(mn.x,mn.y,hurtT.x,hurtT.y)<=220*220){
+    mn.timer=def.rate;
+    const rep=Math.ceil(hurtT.maxHp*(mn.level>=10?0.12:0.07));
+    hurtT.hp=Math.min(hurtT.maxHp,hurtT.hp+rep);
+    if(hurtT.maxArmor>0)hurtT.armor=Math.min(hurtT.maxArmor,(hurtT.armor||0)+Math.ceil(hurtT.maxArmor*0.08));
+    fx("crafting/forge-sparks",hurtT.x,hurtT.y-24,{scale:0.95,layer:2});
+   }
+  }
+  if(def.behavior==="hunter"){
+   /* Thợ Săn: triệu hồi bầy Sói (Lv1: 1, Lv5: 2, Lv10: 3 Sói Đầu Đàn AOE) */
+   mn.wolfCd=(mn.wolfCd||0)-dt;
+   if(mn.wolfCd<=0){
+    mn.wolfCd=mn.level>=10?5.5:7.5;
+    const cap=mn.level>=10?3:mn.level>=5?2:1;
+    if(typeof spawnAlliedPet==="function")spawnAlliedPet("wolf",mn,mn.x+rand(-28,28),mn.y+rand(-20,20),{cap,aoe:mn.level>=10,giant:mn.level>=10});
+   }
+  }
+  if(def.behavior==="alchemist"){
+   const chosen=chooseMinionTarget(mn,guard,minionRange(mn),list);
+   const target=chosen.target;mn.aiTarget=target;
+   if(!target){moveMinion(mn,guard.x,guard.y,dt);return}
+   const d=distFast(target.x-mn.x,target.y-mn.y);mn.face=target.x>=mn.x?1:-1;
+   if(d>minionRange(mn)){const dest=minionApproachPoint(mn,target,idx);moveMinion(mn,dest.x,dest.y,dt);return}
+   if(mn.timer<=0){
+    mn.timer=def.rate;
+    const count=mn.level>=10?3:mn.level>=5?2:1;
+    const flasks=["fire","ice","poison","acid"];
+    for(let k=0;k<count;k++){
+     mn._flaskIdx=((mn._flaskIdx||0)+1)%flasks.length;
+     const fk=flasks[mn._flaskIdx];
+     const tgt=k===0?target:(nearestMonster(target.x+rand(-70,70),target.y+rand(-60,60),120)||target);
+     const near=gridQueryRadius(tgt.x,tgt.y,def.splash||74);
+     for(let j=0;j<near.length;j++){
+      const m=near[j];if(m.dead)continue;
+      if(fk==="acid"&&m.armor>0)m.armor=Math.max(0,m.armor-Math.ceil((m.maxArmor||m.armor)*0.22));
+      damageMonster(m,Math.ceil(dmg*(k===0?1:0.75)),fk==="fire"?"fire":fk==="ice"?"ice":"nature",{
+       burn:fk==="fire"?2.2:0,slow:fk==="ice"?0.62:0,slowDur:fk==="ice"?2:0,poison:fk==="poison"||fk==="acid"?4:0,
+       quietFx:j>=4&&!m.boss,source:"Tướng · "+def.name,dmgType:def.dmgType});
+     }
+     fx(fk==="fire"?"explosions/fire-nova":fk==="ice"?"ice/ice-shatter":"explosions/toxic-explosion",tgt.x,tgt.y-10,{scale:0.95,layer:2});
+    }
+    sfx("boom");
+   }
    return;
   }
   /* các tướng còn lại: boss/quái nguy hiểm ưu tiên toàn bản đồ,

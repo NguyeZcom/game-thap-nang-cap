@@ -266,10 +266,16 @@ function updateGame(dt){
  if(typeof updateFrostEnvironment==="function")updateFrostEnvironment(dt);
  if(typeof updateThanThongHudBar==="function")updateThanThongHudBar(dt);
  if(typeof updateSynergyTicks==="function"){
-  if(G.synRefreshT==null||G.synRefreshT<=0){G.synRefreshT=1;if(typeof refreshSynergiesUI==="function")refreshSynergiesUI()}
+  if(G.synRefreshT==null||G.synRefreshT<=0){
+   G.synRefreshT=1;
+   if(typeof refreshSynergiesUI==="function")refreshSynergiesUI();
+   if(typeof refreshResonances==="function")refreshResonances();
+  }
   else G.synRefreshT-=dt;
   updateSynergyTicks(dt);
  }
+ if(typeof updateAlliedUnits==="function")updateAlliedUnits(dt);
+ if(typeof updateResonances==="function")updateResonances(dt);
  if(typeof maybeOfferMeoPact==="function")maybeOfferMeoPact(G.wave);
  updateEarlyGoldAndComfort();
  for(const id in G.skillCd)if(G.skillCd[id]>0)G.skillCd[id]-=dt;
@@ -1008,8 +1014,32 @@ function updateMonsters(dt){
       m.atkT=0.68;m.atkAnimT=0.82;m.atkAnimDur=0.82;
       const pctHit=!!m.atkFlip;m.atkFlip=!m.atkFlip;
       const phase=m.phase||1;
-      fx("impacts/ground-slam",tx,ty,{scale:1.55*bs,layer:2});
-      fx(pctHit?"shadow/shadow-burst":"melee/heavy-cleave",tx,ty-26,{scale:1.2*bs,layer:2});
+      const bid=m.def&&m.def.id;
+      const isP2=bid==="boss_2_3"&&(m.bossForm||1)>=2;
+      /* VFX đánh thường riêng từng Boss Map 1 & Map 2 từ PVFX Foundry */
+      if(bid==="boss_1_2"){
+       fx("melee/axe-smear",tx,ty-24,{scale:1.35*bs,layer:3});
+       fx(pctHit?"melee/x-slash":"fire/fireball-impact",tx,ty-18,{scale:1.2*bs,layer:3});
+      }else if(bid==="boss_2_1"){
+       fx("melee/dual-claw-rend",tx,ty-22,{scale:1.3*bs,layer:3});
+       fx("nature/acid-splash",tx,ty-8,{scale:1.25*bs,layer:2});
+      }else if(bid==="boss_2_2"){
+       fx("holy/holy-smite",tx,ty-16,{scale:1.3*bs,layer:3});
+       fx("holy/radiant-burst",tx,ty-22,{scale:1.15*bs,layer:3});
+      }else if(bid==="boss_2_3"){
+       if(isP2){
+        fx("melee/blade-beam-slash",tx,ty-24,{scale:1.45*bs,layer:3});
+        fx("fire/phoenix-burst",tx,ty-16,{scale:1.25*bs,layer:3});
+       }else{
+        fx("melee/greatsword-sweep",tx,ty-22,{scale:1.4*bs,layer:3});
+        fx("impacts/crater-impact",tx,ty+4,{scale:1.35*bs,layer:2});
+       }
+      }else{
+       /* Boss 1-1 Hộ Vệ Cổng Cổ: Búa Sấm Cổ Đại */
+       fx("melee/hammer-smash",tx,ty-16,{scale:1.35*bs,layer:3});
+       fx("lightning/arc-discharge",tx,ty-24,{scale:1.25*bs,layer:3});
+       fx("impacts/crater-impact",tx,ty+4,{scale:1.35*bs,layer:2});
+      }
       G.shake=Math.max(G.shake,save.settings.shake?4:0);sfx("boom");
       const aoe=bossAoeTargets(tx,ty,138,0);
       for(const mn of aoe.minions)
@@ -1087,16 +1117,19 @@ function bossShoot(m,dt,tx,ty,targetKind,target){
     towerDmg:percentOfInt(m.dmg,Math.round(85*bossTowerBasicMul())),
     pctMaxHp:0,dead:false,targetKind:"tower",attacker:m});
   }
+  fx("fire/fire-cast",sx,sy,{scale:0.95*bs,layer:3});
   fx("explosions/fire-nova",sx,sy,{scale:0.7*bs,layer:2});
   return;
  }
  m.shootT=isLich?1.2:1.45;
  const pctHit=!!m.shootFlip;m.shootFlip=!m.shootFlip;
  const phase=m.phase||1;
- const mainFx=isTyrant?"projectiles/fireball-flight":"shadow/shadow-bolt";
- const sideFx=isTyrant?"projectiles/fireball-flight":"projectiles/shadow-bolt-flight";
+ const isBoss11=m.def&&m.def.id==="boss";
+ const mainFx=isTyrant?"projectiles/fireball-flight":isBoss11?"lightning/ball-lightning":"shadow/shadow-bolt";
+ const sideFx=isTyrant?"projectiles/fireball-flight":isBoss11?"projectiles/lightning-bolt-flight":"projectiles/shadow-bolt-flight";
+ const impFx=isTyrant?"explosions/fire-nova":isBoss11?"explosions/lightning-explosion":"projectiles/shadow-bolt-impact";
  G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx,ty:ty-30,speed:isLich?295:275,
-  bossAoeR:118,impactX:tx,impactY:ty,
+  bossAoeR:118,impactX:tx,impactY:ty,impactFx:impFx,
   dmg:percentOfInt(m.dmg,100),
   towerDmg:percentOfInt(m.dmg,Math.round(100*bossTowerBasicMul())),
   pctMaxHp:pctHit?Math.round(bossTowerShotPct(m,false)*0.7*10)/10:0,dead:false,
@@ -1105,13 +1138,13 @@ function bossShoot(m,dt,tx,ty,targetKind,target){
    {scale:(pctHit?1.2:0.95)*bs,layer:2,loop:true,life:3})});
  if(m.phase>=2||isLich)for(let i=-1;i<=1;i+=2)
   G.eProjectiles.push({x:m.x,y:m.y-44*bs,tx:tx+i*80,ty:ty-16,speed:isLich?285:265,
-   bossAoeR:96,impactX:tx+i*80,impactY:ty,
+   bossAoeR:96,impactX:tx+i*80,impactY:ty,impactFx:impFx,
    dmg:percentOfInt(m.dmg,78),
    towerDmg:percentOfInt(m.dmg,Math.round(78*bossTowerBasicMul())),
    pctMaxHp:pctHit?Math.round(bossTowerShotPct(m,true)*0.7*10)/10:0,dead:false,
    targetKind:targetKind||"castle",targetRef:target,attacker:m,
    fxInst:fx(sideFx,m.x,m.y-44*bs,{scale:0.8*bs,layer:2,loop:true,life:3})});
- fx(isTyrant?"explosions/fire-nova":"shadow/shadow-burst",m.x,m.y-48*bs,{scale:0.9*bs,layer:2});
+ fx(isTyrant?"fire/fire-cast":isBoss11?"lightning/lightning-cast":"shadow/shadow-cast",m.x,m.y-48*bs,{scale:1.0*bs,layer:3});
 }
 /* Boss lao vòng quanh lâu đài sang góc tấn công khác (0.1.33):
    đi theo cung tròn quanh lâu đài nên không cắt xuyên qua thành,
@@ -1153,8 +1186,8 @@ function bossLockTowers(m){
  const bName=(m.def&&(m.def.titleName||m.def.name))||"Giã Gạo Vương";
  towers.forEach(t=>{
   t.lockT=dur;t.beamTarget=null;t.beamTargets=null;
-  fx("shadow/void-rift",t.x,t.y-40,{scale:1.1,layer:3});
-  fx("shadow/shadow-burst",t.x,t.y-34,{scale:1.1,layer:3});
+  fx("shadow/spectral-chains",t.x,t.y-36,{scale:1.25,layer:3});
+  fx("shadow/hex-sigil",t.x,t.y-6,{scale:1.15,layer:2});
   addText(t.x,t.y-92,tr("FLOAT_TOWERS_LOCKED",{n:dur}),"#ff7ac4",15);
  });
  if(m.def&&m.def.id&&m.def.id!=="boss")
@@ -1176,9 +1209,29 @@ function bossLockTowers(m){
    9/8/7/6 giây tính từ lúc dậm. */
 function bossStomp(m){
  const phase=m.phase||1,bs=m.phaseScale||1,r=Math.round((m.stompR||235)*0.78);
- fx("impacts/ground-slam",m.x,m.y+6,{scale:2.4*bs,layer:2});
- fx("impacts/shockwave-ring",m.x,m.y,{scale:2.0*bs,layer:2});
- fx("melee/heavy-cleave",m.x,m.y-20,{scale:1.7*bs,layer:2});
+ const bid=m.def&&m.def.id;
+ if(bid==="boss_1_2"){
+  fx("melee/whirlwind-cyclone-slash",m.x,m.y-22,{scale:2.1*bs,layer:3});
+  fx("fire/flame-ring",m.x,m.y+4,{scale:2.1*bs,layer:2});
+  fx("impacts/heavy-punch-ring",m.x,m.y,{scale:1.8*bs,layer:2});
+ }else if(bid==="boss_1_3"){
+  fx("fire/fire-pillar",m.x,m.y-10,{scale:1.7*bs,layer:3});
+  fx("explosions/fire-nova",m.x,m.y,{scale:2.0*bs,layer:2});
+ }else if(bid==="boss_2_1"){
+  fx("explosions/toxic-explosion",m.x,m.y-8,{scale:1.95*bs,layer:3});
+  fx("nature/poison-cloud",m.x,m.y,{scale:1.9*bs,layer:2});
+ }else if(bid==="boss_2_2"){
+  fx("holy/holy-nova",m.x,m.y-10,{scale:2.1*bs,layer:3});
+  fx("wind/whirlwind",m.x,m.y,{scale:1.8*bs,layer:2});
+ }else if(bid==="boss_2_3"){
+  fx("impacts/crater-impact",m.x,m.y+6,{scale:2.3*bs,layer:2});
+  fx((m.bossForm||1)>=2?"fire/phoenix-burst":"nature/fissure",m.x,m.y-12,{scale:2.0*bs,layer:3});
+ }else{
+  /* Boss 1-1: Búa Sấm Địa Chấn */
+  fx("lightning/thunderclap",m.x,m.y-16,{scale:2.15*bs,layer:3});
+  fx("lightning/emp-shock-ring",m.x,m.y+4,{scale:2.1*bs,layer:2});
+  fx("impacts/crater-impact",m.x,m.y+6,{scale:2.1*bs,layer:2});
+ }
  G.shake=Math.max(G.shake,save.settings.shake?8:0);sfx("boom");
  const aoe=bossAoeTargets(m.x,m.y,r,0);
  const hasAliveTower=Object.values(G.towers||{}).some(t=>t&&t.hp>0);
@@ -1218,7 +1271,7 @@ function bossStomp(m){
    const a=baseA+k*0.36;
    const tx=m.x+Math.cos(a)*300,ty=m.y+Math.sin(a)*300;
    G.eProjectiles.push({x:m.x,y:m.y-36*bs,tx,ty,speed:255,
-    bossAoeR:86,impactX:tx,impactY:ty,
+    bossAoeR:86,impactX:tx,impactY:ty,impactFx:"explosions/fire-nova",
     dmg:percentOfInt(m.dmg,110),
     towerDmg:percentOfInt(m.dmg,Math.round(110*bossTowerBasicMul())),
     pctMaxHp:0,dead:false,targetKind:"castle",attacker:m,
@@ -1240,6 +1293,8 @@ function bossStomp(m){
    targetX=bestTw.x;targetY=bestTw.y;
   }
   const sx=m.x+(m.face||1)*24*bs,sy=m.y-96*bs;
+  fx("telegraphs/meteor-shadow",targetX,targetY+4,{scale:2.2,life:1.35,layer:1});
+  fx("telegraphs/aoe-ring-donut",targetX,targetY,{scale:2.1,life:1.35,layer:2});
   G.eProjectiles.push({x:sx,y:sy,sx,sy,tx:targetX,ty:targetY,
    t:0,dur:1.35,arcH:340,speed:260,
    bossAoeR:165,impactX:targetX,impactY:targetY,
@@ -1274,7 +1329,9 @@ function updateBoss(m,dt){
     ((m.maxArmor>0&&(m.armor||0)<=0)||(m.phase||1)>=2)){
   m.bossForm=2;
   const gSc=m.phaseScale||1;
-  fx("explosions/fire-nova",m.x,m.y-40*gSc,{scale:1.9*gSc,layer:3});
+  fx("impacts/armor-break-shards",m.x,m.y-42*gSc,{scale:1.9*gSc,layer:3});
+  fx(m.def.id==="boss_2_3"?"fire/phoenix-burst":"explosions/fire-nova",m.x,m.y-40*gSc,{scale:2.0*gSc,layer:3});
+  if(m.def.id==="boss_2_3")fx("holy/angelic-wings",m.x,m.y-52*gSc,{scale:1.65*gSc,layer:3});
   fx("telegraphs/super-flash-ring",m.x,m.y-20,{scale:1.6*gSc,layer:3});
   fx("status/power-up-aura",m.x,m.y-36*gSc,{scale:1.5*gSc,life:1.8,layer:3});
   const txt=m.def.id==="boss_2_3"?"🔥 VỠ GIÁP · NỮ VƯƠNG LONG CÁT THỨC TỈNH!":"🔥 VỠ GIÁP · QUỶ VƯƠNG HOÀNG KIM!";

@@ -106,6 +106,12 @@ const CASTLE_FORM_SPRITES=["castle-form1","castle-form2",
  "tower-void-lv10","tower-light-lv10","tower-heal-lv10"]
  .concat(CASTLE_FORM_SPRITES.filter(Boolean))
  .forEach(n=>{TOWER_IMG[n]=loadImg("assets/towers/"+n+".webp")});
+/* Alias ảnh tạm cho 3 Tháp mới (không 404, sẽ phân biệt bằng hào quang nguyên tố riêng) */
+const NEW_TOWER_ALIAS={wind:"frost",spear:"archer",barracks:"quake",tech:"cannon"};
+Object.entries(NEW_TOWER_ALIAS).forEach(([nid,base])=>{
+ TOWER_IMG["tower-"+nid]=TOWER_IMG["tower-"+base];
+ TOWER_IMG["tower-"+nid+"-lv10"]=TOWER_IMG["tower-"+base+"-lv10"];
+});
 function towerImg(name){return TOWER_IMG[name]}
 ["light_01","flame_01","magic_01","spark_01","circle_01","smoke_01"].forEach(partImg);
 /* LPC bổ sung: khung 128, hàng walk(4 hướng)/attack(4)/hurt(1) */
@@ -237,14 +243,14 @@ const NEW_CHARS={};
 ["swordsman","shieldbearer","archer","pyromancer","cryomancer",
  "assassin","knight","priest","golem","dragon"].forEach(id=>{
  NEW_CHARS[id]={frames:4,atkFrames:4,anchorY:238}});
-/* Mục Sư (0.1.56): quyền trượng bên trái kéo tâm khung 192,
-   thân/gót áo thật nằm lệch phải ~13px so với tâm khung nên
-   vòng chân + bóng (vẽ tại tâm thực thể) trông lệch trái.
-   anchorX dịch sprite sang trái đúng 13px trong khung để
-   thân Mục Sư về đúng tâm thực thể; vẽ trong hệ tọa độ đã
-   lật nên khi quay mặt trái độ dịch tự đảo chiều. */
+const NEW_HERO_ALIAS={hunter:"archer",alchemist:"pyromancer",bard:"priest",engineer:"shieldbearer",necromancer:"assassin"};
+Object.keys(NEW_HERO_ALIAS).forEach(id=>{
+ NEW_CHARS[id]={frames:4,atkFrames:4,anchorY:238,alias:NEW_HERO_ALIAS[id]};
+});
 Object.keys(NEW_CHARS).forEach(id=>{[1,10].forEach(lv=>{
- IMG["hero_"+id+"_lv"+lv]=loadImg("assets/chars/hero/"+id+"-lv"+lv+".webp")})});
+ const srcId=NEW_CHARS[id].alias||id;
+ IMG["hero_"+id+"_lv"+lv]=IMG["hero_"+srcId+"_lv"+lv]||loadImg("assets/chars/hero/"+srcId+"-lv"+lv+".webp");
+})});
 preloadDecode([].concat(Object.values(TOWER_IMG),
  Object.keys(PG_MONSTERS).flatMap(id=>
   [IMG["pg_"+id],IMG["pg_"+id+"_elite"],
@@ -348,7 +354,8 @@ function tintedFrame(img,sx,sy,sw,sh,mode){
  /* bản bóng viền hào quang vẽ nửa phân giải: viền mềm như
     hào quang thật và nhẹ bộ nhớ đệm */
  c.width=sil?Math.max(2,sw>>1):sw;c.height=sil?Math.max(2,sh>>1):sh;
- const x=c.getContext("2d");
+ /* willReadFrequently:true giữ canvas đệm ở RAM CPU, triệt tiêu hoàn toàn stall GPU->CPU 30-60ms/lần của getImageData trên iPad/Tablet */
+ const x=c.getContext("2d",sil?{willReadFrequently:true}:undefined);
  if(sil){
   x.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
   /* 0.1.95 VIỀN KHÔNG RÁCH: silhouette chỉ lấy phần thân đặc
@@ -372,7 +379,7 @@ function tintedFrame(img,sx,sy,sw,sh,mode){
   x.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
  }
  tintFrameCache.set(key,c);
- if(tintFrameCache.size>160)
+ if(tintFrameCache.size>360)
   tintFrameCache.delete(tintFrameCache.keys().next().value);
  return c;
 }
@@ -391,8 +398,9 @@ function blitFrame(img,sx,sy,sw,sh,dx,dy,dw,dh,o,id,targetCtx){
      FPS xuống. Nay đệm ảnh đã có viền, mỗi khung chỉ còn
      một drawImage, hình viền giữ nguyên y hệt. */
   const k=Math.max(2,dw*0.030);
+  const qW=Math.max(4,Math.round(dw/4)*4),qH=Math.max(4,Math.round(dh/4)*4);
   const key=img.src+"|"+sx+","+sy+","+sw+","+sh+"|"+
-   o.outline+"|"+Math.round(dw)+"x"+Math.round(dh);
+   o.outline+"|"+qW+"x"+qH;
   let comp=outlinedFrameCache.get(key);
   if(comp){outlinedFrameCache.delete(key);
    outlinedFrameCache.set(key,comp)}
@@ -400,22 +408,22 @@ function blitFrame(img,sx,sy,sw,sh,dx,dy,dw,dh,o,id,targetCtx){
    const sil=tintedFrame(img,sx,sy,sw,sh,
     "silhouette:"+o.outline);
    comp=document.createElement("canvas");
-   comp.width=Math.ceil(dw+k*2);
-   comp.height=Math.ceil(dh+k*2);
+   comp.width=Math.ceil(qW+k*2);
+   comp.height=Math.ceil(qH+k*2);
    const x=comp.getContext("2d");
    x.globalAlpha=0.92;
    for(const[ox,oy]of[[-k,0],[k,0],[0,-k],[0,k],
      [-k*0.72,-k*0.72],[k*0.72,-k*0.72],
      [-k*0.72,k*0.72],[k*0.72,k*0.72]])
-    x.drawImage(sil,k+ox,k+oy,dw,dh);
+    x.drawImage(sil,k+ox,k+oy,qW,qH);
    x.globalAlpha=1;
-   x.drawImage(img,sx,sy,sw,sh,k,k,dw,dh);
+   x.drawImage(img,sx,sy,sw,sh,k,k,qW,qH);
    outlinedFrameCache.set(key,comp);
-   if(outlinedFrameCache.size>220)
+   if(outlinedFrameCache.size>480)
     outlinedFrameCache.delete(
      outlinedFrameCache.keys().next().value);
   }
-  c.drawImage(comp,dx-k,dy-k);
+  c.drawImage(comp,dx-k,dy-k,dw+k*2,dh+k*2);
   return;
  }
  if(CHAR_FILTER[id]){
@@ -485,10 +493,51 @@ function drawChar(id,x,y,o){
    const prevSmooth=c.imageSmoothingEnabled;
    c.imageSmoothingEnabled=isHiRes256;
    if(isHiRes256)c.imageSmoothingQuality="high";
-   /* Boss 3-1 cưỡi Phi Kiếm có nhịp nhấp nhô mượt 60 FPS kết hợp animation chậm 5-6 FPS */
-   const hoverY=id==="boss_3_1"?Math.sin(t*2.6+(o.phase||0))*4.5:0;
+   /* Chuyển động 2.5D có trọng lượng cho từng Boss (nhấp nhô / lấy đà / lao đòn / giật lùi):
+      - Boss bay/lơ lửng (2-2 Pharaoh, 2-3 P2 Long Cát cánh vàng, 3-1 Băng Kiếm Tiên): bay êm 60 FPS
+      - Boss bộ binh nặng (1-1, 1-2, 1-3, 2-1, 2-3 P1): bước chân nảy có độ nặng khi chạy
+      - Khi đánh / skill2: co người tích lực (prog < 0.42) -> lao vút tới (0.42..0.74) -> hồi về */
+   const isFloater=id==="boss_3_1"||id==="boss_2_2"||(id==="boss_2_3"&&isP2);
+   let offX=0,offY=0,scX=1,scY=1,tilt=0;
+   const ph=o.phase||0;
+   if(stKey==="attack"||stKey==="skill2"){
+    const pr=clamp(o.prog||0,0,1);
+    const isHeavy=stKey==="skill2";
+    const lungeAmt=(id==="boss_3_1"||id==="boss_1_3")?(isHeavy?6:4):(isHeavy?14:11);
+    if(pr<0.42){
+     const k=pr/0.42;
+     offX=-5*k;offY=isHeavy?3*k:1.5*k;
+     scX=1+0.045*k;scY=1-0.045*k;
+     tilt=-0.045*k;
+    }else if(pr<0.74){
+     const k=Math.sin(((pr-0.42)/0.32)*Math.PI);
+     offX=lungeAmt*k;offY=-4.5*k;
+     scX=1+0.065*k;scY=1-0.04*k;
+     tilt=0.06*k;
+    }else{
+     const k=1-(pr-0.74)/0.26;
+     offX=lungeAmt*0.25*k;
+    }
+   }else if(isFloater){
+    offY=Math.sin(t*2.6+ph)*(id==="boss_3_1"?4.5:5.2);
+    if(stKey==="run")tilt=0.045;
+   }else if(stKey==="run"){
+    const step=Math.abs(Math.sin(t*cfg.fps*0.78+ph));
+    offY=-step*5.5;
+    scX=1+(1-step)*0.035;scY=1-(1-step)*0.035;
+    tilt=0.03*(step-0.5);
+   }else{
+    /* Nhịp thở nhẹ khi đứng yên */
+    const br=Math.sin(t*2.2+ph);
+    scX=1+br*0.015;scY=1-br*0.015;
+   }
+   if(anim==="hurt"){tilt-=0.11*Math.sin((o.prog||0)*Math.PI);scX*=1.05;scY*=0.95;}
    /* Toàn bộ strip Boss (Map 1, 2, 3) đã chuẩn hóa quay mặt PHẢI -> o.flip=false là PHẢI, o.flip=true là TRÁI */
-   c.translate(x,y+hoverY);if(o.flip)c.scale(-1,1);
+   c.translate(x,y+offY);
+   if(o.flip)c.scale(-1,1);
+   if(offX)c.translate(offX,0);
+   if(tilt)c.rotate(tilt);
+   if(scX!==1||scY!==1)c.scale(scX,scY);
    blitFrame(img,f*fw,0,fw,fh,-ax*bs,-ay*bs,fw*bs,fh*bs,o,bPref,c);
    c.imageSmoothingEnabled=prevSmooth;
   }
@@ -1316,9 +1365,10 @@ const MINION_EVO_ASSETS=[
  "assets/chars/evo/dragon-lv1.webp","assets/chars/evo/dragon-lv10.webp"];
 MINION_EVO_ASSETS.forEach(p=>{IMG["evo_"+p]=loadImg(p)});
 function minionEvoAsset(id,level){
+ const sid=(typeof NEW_HERO_ALIAS!=="undefined"&&NEW_HERO_ALIAS[id])||id;
  const evoLv=typeof minionMaxLevel==="function"
   ?minionMaxLevel():10;
- return "assets/chars/evo/"+id+"-lv"+
+ return "assets/chars/evo/"+sid+"-lv"+
   ((level||1)>=evoLv?10:1)+".webp";
 }
 function unitElementColor(def){
@@ -1726,11 +1776,13 @@ function drawTower(t,x,y,tsec){
     i%2?"#ffd94d":stageColor,0.96);
   }
   {
-   /* hào quang vàng + ba tia vương miện trên đỉnh tháp Lv10 */
+   /* hào quang vàng + ba tia vương miện trên đỉnh tháp Lv10 (bỏ shadowBlur gây nghẽn GPU tablet, thay bằng viền halo 2 lớp siêu nhẹ) */
    const hy=topY-18+Math.sin(tsec*2.8+x)*3;
-   ctx.save();ctx.strokeStyle="#ffd94d";ctx.lineWidth=3.6;
-   ctx.shadowColor="rgba(255,201,60,.95)";ctx.shadowBlur=13;
-   ctx.beginPath();ctx.ellipse(x+dx,hy,bw*0.30,bw*0.085,0,0,7);ctx.stroke();
+   ctx.save();
+   ctx.strokeStyle="rgba(255,201,60,.34)";ctx.lineWidth=8.5;
+   ctx.beginPath();ctx.ellipse(x+dx,hy,bw*0.30,bw*0.085,0,0,Math.PI*2);ctx.stroke();
+   ctx.strokeStyle="#ffd94d";ctx.lineWidth=3.4;
+   ctx.beginPath();ctx.ellipse(x+dx,hy,bw*0.30,bw*0.085,0,0,Math.PI*2);ctx.stroke();
    ctx.fillStyle="#ffd94d";
    for(const off of[-0.20,0,0.20]){
     ctx.beginPath();

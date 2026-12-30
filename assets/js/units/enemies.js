@@ -39,10 +39,10 @@ const WORLD_STAGE_CONFIG={
  "1-3":{map:1,globalMul:1.42,timeScaleMul:1.18,goldMul:2.20,bossTime:215,bossHpMul:0.78,bossDmgMul:0.70,eliteRate:0.075,eliteCap:15,eliteShardChance:0,bossNormalSpawn:true},
  "2-1":{map:2,globalMul:1.65,timeScaleMul:1.18,goldMul:2.85,bossTime:200,eliteRate:0.075,eliteCap:16,eliteShardChance:0.12,bossNormalSpawn:true},
  "2-2":{map:2,globalMul:1.95,timeScaleMul:1.24,goldMul:3.65,bossTime:215,eliteRate:0.085,eliteCap:18,eliteShardChance:0.16,bossNormalSpawn:true},
- "2-3":{map:2,globalMul:2.35,timeScaleMul:1.32,goldMul:4.70,bossTime:235,eliteRate:0.095,eliteCap:20,eliteShardChance:0.22,bossNormalSpawn:true},
- "3-1":{map:3,globalMul:2.82,timeScaleMul:1.35,goldMul:6.00,bossTime:215,eliteRate:0.10,eliteCap:20,eliteShardChance:0.26,bossNormalSpawn:true},
- "3-2":{map:3,globalMul:3.38,timeScaleMul:1.40,goldMul:7.60,bossTime:230,eliteRate:0.11,eliteCap:22,eliteShardChance:0.32,bossNormalSpawn:true},
- "3-3":{map:3,globalMul:4.10,timeScaleMul:1.46,goldMul:9.60,bossTime:245,eliteRate:0.12,eliteCap:24,eliteShardChance:0.38,bossNormalSpawn:true},
+ "2-3":{map:2,globalMul:2.35,timeScaleMul:1.32,goldMul:3.80,bossTime:235,eliteRate:0.095,eliteCap:20,eliteShardChance:0.14,bossNormalSpawn:true},
+ "3-1":{map:3,globalMul:2.82,timeScaleMul:1.35,goldMul:4.50,bossTime:215,eliteRate:0.10,eliteCap:20,eliteShardChance:0.16,bossNormalSpawn:true},
+ "3-2":{map:3,globalMul:3.38,timeScaleMul:1.40,goldMul:5.40,bossTime:230,eliteRate:0.11,eliteCap:22,eliteShardChance:0.18,bossNormalSpawn:true},
+ "3-3":{map:3,globalMul:4.10,timeScaleMul:1.46,goldMul:6.50,bossTime:245,eliteRate:0.12,eliteCap:24,eliteShardChance:0.20,bossNormalSpawn:true},
 };
 function worldStageConfig(){
  const id=G&&G.worldStageId;
@@ -289,13 +289,18 @@ function spawnMonster(defId,atX,atY,opts){
  const cfgStage=worldStageConfig();
  const globalMul=cfgStage?cfgStage.globalMul:1;
  const pactHpMul=(G&&G.pactEnemyHpMul)||1;
- const hp=Math.max(1,Math.ceil(def.hp*2.3*monsterHpGrowth(effWave)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*MONSTER_HP_MUL*HORDE_HP_MUL*s1*dtMul*globalMul*pactHpMul*rand(0.9,1.1)));
+ /* Map 3 (STT 18 & 20): tăng số lượng bầy quái +45% để Cộng Hưởng quét bầy cực đã,
+    nhưng giảm máu & vàng/EXP mỗi con về 0,72x để giữ cân bằng tổng EHP, kinh tế & FPS */
+ const isMap3Horde=typeof isFrostRun==="function"&&isFrostRun();
+ const map3HpMul=isMap3Horde?0.72:1;
+ const map3RewMul=isMap3Horde?0.72:1;
+ const hp=Math.max(1,Math.ceil(def.hp*2.3*monsterHpGrowth(effWave)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*MONSTER_HP_MUL*HORDE_HP_MUL*s1*dtMul*globalMul*pactHpMul*map3HpMul*rand(0.9,1.1)));
  const mon={def,x,y,hp,maxHp:hp,armor:0,maxArmor:0,elite:false,
   eliteLight:false,captain:false,giant:false,atkRate:0.85,
   speed:def.speed*1.12*diff*MONSTER_SPEED_MUL*s1*rand(0.9,1.1)*Math.min(1.22,1+(effWave-1)*0.015),
   dmg:Math.max(1,Math.ceil(def.dmg*3.9*monsterDmgGrowth(effWave)*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1)*diff*MONSTER_DMG_MUL*HORDE_DMG_MUL*s1*dtMul*globalMul)),
-  xp:def.xp*1.4*(1+(effWave-1)*0.15)*Math.pow(1.3,G.stage-1)*HORDE_XP_MUL,
-  gold:def.gold*1.6*(1+(effWave-1)*0.12)*Math.pow(1.28,G.stage-1)*tierRewardMul(G.tier)*HORDE_GOLD_MUL,
+  xp:def.xp*1.4*(1+(effWave-1)*0.15)*Math.pow(1.3,G.stage-1)*HORDE_XP_MUL*map3RewMul,
+  gold:def.gold*1.6*(1+(effWave-1)*0.12)*Math.pow(1.28,G.stage-1)*tierRewardMul(G.tier)*HORDE_GOLD_MUL*map3RewMul,
   armorPercent:def.armorPercent?Math.min(85,Math.ceil(def.armorPercent*diff*globalMul)):0,
   flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,
   burnT:0,burnDps:0,frostT:0,frostDps:0,poisonT:0,poisonDps:0,atkT:0,shootT:rand(1,2),dead:false,
@@ -523,7 +528,10 @@ function swarmActiveLevel(){
  if(mx<=0||!save||!save.swarmEnabled)return 0;
  return clamp(Math.floor(save.swarmLevel||0),0,mx);
 }
-function swarmSpawnMul(){return 1+swarmActiveLevel()*0.20}
+function swarmSpawnMul(){
+ const base=1+swarmActiveLevel()*0.20;
+ return (typeof isFrostRun==="function"&&isFrostRun())?base*1.45:base;
+}
 function swarmAliveCap(){return Math.round(MONSTER_ALIVE_CAP*swarmSpawnMul())}
 /* rải spawn vòng vây theo khung hình (0.1.94): tối đa 14
    con/khung và tôn trọng trần quái sống, phần còn lại chờ
