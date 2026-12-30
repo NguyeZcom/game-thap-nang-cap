@@ -154,7 +154,7 @@ function drawMapChest(chest,tsec){
   const label=tr("CHEST_TIER_NAME",
    {tier:chest.tierName||CHEST_TIERS[tier]});
   ctx.save();
-  ctx.font="800 16px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
+  ctx.font="800 16px 'Vollkorn','Philosopher',serif";
   ctx.textAlign="center";ctx.textBaseline="middle";
   const tw=ctx.measureText(label).width+22,ly=y+36;
   ctx.fillStyle="rgba(20,26,24,.86)";ctx.strokeStyle=col.trim;
@@ -164,7 +164,7 @@ function drawMapChest(chest,tsec){
   ctx.fillStyle=col.light;ctx.fillText(label,x,ly+1);
   if((chest.iceHp||0)>0){
    const iceTxt="❄ Băng "+chest.iceHp+"/"+(chest.iceMaxHp||6)+" · Rê chuột phá";
-   ctx.font="800 13.5px 'Libertinus Sans',sans-serif";
+   ctx.font="800 13.5px 'Philosopher',sans-serif";
    const iw=ctx.measureText(iceTxt).width+18,iy=Math.max(76,y-106);
    ctx.fillStyle="rgba(12,34,54,.92)";ctx.strokeStyle="#8ce8ff";ctx.lineWidth=1.8;
    ctx.beginPath();ctx.roundRect(x-iw/2,iy-11,iw,22,10);ctx.fill();ctx.stroke();
@@ -175,7 +175,7 @@ function drawMapChest(chest,tsec){
  hpBar(x,Math.max(92,y-86),104,chest.hp/chest.maxHp,col.trim);
  if(urgent){
   ctx.save();
-  ctx.font="900 19px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
+  ctx.font="900 19px 'Vollkorn','Philosopher',serif";
   ctx.textAlign="center";ctx.lineWidth=4;
   ctx.strokeStyle="rgba(0,0,0,.65)";
   const cd=Math.ceil(chest.life)+"s";
@@ -996,7 +996,7 @@ function drawMenuSwarm(tsec){
    octx.moveTo(x,y-14);octx.lineTo(x+4.5,y-1);
    octx.lineTo(x-4,y-1);octx.closePath();octx.fill();
   }
-  octx.font="800 11px 'Libertinus Sans',sans-serif";
+  octx.font="800 11px 'Philosopher',sans-serif";
   octx.textAlign="center";octx.textBaseline="middle";
   octx.lineWidth=3;octx.strokeStyle="rgba(0,0,0,.62)";
   const label="+"+d.val;
@@ -1178,9 +1178,9 @@ function drawEvoGallery(tsec){
   /* kiểm chứng bẫy 0.1.37: 5 cấp 5 hình dạng, cung dừng trước
      hai vạch mép đường, chừa khoảng trống rõ ở hai đầu */
   ctx.fillStyle="#ffe9a8";
-  ctx.font="800 34px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
+  ctx.font="800 34px 'Vollkorn','Philosopher',serif";
   ctx.fillText("Bẫy giữa hai đường: hình dạng theo cấp",W/2,46);
-  ctx.font="700 19px 'Libertinus Sans',sans-serif";
+  ctx.font="700 19px 'Philosopher',sans-serif";
   ctx.fillStyle="#cfe8d4";
   ctx.fillText("Hai đầu cung dừng trước mép đường, chừa khoảng trống",W/2,78);
   const rows=[["Lv1 · dải đơn","ice"],["Lv2 · hai ray + thanh nối","fire"],
@@ -1212,10 +1212,10 @@ function drawEvoGallery(tsec){
    drawTrapShapeAt(cx,cy,def,lv,span,0.94,10,1);
    ctx.restore();
    ctx.textAlign="left";ctx.fillStyle="#ffffff";
-   ctx.font="800 23px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
+   ctx.font="800 23px 'Vollkorn','Philosopher',serif";
    ctx.fillText(row[0],22,top+rowH*i+30);
    ctx.fillStyle=def.color;
-   ctx.font="700 18px 'Libertinus Sans',sans-serif";
+   ctx.font="700 18px 'Philosopher',sans-serif";
    ctx.fillText("Bẫy "+def.name,22,top+rowH*i+56);
    ctx.textAlign="center";
   });
@@ -1223,7 +1223,7 @@ function drawEvoGallery(tsec){
  }
  if(EVO_GALLERY==="ruong"){
   ctx.fillStyle="#ffe9a8";
-  ctx.font="800 40px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
+  ctx.font="800 40px 'Vollkorn','Philosopher',serif";
   ctx.fillText("Rương có bậc ngay từ lúc xuất hiện",W/2,58);
   const names=["Thường","Hiếm","Sử thi","Huyền thoại","Thần thoại"];
   names.forEach((name,i)=>{
@@ -1245,7 +1245,7 @@ function drawEvoGallery(tsec){
   EVO_GALLERY==="tuong10"?10:0;
  if(soloLv){
   ctx.fillStyle=soloLv===10?"#ffd94d":"#ffe9a8";
-  ctx.font="800 54px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
+  ctx.font="800 54px 'Vollkorn','Philosopher',serif";
   ctx.fillText("10 Tướng · Lv"+soloLv+
    (soloLv===10?": Tiến hoá":""),W/2,58);
   const top=100,cellW=W/5,cellH=(H-top-10)/2;
@@ -1265,10 +1265,10 @@ function drawEvoGallery(tsec){
     rarityAuraColor(def,tsec),tsec,soloLv>=10);
    drawChar(def.id,cx,baseY+bob,{scale:sc,anim:"idle",t:tsec,phase:i,level:soloLv});
    ctx.fillStyle="#ffffff";
-   ctx.font="800 34px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
+   ctx.font="800 34px 'Vollkorn','Philosopher',serif";
    ctx.fillText(def.name,cx,baseY+58);
    ctx.fillStyle=unitElementColor(def);
-   ctx.font="700 23px 'Libertinus Sans',sans-serif";
+   ctx.font="700 23px 'Philosopher',sans-serif";
    ctx.fillText(unitTier(def).name+
     (soloLv===10&&def.evo?" · "+def.evo.name:"")+" · Lv"+soloLv,
     cx,baseY+90);
@@ -1278,13 +1278,13 @@ function drawEvoGallery(tsec){
  const isTower=EVO_GALLERY!=="tuong";
  const defs=isTower?TOWERS:MINIONS;
  ctx.fillStyle="#ffe9a8";
- ctx.font="800 38px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
+ ctx.font="800 38px 'Vollkorn','Philosopher',serif";
  ctx.fillText(isTower?"Tháp Tiến hoá Lv10: trước và sau"
   :"Tướng Tiến hoá Lv10: trước và sau",W/2,44);
  const nameW=Math.min(300,W*0.19),cellW=(W-nameW-30)/2;
  const top=124,rowH=(H-top-16)/defs.length;
  const cols=[["Lv9 · dạng thường",9],["Lv10 · TIẾN HOÁ",10]];
- ctx.font="800 24px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
+ ctx.font="800 24px 'Vollkorn','Philosopher',serif";
  cols.forEach((c,i)=>{
   ctx.fillStyle=i===0?"#cfd6dd":"#ffd94d";
   ctx.fillText(c[0],nameW+cellW*(i+0.5),top-24);
@@ -1295,10 +1295,10 @@ function drawEvoGallery(tsec){
   ctx.beginPath();ctx.moveTo(12,y0+rowH);ctx.lineTo(W-12,y0+rowH);ctx.stroke();
   ctx.textAlign="left";
   ctx.fillStyle="#ffffff";
-  ctx.font="800 25px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
+  ctx.font="800 25px 'Vollkorn','Philosopher',serif";
   ctx.fillText(def.name,22,y0+rowH/2-16);
   ctx.fillStyle=unitElementColor(def);
-  ctx.font="700 19px 'Libertinus Sans',sans-serif";
+  ctx.font="700 19px 'Philosopher',sans-serif";
   ctx.fillText(unitTier(def).name+(def.evo?" · "+def.evo.name:""),
    22,y0+rowH/2+18);
   ctx.textAlign="center";
@@ -1907,7 +1907,7 @@ function render(dt){
  drawFx(ctx,0);
  /* vàng + EXP rơi trên đất: phát sáng, nảy nhẹ, mờ dần khi sắp hết hạn */
  const drawOrbTrails=G.orbs.length<=75;
- const orbFont="800 11px 'Libertinus Sans',sans-serif";
+ const orbFont="800 11px 'Philosopher',sans-serif";
  let orbFontSet=false;
  for(const o of G.orbs){
   if(o.done)continue;
@@ -1981,7 +1981,7 @@ function render(dt){
    if(hover){ctx.globalAlpha=0.72;
     drawTower({def:G.placing.card.def,level:1,flash:0},p.x,p.y,tsec);
     ctx.globalAlpha=1}
-   ctx.font="800 38px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";ctx.textAlign="center";
+   ctx.font="800 38px 'Vollkorn','Philosopher',serif";ctx.textAlign="center";
    ctx.lineWidth=5;ctx.strokeStyle="rgba(90,45,0,.85)";
    ctx.strokeText("+",center.x,center.y+14);
    ctx.fillStyle="#fff3c4";ctx.fillText("+",center.x,center.y+14);
@@ -2075,12 +2075,12 @@ function render(dt){
    ctx.fillRect(barX,hpY,barW,9);
    ctx.fillStyle="#e33f2e";
    ctx.fillRect(barX,hpY,barW*clamp(G.hp/G.maxHp,0,1),9);
-   ctx.font="800 12px 'Libertinus Sans',sans-serif";ctx.textAlign="center";
+   ctx.font="800 12px 'Philosopher',sans-serif";ctx.textAlign="center";
    ctx.lineWidth=3.5;ctx.strokeStyle="rgba(0,0,0,.75)";
    const hpTxt=Math.ceil(G.hp)+"/"+fmtN(G.maxHp);
    ctx.strokeText(hpTxt,CX,hpY+8.5);
    ctx.fillStyle="#ffffff";ctx.fillText(hpTxt,CX,hpY+8.5);
-   ctx.font="800 11px 'Libertinus Sans',sans-serif";
+   ctx.font="800 11px 'Philosopher',sans-serif";
    if(hasArmor){
     const arTxt=Math.ceil(G.armor||0)+"/"+fmtN(armorMax);
     ctx.strokeText(arTxt,CX,armorY-5);
@@ -2117,7 +2117,7 @@ function render(dt){
     ctx.fillStyle="#33241a";
     ctx.beginPath();ctx.arc(t.x,t.y-37,3.4,0,7);ctx.fill();
     ctx.fillRect(t.x-1.6,t.y-37,3.2,7);
-    ctx.font="800 14px 'Libertinus Sans',sans-serif";
+    ctx.font="800 14px 'Philosopher',sans-serif";
     ctx.textAlign="center";ctx.lineWidth=4;
     ctx.strokeStyle="rgba(0,0,0,.7)";
     const lockTxt=tr("FLOAT_TOWER_LOCKED",
@@ -2154,7 +2154,7 @@ function render(dt){
    const barY=m.y-mBody-16;
    hpBar(m.x,barY,Math.max(52,mBody*0.42),
     m.maxHp?m.hp/m.maxHp:0,"#57b52e");
-   ctx.font="800 15px 'Libertinus Sans',sans-serif";
+   ctx.font="800 15px 'Philosopher',sans-serif";
    ctx.textAlign="center";ctx.lineWidth=3.5;
    ctx.strokeStyle="rgba(0,0,0,.75)";
    const regenTxt=Math.ceil(Math.max(0,m.respawnT))+"s";
@@ -2324,7 +2324,7 @@ function render(dt){
     const barW=Math.min(270,150*bs),barY=Math.max(122,m.y-228*bs);
     hpBar(m.x,barY-12,barW,m.maxArmor?m.armor/m.maxArmor:0,"#7fb8d8");
     hpBar(m.x,barY-4,barW,m.hp/m.maxHp,"#b45cff");
-    ctx.font="800 12px 'Libertinus Sans',sans-serif";
+    ctx.font="800 12px 'Philosopher',sans-serif";
     ctx.textAlign="center";ctx.lineWidth=4;
     ctx.strokeStyle="rgba(0,0,0,.65)";
     const layerTxt=fmtN(Math.ceil(m.armor||0))+"/"+fmtN(m.maxArmor||0)+
@@ -2336,7 +2336,7 @@ function render(dt){
     const barW=150,barY=Math.max(112,m.y-bodyH-26+bob);
     hpBar(m.x,barY-10,barW,m.maxArmor?m.armor/m.maxArmor:0,"#7fb8d8");
     hpBar(m.x,barY-2,barW,m.hp/m.maxHp,"#e33f2e");
-    ctx.font="800 12px 'Libertinus Sans',sans-serif";
+    ctx.font="800 12px 'Philosopher',sans-serif";
     ctx.textAlign="center";ctx.lineWidth=4;
     ctx.strokeStyle="rgba(0,0,0,.65)";
     const gTxt=fmtN(Math.ceil(m.armor||0))+"/"+fmtN(m.maxArmor||0)+
@@ -2370,7 +2370,7 @@ function render(dt){
   ctx.beginPath();ctx.arc(dx,cdY,14,0,7);ctx.stroke();
   ctx.strokeStyle="#57e389";
   ctx.beginPath();ctx.arc(dx,cdY,14,-Math.PI/2,-Math.PI/2+frac*Math.PI*2);ctx.stroke();
-  ctx.fillStyle="#fff";ctx.font="800 15px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";ctx.textAlign="center";
+  ctx.fillStyle="#fff";ctx.font="800 15px 'Vollkorn','Philosopher',serif";ctx.textAlign="center";
   ctx.fillText(Math.ceil(m.respawnT)+"s",dx,cdY+5);
  }
  /* vệt đường đạn đạo của Cung còn lại sau mũi tên */
@@ -2610,7 +2610,7 @@ function render(dt){
  for(const t of G.texts){
   ctx.globalAlpha=1-t.t/1.15;
   if(t.size!==lastTextSize){
-   ctx.font="800 "+t.size+"px 'UVNChimBienNguyeZ0171','Libertinus Sans',serif";
+   ctx.font="800 "+t.size+"px 'Vollkorn','Philosopher',serif";
    lastTextSize=t.size;
   }
   ctx.strokeText(t.txt,t.x,t.y);ctx.fillStyle=t.color;ctx.fillText(t.txt,t.x,t.y);

@@ -118,8 +118,8 @@ const minionArmorFlatTable=vals=>
    Lv1-10 dàn mượt cho Map 1-2 (không lạm phát sớm), Lv11-20 cần Vàng + Linh Thạch + Đá Đỏ
    và yêu cầu đầu tư tổng cấp ở các nhánh khác (crossGate). */
 const TREE_P20_TOWER=[
- 20,38,60,90,130,185,255,345,460,600,
- 760,940,1140,1360,1600,1860,2140,2440,2760,3100];
+ 15,28,45,68,98,140,195,265,355,460,
+ 580,720,870,1040,1220,1420,1640,1880,2130,2400];
 const TREE_P20_GOLD=[
  15,30,50,75,105,140,180,225,275,330,
  390,455,525,600,680,765,855,950,1050,1160];
@@ -127,16 +127,16 @@ const TREE_P20_EXP=[
  15,30,50,75,105,140,180,225,275,330,
  390,455,525,600,680,765,855,950,1050,1150];
 const TREE_COST_ECON20=[
- {coins:500},{coins:1600},{coins:4800},{coins:14000,gems:900},{coins:38000,gems:2500},
- {coins:78000,gems:5200,shards:1},{coins:145000,gems:9500,shards:2},{coins:260000,gems:17000,shards:3},
- {coins:440000,gems:29000,shards:5},{coins:720000,gems:48000,shards:7},
- {coins:1100000,gems:72000,shards:10},{coins:1600000,gems:105000,shards:14},
- {coins:2300000,gems:150000,shards:18},{coins:3200000,gems:210000,shards:23},
- {coins:4400000,gems:290000,shards:29},{coins:6000000,gems:390000,shards:36},
- {coins:8000000,gems:520000,shards:44},{coins:10500000,gems:680000,shards:53},
- {coins:13500000,gems:880000,shards:63},{coins:17500000,gems:1150000,shards:75}];
+ {coins:600},{coins:2000},{coins:6200},{coins:19000,gems:1200},{coins:55000,gems:3600},
+ {coins:140000,gems:9200,shards:2},{coins:280000,gems:18500,shards:4},{coins:520000,gems:34000,shards:6},
+ {coins:900000,gems:60000,shards:10},{coins:1500000,gems:100000,shards:15},
+ {coins:2400000,gems:160000,shards:22},{coins:3700000,gems:245000,shards:32},
+ {coins:5500000,gems:365000,shards:44},{coins:8000000,gems:530000,shards:58},
+ {coins:11500000,gems:760000,shards:75},{coins:16200000,gems:1070000,shards:96},
+ {coins:22400000,gems:1480000,shards:122},{coins:30500000,gems:2000000,shards:152},
+ {coins:40500000,gems:2650000,shards:188},{coins:52500000,gems:3450000,shards:225}];
 const TREE_COST_P20=[
- {coins:450},{coins:1400},{coins:4200},{coins:12500,gems:800},{coins:36000,gems:2400},
+ {coins:600},{coins:1800},{coins:5000},{coins:14000,gems:800},{coins:38000,gems:2400},
  {coins:68000,gems:4500},{coins:125000,gems:8200,shards:1},{coins:220000,gems:14500,shards:2},
  {coins:380000,gems:25000,shards:3},{coins:640000,gems:42000,shards:5},
  {coins:950000,gems:62000,shards:7},{coins:1350000,gems:88000,shards:10},
@@ -282,7 +282,7 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
  treeNode("007","chung","Sát Thương Chí Mạng Chuột","icons/p_nova.svg",-2400,960,
   {vals:TREE_P,fmt:"critDmg",effLabel:"Sát thương chí mạng chuột"});
  treeNode("008","chung","Phạm Vi Vòng Chuột","icons/p_radius.svg",-2880,480,
-  {vals:[150,160,170,184,200,220,244,272,304,340],fmt:"abs",baseVal:72,
+  {vals:[88,106,126,148,174,202,232,266,302,340],fmt:"abs",baseVal:72,
    effLabel:"Phạm vi vòng chuột"});
  treeNode("010","chung","Tăng Tốc Game","icons/p_speed.svg",-2400,-1440,
   {vals:[10,20,30,40,50],kind:"speedUnlock",important:true,max:5,
@@ -363,12 +363,7 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
    costs:[{coins:20000,gems:1500},{coins:48000,gems:3400},{coins:110000,gems:7200},
     {coins:240000,gems:15000},{coins:520000,gems:32000,shards:2}],
    effLabel:"ST lên Ụ Cát & Tinh Anh"});
- treeNode("024","chung","Khiêu Khích Quái","icons/tree/010-speed.svg",-3360,-480,
-  {vals:[20,40,60,80,100],kind:"swarmProvoke",important:true,max:5,
-   costs:[{coins:3000},{coins:10000,gems:600},{coins:30000,gems:1800,shards:1},
-    {coins:85000,gems:5200,shards:2},{coins:220000,gems:13500,shards:4}],
-   effLabel:"Trần Khiêu Khích lượng quái (Bật/Tắt & chỉnh −/+)"});
- treeLink("013","020");treeLink("019","021");treeLink("008","022");treeLink("014","023");treeLink("009","024");
+ treeLink("013","020");treeLink("019","021");treeLink("008","022");treeLink("014","023");
  /* 014-016 hiệu ứng chuột (0.2.3): 008 -> 014 -> 016,
     014 chéo lên trái 015; mở 014 là mở cả 015 và 016.
     Tên 015/016 đúng nguyên văn Ngài đặt trong Sheet. */
@@ -455,9 +450,9 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
   {vals:TREE_P20_TOWER,costs:TREE_COST_P20,max:20,crossGate:true,
    effLabel:"Tốc độ bắn toàn bộ tháp"});
  const tierRows=[
-  ["204","205","206","Thường (Cung, Pháo)",-480,1],
-  ["207","208","209","Hiếm (Băng, Độc, Lửa, Sét)",0,1.5],
-  ["210","211","212","Sử thi (Địa Chấn, Hố Đen, Ánh Sáng, Hồi Phục)",480,2.25]];
+  ["204","205","206","Thường (Cung, Pháo, Gió)",-480,1],
+  ["207","208","209","Hiếm (Băng, Độc, Lửa, Sét, Thương, Doanh Trại)",0,1.5],
+  ["210","211","212","Sử thi (Địa Chấn, Hố Đen, Ánh Sáng, Hồi Phục, Công Nghệ)",480,2.25]];
  tierRows.forEach(([hp,dmg,rate,label,y,costMul])=>{
   const tCosts=goldCosts(TREE_COST_P.map(c=>Math.round(c*costMul)));
   treeNode(hp,"towers","Phòng Thủ Tháp "+label,"icons/p_fortify.svg",2400,y,
@@ -472,20 +467,16 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
   treeLink("203",hp);treeLink(hp,dmg);treeLink(dmg,rate);
  });
  treeNode("213","towers","Mở Slot Tháp","icons/p_fortify.svg",1440,480,
-  {vals:[3,4,5,6,7,8,9,10,11,12],kind:"slot",important:true,
+  {vals:[3,4,5,6,7,8],kind:"slot",important:true,max:6,
    costs:[
-    {coins:4999,gems:999,shards:1},
-    {coins:29999,gems:2999,shards:4},
-    {coins:79999,gems:6999,shards:9},
-    {coins:179999,gems:14999,shards:16},
-    {coins:399999,gems:29999,shards:26},
-    {coins:799999,gems:59999,shards:40},
-    {coins:1599999,gems:119999,shards:58},
-    {coins:2999999,gems:219999,shards:80},
-    {coins:5999999,gems:399999,shards:110},
-    {coins:9999999,gems:699999,shards:150}
+    {coins:12000,gems:1500,shards:3},
+    {coins:85000,gems:9000,shards:12},
+    {coins:350000,gems:35000,shards:32},
+    {coins:1200000,gems:110000,shards:75},
+    {coins:3800000,gems:320000,shards:150},
+    {coins:9500000,gems:750000,shards:280}
    ],
-   lines:["Mở thêm ô tháp và ô Tướng"]});
+   lines:["Mở thêm ô tháp (tối đa 8) và ô Tướng"]});
  treeNode("214","towers","Tháp Cung Khởi Đầu","towers/tower-archer.webp",1920,480,
   {vals:[1,2,3],kind:"startArcher",important:true,max:3,refundable:true,
    costs:[{coins:999,shards:1},{coins:4999,shards:3},{coins:14999,shards:5}],
@@ -593,30 +584,30 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
     - Hội tụ: 311 Hồi Quang Phản Chiếu -> 312 Tiến Hoá Sớm */
  const minionNodes=[
   ["301","Sát Thương Tướng","icons/minion-swordsman.svg","dmg",
-   [19,31,51,83,137,226,371,610,1004,1650],
-   [852,2007,4228,10034,26452,37403,57374,87800,141084,211624]],
+   [30,52,85,138,225,365,585,930,1480,2350],
+   [320,820,2100,5600,14500,24000,40000,66000,108000,170000]],
   ["302","Phòng Thủ Tướng","icons/minion-shieldbearer.svg","hpArmor",
-   [19,31,51,83,137,226,371,610,1004,1650],
-   [872,2079,4380,10395,27398,38742,59421,90936,146121,219182]],
+   [30,52,85,138,225,365,585,930,1480,2350],
+   [320,850,2200,5800,15000,25000,42000,68000,112000,175000]],
   ["303","Sát Thương Tướng +","icons/minion-archer.svg","dmg",
-   [10,16,26,42,69,113,186,305,502,825],
-   [904,2151,4532,10750,28344,40077,61471,94072,151159,226740]],
+   [18,30,48,76,122,195,310,490,780,1250],
+   [450,1200,3000,7800,19500,31000,50000,80000,130000,200000]],
   ["304","Tỉ Lệ Chí Mạng Tướng","icons/tree/006-crosshair.svg","critRate",
-   [4,8,12,16,20],[4864,30428,111357,207657,423513]],
+   [4,8,12,16,20],[3200,20000,78000,155000,320000]],
   ["305","Sát Thương Chí Mạng Tướng","icons/tree/007-bright-explosion.svg","critDmg",
-   [25,55,90,130,180],[5024,31412,114950,214354,437172]],
+   [30,65,110,160,220],[3400,21000,82000,160000,335000]],
   ["306","Tốc Độ Đánh Tướng","icons/tree/203-speedometer.svg","rate",
-   [6,12,20,30,42,56,72,90,105,120],
-   [992,2361,4984,11829,31175,44086,67618,103480,166276,249415]],
+   [10,20,32,46,62,80,100,122,146,175],
+   [450,1250,3200,8200,21000,33000,54000,86000,138000,215000]],
   ["307","Máu Tướng","icons/tree/104-heart-plus.svg","hp",
-   [16,42,113,305,825],[5336,33372,122132,227754,464498]],
+   [24,62,165,440,1200],[3600,22000,86000,170000,350000]],
   ["308","Giáp Tướng","icons/tree/105-chest-armor.svg","armor",
-   [120,320,700,1400,2400],[5496,34358,125725,234452,478157]],
+   [180,460,1000,2000,3500],[3800,23000,90000,175000,365000]],
   ["309","Phòng Thủ Tướng +","icons/minion-golem.svg","hpArmor",
-   [10,16,26,42,69,113,186,305,502,825],
-   [1092,2577,5442,12902,34010,48092,73765,112886,181392,272089]],
+   [18,30,48,76,122,195,310,490,780,1250],
+   [480,1300,3400,8600,22000,35000,58000,92000,148000,225000]],
   ["310","Tầm Đánh Tướng","icons/tree/008-expand.svg","range",
-   [8,16,24,32,40],[5808,36318,132910,247848,505483]]];
+   [10,20,30,40,50],[4000,24000,94000,185000,380000]]];
  const minionPos={
   "301":[0,960],"302":[0,1440],
   "303":[-960,1920],"304":[-960,2400],"305":[-960,2880],
@@ -1018,7 +1009,7 @@ function treeFx(){
   comfortGold:v("013")+v("020"),comfortLv:lv("013")+lv("020"),
   comfortGem:v("019")+v("021"),comfortGemLv:lv("019")+lv("021"),
   desertResistPct:v("022"),gateEliteDmgPct:v("023"),
-  swarmMaxLv:lv("024"),
+  swarmMaxLv:0,
   /* Rương khởi đầu (017) & Phẩm chất tối thiểu (018) */
   startChestCount:lv("017"),
   startChestMinTier:v("018"),
@@ -1891,7 +1882,7 @@ function treeNodeSprite(n,state,badge){
  const isz=size*(n.center?0.66:isImportantNode(n)?0.62:0.66);
  let iconDrawn=mystery;
  if(mystery){
-  c.font='800 64px "Libertinus Sans",sans-serif';
+  c.font='800 64px "Philosopher",sans-serif';
   c.textAlign="center";c.textBaseline="middle";
   c.fillStyle="#e8ddc9";
   c.shadowColor="rgba(0,0,0,.55)";c.shadowOffsetY=3;
@@ -1916,7 +1907,7 @@ function treeNodeSprite(n,state,badge){
  c.restore();
  if(badge){
   c.save();
-  c.font='700 21px "Libertinus Sans",sans-serif';
+  c.font='700 21px "Philosopher",sans-serif';
   const tw=c.measureText(badge).width;
   const ribH=30,ribW=tw+22,ribY=cy+size/2-ribH*0.42;
   c.fillStyle="rgba(62,50,41,.88)";
@@ -2015,7 +2006,7 @@ function drawTreeNow(){
  const safe=treeSafeCache;
  const labelFont=Math.max(10,Math.min(17,17*z*1.7));
  c.font='800 '+labelFont+
-  'px "UVNChimBienNguyeZ0171","Libertinus Sans",serif';
+  'px "Vollkorn","Philosopher",serif';
  c.textAlign="center";c.textBaseline="middle";
  Object.entries(TREE_BRANCHES).forEach(([key,br])=>{
   /* nhãn nhánh chỉ hiện khi nhánh đã lộ (nút đầu nhánh đã
@@ -2327,11 +2318,11 @@ function treeNodeLines(n){
     tr("UNIT_SECONDS"))];
  }
  if(n.kind==="slot"){
-  const count=Math.min(12,2+lv);
+  const count=Math.min(8,2+lv);
   return[row(tr("TREE_TOWER_SLOTS"),fmtN(count),
-    fmtN(Math.min(12,count+1))),
+    fmtN(Math.min(8,count+1))),
    row(tr("TREE_HERO_SLOTS"),fmtN(count*2),
-    fmtN(Math.min(12,count+1)*2))];
+    fmtN(Math.min(8,count+1)*2))];
  }
  if(n.kind==="evoEarly"||n.kind==="evoEarlyTower"){
   const unit=n.kind==="evoEarlyTower"?"Tháp":"Tướng";

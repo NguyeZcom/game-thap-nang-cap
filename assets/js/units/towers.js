@@ -471,6 +471,42 @@ function updateTowers(dt){
    }
    continue;
   }
+  if(def.behavior==="wind"){
+   /* THÁP GIÓ — LỐC XOÁY QUAY CHẬM QUANH THÁP:
+      Lv1-4: 1 lốc · Lv5-9: +1 lốc (tổng 2) · Lv10: +2 lốc (tổng 4).
+      Lốc đi chậm rãi vòng quanh tháp, gây sát thương & lực đẩy NHẸ vừa phải (không bất tử). */
+   t.windOrbit=((t.windOrbit==null?Math.atan2(t.y-CY,t.x-CX):t.windOrbit)+dt*0.65)%(Math.PI*2);
+   if(t.timer>0)continue;
+   t.timer=0.38;
+   const vCount=t.level>=10?4:t.level>=5?2:1;
+   const orbitR=Math.min(125,Math.max(76,range*0.44));
+   const vortexR=t.level>=10?50:t.level>=5?44:38;
+   const pushDist=t.level>=10?18:t.level>=5?15:12; /* lực đẩy nhẹ, không hất văng quá đà */
+   const tickDmg=Math.max(1,Math.round(dmg*0.45));
+   let hitAny=false,firstTarget=null;
+   for(let vi=0;vi<vCount;vi++){
+    const ang=t.windOrbit+(Math.PI*2*vi)/vCount;
+    const vx=t.x+Math.cos(ang)*orbitR;
+    const vy=t.y+Math.sin(ang)*orbitR;
+    const victims=gridQueryRadius(vx,vy,vortexR);
+    /* hướng đẩy nhẹ theo chiều xoáy tiếp tuyến + hơi đẩy ra ngoài tâm tháp */
+    const dirX=Math.cos(ang+0.55),dirY=Math.sin(ang+0.55);
+    for(let ci=0;ci<victims.length;ci++){
+     const m=victims[ci];if(m.dead)continue;
+     if(!firstTarget)firstTarget=m;
+     hitAny=true;
+     damageMonster(m,tickDmg,"wind",{
+      knock:pushDist,knockX:dirX*pushDist,knockY:dirY*pushDist,
+      slow:0.88,slowDur:0.65,quietFx:ci>=3&&!m.boss,
+      source:"Tháp · "+def.name,dmgType:def.dmgType});
+    }
+   }
+   if(hitAny&&firstTarget){
+    towerAttackAnim(t,0.25,firstTarget);
+    if(Math.random()<0.35)sfx("whoosh");
+   }
+   continue;
+  }
   if(t.timer>0)continue;
   if(def.behavior==="heal"){
    /* Hồi Phục Sử thi: hồi máu theo % + phẳng & phục hồi Giáp
@@ -512,32 +548,6 @@ function updateTowers(dt){
    towerAttackAnim(t,0.45,null);
    if(typeof spawnBarracksWave==="function")spawnBarracksWave(t);
    sfx("level");
-   continue;
-  }
-  if(def.behavior==="wind"){
-   const victims=gridQueryRadius(t.x,t.y,range);
-   if(!victims.length){t.timer=0.18;continue}
-   t.timer=def.rate;towerAttackAnim(t,0.42,victims[0]);
-   const pushDist=t.level>=10?125:t.level>=5?92:68;
-   for(let wi=0;wi<victims.length;wi++){
-    const m=victims[wi];if(m.dead)continue;
-    const dx=m.x-CX,dy=m.y-CY,d=distFast(dx,dy)||1;
-    damageMonster(m,dmg,"wind",{knock:pushDist,knockX:(dx/d)*pushDist,knockY:(dy/d)*pushDist,
-     slow:0.75,slowDur:1.2,quietFx:wi>=5&&!m.boss,source:"Tháp · "+def.name,dmgType:def.dmgType});
-   }
-   fx("wind/air-burst",t.x,t.y-20,{scale:1.35*projectileVisualMultiplier("tower",t.level),layer:2});
-   /* Tạo lốc nhỏ gom quái nhẹ (Lv5+: 1 lốc, Lv10: 2 lốc) */
-   const torCnt=t.level>=10?2:1;
-   for(let ti=0;ti<torCnt;ti++){
-    const pickV=victims[ti%victims.length];
-    fx("wind/tornado",pickV.x,pickV.y,{scale:t.level>=10?1.3:0.95,layer:2,life:1.1});
-    const pullNear=gridQueryRadius(pickV.x,pickV.y,95);
-    for(let pi=0;pi<pullNear.length;pi++){
-     const pm=pullNear[pi];if(pm.dead||pm.boss)continue;
-     pm.x+=(pickV.x-pm.x)*0.22;pm.y+=(pickV.y-pm.y)*0.22;
-    }
-   }
-   sfx("whoosh");
    continue;
   }
   if(def.behavior==="spear"){

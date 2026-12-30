@@ -1183,7 +1183,7 @@ function bossLockTowers(m){
  const towers=Object.values(G.towers).filter(t=>t.hp>0);
  if(!towers.length)return false;
  const dur=(m.def&&m.def.lockDur)||10;
- const bName=(m.def&&(m.def.titleName||m.def.name))||"Giã Gạo Vương";
+ const bName=(m.def&&(m.def.titleName||m.def.name))||"Hộ Vệ Cổng Cổ";
  towers.forEach(t=>{
   t.lockT=dur;t.beamTarget=null;t.beamTargets=null;
   fx("shadow/spectral-chains",t.x,t.y-36,{scale:1.25,layer:3});
@@ -1305,7 +1305,7 @@ function bossStomp(m){
   addText(m.x,m.y-155*bs,isGold?"☄️ SIÊU BOM HOÀNG KIM!":"☄️ SIÊU BOM ĐỊA NGỤC!","#ffe066",22);
   sfx("roar");
  }
- const bName=(m.def&&(m.def.titleName||m.def.name))||"Giã Gạo Vương";
+ const bName=(m.def&&(m.def.titleName||m.def.name))||"Hộ Vệ Cổng Cổ";
  logEvent("boss_stomp",{detail:bName+" dậm AOE bán kính "+
   r+": trúng "+towersHit+" tháp, đẩy lùi "+heroesHit+" Tướng"+
   (aoe.castle?", trúng Lâu Đài":"")+

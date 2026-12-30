@@ -579,7 +579,7 @@ function drawDesertOverlays(c,tsec){
  // Nhãn gió / bão cát gọn phía trên
  if(G.desertWind){
   const label=storm?("BÃO CÁT · Gió "+G.desertWind.name):("Gió Sa Mạc: "+G.desertWind.name);
-  c.font='700 13px "UVNChimBienNguyeZ0171",sans-serif';
+  c.font='700 13px "Vollkorn",sans-serif';
   const tw=c.measureText(label).width+20;
   c.fillStyle=storm?"rgba(128,62,14,0.82)":"rgba(24,18,12,0.68)";
   c.fillRect(CX-tw/2,58,tw,24);

@@ -100,18 +100,13 @@ const CASTLE_FORM_SPRITES=["castle-form1","castle-form2",
  "castle-form3","castle-form4","castle-form5"];
 ["castle","castle-small","tower-archer","tower-cannon","tower-frost","tower-tesla",
  "tower-venom","tower-flame","tower-quake","tower-void","tower-light",
- "tower-heal",
+ "tower-heal","tower-wind","tower-spear","tower-barracks","tower-tech",
  "tower-archer-lv10","tower-cannon-lv10","tower-frost-lv10",
  "tower-tesla-lv10","tower-venom-lv10","tower-flame-lv10","tower-quake-lv10",
- "tower-void-lv10","tower-light-lv10","tower-heal-lv10"]
+ "tower-void-lv10","tower-light-lv10","tower-heal-lv10",
+ "tower-wind-lv10","tower-spear-lv10","tower-barracks-lv10","tower-tech-lv10"]
  .concat(CASTLE_FORM_SPRITES.filter(Boolean))
  .forEach(n=>{TOWER_IMG[n]=loadImg("assets/towers/"+n+".webp")});
-/* Alias ảnh tạm cho 3 Tháp mới (không 404, sẽ phân biệt bằng hào quang nguyên tố riêng) */
-const NEW_TOWER_ALIAS={wind:"frost",spear:"archer",barracks:"quake",tech:"cannon"};
-Object.entries(NEW_TOWER_ALIAS).forEach(([nid,base])=>{
- TOWER_IMG["tower-"+nid]=TOWER_IMG["tower-"+base];
- TOWER_IMG["tower-"+nid+"-lv10"]=TOWER_IMG["tower-"+base+"-lv10"];
-});
 function towerImg(name){return TOWER_IMG[name]}
 ["light_01","flame_01","magic_01","spark_01","circle_01","smoke_01"].forEach(partImg);
 /* LPC bổ sung: khung 128, hàng walk(4 hướng)/attack(4)/hurt(1) */
@@ -241,15 +236,11 @@ function rarityAuraColor(def,tsec){
    giữa khung khi xuất sheet. */
 const NEW_CHARS={};
 ["swordsman","shieldbearer","archer","pyromancer","cryomancer",
- "assassin","knight","priest","golem","dragon"].forEach(id=>{
+ "assassin","knight","priest","golem","dragon",
+ "hunter","alchemist","bard","engineer","necromancer"].forEach(id=>{
  NEW_CHARS[id]={frames:4,atkFrames:4,anchorY:238}});
-const NEW_HERO_ALIAS={hunter:"archer",alchemist:"pyromancer",bard:"priest",engineer:"shieldbearer",necromancer:"assassin"};
-Object.keys(NEW_HERO_ALIAS).forEach(id=>{
- NEW_CHARS[id]={frames:4,atkFrames:4,anchorY:238,alias:NEW_HERO_ALIAS[id]};
-});
 Object.keys(NEW_CHARS).forEach(id=>{[1,10].forEach(lv=>{
- const srcId=NEW_CHARS[id].alias||id;
- IMG["hero_"+id+"_lv"+lv]=IMG["hero_"+srcId+"_lv"+lv]||loadImg("assets/chars/hero/"+srcId+"-lv"+lv+".webp");
+ IMG["hero_"+id+"_lv"+lv]=loadImg("assets/chars/hero/"+id+"-lv"+lv+".webp");
 })});
 preloadDecode([].concat(Object.values(TOWER_IMG),
  Object.keys(PG_MONSTERS).flatMap(id=>
@@ -1187,7 +1178,49 @@ function drawTowerFx(t,x,baseY,w,h,tsec){
  const id=t.def.id,topY=baseY-h;
  const cx=x,seedBase=x*0.37+baseY*0.11;
  ctx.save();
- if(id==="flame"){
+ if(id==="wind"){
+  /* 1 / 2 / 4 cơn lốc xoáy đi chậm rãi vòng quanh Tháp Gió (khớp 100% quỹ đạo hitbox) */
+  const lv=t.level||1;
+  const vCount=lv>=10?4:lv>=5?2:1;
+  const baseAng=t.windOrbit!=null?t.windOrbit:(tsec*0.65);
+  const tr=typeof towerRange==="function"?towerRange(t):265;
+  const orbitR=Math.min(125,Math.max(76,tr*0.44));
+  const vR=lv>=10?26:lv>=5?23:20;
+  /* Vòng quỹ đạo gió mảnh mờ quanh tháp */
+  ctx.strokeStyle="rgba(186,230,253,0.22)";
+  ctx.lineWidth=1.4;
+  ctx.setLineDash([7,7]);
+  ctx.beginPath();ctx.arc(cx,baseY-18,orbitR,0,Math.PI*2);ctx.stroke();
+  ctx.setLineDash([]);
+  for(let vi=0;vi<vCount;vi++){
+   const ang=baseAng+(Math.PI*2*vi)/vCount;
+   const vx=cx+Math.cos(ang)*orbitR;
+   const vy=(baseY-18)+Math.sin(ang)*orbitR;
+   /* Vệt đuôi gió cong mờ đi sau cơn lốc */
+   ctx.strokeStyle="rgba(125,211,252,0.34)";
+   ctx.lineWidth=3.2;
+   ctx.beginPath();ctx.arc(cx,baseY-18,orbitR,ang-0.42,ang-0.06);ctx.stroke();
+   /* Vùng gió tròn chân lốc */
+   const grad=ctx.createRadialGradient(vx,vy,2,vx,vy,vR*1.25);
+   grad.addColorStop(0,"rgba(224,242,254,0.68)");
+   grad.addColorStop(0.55,"rgba(56,189,248,0.32)");
+   grad.addColorStop(1,"rgba(56,189,248,0)");
+   ctx.fillStyle=grad;
+   ctx.beginPath();ctx.arc(vx,vy,vR*1.25,0,Math.PI*2);ctx.fill();
+   /* 3 vòng xoáy lốc cao dần lên trên */
+   const spin=tsec*8+vi*1.7;
+   for(let ring=0;ring<3;ring++){
+    const ry=vy-ring*9;
+    const rx=vR*(0.52+ring*0.24);
+    const ryH=rx*0.42;
+    ctx.strokeStyle=ring===2?"rgba(240,249,255,0.88)":"rgba(125,211,252,0.75)";
+    ctx.lineWidth=2.1-ring*0.25;
+    ctx.beginPath();
+    ctx.ellipse(vx+Math.sin(spin+ring*1.4)*2.5,ry,rx,ryH,0,spin+ring*2,spin+ring*2+Math.PI*1.35);
+    ctx.stroke();
+   }
+  }
+ }else if(id==="flame"){
   /* lửa cháy bập bùng trên chậu lửa đỉnh tháp + tàn lửa bay lên */
   const fy=topY+h*0.30;
   for(let i=0;i<3;i++){
@@ -1362,13 +1395,17 @@ const MINION_EVO_ASSETS=[
  "assets/chars/evo/knight-lv1.webp","assets/chars/evo/knight-lv10.webp",
  "assets/chars/evo/priest-lv1.webp","assets/chars/evo/priest-lv10.webp",
  "assets/chars/evo/golem-lv1.webp","assets/chars/evo/golem-lv10.webp",
- "assets/chars/evo/dragon-lv1.webp","assets/chars/evo/dragon-lv10.webp"];
+ "assets/chars/evo/dragon-lv1.webp","assets/chars/evo/dragon-lv10.webp",
+ "assets/chars/evo/hunter-lv1.webp","assets/chars/evo/hunter-lv10.webp",
+ "assets/chars/evo/alchemist-lv1.webp","assets/chars/evo/alchemist-lv10.webp",
+ "assets/chars/evo/bard-lv1.webp","assets/chars/evo/bard-lv10.webp",
+ "assets/chars/evo/engineer-lv1.webp","assets/chars/evo/engineer-lv10.webp",
+ "assets/chars/evo/necromancer-lv1.webp","assets/chars/evo/necromancer-lv10.webp"];
 MINION_EVO_ASSETS.forEach(p=>{IMG["evo_"+p]=loadImg(p)});
 function minionEvoAsset(id,level){
- const sid=(typeof NEW_HERO_ALIAS!=="undefined"&&NEW_HERO_ALIAS[id])||id;
  const evoLv=typeof minionMaxLevel==="function"
   ?minionMaxLevel():10;
- return "assets/chars/evo/"+sid+"-lv"+
+ return "assets/chars/evo/"+id+"-lv"+
   ((level||1)>=evoLv?10:1)+".webp";
 }
 function unitElementColor(def){

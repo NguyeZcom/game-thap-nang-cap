@@ -7,12 +7,14 @@
 let settingsReturn=null;
 function syncSettings(){
  const map=[["setMusic","music"],["setSfx","sfx"],["setShake","shake"],
-  ["setChestInstant","chestInstant"],["setChestAuto","chestAuto"]];
+  ["setChestInstant","chestInstant"],["setChestAuto","chestAuto"],["setShowFps","showFps"]];
  map.forEach(([id,key])=>{
   const b=$(id);if(!b)return;
   b.textContent=save.settings[key]?tr("COMMON_ON"):tr("COMMON_OFF");
   b.classList.toggle("on",!!save.settings[key]);
  });
+ const fpsEl=$("fpsBadgeHud");
+ if(fpsEl)fpsEl.classList.toggle("hidden",!(save&&save.settings&&save.settings.showFps));
  /* ngôn ngữ (0.1.84): nút đang chọn sáng lên */
  document.querySelectorAll("[data-language]").forEach(b=>{
   const on=b.dataset.language===getLocale();
@@ -976,7 +978,7 @@ if(typeof initBaucua==="function")initBaucua();
   b.onclick=()=>{show(b.dataset.close,false);sfx("click")};
  });
  [["setMusic","music"],["setSfx","sfx"],["setShake","shake"],
-  ["setChestInstant","chestInstant"],["setChestAuto","chestAuto"]].forEach(([id,key])=>{
+  ["setChestInstant","chestInstant"],["setChestAuto","chestAuto"],["setShowFps","showFps"]].forEach(([id,key])=>{
   $(id).onclick=()=>{
    audioInit();save.settings[key]=!save.settings[key];persist();syncSettings();sfx("click");
    /* vừa bật tự mở rương: rương lên cấp đang chờ mở ngay */

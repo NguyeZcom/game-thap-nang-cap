@@ -581,7 +581,7 @@ function drawFrostOverlays(c,tsec){
    const bw=48,frac=clamp(pt.hp/Math.max(1,pt.maxHp),0,1);
    c.fillStyle="rgba(0,0,0,0.65)";c.fillRect(pt.x-bw/2,pt.y-42,bw,6);
    c.fillStyle="#66e3ff";c.fillRect(pt.x-bw/2,pt.y-42,bw*frac,6);
-   c.font='700 11px "UVNChimBienNguyeZ0171",sans-serif';
+   c.font='700 11px "Vollkorn",sans-serif';
    c.fillStyle="#e0f9ff";c.textAlign="center";
    const tag=(!rf.a.alive||!rf.b.alive)
     ?("Tái tạo "+Math.ceil(Math.max(0,rf.regenMax-rf.regenT))+"s")
@@ -604,7 +604,7 @@ function drawFrostOverlays(c,tsec){
   const bw=52,frac=clamp(h.hp/Math.max(1,h.maxHp),0,1);
   c.fillStyle="rgba(0,0,0,0.68)";c.fillRect(h.x-bw/2,h.y-30,bw,6);
   c.fillStyle="#9be8ff";c.fillRect(h.x-bw/2,h.y-30,bw*frac,6);
-  c.font='700 11px "UVNChimBienNguyeZ0171",sans-serif';
+  c.font='700 11px "Vollkorn",sans-serif';
   c.fillStyle="#ffffff";c.textAlign="center";
   c.fillText("⛺ Chòi Băng",h.x,h.y-35);
  });
@@ -630,7 +630,7 @@ function drawFrostOverlays(c,tsec){
   c.moveTo(gy.x-16,gy.y);c.lineTo(gy.x-26,gy.y-colH);
   c.lineTo(gy.x+26,gy.y-colH);c.lineTo(gy.x+16,gy.y);
   c.closePath();c.fill();
-  c.font='700 12px "UVNChimBienNguyeZ0171",sans-serif';
+  c.font='700 12px "Vollkorn",sans-serif';
   c.fillStyle="#ffd89b";c.textAlign="center";
   c.fillText("♨ Suối Nóng · "+Math.ceil(gy.life)+"s",gy.x,gy.y-colH-8);
  }
@@ -642,7 +642,7 @@ function drawFrostOverlays(c,tsec){
   c.fillStyle="rgba(120,220,255,0.44)";
   c.strokeStyle="#e0f7ff";c.lineWidth=3;
   c.beginPath();c.roundRect(u.x-w/2,u.y-yOff,w,h,12);c.fill();c.stroke();
-  c.font='800 12px "UVNChimBienNguyeZ0171",sans-serif';
+  c.font='800 12px "Vollkorn",sans-serif';
   c.fillStyle="#ffffff";c.textAlign="center";
   c.fillText("❄ PHÁ BĂNG "+curH+"/"+maxH,u.x,u.y-yOff-6);
  };
@@ -704,7 +704,7 @@ function drawFrostOverlays(c,tsec){
   const bw=64,frac=clamp(sw.hp/Math.max(1,sw.maxHp),0,1);
   c.fillStyle="rgba(0,0,0,0.8)";c.fillRect(sx-bw/2,sy-88,bw,7);
   c.fillStyle="#ff5277";c.fillRect(sx-bw/2,sy-88,bw*frac,7);
-  c.font='800 12px "UVNChimBienNguyeZ0171",sans-serif';
+  c.font='800 12px "Vollkorn",sans-serif';
   c.fillStyle="#fff";c.textAlign="center";
   c.fillText("⚔️ PHÁ KIẾM "+sw.hp+"/"+sw.maxHp,sx,sy-93);
   c.restore();
@@ -763,7 +763,7 @@ function drawFrostOverlays(c,tsec){
  if(storm){
   c.fillStyle="rgba(140,210,255,0.12)";
   c.fillRect(0,0,W,H);
-  c.font='700 13px "UVNChimBienNguyeZ0171",sans-serif';
+  c.font='700 13px "Vollkorn",sans-serif';
   const lbl="❄ BÃO TUYẾT · Rê chuột phá băng cứu đồng minh!";
   const tw=c.measureText(lbl).width+20;
   c.fillStyle="rgba(14,44,74,0.84)";c.fillRect(CX-tw/2,58,tw,24);

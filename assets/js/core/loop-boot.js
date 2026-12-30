@@ -144,11 +144,26 @@ function recordPerfSpike(rawGapMs,updateMs,fxMs,renderMs,totalWorkMs){
   if(entry.rawGapMs>arr[minIdx].rawGapMs)arr[minIdx]=entry;
  }
 }
+let fpsHudFrames=0,fpsHudAcc=0,fpsHudWorkAcc=0;
 function loop(now){labTick();
  requestAnimationFrame(loop);
  const workStart=performance.now();
  const rawGapMs=now-lastT;
  let dt=Math.min(0.05,rawGapMs/1000);lastT=now;
+ if(save&&save.settings&&save.settings.showFps){
+  fpsHudFrames++;fpsHudAcc+=Math.min(250,Math.max(0,rawGapMs));
+  if(fpsHudAcc>=400){
+   const el=$("fpsBadgeHud");
+   if(el){
+    const fps=Math.round((fpsHudFrames*1000)/Math.max(1,fpsHudAcc));
+    const avgW=Math.round(fpsHudWorkAcc/Math.max(1,fpsHudFrames));
+    el.textContent=fps+" FPS · "+avgW+"ms";
+    el.classList.toggle("low",fps<30);
+    el.classList.toggle("warn",fps>=30&&fps<50);
+   }
+   fpsHudFrames=0;fpsHudAcc=0;fpsHudWorkAcc=0;
+  }
+ }
  let updateMs=0,fxMs=0,renderMs=0;
  updateMusic(dt);
  if(G&&G.hitStop>0){G.hitStop-=dt;RENDER_ALPHA=1}
@@ -210,6 +225,7 @@ function loop(now){labTick();
    renderMs=performance.now()-tR;
    renderAcc=0;
    const totalWorkMs=performance.now()-workStart;
+   if(save&&save.settings&&save.settings.showFps)fpsHudWorkAcc+=totalWorkMs;
    adaptDpr(now,totalWorkMs);
    recordPerfSpike(rawGapMs,updateMs,fxMs,renderMs,totalWorkMs);
   }

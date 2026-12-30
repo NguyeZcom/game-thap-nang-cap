@@ -141,7 +141,7 @@ function worldStageBossName(stageId){
  }
  if(stageId==="1-2")return "Chiến Tướng Giáp Đỏ";
  if(stageId==="1-3")return "Quỷ Vương Thuốc Nổ";
- return "Giã Gạo Vương";
+ return "Hộ Vệ Cổng Cổ";
 }
 function normalizeWorldMapProgress(raw){
  const out=defaultWorldMapProgress();
@@ -193,7 +193,7 @@ function seedWorldMapProgress(){
  if(wins.length||stage1Runs.length){
   const rec=wm.stages["1-1"]||{completed:false,completions:0,attempts:0,
    bestSeconds:null,totalSeconds:0,gold:0,gems:0,shards:0,
-   boss:"Giã Gạo Vương",seeded:true};
+   boss:"Hộ Vệ Cổng Cổ",seeded:true};
   if(!rec.attempts){
    rec.attempts=Math.max(stage1Runs.length,wins.length);
    rec.totalSeconds=stage1Runs.reduce((a,l)=>a+Math.floor(cleanStatNum(l.timeSeconds)),0);
@@ -222,7 +222,7 @@ function seedWorldMapProgress(){
     gold:Math.floor(cleanStatNum(stats.resourcesEarned.gold)),
     gems:Math.floor(cleanStatNum(stats.resourcesEarned.gems)),
     shards:Math.floor(cleanStatNum(stats.resourcesEarned.shards)),
-    boss:"Giã Gạo Vương",seeded:true};
+    boss:"Hộ Vệ Cổng Cổ",seeded:true};
    wm.unlocked=true;
   }
  }

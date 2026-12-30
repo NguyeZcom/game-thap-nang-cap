@@ -244,16 +244,14 @@ function xpNextFor(level){return Math.ceil((3*Math.pow(1.38,level-1)+(level-1)*3
    không chui sau thanh skill, ô trên không chạm HUD);
    12 = 8 + 4 ngoài bốn góc chéo 1h30 · 4h30 · 7h30 · 10h30. */
 function slotLayout(count){
- count=clamp(Math.floor(count||2),2,12);
+ count=clamp(Math.floor(count||2),2,8);
  const ring=(n,offsetDeg,ringName)=>Array.from({length:n},(_,i)=>({
   ring:ringName,deg:offsetDeg+i*360/n}));
  let defs;
  if(count===2)defs=ring(2,-90,"inner");
  else if(count===3)defs=[-90,45,135].map(deg=>({ring:"inner",deg}));
  else if(count===4)defs=[-45,45,135,-135].map(deg=>({ring:"inner",deg}));
- else if(count<=8)defs=ring(count,-90,"inner");
- else defs=ring(8,-90,"inner").concat(
-  ring(count-8,count===11?-60:-45,"outer"));
+ else defs=ring(count,-90,"inner");
  defs.forEach(d=>{
   const clock=((d.deg+90)/30%12+12)%12;
   const h=Math.floor(clock),m=Math.round((clock-h)*60);
@@ -268,7 +266,7 @@ function slotDef(i,count){
 }
 function unlockedSlotCount(){
  const lv=(typeof skillLv==="function")?skillLv("n213"):0;
- return Math.min(12,2+lv);
+ return Math.min(8,2+lv);
 }
 function unlockedSlots(){return Array.from({length:G?G.slots:unlockedSlotCount()},(_,i)=>i)}
 function freeSlots(){
@@ -571,9 +569,9 @@ function goldTimeValueMul(t){
 }
 function lv10GoldMul(t){
  const time=Math.max(0,t==null?(G?G.time:0):t);
- if(time<=60)return 2;
- if(time>=90)return 1.65;
- return 2-(time-60)/30*0.35;
+ if(time<=60)return 1.40;
+ if(time>=90)return 1.25;
+ return 1.40-(time-60)/30*0.15;
 }
 function killMonster(m){
  if(m.dead)return;m.dead=true;G.kills++;
