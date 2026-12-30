@@ -231,7 +231,8 @@ function seedWorldMapProgress(){
  return wm;
 }
 function worldMapUnlocked(){
- return !!seedWorldMapProgress().unlocked;
+ seedWorldMapProgress();
+ return worldStageCompleted("1-1");
 }
 function worldStageRecord(id){
  return worldMapProgress().stages[id]||null;

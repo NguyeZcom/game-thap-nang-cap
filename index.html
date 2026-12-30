@@ -45,16 +45,66 @@
 @font-face{font-family:"Vollkorn";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/vollkorn-800-normal-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
 @font-face{font-family:"Vollkorn";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/vollkorn-800-normal-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 @font-face{font-family:"Vollkorn";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/vollkorn-800-normal-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-:root{--font-title:"Vollkorn",Georgia,serif;--font-body:"Philosopher",system-ui,sans-serif}
+/* Font rieng cho ten Quy Vuong (17 he chu viet Google Noto SIL OFL, 24.6 KB offline) */
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans.woff2) format("woff2");unicode-range:U+039A,U+03B1,U+03BB,U+0410,U+041E,U+0430,U+0435,U+043B,U+043D}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans.woff2) format("woff2");unicode-range:U+039A,U+03B1,U+03BB,U+0410,U+041E,U+0430,U+0435,U+043B,U+043D}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans.woff2) format("woff2");unicode-range:U+039A,U+03B1,U+03BB,U+0410,U+041E,U+0430,U+0435,U+043B,U+043D}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-arabic.woff2) format("woff2");unicode-range:U+0631,U+0641,U+0646}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-arabic.woff2) format("woff2");unicode-range:U+0631,U+0641,U+0646}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-arabic.woff2) format("woff2");unicode-range:U+0631,U+0641,U+0646}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-armenian.woff2) format("woff2");unicode-range:U+0531,U+0576}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-armenian.woff2) format("woff2");unicode-range:U+0531,U+0576}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-armenian.woff2) format("woff2");unicode-range:U+0531,U+0576}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-bengali.woff2) format("woff2");unicode-range:U+09AB,U+09BE}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-bengali.woff2) format("woff2");unicode-range:U+09AB,U+09BE}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-bengali.woff2) format("woff2");unicode-range:U+09AB,U+09BE}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-devanagari.woff2) format("woff2");unicode-range:U+0906,U+0924,U+0930}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-devanagari.woff2) format("woff2");unicode-range:U+0906,U+0924,U+0930}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-devanagari.woff2) format("woff2");unicode-range:U+0906,U+0924,U+0930}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-ethiopic.woff2) format("woff2");unicode-range:U+1218,U+1230}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-ethiopic.woff2) format("woff2");unicode-range:U+1218,U+1230}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-ethiopic.woff2) format("woff2");unicode-range:U+1218,U+1230}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-georgian.woff2) format("woff2");unicode-range:U+10D8,U+10DC}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-georgian.woff2) format("woff2");unicode-range:U+10D8,U+10DC}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-georgian.woff2) format("woff2");unicode-range:U+10D8,U+10DC}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-hebrew.woff2) format("woff2");unicode-range:U+05D0,U+05D1,U+05D9}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-hebrew.woff2) format("woff2");unicode-range:U+05D0,U+05D1,U+05D9}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-hebrew.woff2) format("woff2");unicode-range:U+05D0,U+05D1,U+05D9}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-kr.woff2) format("woff2");unicode-range:U+AE40,U+C11C}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-kr.woff2) format("woff2");unicode-range:U+AE40,U+C11C}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-kr.woff2) format("woff2");unicode-range:U+AE40,U+C11C}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-khmer.woff2) format("woff2");unicode-range:U+1781,U+179F,U+17BB}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-khmer.woff2) format("woff2");unicode-range:U+1781,U+179F,U+17BB}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-khmer.woff2) format("woff2");unicode-range:U+1781,U+179F,U+17BB}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-lao.woff2) format("woff2");unicode-range:U+0EAA,U+0EB8}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-lao.woff2) format("woff2");unicode-range:U+0EAA,U+0EB8}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-lao.woff2) format("woff2");unicode-range:U+0EAA,U+0EB8}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-mongolian.woff2) format("woff2");unicode-range:U+1823,U+182A}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-mongolian.woff2) format("woff2");unicode-range:U+1823,U+182A}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-mongolian.woff2) format("woff2");unicode-range:U+1823,U+182A}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-myanmar.woff2) format("woff2");unicode-range:U+101E,U+102E}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-myanmar.woff2) format("woff2");unicode-range:U+101E,U+102E}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-myanmar.woff2) format("woff2");unicode-range:U+101E,U+102E}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-sc.woff2) format("woff2");unicode-range:U+6155,U+6B27,U+85E4,U+9648,U+9AD8}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-sc.woff2) format("woff2");unicode-range:U+6155,U+6B27,U+85E4,U+9648,U+9AD8}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-sc.woff2) format("woff2");unicode-range:U+6155,U+6B27,U+85E4,U+9648,U+9AD8}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-sinhala.woff2) format("woff2");unicode-range:U+0DB1,U+0DB8,U+0DD2}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-sinhala.woff2) format("woff2");unicode-range:U+0DB1,U+0DB8,U+0DD2}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-sinhala.woff2) format("woff2");unicode-range:U+0DB1,U+0DB8,U+0DD2}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-thai.woff2) format("woff2");unicode-range:U+0E0A,U+0E1E,U+0E21,U+0E22,U+0E31,U+0E34}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-thai.woff2) format("woff2");unicode-range:U+0E0A,U+0E1E,U+0E21,U+0E22,U+0E31,U+0E34}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-thai.woff2) format("woff2");unicode-range:U+0E0A,U+0E1E,U+0E21,U+0E22,U+0E31,U+0E34}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-serif-tibetan.woff2) format("woff2");unicode-range:U+0F56,U+0F66}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-serif-tibetan.woff2) format("woff2");unicode-range:U+0F56,U+0F66}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-serif-tibetan.woff2) format("woff2");unicode-range:U+0F56,U+0F66}
+:root{--font-title:"Vollkorn","DemonLordName",Georgia,serif;--font-body:"Philosopher","DemonLordName",system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#79b34a;font-family:var(--font-body);color:#f4f7ee}
 /* không pixelated trên canvas trận (0.1.75): máy tính bảng
    DPR/thu nhỏ thế giới làm tháp vỡ răng cưa; quái pixel giữ
    nét bằng imageSmoothingEnabled=false khi vẽ từng con */
 #game{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:auto;touch-action:none}
-/* 0.1.95: bầy quái màn hình chờ phủ khắp menu (kể cả điện
-   thoại, nơi panel che kín canvas chính); không nhận chạm
-   nên mọi nút menu vẫn bấm bình thường, không chữ nào thêm. */
+/* 0.1.95: bầy quái màn hình chờ phủ khắp menu; luôn nằm DƯỚI các nút menu (#menu z-index:6) và mọi modal (z-index:20+). */
 #menuSwarm{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
 body.playing #game{cursor:none}
 body.playing.paused #game{cursor:url(assets/ui/cursor.png) 6 4,auto}
@@ -335,7 +385,7 @@ h1,h2,h3,h4,.baloo,.mbtn,.btn-title{font-family:var(--font-title)}
 #levelup{z-index:15}
 #summary{z-index:18}
 .panel{background:rgba(16,28,26,.94);border:3px solid rgba(255,217,77,.35);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:22px;max-height:94dvh;overflow:auto}
-#menu{align-items:stretch;justify-content:flex-start;padding:0}
+#menu{align-items:stretch;justify-content:flex-start;padding:0;z-index:6;background:none!important}
 #btnSaveSlots{position:fixed;top:14px;right:16px;z-index:16;width:54px;height:54px;min-height:54px;padding:0;border-radius:14px;border:2.5px solid rgba(255,217,77,.62);background:rgba(14,26,24,.92);color:#ffd94d;box-shadow:0 6px 18px rgba(0,0,0,.48);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .14s,border-color .15s,background .15s}
 #btnSaveSlots:hover{background:rgba(28,46,40,.96);border-color:#ffd94d;transform:translateY(-2px)}
 #btnSaveSlots:active{transform:scale(.96)}
@@ -1779,28 +1829,38 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .toggle .gfxseg button{min-width:0;min-height:54px;padding:8px 6px;font-size:14.5px;line-height:1.25;white-space:normal}
 @media(max-width:560px){.gfxseg{grid-template-columns:1fr}
  .toggle .gfxseg button{min-height:48px}}
-#help .panel{width:min(1020px,97vw);padding:18px}
-#help h2{margin-bottom:2px}
-.booksub{margin:0 0 12px;opacity:.9}
-.book{display:grid;grid-template-columns:minmax(0,1fr) 148px;gap:0;align-items:stretch}
+#help .panel{width:min(1020px,95vw);height:min(710px,90dvh);max-height:90dvh;padding:18px 20px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+#help .book-close-x{position:absolute!important;top:14px!important;right:16px!important;left:auto!important;z-index:20!important;width:42px!important;height:42px!important;min-height:42px!important;border-radius:10px!important;border:2px solid rgba(255,217,77,.7)!important;background:rgba(16,32,38,.94)!important;color:#ffd966!important;font-size:20px!important;font-weight:900!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer;line-height:1!important;padding:0!important;box-shadow:0 4px 12px rgba(0,0,0,.45)!important}
+#help .book-close-x:hover{background:#7f1d1d!important;border-color:#fca5a5!important;color:#fff!important;transform:scale(1.06)}
+#help h2{margin-bottom:2px;flex:0 0 auto}
+.booksub{margin:0 0 10px;opacity:.9;flex:0 0 auto}
+.book{display:grid;grid-template-columns:minmax(0,1fr) 186px;gap:8px;align-items:stretch;flex:1 1 auto;min-height:0;overflow:hidden}
 .bookpages{position:relative;background:linear-gradient(90deg,#f3e2b8 0,#fdf3d3 46%,#e8d29e 50%,#fdf3d3 54%,#f3e2b8 100%);
  color:#3a2a12;border:4px solid #6b4423;border-radius:14px 6px 6px 14px;
  box-shadow:inset 0 0 0 3px rgba(107,68,35,.35),0 12px 30px rgba(0,0,0,.4);
- padding:20px 26px;min-height:430px}
-.bookpages h3{margin:0 0 4px;font-size:26px;color:#5b3a16}
-.bookpages .pagehint{margin:0 0 14px;font-size:14px;color:#7a5c2e}
-.booktabs{display:flex;flex-direction:column;gap:8px;padding:18px 0 18px 0}
-.booktab{margin-left:-4px;text-align:left;border:3px solid #6b4423;border-left:none;
- border-radius:0 12px 12px 0;padding:13px 12px 13px 16px;min-height:52px;
- font-family:var(--font-title);font-weight:800;font-size:16px;color:#3a2a12;
- box-shadow:0 3px 0 rgba(0,0,0,.3)}
+ padding:16px 20px;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.bookpages h3{margin:0 0 4px;font-size:25px;color:#5b3a16;flex:0 0 auto}
+.bookpages .pagehint{margin:0 0 10px;font-size:14px;color:#7a5c2e;flex:0 0 auto}
+#bookBody{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:8px;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(107,68,35,.65) rgba(107,68,35,.12)}
+#bookBody::-webkit-scrollbar{width:8px}
+#bookBody::-webkit-scrollbar-track{background:rgba(107,68,35,.12);border-radius:6px}
+#bookBody::-webkit-scrollbar-thumb{background:rgba(107,68,35,.55);border-radius:6px}
+#bookBody::-webkit-scrollbar-thumb:hover{background:rgba(107,68,35,.8)}
+.booktabs{display:flex;flex-direction:column;gap:8px;padding:8px 8px 8px 0;overflow-y:auto;overflow-x:hidden}
+.booktab{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;
+ border:3px solid #6b4423;border-radius:10px;padding:10px 10px 10px 36px;min-height:46px;width:100%;
+ font-family:var(--font-title);font-weight:800;font-size:15px;color:#3a2a12;
+ box-shadow:0 3px 0 rgba(0,0,0,.3);white-space:nowrap}
+.booktab > svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:20px;height:20px;flex:0 0 auto;pointer-events:none;z-index:1}
+.booktab > span:not(.px3-bg){display:block;width:100%;text-align:center}
 .booktab[data-book-tab="thanh-tuu"]{background:#ffd94d}
 .booktab[data-book-tab="tuong"]{background:#8be28b}
 .booktab[data-book-tab="thap"]{background:#7cc7ff}
 .booktab[data-book-tab="quai"]{background:#ff9a8a}
 .booktab[data-book-tab="boss"]{background:#c9a0ff}
 .booktab[data-book-tab="nang-cap"]{background:#ffb26b}
-.booktab.on{transform:translateX(8px);outline:3px solid #fff3d6;outline-offset:-6px}
+.booktab[data-book-tab="cot-truyen"]{background:#f9a8d4}
+.booktab.on{transform:translateX(3px);outline:3px solid #fff3d6;outline-offset:-5px}
 .bookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
 .bookcard{background:rgba(255,252,240,.75);border:2px dashed rgba(107,68,35,.55);
  border-radius:12px;padding:12px 8px;text-align:center;min-height:132px;
@@ -2967,7 +3027,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 /* Khôi phục hiển thị menu: bầy quái màn hình chờ nằm sau panel
    menu, không phủ chữ nút và không nhận chạm; cảnh quái vẫn
    hiện ở phần sân trống ngoài panel. */
-#menuSwarm{z-index:3;pointer-events:none}
+#menuSwarm{z-index:2!important;pointer-events:none}
 #menupanel{z-index:1}
 
 /* === 0.2.60: mobile/tablet dọc full màn mọi cảnh ===
@@ -3008,7 +3068,7 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 #btnBanCard:disabled{opacity:.45;cursor:not-allowed}
 #btnBanCard.ban-active{background:#dc2626!important;color:#fff!important;border-color:#fecaca!important;box-shadow:0 0 14px rgba(239,68,68,.75)}
 /* ==================== TRUE 3-SLICE PIXEL UI SKIN (TOÀN GAME — TEAL + RESPONSIVE CLAMP) ==================== */
-.px3-bg{position:absolute;inset:0;display:flex;align-items:stretch;gap:0;font-size:0;pointer-events:none;z-index:-3;image-rendering:pixelated}
+.px3-bg{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;display:flex!important;align-items:stretch!important;gap:0!important;font-size:0;pointer-events:none;z-index:-3;image-rendering:pixelated}
 .px3-bg .px3-l,.px3-bg .px3-r{height:100%;width:auto;flex:0 0 auto;display:block;image-rendering:pixelated}
 .px3-bg .px3-m{flex:1 1 auto;min-width:0;height:100%;margin:0 -1px;background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated}
 
@@ -3016,21 +3076,84 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
 .mbtn.px3-mbtn{
  position:relative!important;isolation:isolate;background:transparent!important;border:0!important;border-image:none!important;box-shadow:none!important;border-radius:0!important;
  overflow:hidden;image-rendering:pixelated;
- min-height:clamp(44px,4.4vw,58px)!important;
- height:clamp(44px,4.4vw,58px)!important;
- padding:0 clamp(18px,2.2vw,32px)!important;
- font-size:clamp(15px,1.35vw,20px)!important;
- line-height:1.1;color:#fff!important;text-shadow:0 2px 3px rgba(0,0,0,.95);
+ display:flex;align-items:center!important;gap:12px!important;
+ min-height:clamp(54px,5.2vw,62px)!important;
+ height:clamp(54px,5.2vw,62px)!important;
+ padding:0 clamp(18px,2.2vw,30px)!important;
+ font-size:clamp(16px,1.4vw,20px)!important;
+ line-height:1.15!important;color:#fff!important;text-shadow:0 2px 3px rgba(0,0,0,.95);
  transition:transform .08s ease,filter .12s ease;
 }
+.mbtn.px3-mbtn.hidden{display:none!important}
 .mbtn.px3-mbtn:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
 .mbtn.px3-mbtn:active:not(:disabled){transform:translateY(1px) scale(.99)}
 #menu .mbtn.px3-mbtn.primary{
- min-height:clamp(50px,5.1vw,66px)!important;
- height:clamp(50px,5.1vw,66px)!important;
- font-size:clamp(17px,1.6vw,23px)!important;
+ min-height:clamp(60px,5.8vw,70px)!important;
+ height:clamp(60px,5.8vw,70px)!important;
+ font-size:clamp(18px,1.7vw,24px)!important;
 }
-.mbtn.px3-mbtn > .ic{width:clamp(22px,2vw,28px)!important;height:clamp(22px,2vw,28px)!important;flex:0 0 auto}
+.mbtn.px3-mbtn > .ic{
+ width:28px!important;height:28px!important;flex:0 0 28px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ margin:0!important;padding:0!important;line-height:1!important;
+}
+.mbtn.px3-mbtn > .ic svg{width:100%!important;height:100%!important;display:block!important}
+.mbtn.px3-mbtn > span:not(.ic):not(.px3-bg):not(.g-grunge):not(.g-wear):not(.btntip){
+ display:inline-flex;align-items:center;line-height:1.15;padding-top:1px;
+}
+/* Nền giấy da cổ màu nâu tối thật cho Menu trái + z-index:5 để luôn nằm TRÊN bầy quái (#menuSwarm z-index:2); xóa sạch 4 vết bẩn góc */
+#menu #menupanel{
+ position:relative!important;z-index:5!important;
+ background:
+  linear-gradient(180deg, rgba(16,12,8,.30) 0%, rgba(12,9,6,.18) 50%, rgba(10,8,5,.38) 100%),
+  url(assets/ui/menu-parchment-dark.webp) center/cover no-repeat!important;
+ border:none!important;border-image:none!important;
+ border-right:3px solid rgba(196,154,72,.58)!important;
+ box-shadow:10px 0 34px rgba(0,0,0,.72), inset -1px 0 0 rgba(255,224,140,.22), inset 0 0 36px rgba(0,0,0,.45)!important;
+}
+#menu .panel.px-menu-panel > .panel-corner,
+#menu .panel.px-menu-panel > .panel-bg-grunge{display:none!important}
+/* Chia 4 cụm rõ ràng ở Menu trái:
+   Cụm 1: Logo & Tên game -> gap -> Cụm 2: 3 Tài nguyên icon động mở rộng khi hover -> gap -> Cụm 3: Nút Menu -> gap -> Cụm 4: Bạn Sợ À? -> Version */
+#menupanel h1{margin-bottom:14px!important}
+#menupanel .menustats{
+ display:flex!important;flex-wrap:nowrap!important;gap:8px!important;
+ margin:0 0 18px 0!important;width:100%;
+}
+#menupanel .menustats .pill{
+ flex:1 1 0!important;min-width:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+ padding:8px 8px!important;border-radius:10px!important;border:1.5px solid rgba(255,217,102,.32)!important;
+ border-image:none!important;background:rgba(14,18,24,.76)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 3px 10px rgba(0,0,0,.42)!important;
+ overflow:hidden;cursor:default;
+ transition:flex-grow .28s cubic-bezier(.22,1,.36,1), background .2s ease, border-color .2s ease, padding .25s ease!important;
+}
+#menupanel .menustats .pill > .pic{order:1;flex:0 0 24px;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center}
+#menupanel .menustats .pill > .pic svg{width:22px;height:22px;display:block}
+#menupanel .menustats .pill > span[id]{order:2;font-family:var(--font-title);font-weight:800;font-size:15.5px;color:#fff;white-space:nowrap}
+#menupanel .menustats .pill > .lab{
+ order:3;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;
+ font-size:13px;font-weight:700;color:#ffe9a8;margin-left:0;
+ transition:max-width .28s cubic-bezier(.22,1,.36,1), opacity .22s ease, margin .22s ease;
+}
+#menupanel .menustats .pill:hover{
+ flex-grow:3.2!important;background:rgba(20,34,44,.94)!important;border-color:#ffd966!important;padding:8px 12px!important;
+}
+#menupanel .menustats .pill:hover > .lab{max-width:150px;opacity:1;margin-left:3px}
+/* Hiệu ứng chuyển động nhẹ cho cả 3 icon tài nguyên (Vàng xoay sáng, Linh Thạch chớp sẵn, Đá Đỏ nhịp thở) */
+@keyframes menuCoinGlow{
+ 0%,100%{transform:scale(1) rotate(0deg);filter:drop-shadow(0 0 3px rgba(255,217,77,.45)) brightness(1)}
+ 50%{transform:scale(1.1) rotate(8deg);filter:drop-shadow(0 0 9px rgba(255,224,102,.95)) brightness(1.22)}
+}
+@keyframes menuShardGlow{
+ 0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 3px rgba(239,93,93,.5)) brightness(1)}
+ 50%{transform:translateY(-2px) scale(1.1);filter:drop-shadow(0 0 10px rgba(255,110,120,.98)) brightness(1.25)}
+}
+#menupanel .menustats .pill:nth-child(1) .pic svg{animation:menuCoinGlow 2.4s ease-in-out infinite}
+#menupanel .menustats .pill:nth-child(3) .pic svg{animation:menuShardGlow 2.1s ease-in-out infinite}
+#menupanel #btnExit{margin-top:18px!important}
+#menupanel .versionline{margin-top:auto!important;padding-top:14px!important}
 .mbtn.px3-mbtn.px3-sub{
  min-height:clamp(42px,3.8vw,50px)!important;
  height:clamp(42px,3.8vw,50px)!important;
@@ -3082,7 +3205,7 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
  height:auto!important;min-height:48px!important;padding:8px 20px!important;flex-direction:column;gap:2px;
 }
 .booktab.px3-ui-btn{
- margin-left:0!important;justify-content:flex-start;min-width:128px;height:42px!important;padding:0 18px!important;
+ margin-left:0!important;width:100%!important;justify-content:center!important;min-width:128px;height:44px!important;min-height:44px!important;padding:0 14px 0 36px!important;
 }
 .booktab.px3-ui-btn.on{transform:translateX(6px);filter:brightness(1.08)}
 .logexport.px3-ui-btn{min-width:110px;height:40px!important;padding:0 16px!important;font-size:14px!important}
@@ -3748,7 +3871,7 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
     <button class="mbtn hidden" id="btnWorldMap"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 14 L24 8 L40 14 L56 8 L56 50 L40 56 L24 50 L8 56Z" fill="#f6ecd7"/><path d="M24 8 L24 50 M40 14 L40 56" fill="none" stroke="#b09a72"/><path d="M13 38 C20 30 27 42 34 34 C40 27 46 34 52 28" fill="none" stroke="#58b368" stroke-width="4"/><circle cx="18" cy="24" r="5" fill="#4dd8ff"/><path d="M43 20 L48 12 L53 20Z" fill="#e05252"/><circle cx="34" cy="34" r="3.5" fill="#f5b921"/></g></svg></span><span data-i18n="MENU_WORLD_MAP">Bản Đồ</span></button>
     <button class="mbtn" id="btnUpgrades"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="23.0" y="20" width="30" height="38" rx="3" fill="#c9d2dc" /><rect x="23.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="35.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="47.0" y="12" width="6.0" height="12" rx="2" fill="#c9d2dc" /><rect x="23.0" y="20" width="30" height="7" rx="2" fill="#93a3b5" /><path d="M26.0 31.32L50.0 31.32" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M26.0 42.36L50.0 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M31.4 31.32L31.4 42.36" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.6 42.36L44.6 52.48" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="33.5" y="21.200000000000003" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M31 58 L31 43 A7 7 0 0 1 45 43 L45 58Z" fill="#6f4525" /><circle cx="41.4" cy="51" r="1.6" fill="#f5b921" stroke="none"/><path d="M38 13L38 2" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M38 2 L51 5.5 L38 9Z" fill="#e05252" /><polygon points="4,32 20,32 20,24 32,38 20,52 20,44 4,44" fill="#f5b921" /></g></svg></span><span data-i18n="MENU_UPGRADES">Chơi Thua Vào Đây</span></button>
     <button class="mbtn" id="btnHelp" data-i18n-aria-label="MENU_BOOK" aria-label="Chiến Tích"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 10 L46 10 L46 24 C46 34 40 40 32 40 C24 40 18 34 18 24Z" fill="#f5b921" /><path d="M18 14 C8 14 8 28 19 29" fill="none" stroke="#d98e04" stroke-width="4.4"/><path d="M46 14 C56 14 56 28 45 29" fill="none" stroke="#d98e04" stroke-width="4.4"/><polygon points="32.0,15.0 34.1,20.1 39.6,20.5 35.4,24.1 36.7,29.5 32.0,26.6 27.3,29.5 28.6,24.1 24.4,20.5 29.9,20.1" fill="#fff3c4" /><rect x="28" y="40" width="8" height="8" rx="2" fill="#d98e04" /><rect x="19" y="48" width="26" height="7" rx="3" fill="#9c6a3c" /></g></svg></span><span data-i18n="MENU_BOOK">Chiến Tích</span><span class="btntip" aria-hidden="true" data-i18n="MENU_BOOK_TIP">không ai quan tâm</span></button>
-    <button class="mbtn" id="btnSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span data-i18n="MENU_SETTINGS">Cài Đặt</span></button>
+    <button class="mbtn" id="btnSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span data-i18n="MENU_SETTINGS">Chỉnh Gì Đó</span></button>
     <button class="mbtn" id="btnCredits"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="12" width="32" height="40" rx="4" fill="#f6ecd7" /><circle cx="16" cy="14" r="5" fill="#9c6a3c" /><circle cx="48" cy="14" r="5" fill="#9c6a3c" /><circle cx="16" cy="50" r="5" fill="#9c6a3c" /><circle cx="48" cy="50" r="5" fill="#9c6a3c" /><path d="M23 24L41 24" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 32L41 32" fill="none" stroke="#b09a72" stroke-width="3"/><path d="M23 40L35 40" fill="none" stroke="#b09a72" stroke-width="3"/></g></svg></span><span data-i18n="MENU_CREDITS">Credits</span></button>
     <button class="mbtn danger" id="btnExit"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span data-i18n="MENU_EXIT">Bạn Sợ À?</span></button>
     <div class="versionline"><span class="version-badge" id="menuVersion" role="button" tabindex="0" title="Xem lịch sử cập nhật">v0.2.80</span></div>
@@ -3993,8 +4116,9 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
   </div>
 </div>
 
-<!-- CHIẾN TÍCH: thành tựu + quyển sách dấu thẻ (khung sẵn, nội dung bàn sau) -->
+<!-- CHIẾN TÍCH: thành tựu + quyển sách dấu thẻ + cốt truyện -->
 <div id="help" class="overlay modal hidden"><div class="panel">
+  <button class="book-close-x" data-close="help" aria-label="Đóng">✕</button>
   <h2 data-i18n="BOOK_TITLE">Chiến Tích</h2>
   <p class="booksub" data-i18n="BOOK_SUB">Thành Tựu của bạn nhưng không ai quan tâm.</p>
   <div class="book">
@@ -4002,23 +4126,22 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
       <h3 id="bookTitle">Thành Tựu</h3>
       <p class="pagehint" id="bookHint"></p>
       <div id="bookBody"></div>
-      <p class="bookfoot" data-i18n="BOOK_FOOT">Xây Tháp. Triệu hồi Tướng. Thủ thành. Nâng cấp tăng sức mạnh và qua màn.</p>
     </div>
     <div class="booktabs" role="tablist" data-i18n-aria-label="BOOK_TABS_ARIA" aria-label="Dấu thẻ Chiến Tích">
-      <button class="booktab on" data-book-tab="thanh-tuu" role="tab" aria-selected="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="32.0,8.0 38.3,23.3 54.8,24.6 42.3,35.3 46.1,51.4 32.0,42.8 17.9,51.4 21.7,35.3 9.2,24.6 25.7,23.3" fill="#ffd23c" /></g></svg><span data-i18n="BOOK_TAB_ACHIEVEMENTS">Thành Tựu</span></button>
-      <button class="booktab" data-book-tab="tuong" role="tab" aria-selected="false" data-i18n="BOOK_TAB_HEROES">Tướng</button>
-      <button class="booktab" data-book-tab="thap" role="tab" aria-selected="false" data-i18n="BOOK_TAB_TOWERS">Tháp</button>
-      <button class="booktab" data-book-tab="quai" role="tab" aria-selected="false" data-i18n="BOOK_TAB_MONSTERS">Quái</button>
-      <button class="booktab" data-book-tab="boss" role="tab" aria-selected="false" data-i18n="BOOK_TAB_BOSS">Boss</button>
-      <button class="booktab" data-book-tab="nang-cap" role="tab" aria-selected="false" data-i18n="BOOK_TAB_UPGRADES">Nâng Cấp</button>
+      <button class="booktab on" data-book-tab="thanh-tuu" role="tab" aria-selected="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3.5" stroke-linejoin="round"><polygon points="32,8 38.5,23 55,24.5 42.5,35.5 46,51.5 32,43 18,51.5 21.5,35.5 9,24.5 25.5,23" fill="#ffd23c"/></g></svg><span data-i18n="BOOK_TAB_ACHIEVEMENTS">Thành Tựu</span></button>
+      <button class="booktab" data-book-tab="tuong" role="tab" aria-selected="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M48 10L24 34l6 6 24-24-6-6z" fill="#e2e8f0"/><path d="M18 32l14 14M22 42l-9 9" stroke="#f5b921" stroke-width="5"/></g></svg><span data-i18n="BOOK_TAB_HEROES">Tướng</span></button>
+      <button class="booktab" data-book-tab="thap" role="tab" aria-selected="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3.5" stroke-linejoin="round"><path d="M18 54V22h-4V12h8v6h6v-6h8v6h6v-6h8v10h-4v32z" fill="#cbd5e1"/><path d="M27 54V38a5 5 0 0 1 10 0v16z" fill="#7c4a21"/></g></svg><span data-i18n="BOOK_TAB_TOWERS">Tháp</span></button>
+      <button class="booktab" data-book-tab="quai" role="tab" aria-selected="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3.5" stroke-linejoin="round"><path d="M14 28c0-11 8-18 18-18s18 7 18 18c0 7-4 12-7 15v9H21v-9c-3-3-7-8-7-15z" fill="#f8fafc"/><circle cx="24" cy="29" r="4.5" fill="#dc2626"/><circle cx="40" cy="29" r="4.5" fill="#dc2626"/><path d="M27 45v7M32 45v7M37 45v7" stroke="#33241a" stroke-width="3"/></g></svg><span data-i18n="BOOK_TAB_MONSTERS">Quái</span></button>
+      <button class="booktab" data-book-tab="boss" role="tab" aria-selected="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3.5" stroke-linejoin="round"><path d="M10 46L14 18l12 12 6-16 6 16 12-12 4 28z" fill="#f5b921"/><rect x="12" y="46" width="40" height="8" rx="3" fill="#b91c1c"/></g></svg><span data-i18n="BOOK_TAB_BOSS">Boss</span></button>
+      <button class="booktab" data-book-tab="nang-cap" role="tab" aria-selected="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3.5" stroke-linejoin="round"><path d="M32 10l18 20H39v24H25V30H14z" fill="#4ade80"/></g></svg><span data-i18n="BOOK_TAB_UPGRADES">Nâng Cấp</span></button>
+      <button class="booktab" data-book-tab="cot-truyen" role="tab" aria-selected="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3.5" stroke-linejoin="round"><path d="M12 14h16c4 0 4 4 4 4s0-4 4-4h16v36H36c-4 0-4 4-4 4s0-4-4-4H12z" fill="#fef3c7"/><path d="M32 18v34" stroke="#92400e" stroke-width="3"/></g></svg><span>Cốt Truyện</span></button>
     </div>
   </div>
-  <div class="rowbtns"><button class="mbtn primary" data-close="help" data-i18n="COMMON_CLOSE">Đóng Lại</button></div>
 </div></div>
 
 <!-- CÀI ĐẶT -->
 <div id="settings" class="overlay modal hidden"><div class="panel">
-  <h2 data-i18n="SETTINGS_TITLE">Cài Đặt</h2>
+  <h2 data-i18n="SETTINGS_TITLE">Chỉnh Gì Đó</h2>
   <div class="toggle"><span data-i18n="SETTINGS_LANGUAGE">Ngôn ngữ</span><div class="viewseg" role="group" data-i18n-aria-label="SETTINGS_LANGUAGE" aria-label="Ngôn ngữ"><button data-language="vi" aria-pressed="true">Tiếng Việt</button><button data-language="en" aria-pressed="false">English</button></div></div>
   <div class="toggle"><span data-i18n="SETTINGS_MUSIC">Nhạc nền</span><button id="setMusic">Bật</button></div>
   <div class="toggle"><span data-i18n="SETTINGS_MUSIC_VOL">Âm lượng nhạc</span><div class="volctl"><input type="range" id="setMusicVol" min="0" max="10" step="1" value="5" data-i18n-aria-label="SETTINGS_MUSIC_VOL" aria-label="Âm lượng nhạc"><b id="musicVolVal">5</b></div></div>
@@ -4080,7 +4203,7 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
   </div></div>
   <div id="pauseBtns">
   <button class="mbtn primary" id="btnResume"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16.32" y="11" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><rect x="16.32" y="44.44" width="27.36" height="4.56" rx="3" fill="#9c6a3c" /><path d="M19.549999999999997 15.56 L40.45 15.56 L32.66 30 L40.45 44.44 L19.549999999999997 44.44 L27.34 30Z" fill="#eaf4ff" /><polygon points="22.78,18.22 37.22,18.22 30,28.48" fill="#f5b921" stroke="none"/><polygon points="22.4,41.78 37.6,41.78 30,33.42" fill="#f5b921" stroke="none"/><path d="M47 32 C56.0 41.0 56.6 48.2 52.4 53.6 C49.4 56.6 44.6 56.6 41.6 53.6 C36.8 47.6 40.4 39.8 44.0 37.4 C45.2 41.6 47.6 43.4 48.8 40.4 C50.0 37.4 48.2 34.4 47 32Z" fill="#f4762b" /><path d="M47 44.6 C51.8 48.8 51.2 54.2 47 55.4 C42.8 54.2 42.2 48.8 47 44.6Z" fill="#ffc93c" stroke="none"/><path d="M15 40 C21.0 46.0 21.4 50.8 18.6 54.4 C16.6 56.4 13.4 56.4 11.4 54.4 C8.2 50.4 10.6 45.2 13.0 43.6 C13.8 46.4 15.4 47.6 16.2 45.6 C17.0 43.6 15.8 41.6 15 40Z" fill="#f4762b" /><path d="M15 48.4 C18.2 51.2 17.8 54.8 15 55.6 C12.2 54.8 11.8 51.2 15 48.4Z" fill="#ffc93c" stroke="none"/></g></svg></span><span data-i18n="PAUSE_RESUME">Tiếp Tục</span></button>
-  <button class="mbtn" id="btnPauseSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span data-i18n="MENU_SETTINGS">Cài Đặt</span></button>
+  <button class="mbtn" id="btnPauseSettings"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="46.95" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(0 50.86 32.0)"/><rect x="41.426033893178285" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(45 45.33603389317828 45.33603389317828)"/><rect x="28.09" y="46.95" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(90 32.0 50.86)"/><rect x="14.753966106821714" y="41.426033893178285" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(135 18.663966106821714 45.33603389317828)"/><rect x="9.23" y="28.09" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(180 13.14 32.0)"/><rect x="14.75396610682171" y="14.753966106821714" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(225 18.66396610682171 18.663966106821714)"/><rect x="28.089999999999996" y="9.23" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(270 31.999999999999996 13.14)"/><rect x="41.426033893178285" y="14.75396610682171" width="7.82" height="7.82" rx="2" fill="#9c6a3c" transform="rotate(315 45.33603389317828 18.66396610682171)"/><circle cx="32" cy="32" r="16.56" fill="#9c6a3c" /><circle cx="32" cy="32" r="9.200000000000001" fill="#f6ecd7" /><rect x="25.5" y="30" width="13" height="12" rx="3" fill="#c9d2dc" /><rect x="25.5" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="30.7" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="35.9" y="22" width="2.6" height="12" rx="2" fill="#c9d2dc" /><rect x="25.5" y="30" width="13" height="7" rx="2" fill="#93a3b5" /><path d="M28.5 30.4L35.5 30.4" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M28.5 35.2L35.5 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M29.14 30.4L29.14 35.2" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M34.86 35.2L34.86 39.6" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="26.0" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 42 L25 27 A7 7 0 0 1 39 27 L39 42Z" fill="#6f4525" /><circle cx="35.4" cy="35" r="1.6" fill="#f5b921" stroke="none"/></g></svg></span><span data-i18n="MENU_SETTINGS">Chỉnh Gì Đó</span></button>
   <button class="mbtn" id="btnPauseMenu"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="9.34" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="9.34" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="14.796" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="20.252000000000002" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="9.34" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M12.34 41.126L19.98 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M12.34 47.198L19.98 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M13.1592 41.126L13.1592 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M19.160800000000002 47.198L19.160800000000002 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="11.66" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M9.16 55.8 L9.16 40.8 A7 7 0 0 1 23.16 40.8 L23.16 55.8Z" fill="#6f4525" /><circle cx="19.56" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="41.02" y="38.5" width="13.64" height="17.299999999999997" rx="3" fill="#c9d2dc" /><rect x="41.02" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="46.476000000000006" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="51.932" y="30.5" width="2.728" height="12" rx="2" fill="#c9d2dc" /><rect x="41.02" y="38.5" width="13.64" height="7" rx="2" fill="#93a3b5" /><path d="M44.02 41.126L51.660000000000004 41.126" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.02 47.198L51.660000000000004 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M44.839200000000005 41.126L44.839200000000005 47.198" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M50.8408 47.198L50.8408 52.763999999999996" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="43.34" y="35.56" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M40.84 55.8 L40.84 40.8 A7 7 0 0 1 54.84 40.8 L54.84 55.8Z" fill="#6f4525" /><circle cx="51.24" cy="48.8" r="1.6" fill="#f5b921" stroke="none"/><rect x="21.55" y="23.1" width="20.9" height="32.7" rx="3" fill="#c9d2dc" /><rect x="21.55" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="29.91" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="38.269999999999996" y="15.100000000000001" width="4.18" height="12" rx="2" fill="#c9d2dc" /><rect x="21.55" y="23.1" width="20.9" height="7" rx="2" fill="#93a3b5" /><path d="M24.55 32.194L39.45 32.194" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M24.55 41.962L39.45 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M27.402 32.194L27.402 41.962" fill="none" stroke="#93a3b5" stroke-width="2.2"/><path d="M36.598 41.962L36.598 50.916000000000004" fill="none" stroke="#93a3b5" stroke-width="2.2"/><rect x="27.5" y="23.240000000000002" width="9" height="13" rx="4" fill="#3a4a63" /><path d="M25 55.800000000000004 L25 40.800000000000004 A7 7 0 0 1 39 40.800000000000004 L39 55.800000000000004Z" fill="#6f4525" /><circle cx="35.4" cy="48.800000000000004" r="1.6" fill="#f5b921" stroke="none"/><path d="M32 13.100000000000001L32 2.1000000000000014" fill="none" stroke="#6f4525" stroke-width="3"/><path d="M32 2.1000000000000014 L45 5.600000000000001 L32 9.100000000000001Z" fill="#e05252" /><path d="M8 57 Q32 50 56 57 L56 62 Q32 58 8 62Z" fill="#58b368" /></g></svg></span><span data-i18n="MENU_BACK_MAIN">Về Menu Chính</span></button>
   <button class="mbtn danger" id="btnPauseExit"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="26" height="48" rx="3" fill="#6f4525" /><path d="M14 12 L32 17 L32 51 L14 56Z" fill="#5a3a20" /><circle cx="28" cy="35" r="2.4" fill="#f5b921" stroke="none"/><polygon points="34,27 48,27 48,19 60,34 48,49 48,41 34,41" fill="#e05252" /><path d="M14 8L14 56" fill="none" stroke="#6f4525" stroke-width="3"/></g></svg></span><span data-i18n="MENU_EXIT">Bạn Sợ À?</span></button>
   </div>
@@ -4224,43 +4347,44 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
 /* 0.1.71: font Chim Bien da nhung base64 trong CSS (Vollkorn), khong tai file ngoai. Chi kich hoat nap som de menu hien dung net ngay tu dau. */
 if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "Vollkorn"','Đốt Thời Gian Chiến Tích');}
 </script>
-<script src="assets/js/core/i18n.js?v=0.2.93"></script>
-<script src="assets/js/core/core-save.js?v=0.2.93"></script>
-<script src="assets/js/core/spatial-grid.js?v=0.2.93"></script>
-<script src="assets/js/data/balance-workshop.js?v=0.2.93"></script>
-<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.93"></script>
-<script src="assets/pvfx/manifest.js?v=0.2.93"></script>
-<script src="assets/js/effects/pvfx.js?v=0.2.93"></script>
-<script src="assets/js/audio/audio.js?v=0.2.93"></script>
-<script src="assets/js/render/graphics.js?v=0.2.93"></script>
-<script src="assets/js/data/units-data.js?v=0.2.93"></script>
-<script src="assets/js/data/relics-data.js?v=0.2.93"></script>
-<script src="assets/js/data/stage-missions.js?v=0.2.93"></script>
-<script src="assets/js/data/registry.js?v=0.2.93"></script>
-<script src="assets/js/combat/state-combat.js?v=0.2.93"></script>
-<script src="assets/js/combat/desert-map2.js?v=0.2.93"></script>
-<script src="assets/js/combat/frost-map3.js?v=0.2.93"></script>
-<script src="assets/js/core/balance-log.js?v=0.2.93"></script>
-<script src="assets/js/units/enemies.js?v=0.2.93"></script>
-<script src="assets/js/skills/skills.js?v=0.2.93"></script>
-<script src="assets/js/skills/advanced-systems.js?v=0.2.93"></script>
-<script src="assets/js/skills/resonance.js?v=0.2.93"></script>
-<script src="assets/js/cards/roguelite-cards.js?v=0.2.93"></script>
-<script src="assets/js/combat/update-game-enemies.js?v=0.2.93"></script>
-<script src="assets/js/units/towers.js?v=0.2.93"></script>
-<script src="assets/js/units/minions.js?v=0.2.93"></script>
-<script src="assets/js/combat/projectiles-zones.js?v=0.2.93"></script>
-<script src="assets/js/render/render.js?v=0.2.93"></script>
-<script src="assets/js/screens/hud-card-ui.js?v=0.2.93"></script>
-<script src="assets/js/screens/screens.js?v=0.2.93"></script>
-<script src="assets/js/screens/world-map.js?v=0.2.93"></script>
-<script src="assets/js/screens/world-map-fx.js?v=0.2.93"></script>
-<script src="assets/js/progression/skilltree.js?v=0.2.93"></script>
-<script src="assets/js/progression/workshop-ui.js?v=0.2.93"></script>
-<script src="assets/js/screens/baucua.js?v=0.2.93"></script>
-<script src="assets/js/screens/settings-events.js?v=0.2.93"></script>
-<script src="assets/js/screens/pixel-ui-skin.js?v=0.2.93"></script>
-<script src="assets/js/core/story-debug.js?v=0.2.93"></script>
-<script src="assets/js/core/loop-boot.js?v=0.2.93"></script>
+<script src="assets/js/core/i18n.js?v=0.2.94"></script>
+<script src="assets/js/core/core-save.js?v=0.2.94"></script>
+<script src="assets/js/core/spatial-grid.js?v=0.2.94"></script>
+<script src="assets/js/data/balance-workshop.js?v=0.2.94"></script>
+<script src="assets/js/progression/labs-cards-uw-tier.js?v=0.2.94"></script>
+<script src="assets/pvfx/manifest.js?v=0.2.94"></script>
+<script src="assets/js/effects/pvfx.js?v=0.2.94"></script>
+<script src="assets/js/audio/audio.js?v=0.2.94"></script>
+<script src="assets/js/render/graphics.js?v=0.2.94"></script>
+<script src="assets/js/data/units-data.js?v=0.2.94"></script>
+<script src="assets/js/data/relics-data.js?v=0.2.94"></script>
+<script src="assets/js/data/stage-missions.js?v=0.2.94"></script>
+<script src="assets/js/data/registry.js?v=0.2.94"></script>
+<script src="assets/js/combat/state-combat.js?v=0.2.94"></script>
+<script src="assets/js/combat/desert-map2.js?v=0.2.94"></script>
+<script src="assets/js/combat/frost-map3.js?v=0.2.94"></script>
+<script src="assets/js/core/balance-log.js?v=0.2.94"></script>
+<script src="assets/js/units/enemies.js?v=0.2.94"></script>
+<script src="assets/js/skills/skills.js?v=0.2.94"></script>
+<script src="assets/js/skills/advanced-systems.js?v=0.2.94"></script>
+<script src="assets/js/skills/resonance.js?v=0.2.94"></script>
+<script src="assets/js/cards/roguelite-cards.js?v=0.2.94"></script>
+<script src="assets/js/combat/update-game-enemies.js?v=0.2.94"></script>
+<script src="assets/js/units/towers.js?v=0.2.94"></script>
+<script src="assets/js/units/minions.js?v=0.2.94"></script>
+<script src="assets/js/combat/projectiles-zones.js?v=0.2.94"></script>
+<script src="assets/js/render/render.js?v=0.2.94"></script>
+<script src="assets/js/screens/hud-card-ui.js?v=0.2.94"></script>
+<script src="assets/js/screens/screens.js?v=0.2.94"></script>
+<script src="assets/js/screens/world-map.js?v=0.2.94"></script>
+<script src="assets/js/screens/world-map-fx.js?v=0.2.94"></script>
+<script src="assets/js/progression/skilltree.js?v=0.2.94"></script>
+<script src="assets/js/progression/workshop-ui.js?v=0.2.94"></script>
+<script src="assets/js/screens/baucua.js?v=0.2.94"></script>
+<script src="assets/js/screens/settings-events.js?v=0.2.94"></script>
+<script src="assets/js/screens/pixel-ui-skin.js?v=0.2.94"></script>
+<script src="assets/js/screens/story-intro.js?v=0.2.94"></script>
+<script src="assets/js/core/story-debug.js?v=0.2.94"></script>
+<script src="assets/js/core/loop-boot.js?v=0.2.94"></script>
 </body>
 </html>

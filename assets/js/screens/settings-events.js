@@ -508,7 +508,8 @@ const BOOK_PAGES={
  "thap":{title:"Tháp",hint:"Chỉ hiện tháp đã mở."},
  "quai":{title:"Quái",hint:"Chỉ hiện quái đã gặp."},
  "boss":{title:"Boss",hint:"Chỉ hiện Boss đã gặp."},
- "nang-cap":{title:"Nâng Cấp",hint:"Chỉ hiện hệ nâng cấp đã mở."}};
+ "nang-cap":{title:"Nâng Cấp",hint:"Chỉ hiện hệ nâng cấp đã mở."},
+ "cot-truyen":{title:"Cốt Truyện",hint:"Xem lại các đoạn mở đầu và hồi ức đã khám phá."}};
 function bookCard(icon,name,sub,subClass){
  const card=document.createElement("div");card.className="bookcard";
  if(icon){
@@ -585,17 +586,33 @@ function renderBook(tab){
  if(typeof seedBookProgressFromLogs==="function")
   seedBookProgressFromLogs();
  $("bookTitle").textContent=page.title;
- $("bookHint").textContent=tr(
+ $("bookHint").textContent=bookTab==="cot-truyen"?page.hint:tr(
   bookTab==="tuong"?"BOOK_HINT_HEROES":
   bookTab==="thap"?"BOOK_HINT_TOWERS":
   bookTab==="quai"?"BOOK_HINT_MONSTERS":
   bookTab==="boss"?"BOOK_HINT_BOSS":
   bookTab==="nang-cap"?"BOOK_HINT_UPGRADES":"BOOK_HINT_ACHIEVEMENTS");
  const body=$("bookBody");body.innerHTML="";
+ if(bookTab==="cot-truyen"){
+  const wrap=document.createElement("div");
+  wrap.style.cssText="display:flex;flex-direction:column;gap:12px";
+  const chapters=[
+   {id:"prologue",title:"Chương 0 · Mở Đầu: Vương Quốc Gì Đó",desc:"6 khung truyện tranh mở đầu + yết kiến Nhà Vua - Ngèo Cực Ngèo.",unlocked:true},
+   {id:"map2",title:"Chương 1 · Sa Mạc Gió Cát",desc:"Mở khóa khi chinh phục xong Map 1-3.",unlocked:typeof worldStageCompleted==="function"&&worldStageCompleted("1-3")},
+   {id:"map3",title:"Chương 2 · Đỉnh Tuyết Vĩnh Cửu",desc:"Mở khóa khi chinh phục xong Map 2-3.",unlocked:typeof worldStageCompleted==="function"&&worldStageCompleted("2-3")}
+  ];
+  chapters.forEach(ch=>{
+   const row=document.createElement("div");
+   row.className="achstage-card"+(ch.unlocked?" done":"");
+   row.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px";
+   row.innerHTML=`<div><b style="font-family:var(--font-title);font-size:18px;color:#3d260e;display:block">${ch.title}</b><span style="font-size:13.5px;color:#6b4c24">${ch.desc}</span></div>`+
+    (ch.unlocked?`<button class="mbtn" style="width:auto;min-height:42px;height:42px;padding:0 16px;font-size:14px;flex:0 0 auto" onclick="if(typeof openStoryIntro==='function'){openStoryIntro('comic')}">▶ Xem Lại</button>`:`<span class="achstage-badge">🔒 Chưa mở</span>`);
+   wrap.appendChild(row);
+  });
+  body.appendChild(wrap);
+  return;
+ }
  if(bookTab==="thanh-tuu"){
-  /* Ky luc chi hien trong Chien Tich (0.1.60, Ngai chot):
-     banner rieng tren cung trang Thanh Tuu, du lieu that
-     tu save.recordWave; menu chinh khong con o Ky luc. */
   const rec=save.recordWave||0;
   const recTxt=rec?tr("BOOK_RECORD_VALUE",
    {stage:Math.floor((rec-1)/10)+1,wave:((rec-1)%10)+1})
@@ -610,23 +627,15 @@ function renderBook(tab){
   body.appendChild(banner);
   const pStats=typeof playerStats==="function"?playerStats():{};
   const earned=pStats.resourcesEarned||{};
+  /* Gọn tối đa: bỏ Số trận bắt đầu, Số trận thoát, số dư Vàng/LT/ĐĐ (đã có ở Menu) */
   const stats=document.createElement("div");stats.className="achstats";
   [[tr("BOOK_PLAY_TIME"),formatPlayDuration(pStats.playSeconds||0)],
-   [tr("BOOK_RUNS_PLAYED"),fmtN(pStats.runsFinished||0)],
-   [tr("BOOK_RUNS_STARTED"),fmtN(pStats.runsStarted||0)],
    [tr("BOOK_VICTORIES"),fmtN(pStats.victories||0)],
-   [tr("BOOK_DEFEATS"),fmtN(pStats.defeats||0)],
-   [tr("BOOK_ABANDONED"),fmtN(pStats.abandoned||0)],
    [tr("BOOK_TOTAL_GOLD_EARNED"),fmtN(earned.gold||0)],
    [tr("BOOK_TOTAL_GEMS_EARNED"),fmtN(earned.gems||0)],
    [tr("BOOK_TOTAL_SHARDS_EARNED"),fmtN(earned.shards||0)],
    [tr("BOOK_TOTAL_KILLS"),fmtN(pStats.kills||0)],
    [tr("BOOK_TOTAL_BOSS_KILLS"),fmtN(pStats.bossKills||0)],
-   [tr("BOOK_TOTAL_CHESTS"),fmtN(pStats.chestsOpened||0)],
-   [tr("BOOK_TOTAL_CARDS"),fmtN(pStats.cardsPicked||0)],
-   [tr("CURRENCY_GOLD"),fmtN(save.coins||0)],
-   [tr("CURRENCY_GEMS"),fmtN(save.gems||0)],
-   [tr("CURRENCY_SHARDS"),fmtN(save.shards||0)],
    [tr("BOOK_LUCK"),chestLuckLevel()]].forEach(([lab,val])=>{
    const d=document.createElement("div");d.className="achstat";
    const sm=document.createElement("small");sm.textContent=lab;
@@ -634,7 +643,7 @@ function renderBook(tab){
    d.appendChild(sm);d.appendChild(b);stats.appendChild(d);
   });
   body.appendChild(stats);
-  /* Thống kê chi tiết theo từng Màn và từng Tháp của màn */
+  /* Chỉ hiển thị các Màn / Tháp ĐÃ THẮNG (completed), không hiện sẵn màn chưa thắng */
   if(typeof WORLD_MAP_STAGES!=="undefined"&&typeof worldMapProgress==="function"){
    const wm=worldMapProgress();
    const byStage=new Map();
@@ -645,46 +654,45 @@ function renderBook(tab){
    });
    const stageWrap=document.createElement("div");
    stageWrap.className="achstages";
+   let anyStageWon=false;
    byStage.forEach((defs,mKey)=>{
-    const sec=document.createElement("div");
-    sec.className="achstage-sec";
-    let doneCnt=0,mTime=0,mAtt=0,mWin=0,mGold=0,mGems=0,mShards=0,mKills=0;
-    const rows=defs.map(def=>{
+    let doneCnt=0,mTime=0,mWin=0,mGold=0,mGems=0,mShards=0;
+    const wonRows=[];
+    defs.forEach(def=>{
      const r=(wm.stages&&wm.stages[def.id])||null;
      const done=!!(r&&r.completed);
-     const att=r?Math.max(Number(r.attempts)||0,Number(r.completions)||0):0;
-     const win=r?(Number(r.completions)||0):0;
-     const tSec=r?(Number(r.totalSeconds)||Number(r.bestSeconds)||0):0;
-     const g=r?(Number(r.gold)||0):0;
-     const gm=r?(Number(r.gems)||0):0;
-     const sh=r?(Number(r.shards)||0):0;
-     const kl=r?(Number(r.kills)||0):0;
-     const bw=r?(Number(r.bestWave)||(done?10:0)):0;
-     if(done)doneCnt++;
-     mTime+=tSec;mAtt+=att;mWin+=win;mGold+=g;mGems+=gm;mShards+=sh;mKills+=kl;
-     return{def,done,att,win,tSec,g,gm,sh,kl,bw};
+     if(!done)return;
+     doneCnt++;anyStageWon=true;
+     const win=Math.max(1,Number(r.completions)||1);
+     const tSec=Number(r.totalSeconds)||Number(r.bestSeconds)||0;
+     const g=Number(r.gold)||0,gm=Number(r.gems)||0,sh=Number(r.shards)||0,kl=Number(r.kills)||0;
+     mTime+=tSec;mWin+=win;mGold+=g;mGems+=gm;mShards+=sh;
+     wonRows.push({def,win,tSec,g,gm,sh,kl});
     });
+    if(!wonRows.length)return;
+    const sec=document.createElement("div");
+    sec.className="achstage-sec";
     mShards=Math.round(mShards*10)/10;
     const hd=document.createElement("div");
     hd.className="achstage-head";
     const hTitle=document.createElement("b");
     hTitle.textContent="Màn "+mKey+" ("+doneCnt+"/"+defs.length+" tháp)";
     const hSum=document.createElement("span");
-    hSum.textContent="⏱ "+formatPlayDuration(mTime)+" · ⚔ "+fmtN(mAtt)+" ("+fmtN(mWin)+" thắng) · 🪙 "+fmtBig(mGold)+" · 💎 "+fmtBig(mGems)+" · ♦ "+(mShards%1?fmtDecimal(mShards):fmtBig(mShards));
+    hSum.textContent="⏱ "+formatPlayDuration(mTime)+" · 🏆 "+fmtN(mWin)+" thắng · 🪙 "+fmtBig(mGold)+" · 💎 "+fmtBig(mGems)+" · ♦ "+(mShards%1?fmtDecimal(mShards):fmtBig(mShards));
     hd.appendChild(hTitle);hd.appendChild(hSum);
     sec.appendChild(hd);
     const grid=document.createElement("div");
     grid.className="achstage-grid";
-    rows.forEach(x=>{
+    wonRows.forEach(x=>{
      const card=document.createElement("div");
-     card.className="achstage-card"+(x.done?" done":"");
+     card.className="achstage-card done";
      const top=document.createElement("div");
      top.className="achstage-top";
      const nm=document.createElement("b");
      nm.textContent="Tháp "+x.def.id;
      const badge=document.createElement("span");
-     badge.className="achstage-badge"+(x.done?" ok":"");
-     badge.textContent=x.done?"✓ Hoàn thành":(x.bw>0?"Wave "+x.bw+"/10":"Chưa chơi");
+     badge.className="achstage-badge ok";
+     badge.textContent="✓ Đã vượt";
      top.appendChild(nm);top.appendChild(badge);
      card.appendChild(top);
      const meta=document.createElement("div");
@@ -692,7 +700,7 @@ function renderBook(tab){
      const shTxt=x.sh%1?fmtDecimal(x.sh):fmtBig(x.sh);
      meta.innerHTML=
       "<span>⏱ "+formatPlayDuration(x.tSec)+"</span>"+
-      "<span>⚔ "+fmtN(x.att)+" ("+fmtN(x.win)+" thắng)</span>"+
+      "<span>🏆 "+fmtN(x.win)+" thắng</span>"+
       "<span>🪙 "+fmtBig(x.g)+"</span>"+
       "<span>💎 "+fmtBig(x.gm)+"</span>"+
       "<span>♦ "+shTxt+"</span>"+
@@ -703,7 +711,7 @@ function renderBook(tab){
     sec.appendChild(grid);
     stageWrap.appendChild(sec);
    });
-   body.appendChild(stageWrap);
+   if(anyStageWon)body.appendChild(stageWrap);
   }
   const slots=document.createElement("div");slots.className="achslots";
   const achievementRows=typeof playerAchievementRows==="function"
@@ -711,7 +719,7 @@ function renderBook(tab){
   const achUnlocked=achievementRows.filter(r=>r.unlocked).length;
   const achTotal=achievementRows.length;
   const achBanner=document.createElement("div");
-  achBanner.style.cssText="margin:0 0 10px;padding:9px 14px;border-radius:11px;background:rgba(245,185,33,.13);border:1.5px solid rgba(245,185,33,.55);color:#ffe7a8;font-weight:800;font-size:14.5px;text-align:center";
+  achBanner.style.cssText="margin:0 0 10px;padding:9px 14px;border-radius:11px;background:rgba(245,185,33,.28);border:1.5px solid rgba(146,96,16,.58);color:#4a2c0c;font-weight:800;font-size:14.5px;text-align:center";
   achBanner.textContent="🏆 Đã đạt "+achUnlocked+"/"+achTotal+" Chiến Tích · +"+achUnlocked+"% Sát thương · +"+achUnlocked+"% Vàng";
   body.insertBefore(achBanner,body.firstChild);
   achievementRows.filter(row=>row.unlocked).forEach(row=>{
@@ -976,6 +984,11 @@ if(typeof initBaucua==="function")initBaucua();
  $("btnExitBack").onclick=()=>{show("exitScreen",false);toMenu()};
  document.querySelectorAll("[data-close]").forEach(b=>{
   b.onclick=()=>{show(b.dataset.close,false);sfx("click")};
+ });
+ /* Bấm ra vùng nền ngoài để đóng Chiến Tích & Cài Đặt */
+ ["help","settings","credits"].forEach(mid=>{
+  const ov=$(mid);
+  if(ov)ov.addEventListener("click",e=>{if(e.target===ov){show(mid,false);sfx("click")}});
  });
  [["setMusic","music"],["setSfx","sfx"],["setShake","shake"],
   ["setChestInstant","chestInstant"],["setChestAuto","chestAuto"],["setShowFps","showFps"]].forEach(([id,key])=>{

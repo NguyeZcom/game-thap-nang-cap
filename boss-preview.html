@@ -205,6 +205,423 @@
   .gbtn.v-blue{border-image-source:url("assets/ui/buttons_demo/btn_blue.png")}
   .gbtn.v-purple{border-image-source:url("assets/ui/buttons_demo/btn_purple.png")}
   .gbtn.v-dark{border-image-source:url("assets/ui/buttons_demo/btn_dark.png");color:#dbe4ee}
+
+  /* ==================== DEMO MỞ ĐẦU TRUYỆN TRANH XÉO + VISUAL NOVEL ==================== */
+@font-face{font-family:"Philosopher";font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/philosopher-400-italic-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:"Philosopher";font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/philosopher-400-italic-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Philosopher";font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/philosopher-400-italic-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Philosopher";font-style:italic;font-weight:700;font-display:swap;src:url(assets/fonts/philosopher-700-italic-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:"Philosopher";font-style:italic;font-weight:700;font-display:swap;src:url(assets/fonts/philosopher-700-italic-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Philosopher";font-style:italic;font-weight:700;font-display:swap;src:url(assets/fonts/philosopher-700-italic-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Philosopher";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/philosopher-400-normal-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:"Philosopher";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/philosopher-400-normal-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Philosopher";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/philosopher-400-normal-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Philosopher";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/philosopher-700-normal-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:"Philosopher";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/philosopher-700-normal-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Philosopher";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/philosopher-700-normal-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Vollkorn";font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/vollkorn-400-italic-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:"Vollkorn";font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/vollkorn-400-italic-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Vollkorn";font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/vollkorn-400-italic-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Vollkorn";font-style:italic;font-weight:700;font-display:swap;src:url(assets/fonts/vollkorn-700-italic-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:"Vollkorn";font-style:italic;font-weight:700;font-display:swap;src:url(assets/fonts/vollkorn-700-italic-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Vollkorn";font-style:italic;font-weight:700;font-display:swap;src:url(assets/fonts/vollkorn-700-italic-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Vollkorn";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/vollkorn-400-normal-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:"Vollkorn";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/vollkorn-400-normal-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Vollkorn";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/vollkorn-400-normal-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Vollkorn";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/vollkorn-700-normal-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:"Vollkorn";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/vollkorn-700-normal-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Vollkorn";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/vollkorn-700-normal-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Vollkorn";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/vollkorn-800-normal-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB}
+@font-face{font-family:"Vollkorn";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/vollkorn-800-normal-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Vollkorn";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/vollkorn-800-normal-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans.woff2) format("woff2");unicode-range:U+039A,U+03B1,U+03BB,U+0410,U+041E,U+0430,U+0435,U+043B,U+043D}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans.woff2) format("woff2");unicode-range:U+039A,U+03B1,U+03BB,U+0410,U+041E,U+0430,U+0435,U+043B,U+043D}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans.woff2) format("woff2");unicode-range:U+039A,U+03B1,U+03BB,U+0410,U+041E,U+0430,U+0435,U+043B,U+043D}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-arabic.woff2) format("woff2");unicode-range:U+0631,U+0641,U+0646}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-arabic.woff2) format("woff2");unicode-range:U+0631,U+0641,U+0646}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-arabic.woff2) format("woff2");unicode-range:U+0631,U+0641,U+0646}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-armenian.woff2) format("woff2");unicode-range:U+0531,U+0576}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-armenian.woff2) format("woff2");unicode-range:U+0531,U+0576}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-armenian.woff2) format("woff2");unicode-range:U+0531,U+0576}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-bengali.woff2) format("woff2");unicode-range:U+09AB,U+09BE}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-bengali.woff2) format("woff2");unicode-range:U+09AB,U+09BE}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-bengali.woff2) format("woff2");unicode-range:U+09AB,U+09BE}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-devanagari.woff2) format("woff2");unicode-range:U+0906,U+0924,U+0930}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-devanagari.woff2) format("woff2");unicode-range:U+0906,U+0924,U+0930}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-devanagari.woff2) format("woff2");unicode-range:U+0906,U+0924,U+0930}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-ethiopic.woff2) format("woff2");unicode-range:U+1218,U+1230}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-ethiopic.woff2) format("woff2");unicode-range:U+1218,U+1230}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-ethiopic.woff2) format("woff2");unicode-range:U+1218,U+1230}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-georgian.woff2) format("woff2");unicode-range:U+10D8,U+10DC}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-georgian.woff2) format("woff2");unicode-range:U+10D8,U+10DC}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-georgian.woff2) format("woff2");unicode-range:U+10D8,U+10DC}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-hebrew.woff2) format("woff2");unicode-range:U+05D0,U+05D1,U+05D9}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-hebrew.woff2) format("woff2");unicode-range:U+05D0,U+05D1,U+05D9}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-hebrew.woff2) format("woff2");unicode-range:U+05D0,U+05D1,U+05D9}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-kr.woff2) format("woff2");unicode-range:U+AE40,U+C11C}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-kr.woff2) format("woff2");unicode-range:U+AE40,U+C11C}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-kr.woff2) format("woff2");unicode-range:U+AE40,U+C11C}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-khmer.woff2) format("woff2");unicode-range:U+1781,U+179F,U+17BB}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-khmer.woff2) format("woff2");unicode-range:U+1781,U+179F,U+17BB}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-khmer.woff2) format("woff2");unicode-range:U+1781,U+179F,U+17BB}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-lao.woff2) format("woff2");unicode-range:U+0EAA,U+0EB8}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-lao.woff2) format("woff2");unicode-range:U+0EAA,U+0EB8}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-lao.woff2) format("woff2");unicode-range:U+0EAA,U+0EB8}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-mongolian.woff2) format("woff2");unicode-range:U+1823,U+182A}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-mongolian.woff2) format("woff2");unicode-range:U+1823,U+182A}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-mongolian.woff2) format("woff2");unicode-range:U+1823,U+182A}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-myanmar.woff2) format("woff2");unicode-range:U+101E,U+102E}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-myanmar.woff2) format("woff2");unicode-range:U+101E,U+102E}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-myanmar.woff2) format("woff2");unicode-range:U+101E,U+102E}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-sc.woff2) format("woff2");unicode-range:U+6155,U+6B27,U+85E4,U+9648,U+9AD8}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-sc.woff2) format("woff2");unicode-range:U+6155,U+6B27,U+85E4,U+9648,U+9AD8}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-sc.woff2) format("woff2");unicode-range:U+6155,U+6B27,U+85E4,U+9648,U+9AD8}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-sinhala.woff2) format("woff2");unicode-range:U+0DB1,U+0DB8,U+0DD2}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-sinhala.woff2) format("woff2");unicode-range:U+0DB1,U+0DB8,U+0DD2}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-sinhala.woff2) format("woff2");unicode-range:U+0DB1,U+0DB8,U+0DD2}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-thai.woff2) format("woff2");unicode-range:U+0E0A,U+0E1E,U+0E21,U+0E22,U+0E31,U+0E34}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-thai.woff2) format("woff2");unicode-range:U+0E0A,U+0E1E,U+0E21,U+0E22,U+0E31,U+0E34}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-sans-thai.woff2) format("woff2");unicode-range:U+0E0A,U+0E1E,U+0E21,U+0E22,U+0E31,U+0E34}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/demon/dl-noto-serif-tibetan.woff2) format("woff2");unicode-range:U+0F56,U+0F66}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/demon/dl-noto-serif-tibetan.woff2) format("woff2");unicode-range:U+0F56,U+0F66}
+@font-face{font-family:"DemonLordName";font-style:normal;font-weight:800;font-display:swap;src:url(assets/fonts/demon/dl-noto-serif-tibetan.woff2) format("woff2");unicode-range:U+0F56,U+0F66}
+  #storyDemoStage{
+    position:absolute;inset:0;display:none;overflow:hidden;
+    background:#0b1019;
+    user-select:none;cursor:pointer;
+  }
+  /* Cảnh nền lớn đặt trang truyện lên (Item 6) */
+  #storyBackdrop{
+    position:absolute;inset:-20px;z-index:0;
+    background:url("assets/maps/map-01.webp") center/cover no-repeat;
+    filter:blur(7px) brightness(.42) saturate(.88);
+    transform:scale(1.06);
+  }
+  #storyBackdrop::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 48%, rgba(16,28,42,.18) 0%, rgba(5,10,18,.82) 100%);
+  }
+  .comic-page-wrap{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    padding:26px;z-index:2;
+  }
+  .comic-page{
+    position:relative;
+    width:min(80vh, 86%);aspect-ratio:1/1;
+    background:#f4efe4;
+    border:6px solid #14171f;
+    box-shadow:0 28px 80px rgba(0,0,0,.85), 0 0 0 2px rgba(255,217,102,.38);
+    overflow:hidden;
+  }
+  .comic-slot{
+    position:absolute;inset:0;
+    transition:filter .32s ease;
+    pointer-events:none;
+  }
+  /* Khi hoàn thành 6 ô, từng ô đều cho phép nhấp lại xem không theo thứ tự (Item 4) */
+  .comic-page.interactive .comic-slot.filled{pointer-events:auto;cursor:pointer}
+  .comic-page.interactive .comic-slot.filled:hover{filter:brightness(1.16) contrast(1.04)}
+  /* Ảnh trong ô được đặt đúng bounding-box của ô để hiện tối đa diện tích & nổi bật chủ thể (Item 1) */
+  .comic-slot-img{
+    position:absolute;
+    background-size:cover;background-repeat:no-repeat;
+    opacity:0;transform:scale(1.06);
+    transition:opacity .38s ease, transform .65s ease;
+  }
+  .comic-slot.previewing .comic-slot-img{opacity:1;transform:scale(1.02)}
+  .comic-slot.filled .comic-slot-img{opacity:1;transform:scale(1.0)}
+  .comic-slot.dimmed{filter:brightness(.76) saturate(.92)}
+  .comic-ink-svg{
+    position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;
+  }
+  .comic-ink-poly{
+    fill:none;stroke:#14171f;stroke-width:1.15;vector-effect:non-scaling-stroke;
+    transition:stroke .25s ease, stroke-width .25s ease;
+  }
+  .comic-ink-poly.active-glow{stroke:#ffd966;stroke-width:2.6}
+  /* Nút Tiếp tục góc dưới-phải khi xong trang 6 ô (Item 5) */
+  #btnComicContinue{
+    position:absolute;right:26px;bottom:24px;z-index:14;display:none;
+    background:linear-gradient(180deg,#f5c84c,#c98a1c);
+    border:2px solid #fff3c4;border-radius:12px;
+    padding:12px 24px;color:#1b1206;
+    font-family:"Vollkorn","DemonLordName",Georgia,serif;font-weight:800;font-size:17px;
+    box-shadow:0 10px 28px rgba(0,0,0,.65);cursor:pointer;
+    transition:transform .14s ease, filter .14s ease;
+  }
+  #btnComicContinue:hover{filter:brightness(1.1);transform:translateY(-2px)}
+  #comicReviewTip{
+    position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:14;display:none;
+    background:rgba(10,18,28,.86);border:1px solid rgba(255,217,102,.45);
+    border-radius:999px;padding:7px 18px;
+    font-family:"Philosopher","DemonLordName",sans-serif;font-size:14.5px;color:#f4f7ee;
+    pointer-events:none;white-space:nowrap;
+  }
+  /* Lớp ảnh full màn hình */
+  #comicFullOverlay{
+    position:absolute;inset:0;z-index:15;display:none;overflow:hidden;
+    background:#070a10;
+  }
+  #comicFullImg{
+    position:absolute;inset:0;background-size:cover;background-position:center;
+    transform:scale(1.02);transition:transform 6.5s linear, opacity .35s ease;
+  }
+  #comicFullImg.kenburns{transform:scale(1.09)}
+  #comicFullOverlay::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(to top, rgba(6,10,18,.92) 0%, rgba(6,10,18,.38) 32%, rgba(6,10,18,.08) 62%, rgba(6,10,18,.42) 100%);
+  }
+  /* Khung thoại Gỗ Mộc Trung Cổ 9-slice THỐNG NHẤT 100% cho cả Cắt Cảnh (.comic-sub-box) & Hội Thoại Visual Novel (.vn-box) */
+  .comic-sub-box, .vn-box{
+    position:absolute;left:50%;bottom:20px;transform:translateX(-50%);
+    width:min(980px, 92%);z-index:6;
+    background:transparent;
+    border-style:solid;border-color:transparent;
+    border-width:34px 38px 34px 38px;
+    border-image:url("assets/ui/dialogue-frame-wood.webp") 130 140 130 140 fill / 42px 46px 42px 46px stretch;
+    padding:12px 16px 4px;
+    filter:drop-shadow(0 18px 36px rgba(0,0,0,.82));
+    box-sizing:border-box;
+  }
+  .comic-sub-tag, .vn-name{
+    position:absolute;top:-74px;left:18px;
+    display:inline-flex;align-items:center;width:fit-content;max-width:calc(100% - 36px);
+    background:transparent;
+    border-style:solid;border-color:transparent;
+    border-width:13px 22px 13px 22px;
+    border-image:url("assets/ui/dialogue-frame-wood.webp") 130 140 130 140 fill / 22px 26px 22px 26px stretch;
+    padding:2px 12px;
+    font-family:"Vollkorn","DemonLordName",Georgia,serif;font-weight:800;font-size:clamp(24px, 2.7vw, 32px);
+    line-height:1.15;color:#ffe69e;letter-spacing:.45px;
+    text-shadow:0 2px 5px rgba(0,0,0,.92);white-space:nowrap;
+    filter:drop-shadow(0 6px 14px rgba(0,0,0,.72));
+  }
+  .vn-name.enemy{
+    color:#fecdd3;
+    filter:drop-shadow(0 6px 14px rgba(0,0,0,.78)) hue-rotate(-18deg) saturate(1.25);
+  }
+  .comic-sub-text, .vn-text{
+    font-family:"Philosopher","DemonLordName",sans-serif;font-size:clamp(20px, 2.3vw, 30px);line-height:1.45;color:#f6f1e3;
+    min-height:84px;white-space:pre-line;overflow-wrap:anywhere;text-shadow:0 2px 6px rgba(0,0,0,.82);
+    margin:0;
+  }
+  .comic-sub-text .hl-time{font-weight:800;color:#7dd3fc;text-shadow:0 2px 8px rgba(56,189,248,.45)}
+  .comic-sub-text .hl-world{font-weight:800;color:#86efac;text-shadow:0 2px 8px rgba(74,222,128,.45)}
+  .comic-sub-text .hl-nation{font-weight:800;color:#ffd966;text-shadow:0 2px 8px rgba(250,204,21,.45)}
+  .comic-sub-text .hl-king{font-weight:800;color:#fbbf24;text-shadow:0 2px 8px rgba(245,158,11,.5)}
+  .comic-sub-text .hl-demon-sm,.vn-text .hl-demon-sm{font-size:0.5em;opacity:.88;vertical-align:baseline}
+  .comic-sub-text .hl-inflation,.vn-text .hl-inflation{font-size:1.5em;font-weight:800;color:#f87171;text-shadow:0 2px 10px rgba(239,68,68,.55)}
+  .comic-sub-text .hl-nation,.vn-text .hl-nation{font-weight:800;color:#ffd966;text-shadow:0 2px 8px rgba(250,204,21,.45)}
+  .vn-text .hl-gan-nhu{font-size:1.55em;font-weight:900;color:#fde047;letter-spacing:.6px;text-shadow:0 3px 14px rgba(250,204,21,.75),0 2px 4px #000}
+  .vn-text .hl-refund{font-weight:800;color:#fb7185;text-shadow:0 2px 10px rgba(244,63,94,.55)}
+  .vn-text .hl-mascot{font-weight:800;color:#5eead4;text-shadow:0 2px 10px rgba(45,212,191,.55)}
+  .vn-text .hl-gold{font-weight:800;color:#ffd966;text-shadow:0 2px 10px rgba(250,204,21,.6)}
+  /* Popup chuyển khoản tài sản: đặt ngay trên đầu Người Chơi (+49 Vàng) và ngay trên đầu Nhà Vua (-49 Vàng) */
+  .vn-wealth-card{
+    position:absolute;z-index:12;
+    display:none;align-items:center;gap:12px;
+    padding:12px 20px;border-radius:14px;
+    background:linear-gradient(180deg, rgba(28,22,16,.95), rgba(16,12,8,.97));
+    border:2px solid #e5b94c;
+    box-shadow:0 14px 36px rgba(0,0,0,.82), inset 0 1px 0 rgba(255,238,180,.28);
+    font-family:"Vollkorn",Georgia,serif;color:#fff6dc;
+    animation:vnPopIn .38s cubic-bezier(.22,1,.36,1) both;
+  }
+  .vn-wealth-card.show{display:flex}
+  .vn-wealth-card.player-card{left:clamp(18px, 6vw, 110px);bottom:min(540px, 66%);border-color:#4ade80}
+  .vn-wealth-card.king-card{right:clamp(18px, 8vw, 150px);top:28px;border-color:#f59e0b}
+  .vn-wealth-ic{width:42px;height:42px;flex:0 0 42px;filter:drop-shadow(0 3px 8px rgba(250,204,21,.65))}
+  .vn-wealth-meta{display:flex;flex-direction:column;gap:2px}
+  .vn-wealth-label{font-family:"Philosopher",sans-serif;font-size:13.5px;color:#d6c7a1;letter-spacing:.3px}
+  .vn-wealth-num{font-size:24px;font-weight:800;color:#ffe680;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+  .vn-delta-badge{
+    position:absolute;right:14px;top:-16px;
+    padding:3px 11px;border-radius:999px;font-family:"Philosopher",sans-serif;
+    font-size:15px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.6);
+    animation:vnDeltaBounce .55s cubic-bezier(.22,1,.36,1) both;
+  }
+  .vn-delta-badge.plus{background:#15803d;color:#dcfce7;border:1.5px solid #86efac}
+  .vn-delta-badge.minus{background:#b91c1c;color:#fee2e2;border:1.5px solid #fca5a5}
+  /* Popup nhận vật phẩm (+1 Lizg Zật Zô Zụng) */
+  #vnMascotToast{
+    position:absolute;left:50%;top:26px;transform:translateX(-50%);z-index:14;
+    display:none;align-items:center;gap:14px;padding:12px 24px;border-radius:16px;
+    background:linear-gradient(180deg, rgba(16,44,48,.95), rgba(10,24,30,.97));
+    border:2px solid #5eead4;box-shadow:0 16px 40px rgba(0,0,0,.82), 0 0 24px rgba(45,212,191,.35);
+    font-family:"Vollkorn",Georgia,serif;font-size:22px;font-weight:800;color:#ccfbf1;
+    animation:vnPopIn .42s cubic-bezier(.22,1,.36,1) both;
+  }
+  #vnMascotToast.show{display:flex}
+  #vnMascotToast img{width:54px;height:54px;object-fit:contain}
+  /* Linh vật bay vòng cung từ Nhà Vua sang lơ lửng ngay trên chữ Hệ Thống, bên phải Người Chơi (không che nhân vật) */
+  #vnSideMascot{
+    position:absolute;left:31.5%;bottom:268px;width:136px;height:176px;z-index:5;
+    display:none;pointer-events:none;
+    filter:drop-shadow(0 12px 24px rgba(0,0,0,.78));
+  }
+  #vnSideMascot.throwing{
+    display:block;
+    animation:vnMascotArc 1.05s cubic-bezier(.22,.9,.32,1) forwards;
+  }
+  #vnSideMascot.settled{display:block}
+  @keyframes vnMascotArc{
+    0%{left:64%;bottom:360px;transform:scale(.45) rotate(22deg);opacity:.3}
+    45%{left:47%;bottom:520px;transform:scale(1.12) rotate(-18deg);opacity:1}
+    82%{left:30.5%;bottom:254px;transform:scale(.96) rotate(8deg);opacity:1}
+    100%{left:31.5%;bottom:268px;transform:scale(1) rotate(0deg);opacity:1}
+  }
+  /* Nút Bắt Đầu Hành Trình nằm gọn ở khoảng trống giữa-trái, KHÔNG che mặt Nhà Vua */
+  #btnStartJourney{
+    position:absolute;left:43%;top:37%;transform:translate(-50%,-50%);z-index:20;
+    display:none;align-items:center;gap:12px;cursor:pointer;
+    background:transparent;border-style:solid;border-color:transparent;
+    border-width:18px 34px;
+    border-image:url("assets/ui/dialogue-frame-wood.webp") 130 140 130 140 fill / 26px 34px stretch;
+    padding:8px 26px;
+    font-family:"Vollkorn",Georgia,serif;font-size:clamp(22px,2.3vw,29px);font-weight:900;
+    color:#ffe88a;letter-spacing:.6px;text-shadow:0 3px 8px rgba(0,0,0,.95);
+    filter:drop-shadow(0 16px 36px rgba(0,0,0,.88)) drop-shadow(0 0 18px rgba(250,204,21,.45));
+    animation:vnBtnPop .45s cubic-bezier(.22,1,.36,1) both;
+    transition:transform .16s ease, filter .16s ease;
+  }
+  #btnStartJourney.show{display:inline-flex}
+  #btnStartJourney:hover{transform:translate(-50%,-52%) scale(1.06);filter:drop-shadow(0 20px 44px rgba(0,0,0,.92)) drop-shadow(0 0 28px rgba(250,204,21,.75))}
+  @keyframes vnBtnPop{0%{opacity:0;transform:translate(-50%,-58%) scale(.88)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+  /* Badge cảnh hiện tại cho màn Cây Kỹ Năng / Màn 1-1 giả lập */
+  #vnSceneBanner{
+    position:absolute;left:50%;top:20px;transform:translateX(-50%);z-index:11;
+    display:none;padding:8px 22px;border-radius:999px;
+    background:rgba(12,20,30,.86);border:1.5px solid rgba(255,217,102,.65);
+    font-family:"Vollkorn",Georgia,serif;font-size:17px;font-weight:800;color:#ffe69e;
+    box-shadow:0 8px 24px rgba(0,0,0,.65);
+  }
+  #vnSceneBanner.show{display:inline-flex;align-items:center;gap:8px}
+  @keyframes vnPopIn{0%{opacity:0;transform:translateY(-14px) scale(.9)}100%{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes vnDeltaBounce{0%{opacity:0;transform:translateY(10px) scale(.6)}65%{opacity:1;transform:translateY(-4px) scale(1.12)}100%{opacity:1;transform:translateY(0) scale(1)}}
+  .comic-sub-text .demon-name-wrap{
+    display:inline;font-family:"DemonLordName","Segoe UI","Noto Sans",sans-serif;
+    font-weight:700;font-size:clamp(15px, 1.95vw, 24.5px);letter-spacing:.15px;color:#f5d0fe;
+  }
+  @media (max-width:768px){
+    .comic-sub-box, .vn-box{width:96%;bottom:12px;border-width:26px 24px 24px 24px;border-image-width:34px 36px 34px 36px;padding:8px 10px 2px}
+    .comic-sub-tag, .vn-name{top:-58px;left:10px;border-width:10px 16px;border-image-width:16px 20px;padding:1px 8px;font-size:21px}
+    .comic-sub-text, .vn-text{font-size:20px;line-height:1.4;min-height:68px}
+    .comic-sub-text .demon-name-wrap{font-size:15.5px}
+    #comicLoopHint, .vn-foot{font-size:16px}
+  }
+  .comic-sub-arrow{display:none}
+  #comicLoopHint, .vn-foot{
+    display:none;align-items:center;gap:7px;margin-top:8px;justify-content:flex-end;
+    font-family:"Philosopher",sans-serif;font-size:19px;font-style:italic;font-weight:700;
+    color:#ffd966;letter-spacing:.35px;text-shadow:0 2px 6px rgba(0,0,0,.85);
+    animation:storyBlink 1.25s infinite;
+  }
+  #comicLoopHint.show, .vn-foot{display:flex}
+  .comic-top-pills{
+    position:absolute;top:16px;right:18px;z-index:10;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  #comicAutoPill,#comicMutePill{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:7px 14px 7px 10px;border-radius:999px;
+    background:rgba(10,19,30,.82);border:1.5px solid rgba(255,217,102,.65);
+    color:#ffe89e;font-family:"Philosopher",sans-serif;font-size:14px;font-weight:700;
+    cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,.55);
+    transition:all .18s ease;
+  }
+  #comicAutoPill:hover,#comicMutePill:hover{background:rgba(20,36,54,.94);border-color:#ffd966}
+  #comicAutoPill .auto-ring{
+    width:16px;height:16px;border-radius:50%;
+    border:2.5px solid rgba(255,217,102,.28);border-top-color:#ffd966;border-right-color:#ffd966;
+    animation:comicAutoSpin 1.1s linear infinite;flex:0 0 16px;
+  }
+  #comicAutoPill.off,#comicMutePill.off{
+    border-color:rgba(148,163,184,.45);color:#94a3b8;
+  }
+  #comicAutoPill.off .auto-ring{
+    animation:none;border-color:rgba(148,163,184,.45);
+  }
+  @keyframes comicAutoSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  @keyframes storyBlink{0%,100%{opacity:.95}50%{opacity:.25}}
+  /* Bản sao bay 2 chiều: từ ô bung ra Full-Screen & từ Full-Screen thu gọn vào ô */
+  #comicFlyClone{
+    position:absolute;z-index:20;display:none;pointer-events:none;
+    background-size:cover;background-repeat:no-repeat;
+    box-shadow:0 16px 48px rgba(0,0,0,.78);
+    will-change:left,top,width,height,clip-path;
+  }
+  /* ==================== VISUAL NOVEL DEMO (ĐẠI SẢNH CUNG ĐIỆN RỘNG NGẬP VÀNG) ==================== */
+  #vnOverlay{
+    position:absolute;inset:0;display:none;z-index:18;overflow:hidden;
+    background:url("assets/story/vn-palace-hall.webp") center/cover no-repeat;
+  }
+  #vnOverlay::before{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(16,12,8,.06) 0%, rgba(10,8,6,.18) 62%, rgba(6,5,4,.56) 100%);
+  }
+  /* Cả 2 nhân vật đều toàn thân đủ chân/giày đứng vững tự nhiên, chạm nhẹ mép khung thoại;
+     Ông Vua to áp đảo uy thế bên phải, Người Chơi nhỏ gọn bên trái */
+  .vn-chars{
+    position:absolute;left:50%;transform:translateX(-50%);
+    width:min(1260px, 95%);bottom:112px;height:min(620px, 80%);
+    display:flex;align-items:flex-end;justify-content:space-between;
+    padding:0 10px;box-sizing:border-box;
+    pointer-events:none;z-index:3;
+  }
+  .vn-char{
+    object-fit:contain;object-position:bottom center;
+    display:flex;align-items:flex-end;justify-content:center;
+    filter:brightness(.66) drop-shadow(0 12px 22px rgba(0,0,0,.78));
+    transition:transform .28s cubic-bezier(.22,1,.36,1), filter .28s ease, opacity .25s ease;
+  }
+  .vn-char.left{
+    width:min(265px, 26%);height:74%;
+    transform:scale(.96) translateY(16px);
+  }
+  .vn-char.right{
+    width:min(460px, 44%);height:106%;
+    transform:scale(.97) translateY(18px);
+  }
+  .vn-char.left.speaking{
+    filter:brightness(1.04) drop-shadow(0 14px 28px rgba(0,0,0,.84));
+    transform:scale(1.04) translateY(6px);
+  }
+  .vn-char.right.speaking{
+    filter:brightness(1.06) drop-shadow(0 20px 40px rgba(0,0,0,.90));
+    transform:scale(1.05) translateY(6px);
+  }
+  .vn-player-svg{width:auto;height:100%;max-width:100%;overflow:visible}
+  @keyframes rmBlink{
+    0%,92%,100%{transform:scaleY(1)}
+    96%{transform:scaleY(0.06)}
+  }
+  .rm-blink{transform-origin:317px 288px;animation:rmBlink 4.6s ease-in-out infinite}
+  .p-mood{display:none}
+  .vn-player-svg[data-mood="neutral"] .p-mood-neutral,
+  .vn-player-svg[data-mood="shock"]   .p-mood-shock,
+  .vn-player-svg[data-mood="sweat"]   .p-mood-sweat,
+  .vn-player-svg[data-mood="happy"]   .p-mood-happy,
+  .vn-player-svg[data-mood="angry"]   .p-mood-angry,
+  .vn-player-svg[data-mood="deadpan"] .p-mood-deadpan{display:block}
+  /* Hoạt ảnh linh hồn nhúc nhích cho Mẫu ⑤ (Mèo Tinh Linh Lửa Xanh) */
+  @keyframes ghostFloat{
+    0%,100%{transform:translateY(0px) rotate(0deg)}
+    50%{transform:translateY(-14px) rotate(-1.5deg)}
+  }
+  @keyframes ghostTailWiggle{
+    0%,100%{transform:skewX(0deg) scaleX(1) scaleY(1) rotate(0deg)}
+    25%{transform:skewX(6.5deg) scaleX(0.96) scaleY(1.04) rotate(2.6deg)}
+    50%{transform:skewX(0deg) scaleX(1.03) scaleY(0.97) rotate(0deg)}
+    75%{transform:skewX(-6.5deg) scaleX(0.96) scaleY(1.04) rotate(-2.6deg)}
+  }
+  @keyframes ghostHeadBob{
+    0%,100%{transform:translateY(0px) rotate(0deg)}
+    50%{transform:translateY(-5px) rotate(1.4deg)}
+  }
+  .vn-ghost-wrap{animation:ghostFloat 2.8s ease-in-out infinite;transform-origin:center}
+  .vn-ghost-body{transform-origin:230px 305px;animation:ghostTailWiggle 1.85s ease-in-out infinite}
+  .vn-ghost-head{transform-origin:230px 260px;animation:ghostHeadBob 2.2s ease-in-out infinite}
+  .vn-kirby-img{width:100%;height:78%;object-fit:contain;object-position:bottom center;display:none}
 </style>
 </head>
 <body>
@@ -224,6 +641,7 @@
     <button id="btnModeTowers" style="padding:5px 10px;border-color:#6fd8ff">🗼 Skill Trụ (10)</button>
     <button id="btnModeHeroes" style="padding:5px 10px;border-color:#5ee38c">⚔️ Skill Tướng (10)</button>
     <button id="btnModeMenuUI" style="padding:5px 10px;border-color:#ffd966">🎨 Demo Menu UI</button>
+    <button id="btnModeStory" style="padding:5px 10px;border-color:#f472b6">📖 Demo Mở Đầu (Comic + VN)</button>
     <button id="btnSfx" class="active" style="padding:5px 10px">🔊 SFX: Bật</button>
     <div class="badge" id="fpsBadge">60 FPS</div>
   </div>
@@ -252,6 +670,167 @@
         <div class="demo-ver-foot">v0.2.87 · Kỷ lục: Map 3-3</div>
       </div>
       <div class="demo-banners-area" id="demoBannersArea"></div>
+    </div>
+    <div id="storyDemoStage">
+      <div id="storyBackdrop"></div>
+      <div class="comic-page-wrap">
+        <div class="comic-page" id="comicPage">
+          <div id="comicSlotsLayer"></div>
+          <svg class="comic-ink-svg" id="comicInkSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+      <div id="comicReviewTip">Nhấp vào bất kỳ ô truyện nào để xem lại · Bấm nền ngoài hoặc nút Tiếp Tục để sang trang</div>
+      <button id="btnComicContinue">Tiếp Tục ▶</button>
+      <div id="comicFullOverlay">
+        <div id="comicFullImg"></div>
+        <video id="comicFullVid" muted playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:1"></video>
+        <video id="comicFullVidLoop" muted playsinline loop preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:2"></video>
+        <div class="comic-top-pills">
+          <button id="comicMutePill" type="button" title="Bật / tắt nhạc nền &amp; SFX">🔊 Âm thanh</button>
+          <button id="comicAutoPill" type="button" title="Bấm để bật / tắt tự động chuyển cảnh">
+            <span class="auto-ring"></span>
+            <span id="comicAutoPillTxt">Auto: BẬT</span>
+          </button>
+        </div>
+        <div class="comic-sub-box" style="z-index:6">
+          <div class="comic-sub-tag" id="comicSubSpeaker">Hệ Thống</div>
+          <div class="comic-sub-text" id="comicSubText"></div>
+          <div id="comicLoopHint">Nhấp để tiếp tục ▶</div>
+          <div class="comic-sub-arrow">▼</div>
+        </div>
+      </div>
+      <div id="comicFlyClone"></div>
+      <div id="vnOverlay">
+        <div id="vnSceneBanner"></div>
+        <!-- Popup chuyển khoản Bên Người Chơi (+49 Vàng) -->
+        <div id="vnPlayerGoldCard" class="vn-wealth-card player-card">
+          <span class="vn-delta-badge plus" id="vnPlayerDelta">+49 Vàng</span>
+          <svg class="vn-wealth-ic" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#f59e0b" stroke="#fef08a" stroke-width="4"/><circle cx="32" cy="32" r="18" fill="#fbbf24" stroke="#b45309" stroke-width="3"/><text x="32" y="40" text-anchor="middle" font-size="24" font-weight="900" fill="#78350f">V</text></svg>
+          <div class="vn-wealth-meta">
+            <span class="vn-wealth-label" id="vnPlayerGoldLabel">Tài sản Người Chơi</span>
+            <span class="vn-wealth-num" id="vnPlayerGoldNum">0 Vàng</span>
+          </div>
+        </div>
+        <!-- Popup tài sản Bên Nhà Vua (335.039.435.111 -> 335.039.435.062 Vàng) -->
+        <div id="vnKingGoldCard" class="vn-wealth-card king-card">
+          <span class="vn-delta-badge minus" id="vnKingDelta">-49 Vàng</span>
+          <svg class="vn-wealth-ic" viewBox="0 0 64 64"><path d="M10 46L14 20l12 10 6-16 6 16 12-10 4 26z" fill="#fbbf24" stroke="#fef08a" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="46" width="40" height="8" rx="3" fill="#b45309" stroke="#fef08a" stroke-width="2.5"/></svg>
+          <div class="vn-wealth-meta">
+            <span class="vn-wealth-label">Tài sản Nhà Vua - Ngèo Cực Ngèo</span>
+            <span class="vn-wealth-num" id="vnKingGoldNum">335.039.435.111 Vàng</span>
+          </div>
+        </div>
+        <!-- Popup nhận +1 Lizg Zật Zô Zụng -->
+        <div id="vnMascotToast">
+          <img src="assets/story/vn-mascot-ghost.webp" alt="">
+          <span id="vnMascotToastTxt">Người Chơi +1 Lizg Zật Zô Zụng</span>
+        </div>
+        <!-- Linh vật được Nhà Vua quăng sang lơ lửng bên cạnh Người Chơi -->
+        <div id="vnSideMascot">
+          <svg class="vn-player-svg" viewBox="-34 -34 528 682" xmlns="http://www.w3.org/2000/svg">
+            <g class="vn-ghost-wrap" filter="url(#paperCutGhost)">
+              <g class="vn-ghost-body">
+                <image href="assets/story/vn-mascot-ghost-body.webp" x="0" y="0" width="460" height="614"/>
+              </g>
+              <g class="vn-ghost-head">
+                <image href="assets/story/vn-mascot-ghost-head.webp" x="0" y="0" width="460" height="614"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <!-- Nút Bắt Đầu Hành Trình giữa màn hình -->
+        <button id="btnStartJourney" type="button">⚔ Bắt Đầu Hành Trình</button>
+        <div class="vn-chars">
+          <!-- Người chơi dùng chính ảnh Bạn vẽ (bọc viền cắt giấy trắng) + tròng mắt liếc theo con trỏ chuột + 6 sắc thái cảm xúc -->
+          <div id="vnCharL" class="vn-char left" aria-label="Người Chơi">
+            <svg id="vnPlayerSvg" class="vn-player-svg" data-mood="neutral" viewBox="0 0 514 1060" xmlns="http://www.w3.org/2000/svg">
+              <image href="assets/story/vn-player-base.webp" x="0" y="0" width="514" height="1060"/>
+              <!-- 2 tròng mắt chuyển động mượt 60fps theo hướng con trỏ chuột -->
+              <g class="rm-blink">
+                <circle id="pPupilL" cx="252" cy="286" r="6.5" fill="#181210"/>
+                <circle id="pPupilR" cx="382" cy="289" r="6.5" fill="#181210"/>
+              </g>
+              <!-- 1. NEUTRAL (Ngơ / Bình thường — đúng biểu cảm ảnh gốc) -->
+              <g class="p-mood p-mood-neutral">
+                <path d="M214 202 Q244 188 272 195" fill="none" stroke="#3b2618" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M349 196 Q374 192 396 205" fill="none" stroke="#3b2618" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M273 405 Q306 401 335 405" fill="none" stroke="#3b2618" stroke-width="5" stroke-linecap="round"/>
+              </g>
+              <!-- 2. SHOCK (Sốc / Há hốc miệng + mồ hôi) -->
+              <g class="p-mood p-mood-shock">
+                <path d="M212 186 Q244 170 274 184" fill="none" stroke="#3b2618" stroke-width="5" stroke-linecap="round"/>
+                <path d="M346 184 Q374 172 398 190" fill="none" stroke="#3b2618" stroke-width="5" stroke-linecap="round"/>
+                <ellipse cx="305" cy="414" rx="22" ry="28" fill="#7f2b2b" stroke="#2c1b12" stroke-width="5"/>
+                <path d="M291 428 Q305 418 319 428 Q305 442 291 428 Z" fill="#e57373"/>
+                <path d="M168 232 Q180 264 168 274 Q156 264 168 232 Z" fill="#7dd3fc" stroke="#2c1b12" stroke-width="4"/>
+              </g>
+              <!-- 3. SWEAT (Cạn lời / Ngại ngùng) -->
+              <g class="p-mood p-mood-sweat">
+                <path d="M214 205 Q242 200 270 190" fill="none" stroke="#3b2618" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M350 192 Q376 202 396 208" fill="none" stroke="#3b2618" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M272 408 Q284 398 296 408 Q308 418 320 408 Q330 400 338 408" fill="none" stroke="#3b2618" stroke-width="5" stroke-linecap="round"/>
+                <path d="M174 222 Q188 256 174 268 Q160 256 174 222 Z" fill="#7dd3fc" stroke="#2c1b12" stroke-width="4"/>
+                <path d="M200 232 Q208 252 200 260 Q192 252 200 232 Z" fill="#bae6fd" stroke="#2c1b12" stroke-width="3"/>
+              </g>
+              <!-- 4. HAPPY (Vui / Hớn hở) -->
+              <g class="p-mood p-mood-happy">
+                <path d="M214 192 Q244 176 272 190" fill="none" stroke="#3b2618" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M348 192 Q374 178 396 196" fill="none" stroke="#3b2618" stroke-width="4.5" stroke-linecap="round"/>
+                <ellipse cx="212" cy="368" rx="22" ry="11" fill="#f87171" opacity=".36"/>
+                <ellipse cx="386" cy="370" rx="20" ry="10" fill="#f87171" opacity=".36"/>
+                <path d="M268 398 Q305 436 342 398 Z" fill="#8b2e2e" stroke="#2c1b12" stroke-width="5" stroke-linejoin="round"/>
+                <path d="M284 416 Q305 408 326 416 Q305 426 284 416 Z" fill="#f48fb1"/>
+              </g>
+              <!-- 5. ANGRY (Cáu / Nổi gân) -->
+              <g class="p-mood p-mood-angry">
+                <path d="M216 192 L286 226" fill="none" stroke="#2c1b12" stroke-width="6.5" stroke-linecap="round"/>
+                <path d="M396 196 L336 228" fill="none" stroke="#2c1b12" stroke-width="6.5" stroke-linecap="round"/>
+                <path d="M270 416 Q305 390 340 416 Q305 428 270 416 Z" fill="#7f1d1d" stroke="#2c1b12" stroke-width="5" stroke-linejoin="round"/>
+                <!-- Dấu nổi gân comic trên trán -->
+                <path d="M166 196 Q178 206 168 216 M184 196 Q172 206 182 216 M162 208 Q174 200 186 208" fill="none" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>
+              </g>
+              <!-- 6. DEADPAN (Bất lực — vẫn giữ trọn đôi mắt to tròn đặc trưng!) -->
+              <g class="p-mood p-mood-deadpan">
+                <path d="M214 198 L272 198" stroke="#3b2618" stroke-width="5" stroke-linecap="round"/>
+                <path d="M348 200 L396 200" stroke="#3b2618" stroke-width="5" stroke-linecap="round"/>
+                <path d="M274 408 L336 408" stroke="#3b2618" stroke-width="5.5" stroke-linecap="round"/>
+                <path d="M174 226 Q185 252 174 262 Q163 252 174 226 Z" fill="#7dd3fc" stroke="#2c1b12" stroke-width="3.5"/>
+              </g>
+            </svg>
+            <!-- Mẫu ⑤: Mèo Tinh Linh Lửa Xanh có thân linh hồn nhúc nhích + viền cắt giấy trắng động 60fps -->
+            <svg id="vnGhostSvg" class="vn-player-svg" style="display:none;height:86%" viewBox="-34 -34 528 682" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <filter id="paperCutGhost" x="-16%" y="-16%" width="132%" height="132%">
+                  <feMorphology in="SourceAlpha" operator="dilate" radius="11" result="dil"/>
+                  <feFlood flood-color="#faf6ec" result="col"/>
+                  <feComposite in="col" in2="dil" operator="in" result="brd"/>
+                  <feMerge>
+                    <feMergeNode in="brd"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+              <g class="vn-ghost-wrap" filter="url(#paperCutGhost)">
+                <g class="vn-ghost-body">
+                  <image href="assets/story/vn-mascot-ghost-body.webp" x="0" y="0" width="460" height="614"/>
+                </g>
+                <g class="vn-ghost-head">
+                  <image href="assets/story/vn-mascot-ghost-head.webp" x="0" y="0" width="460" height="614"/>
+                </g>
+              </g>
+            </svg>
+            <!-- Mẫu ⑧: Mèo Đầu Tròn (Kirby) cắt giấy viền trắng -->
+            <img id="vnKirbyImg" class="vn-kirby-img" src="assets/story/vn-mascot-kirby.webp" alt="Linh vật Mèo NguyeZ">
+          </div>
+          <!-- Ông Vua Ngèo Cực Ngèo (JoJo cắt giấy viền trắng) -->
+          <img id="vnCharR" class="vn-char right" src="assets/story/vn-king-jojo.webp" alt="Nhà Vua">
+        </div>
+        <div class="vn-box">
+          <div class="vn-name" id="vnSpeaker">Nhà Vua - Ngèo Cực Ngèo</div>
+          <div class="vn-text" id="vnText"></div>
+          <div class="vn-foot">Nhấp để tiếp tục ▶</div>
+        </div>
+      </div>
     </div>
     <div class="hud-pill" id="hudInfo">Đang tải 4 dải sprite WebP...</div>
   </div>
@@ -381,6 +960,58 @@
         • <b>Nâng Cao (2 nang cao):</b> Tự đổi ở Menu chính sau khi qua màn <b>1-1</b>.<br>
         • <b>Tuỳ Biến (98 &amp; 99):</b> Banner thông báo trong trận co giãn ngang vô hạn, chứa đủ mọi dòng chữ dài.<br>
         • Lớp phủ tự thở mượt như gradient theo chu kỳ <b>30 giây</b> (Grunge 10–20%, Vết nứt 10–30%).
+      </div>
+    </div>
+  </aside>
+
+  <aside id="storyAside" style="display:none">
+    <div class="sec">
+      <h2>1. Chọn kiểu dẫn truyện</h2>
+      <div class="grid2">
+        <button id="btnStoryComic" class="active">📖 Truyện Tranh Xéo</button>
+        <button id="btnStoryVN">💬 Visual Novel</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2>2. Điều khiển trình diễn</h2>
+      <div class="grid2">
+        <button id="btnStoryNext" class="skill-s2" style="grid-column:span 2">▶ Tiếp Theo (Hoặc bấm Space / Ảnh)</button>
+        <button id="btnStoryAuto">⏩ Tự Chạy: Tắt</button>
+        <button id="btnStoryReplay">🔄 Xem Lại Từ Đầu</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <span>Tốc độ thu vào ô:</span>
+        <b id="valFlyMs" style="color:#ffd966">0.70s</b>
+      </div>
+      <input id="rngFlyMs" type="range" min="350" max="1200" step="50" value="700" style="width:100%">
+    </div>
+    <div class="sec" id="comicJumpSec">
+      <h2>3. Thứ tự 6 ô (Phải → Trái, Trên → Dưới)</h2>
+      <div class="grid2" id="comicPanelBtns" style="grid-template-columns:repeat(3,1fr)"></div>
+    </div>
+    <div class="sec" id="vnMoodSec" style="display:none">
+      <h2>3. Nhân vật bên trái &amp; Cảm xúc</h2>
+      <div class="grid2" id="vnAvatarBtns" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">
+        <button data-vnav="player" class="active">🧑 Main</button>
+        <button data-vnav="ghost">👻 Linh vật ⑤</button>
+        <button data-vnav="kirby">🐱 Linh vật ⑧</button>
+      </div>
+      <div class="grid2" id="vnMoodBtns" style="grid-template-columns:repeat(3,1fr)">
+        <button data-pmood="neutral" class="active">😐 Ngơ</button>
+        <button data-pmood="shock">😱 Sốc</button>
+        <button data-pmood="sweat">😅 Cạn lời</button>
+        <button data-pmood="happy">😄 Vui</button>
+        <button data-pmood="angry">😠 Cáu</button>
+        <button data-pmood="deadpan">😑 Bất lực</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2>Cách hoạt động</h2>
+      <div style="font-size:12.5px;line-height:1.55;color:#cbd5e1">
+        • <b>Bước 1:</b> Ảnh hiện <b>Full màn hình</b> (zoom chậm Ken Burns) + lời kể chạy chữ bên dưới.<br>
+        • <b>Bước 2:</b> Hết lời kể → ảnh <b>tự thu nhỏ &amp; cắt xéo</b> bay thẳng vào đúng ô đa giác trên trang truyện.<br>
+        • <b>Bước 3:</b> Lần lượt lấp đầy <b>6 khung xéo</b> đúng mẫu đầu tiên từ <b>Phải → Trái, Trên → Dưới</b>.<br>
+        • Font chữ đang dùng trực tiếp <b>Vollkorn</b> (tiêu đề) + <b>Philosopher</b> (lời kể).
       </div>
     </div>
   </aside>
@@ -1733,10 +2364,20 @@ function setPreviewMode(mode){
   document.getElementById("unitAside").style.display = (mode === "towers" || mode === "heroes") ? "flex" : "none";
   document.getElementById("uiAside").style.display = mode === "menuui" ? "flex" : "none";
   document.getElementById("uiDemoStage").style.display = mode === "menuui" ? "block" : "none";
-  document.getElementById("hudInfo").style.display = mode === "menuui" ? "none" : "block";
+  document.getElementById("storyAside").style.display = mode === "story" ? "flex" : "none";
+  document.getElementById("storyDemoStage").style.display = mode === "story" ? "block" : "none";
+  document.getElementById("hudInfo").style.display = (mode === "menuui" || mode === "story") ? "none" : "block";
   document.getElementById("btnModeTowers").classList.toggle("active", mode === "towers");
   document.getElementById("btnModeHeroes").classList.toggle("active", mode === "heroes");
   document.getElementById("btnModeMenuUI").classList.toggle("active", mode === "menuui");
+  document.getElementById("btnModeStory").classList.toggle("active", mode === "story");
+  if(mode === "story"){
+    document.querySelectorAll("[data-boss]").forEach(b => b.classList.remove("active"));
+    document.getElementById("hdrTitle").textContent = "DEMO MỞ ĐẦU — TRUYỆN TRANH KHUNG XÉO (FULL → THU Ô 1→6) & VISUAL NOVEL";
+    document.getElementById("hdrSub").textContent = "Bấm thẳng lên ảnh hoặc nhấn Space để xem hiệu ứng ảnh Full màn thu nhỏ bay vào đúng ô truyện (Phải → Trái, Trên → Dưới)";
+    initStoryDemo();
+    return;
+  }
   if(mode === "menuui"){
     document.querySelectorAll("[data-boss]").forEach(b => b.classList.remove("active"));
     document.getElementById("hdrTitle").textContent = "DEMO MENU BÊN TRÁI — NÚT 9-SLICE BÓNG BẨY + 15 LỚP PHỦ VẾT CHIẾN TRẬN";
@@ -2136,6 +2777,875 @@ requestAnimationFrame(unitDemoTick);
 
 log("Đã nạp đủ Boss 1-1/1-2/1-3 + Demo Skill 10 Trụ & 10 Tướng! Chuyển nhanh ở góc trên phải.");
 requestAnimationFrame(loop);
+
+/* ==================== ENGINE DEMO MỞ ĐẦU TRUYỆN TRANH XÉO + VISUAL NOVEL ==================== */
+(function setupStoryDemo(){
+  /* Đúng bố cục 6 khung xéo mẫu đầu tiên (Phải -> Trái, Trên -> Dưới).
+     Mỗi ô có bbox (bx,by,bw,bh %) + focus (tâm chủ thể) để ảnh hiện diện tích tối đa trong ô (Item 1). */
+  const COMIC_PANELS = [
+    {
+      id: 1,
+      poly: "polygon(37% 0%, 100% 0%, 100% 25.5%, 42% 25.5%)",
+      pts: "37,0 100,0 100,25.5 42,25.5",
+      bx: 37, by: 0, bw: 63, bh: 25.5, focus: "50% 42%",
+      img: "assets/story/1-1-2-end.webp",
+      video: "assets/story/1-1-1.mp4",
+      loopVideo: "assets/story/1-1-2.mp4",
+      speaker: "Hệ Thống",
+      text: "~ Ngày xửa ngày xưa ~~\nChuyện xảy ra vào <span class=\"hl-time\">Lúc Đó</span>.\nTại một thế giới <span class=\"hl-world\">Nào Đó</span>.\nCó một Vương quốc tên <span class=\"hl-nation\">Gì Đó</span>."
+    },
+    {
+      id: 2,
+      poly: "polygon(0% 0%, 34.5% 0%, 39.5% 25.5%, 0% 25.5%)",
+      pts: "0,0 34.5,0 39.5,25.5 0,25.5",
+      bx: 0, by: 0, bw: 39.5, bh: 25.5, focus: "52% 46%",
+      img: "assets/story/1-2-demon-wake.webp",
+      speaker: "Hệ Thống",
+      text: "Quỷ Vương <span class=\"demon-name-wrap\">Nguyễn高ชัย서आर慕наΚαλنفرОлеאבי\nԱնნიသီສຸសុខᠪᠣབསआरतফাනිමመሰ陈พิม藤김欧SérMat</span>\n...đã thức tỉnh sau giấc ngủ dài tận 18h trong chăn ấm nệm êm"
+    },
+    {
+      id: 3,
+      poly: "polygon(58% 28%, 100% 28%, 100% 57%, 65% 63.5%)",
+      pts: "58,28 100,28 100,57 65,63.5",
+      bx: 58, by: 28, bw: 42, bh: 35.5, focus: "52% 56%",
+      img: "assets/story/1-3-chill-town.webp",
+      speaker: "Hệ Thống",
+      text: "Người dân của Vương quốc <span class=\"hl-nation\">Gì Đó</span> bắt đầu hoảng loạn và phải sống trong sợ hãi trước sự trở lại của <span class=\"hl-demon-sm\">Quỷ Vương</span> và một chút xíu <span class=\"hl-inflation\">lạm phát</span>"
+    },
+    {
+      id: 4,
+      poly: "polygon(0% 28%, 55.5% 28%, 62.5% 64%, 0% 74.5%)",
+      pts: "0,28 55.5,28 62.5,64 0,74.5",
+      bx: 0, by: 28, bw: 62.5, bh: 46.5, focus: "52% 36%",
+      img: "assets/story/1-4-king-jojo.webp",
+      speaker: "Hệ Thống",
+      text: "Trước tình hình bất ổn này...\nVị vua <span class=\"hl-king\">Ngèo Cực Ngèo</span> đã quyết định dùng số tài sản ít ỏi còn lại của bản thân để cứu lấy vận mệnh của quốc gia <span class=\"hl-nation\">Gì Đó</span>"
+    },
+    {
+      id: 5,
+      poly: "polygon(43.5% 69.5%, 100% 59.5%, 100% 100%, 49% 100%)",
+      pts: "43.5,69.5 100,59.5 100,100 49,100",
+      bx: 43.5, by: 59.5, bw: 56.5, bh: 40.5, focus: "48% 48%",
+      img: "assets/story/1-5-hero-poster.webp",
+      speaker: "Nhà Vua - Ngèo Cực Ngèo",
+      text: "Nhà vua ra lệnh!\nTriệu hồi đến đây cho ta một vị anh hùng trợ giúp cho cuộc thảo phạt quỷ vương"
+    },
+    {
+      id: 6,
+      poly: "polygon(0% 77%, 41% 70%, 46.5% 100%, 0% 100%)",
+      pts: "0,77 41,70 46.5,100 0,100",
+      bx: 0, by: 70, bw: 46.5, bh: 30, focus: "50% 52%",
+      img: "assets/story/1-6-demon-throne.webp",
+      speaker: "Quỷ Vương",
+      text: "Ta đã làm gì đâu?!"
+    }
+  ];
+
+  /* Sau này cắm Steam API (steamworks.localplayer.getName()) sẽ tự đổ tên Steam vào mọi thoại & thông báo Hệ Thống */
+  function getPlayerName(){
+    return (window.STEAM_PLAYER_NAME && String(window.STEAM_PLAYER_NAME).trim()) || "Người Chơi";
+  }
+
+  /* 3 chặng nối tiếp nhau: (1) Cung Điện gặp Vua -> nút Bắt Đầu Hành Trình -> (2) Cây Kỹ Năng (Lizg Zật hướng dẫn) -> (3) Màn 1-1 */
+  const VN_SCENES = {
+    palace: {
+      bg: "assets/story/vn-palace-hall.webp",
+      banner: "",
+      lines: [
+        { side:"right", name:"Nhà Vua - Ngèo Cực Ngèo", mood:"neutral",
+          text:"Chào Người anh hùng trẻ tuổi! Đúng như ta mong đợi, ngươi toát lên một thần thái mà không ai có thể sánh bằng, đúng là vị cứu tinh của Vương quốc <span class=\"hl-nation\">Gì Đó</span> chúng ta rồi." },
+        { side:"left", name:() => getPlayerName(), mood:"neutral",
+          text:"Ờ!..." },
+        { side:"right", name:"Nhà Vua - Ngèo Cực Ngèo", mood:"sweat",
+          text:"Như ngươi thấy đấy, Vương quốc của ta không giàu có gì mấy, đây <span class=\"hl-gan-nhu\">GẦN NHƯ</span> là toàn bộ tài sản mà ta dành cho ngươi cho chuyến hành trình này." },
+        { side:"none", name:"Hệ Thống", mood:"deadpan", event:"goldTransfer",
+          text:() => `${getPlayerName()} <span class="hl-gold">+49 Vàng</span>` },
+        { side:"right", name:"Nhà Vua - Ngèo Cực Ngèo", mood:"sweat",
+          text:"Ta nay cũng đã tuổi cao sức yếu, chỉ còn có thể trông cậy vào giới trẻ nhà ngươi.\nNhớ đấy vị anh hùng trẻ tuổi, Vương quốc <span class=\"hl-nation\">Gì Đó</span> phụ thuộc vào ngươi, nếu cảm thấy không thể vượt qua thử thách này thì cứ <span class=\"hl-refund\">Refund Game</span>." },
+        { side:"left", name:() => getPlayerName(), mood:"shock",
+          text:"Ờ!..." },
+        { side:"right", name:"Nhà Vua - Ngèo Cực Ngèo", mood:"neutral",
+          text:"Chúc chuyến hành trình bình an, mang về vinh quang cho vương quốc." },
+        { side:"right", name:"Nhà Vua - Ngèo Cực Ngèo", mood:"deadpan", event:"throwMascot",
+          text:"À quên! Mang theo linh vật này, nhìn mặt nó hơi ngu ngu vậy thôi, chứ thực ra nó ngu thật đấy, cũng chả có tác dụng gì cả, thích thì nghe nó lảm nhảm, không thì skip." },
+        { side:"none", name:"Hệ Thống", mood:"deadpan", event:"mascotGet", showStartBtn:true,
+          text:() => `${getPlayerName()} <span class="hl-mascot">+1 Lizg Zật Zô Zụng</span>` }
+      ]
+    },
+    skilltree: {
+      bg: "assets/ui/menu-parchment-dark.webp",
+      banner: "🌳 CÂY KỸ NĂNG",
+      mascotGuide: true,
+      lines: [
+        { side:"left", name:"Lizg Zật Zô Zụng", text:"..." },
+        { side:"left", name:"Lizg Zật Zô Zụng", nextScene:"stage11", text:"..." }
+      ]
+    },
+    stage11: {
+      bg: "assets/maps/map-01.webp",
+      banner: "⚔️ MÀN 1-1",
+      mascotGuide: true,
+      lines: [
+        { side:"left", name:"Lizg Zật Zô Zụng", text:"..." },
+        { side:"left", name:"Lizg Zật Zô Zụng", text:"..." },
+        { side:"left", name:"Lizg Zật Zô Zụng", endDemo:true, text:"..." }
+      ]
+    }
+  };
+
+  const S = {
+    inited: false,
+    subMode: "comic",
+    idx: 0,
+    phase: "idle",      // "full" | "flying" | "done" | "review"
+    auto: true,         // Mặc định BẬT Auto (Khung 1: ~13s, khung khác: ~10s), bấm nút xoay để tắt
+    muted: false,
+    panelStartMs: 0,
+    flyMs: 680,
+    typingTimer: null,
+    autoTimer: null,
+    sfxTimers: [],
+    fullText: "",
+    typedLen: 0,
+    vnIdx: 0
+  };
+
+  /* Bộ âm thanh Cốt Truyện: Nhạc nền Intro của game + 7 SFX Wyzowl SFX Kit (CC0 1.0) đã nghe kiểm định */
+  const STORY_BGM = new Audio("assets/audio/before-the-siege.mp3");
+  STORY_BGM.loop = true;
+  STORY_BGM.volume = 0.34;
+
+  const STORY_SFX_SRC = {
+    cloudDive:    { src: "assets/audio/sfx/story-cloud-dive.mp3",    vol: 0.62 },
+    castleReveal: { src: "assets/audio/sfx/story-castle-reveal.mp3", vol: 0.58 },
+    shrink:       { src: "assets/audio/sfx/story-shrink.mp3",        vol: 0.56 },
+    panelSnap:    { src: "assets/audio/sfx/story-panel-snap.mp3",    vol: 0.70 },
+    zoomOut:      { src: "assets/audio/sfx/story-zoom-out.mp3",      vol: 0.56 },
+    pageTurn:     { src: "assets/audio/sfx/story-page-turn.mp3",     vol: 0.58 },
+    contHint:     { src: "assets/audio/sfx/story-continue.mp3",      vol: 0.42 },
+    bankDing:     { src: "assets/audio/sfx/story-bank-ding.mp3",     vol: 0.72 },
+    coinsPour:    { src: "assets/audio/sfx/story-coins-pour.mp3",    vol: 0.64 },
+    coinTick:     { src: "assets/audio/sfx/story-coin-tick.mp3",     vol: 0.62 },
+    mascotPop:    { src: "assets/audio/sfx/story-mascot-pop.mp3",    vol: 0.75 },
+    itemGet:      { src: "assets/audio/sfx/story-item-get.mp3",      vol: 0.68 }
+  };
+  const STORY_SFX_BANK = {};
+  Object.keys(STORY_SFX_SRC).forEach(k => {
+    const a = new Audio(STORY_SFX_SRC[k].src);
+    a.preload = "auto";
+    STORY_SFX_BANK[k] = a;
+  });
+
+  function playStorySfx(key){
+    if(S.muted || PREVIEW_MODE !== "story") return;
+    const cfg = STORY_SFX_SRC[key];
+    const base = STORY_SFX_BANK[key];
+    if(!cfg || !base) return;
+    try{
+      const inst = base.cloneNode();
+      inst.volume = cfg.vol;
+      inst.play().catch(()=>{});
+    }catch(_){}
+  }
+
+  function ensureStoryBgm(){
+    if(S.muted || PREVIEW_MODE !== "story"){
+      STORY_BGM.pause();
+      return;
+    }
+    if(STORY_BGM.paused){
+      STORY_BGM.play().catch(()=>{});
+    }
+  }
+
+  function clearTimers(){
+    if(S.typingTimer){ clearTimeout(S.typingTimer); S.typingTimer = null; }
+    if(S.autoTimer){ clearTimeout(S.autoTimer); S.autoTimer = null; }
+    if(S.sfxTimers.length){
+      S.sfxTimers.forEach(t => clearTimeout(t));
+      S.sfxTimers = [];
+    }
+  }
+
+  function syncAutoUI(){
+    const pill = document.getElementById("comicAutoPill");
+    const pillTxt = document.getElementById("comicAutoPillTxt");
+    const mutePill = document.getElementById("comicMutePill");
+    const btn = document.getElementById("btnStoryAuto");
+    if(pill){
+      pill.classList.toggle("off", !S.auto);
+      pill.title = S.auto ? "Đang tự chuyển cảnh — Bấm để tắt" : "Tự chuyển cảnh đang TẮT — Bấm để bật";
+    }
+    if(pillTxt) pillTxt.textContent = S.auto ? "Auto: BẬT" : "Auto: TẮT";
+    if(mutePill){
+      mutePill.classList.toggle("off", S.muted);
+      mutePill.textContent = S.muted ? "🔇 Đã tắt tiếng" : "🔊 Âm thanh";
+    }
+    if(btn){
+      btn.classList.toggle("active", S.auto);
+      btn.textContent = "⏩ Tự Chạy: " + (S.auto ? "Bật" : "Tắt");
+    }
+  }
+
+  function setGlowPoly(idx){
+    document.querySelectorAll(".comic-ink-poly").forEach((el, k) => {
+      el.classList.toggle("active-glow", k === idx);
+    });
+  }
+
+  function buildComicBoard(){
+    const layer = document.getElementById("comicSlotsLayer");
+    const svg = document.getElementById("comicInkSvg");
+    const btns = document.getElementById("comicPanelBtns");
+    layer.innerHTML = "";
+    svg.innerHTML = "";
+    btns.innerHTML = "";
+    COMIC_PANELS.forEach((p, i) => {
+      const slot = document.createElement("div");
+      slot.className = "comic-slot";
+      slot.id = "comicSlot_" + i;
+      slot.style.clipPath = p.poly;
+
+      const imgDiv = document.createElement("div");
+      imgDiv.className = "comic-slot-img";
+      imgDiv.style.left = p.bx + "%";
+      imgDiv.style.top = p.by + "%";
+      imgDiv.style.width = p.bw + "%";
+      imgDiv.style.height = p.bh + "%";
+      imgDiv.style.backgroundImage = `url('${p.img}')`;
+      imgDiv.style.backgroundPosition = p.focus || "50% 50%";
+      slot.appendChild(imgDiv);
+
+      /* Khi đã xem xong cả 6 ô: nhấp vào bất kỳ ô nào để phóng to xem lại mà không reset trang! */
+      slot.addEventListener("click", (ev) => {
+        if(S.phase === "done"){
+          ev.stopPropagation();
+          openReviewPanel(i);
+        }
+      });
+      layer.appendChild(slot);
+
+      const polyEl = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+      polyEl.setAttribute("points", p.pts);
+      polyEl.setAttribute("class", "comic-ink-poly");
+      svg.appendChild(polyEl);
+
+      const b = document.createElement("button");
+      b.textContent = "Khung " + p.id;
+      b.onclick = (ev) => { ev.stopPropagation(); jumpToComicPanel(i); };
+      btns.appendChild(b);
+    });
+  }
+
+  /* Rich-text typewriter: hỗ trợ thẻ HTML màu/in đậm/cỡ chữ 50%-150% mà vẫn gõ từng ký tự mượt */
+  function buildRichSlice(htmlStr, maxChars){
+    let out = "", count = 0, i = 0;
+    const openTags = [];
+    while(i < htmlStr.length && count < maxChars){
+      if(htmlStr[i] === "<"){
+        const closeIdx = htmlStr.indexOf(">", i);
+        if(closeIdx === -1) break;
+        const tag = htmlStr.slice(i, closeIdx + 1);
+        out += tag;
+        if(tag.startsWith("</")) openTags.pop();
+        else if(!tag.endsWith("/>")){
+          const m = tag.match(/^<([a-zA-Z0-9]+)/);
+          if(m) openTags.push(m[1]);
+        }
+        i = closeIdx + 1;
+      } else {
+        const cp = htmlStr.codePointAt(i);
+        const ch = String.fromCodePoint(cp);
+        out += ch;
+        count += 1;
+        i += ch.length;
+      }
+    }
+    for(let k = openTags.length - 1; k >= 0; k--) out += "</" + openTags[k] + ">";
+    return out;
+  }
+
+  function stripHtmlPlain(htmlStr){
+    return htmlStr.replace(/<[^>]+>/g, "");
+  }
+
+  function typeText(el, fullHtml, onDone){
+    clearTimers();
+    S.fullText = fullHtml;
+    const plain = Array.from(stripHtmlPlain(fullHtml));
+    S.typedLen = 0;
+    el.innerHTML = "";
+    function step(){
+      S.typedLen += 1;
+      if(S.typedLen >= plain.length){
+        el.innerHTML = S.fullText;
+        S.typingTimer = null;
+        if(onDone) onDone();
+        return;
+      }
+      const ch = plain[S.typedLen - 1];
+      el.innerHTML = buildRichSlice(S.fullText, S.typedLen);
+      let delay = 64;
+      if(ch === "\n") delay = 300;
+      else if(ch === "." || ch === "!" || ch === "?") delay = 170;
+      else if(ch === ",") delay = 100;
+      S.typingTimer = setTimeout(step, delay);
+    }
+    S.typingTimer = setTimeout(step, 180);
+  }
+
+  function finishTyping(el){
+    if(S.typingTimer){
+      clearTimeout(S.typingTimer);
+      S.typingTimer = null;
+      S.typedLen = Array.from(stripHtmlPlain(S.fullText)).length;
+      el.innerHTML = S.fullText;
+      const hint = document.getElementById("comicLoopHint");
+      if(hint) hint.classList.add("show");
+      return true;
+    }
+    return false;
+  }
+
+  function scheduleComicAuto(isReview){
+    if(S.autoTimer){ clearTimeout(S.autoTimer); S.autoTimer = null; }
+    if(isReview || !S.auto || S.subMode !== "comic" || S.phase !== "full") return;
+    const elapsed = performance.now() - S.panelStartMs;
+    /* Khung 1 (video 8s + loop 5s) chờ 13s; các khung ảnh tĩnh chờ 10s */
+    const targetMs = S.idx === 0 ? 13000 : 10000;
+    const waitMs = Math.max(targetMs - elapsed, 2600);
+    S.autoTimer = setTimeout(() => {
+      if(S.auto && S.subMode === "comic" && S.phase === "full") shrinkIntoSlot(false);
+    }, waitMs);
+  }
+
+  function openFullOverlay(i, isReview){
+    const p = COMIC_PANELS[i];
+    S.idx = i;
+    S.phase = isReview ? "review" : "full";
+    S.panelStartMs = performance.now();
+    const ov = document.getElementById("comicFullOverlay");
+    const img = document.getElementById("comicFullImg");
+    const vid = document.getElementById("comicFullVid");
+    const vidLoop = document.getElementById("comicFullVidLoop");
+    const hint = document.getElementById("comicLoopHint");
+    if(hint) hint.classList.remove("show");
+    syncAutoUI();
+    ensureStoryBgm();
+    img.classList.remove("kenburns");
+    img.style.backgroundImage = `url('${p.img}')`;
+    img.style.backgroundPosition = p.focus || "50% 50%";
+    if(vid){
+      vid.onended = null;
+      if(vidLoop){ vidLoop.pause(); vidLoop.style.display = "none"; }
+      if(p.video){
+        vid.style.display = "block";
+        if(vid.getAttribute("src") !== p.video) vid.src = p.video;
+        vid.currentTime = 0;
+        if(vidLoop && p.loopVideo){
+          if(vidLoop.getAttribute("src") !== p.loopVideo){
+            vidLoop.src = p.loopVideo;
+            vidLoop.load();
+          }
+          vidLoop.currentTime = 0;
+          vid.onended = () => {
+            if(S.idx !== i || (S.phase !== "full" && S.phase !== "review")) return;
+            vidLoop.currentTime = 0;
+            vidLoop.style.display = "block";
+            vidLoop.play().catch(()=>{});
+            if(hint && !hint.classList.contains("show")){
+              hint.classList.add("show");
+              playStorySfx("contHint");
+            }
+          };
+        }
+        vid.play().catch(()=>{});
+        /* Canh đúng nhịp SFX cho video 1-1-1: 2.1s lao xuyên mây -> 3.4s mở ra Lâu Đài */
+        if(i === 0){
+          S.sfxTimers.push(setTimeout(() => { if(S.idx === 0) playStorySfx("cloudDive"); }, 2100));
+          S.sfxTimers.push(setTimeout(() => { if(S.idx === 0) playStorySfx("castleReveal"); }, 3400));
+        }
+      } else {
+        vid.pause();
+        vid.style.display = "none";
+      }
+    }
+    ov.style.display = "block";
+    void img.offsetWidth;
+    if(!p.video) img.classList.add("kenburns");
+    document.getElementById("comicSubSpeaker").textContent = p.speaker;
+    const txtEl = document.getElementById("comicSubText");
+    typeText(txtEl, p.text, () => {
+      if(hint && !hint.classList.contains("show")){
+        hint.classList.add("show");
+        playStorySfx("contHint");
+      }
+      scheduleComicAuto(isReview);
+    });
+  }
+
+  /* Hiệu ứng Item 3: Khung i+1 hiện viền sáng & ảnh mờ dần trong ô rồi ZOOM PHÓNG RA Full-Screen! */
+  function revealAndZoomOutFromSlot(i, isReview){
+    clearTimers();
+    S.idx = i;
+    S.phase = "flying";
+    const p = COMIC_PANELS[i];
+    const slot = document.getElementById("comicSlot_" + i);
+    const stage = document.getElementById("storyDemoStage");
+    const page = document.getElementById("comicPage");
+    const fly = document.getElementById("comicFlyClone");
+
+    setGlowPoly(i);
+    if(slot && !isReview) slot.classList.add("previewing");
+    playStorySfx("pageTurn");
+
+    S.autoTimer = setTimeout(() => {
+      playStorySfx("zoomOut");
+      const stRect = stage.getBoundingClientRect();
+      const pgRect = page.getBoundingClientRect();
+      fly.style.transition = "none";
+      fly.style.display = "block";
+      fly.style.backgroundImage = `url('${p.img}')`;
+      fly.style.backgroundPosition = p.focus || "50% 50%";
+      fly.style.left = (pgRect.left - stRect.left) + "px";
+      fly.style.top = (pgRect.top - stRect.top) + "px";
+      fly.style.width = pgRect.width + "px";
+      fly.style.height = pgRect.height + "px";
+      fly.style.clipPath = p.poly;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const ms = Math.round(S.flyMs * 0.92);
+          fly.style.transition = `left ${ms}ms cubic-bezier(.22,1,.36,1), top ${ms}ms cubic-bezier(.22,1,.36,1), width ${ms}ms cubic-bezier(.22,1,.36,1), height ${ms}ms cubic-bezier(.22,1,.36,1), clip-path ${ms}ms cubic-bezier(.22,1,.36,1)`;
+          fly.style.left = "0px";
+          fly.style.top = "0px";
+          fly.style.width = stRect.width + "px";
+          fly.style.height = stRect.height + "px";
+          fly.style.clipPath = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
+
+          S.autoTimer = setTimeout(() => {
+            fly.style.display = "none";
+            setGlowPoly(-1);
+            openFullOverlay(i, isReview);
+          }, ms + 20);
+        });
+      });
+    }, isReview ? 40 : 340);
+  }
+
+  function shrinkIntoSlot(isReview){
+    if(S.phase !== "full" && S.phase !== "review") return;
+    clearTimers();
+    S.phase = "flying";
+    const i = S.idx;
+    const p = COMIC_PANELS[i];
+    const stage = document.getElementById("storyDemoStage");
+    const page = document.getElementById("comicPage");
+    const ov = document.getElementById("comicFullOverlay");
+    const fly = document.getElementById("comicFlyClone");
+
+    const stRect = stage.getBoundingClientRect();
+    const pgRect = page.getBoundingClientRect();
+
+    fly.style.transition = "none";
+    fly.style.display = "block";
+    fly.style.backgroundImage = `url('${p.img}')`;
+    fly.style.backgroundPosition = p.focus || "50% 50%";
+    fly.style.left = "0px";
+    fly.style.top = "0px";
+    fly.style.width = stRect.width + "px";
+    fly.style.height = stRect.height + "px";
+    fly.style.clipPath = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
+
+    ov.style.display = "none";
+    const vid = document.getElementById("comicFullVid");
+    const vidLoop = document.getElementById("comicFullVidLoop");
+    if(vid){ vid.onended = null; vid.pause(); vid.style.display = "none"; }
+    if(vidLoop){ vidLoop.pause(); vidLoop.style.display = "none"; }
+    playStorySfx("shrink");
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const ms = S.flyMs;
+        fly.style.transition = `left ${ms}ms cubic-bezier(.22,1,.36,1), top ${ms}ms cubic-bezier(.22,1,.36,1), width ${ms}ms cubic-bezier(.22,1,.36,1), height ${ms}ms cubic-bezier(.22,1,.36,1), clip-path ${ms}ms cubic-bezier(.22,1,.36,1)`;
+        fly.style.left = (pgRect.left - stRect.left) + "px";
+        fly.style.top = (pgRect.top - stRect.top) + "px";
+        fly.style.width = pgRect.width + "px";
+        fly.style.height = pgRect.height + "px";
+        fly.style.clipPath = p.poly;
+
+        S.autoTimer = setTimeout(() => {
+          fly.style.display = "none";
+          playStorySfx("panelSnap");
+          if(isReview){
+            S.phase = "done";
+            return;
+          }
+          for(let k = 0; k < i; k++){
+            const prev = document.getElementById("comicSlot_" + k);
+            if(prev) prev.classList.add("dimmed");
+          }
+          const slot = document.getElementById("comicSlot_" + i);
+          if(slot){ slot.classList.remove("dimmed", "previewing"); slot.classList.add("filled"); }
+
+          if(i + 1 < COMIC_PANELS.length){
+            S.autoTimer = setTimeout(() => revealAndZoomOutFromSlot(i + 1, false), 260);
+          } else {
+            finishComicPage();
+          }
+        }, ms + 25);
+      });
+    });
+  }
+
+  function finishComicPage(){
+    S.phase = "done";
+    setGlowPoly(-1);
+    document.getElementById("comicPage").classList.add("interactive");
+    COMIC_PANELS.forEach((_, k) => {
+      const sl = document.getElementById("comicSlot_" + k);
+      if(sl){ sl.classList.remove("dimmed", "previewing"); sl.classList.add("filled"); }
+    });
+    document.getElementById("btnComicContinue").style.display = "block";
+    document.getElementById("comicReviewTip").style.display = "block";
+  }
+
+  function openReviewPanel(i){
+    revealAndZoomOutFromSlot(i, true);
+  }
+
+  function jumpToComicPanel(targetIdx){
+    clearTimers();
+    document.getElementById("comicFlyClone").style.display = "none";
+    document.getElementById("comicFullOverlay").style.display = "none";
+    document.getElementById("btnComicContinue").style.display = "none";
+    document.getElementById("comicReviewTip").style.display = "none";
+    document.getElementById("comicPage").classList.remove("interactive");
+    setGlowPoly(-1);
+    COMIC_PANELS.forEach((_, k) => {
+      const sl = document.getElementById("comicSlot_" + k);
+      if(!sl) return;
+      sl.classList.remove("previewing");
+      sl.classList.toggle("filled", k < targetIdx);
+      sl.classList.toggle("dimmed", k < targetIdx);
+    });
+    if(targetIdx === 0) openFullOverlay(0, false);
+    else revealAndZoomOutFromSlot(targetIdx, false);
+  }
+
+  function fmtVNInt(n){
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
+  function animateGoldCounter(el, fromVal, toVal, durationMs, suffix, onDone){
+    const t0 = performance.now();
+    function tick(now){
+      const p = Math.min(1, (now - t0) / durationMs);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const cur = fromVal + (toVal - fromVal) * ease;
+      el.textContent = fmtVNInt(cur) + suffix;
+      if(p < 1) requestAnimationFrame(tick);
+      else { el.textContent = fmtVNInt(toVal) + suffix; if(onDone) onDone(); }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function resetVNEffects(){
+    const pCard = document.getElementById("vnPlayerGoldCard");
+    const kCard = document.getElementById("vnKingGoldCard");
+    const toast = document.getElementById("vnMascotToast");
+    const sideM = document.getElementById("vnSideMascot");
+    const startBtn = document.getElementById("btnStartJourney");
+    if(pCard) pCard.classList.remove("show");
+    if(kCard) kCard.classList.remove("show");
+    if(toast) toast.classList.remove("show");
+    if(sideM){ sideM.classList.remove("throwing","settled"); }
+    if(startBtn) startBtn.classList.remove("show");
+  }
+
+  function runVNEvent(evName){
+    if(evName === "goldTransfer"){
+      const pCard = document.getElementById("vnPlayerGoldCard");
+      const pNum  = document.getElementById("vnPlayerGoldNum");
+      const pLab  = document.getElementById("vnPlayerGoldLabel");
+      const kCard = document.getElementById("vnKingGoldCard");
+      const kNum  = document.getElementById("vnKingGoldNum");
+      if(pLab) pLab.textContent = "Tài sản " + getPlayerName();
+      if(pCard && pNum){
+        pNum.textContent = "0 Vàng";
+        pCard.classList.add("show");
+        playStorySfx("bankDing");
+        S.sfxTimers.push(setTimeout(() => playStorySfx("coinsPour"), 140));
+        animateGoldCounter(pNum, 0, 49, 1050, " Vàng");
+      }
+      /* 0.65s sau hiện bảng tài sản Nhà Vua: 335.039.435.111 - 49 = 335.039.435.062 Vàng */
+      S.sfxTimers.push(setTimeout(() => {
+        if(S.subMode !== "vn") return;
+        if(kCard && kNum){
+          kNum.textContent = "335.039.435.111 Vàng";
+          kCard.classList.add("show");
+          playStorySfx("coinsPour");
+          animateGoldCounter(kNum, 335039435111, 335039435062, 1350, " Vàng", () => {
+            playStorySfx("coinTick");
+          });
+        }
+      }, 650));
+    } else if(evName === "throwMascot"){
+      const sideM = document.getElementById("vnSideMascot");
+      if(sideM){
+        sideM.classList.remove("throwing","settled");
+        void sideM.offsetWidth;
+        playStorySfx("shrink");
+        sideM.classList.add("throwing");
+        S.sfxTimers.push(setTimeout(() => {
+          playStorySfx("mascotPop");
+          sideM.classList.remove("throwing");
+          sideM.classList.add("settled");
+        }, 1050));
+      }
+    } else if(evName === "mascotGet"){
+      const toast = document.getElementById("vnMascotToast");
+      const txt   = document.getElementById("vnMascotToastTxt");
+      if(txt) txt.textContent = getPlayerName() + " +1 Lizg Zật Zô Zụng";
+      if(toast){
+        toast.classList.add("show");
+        playStorySfx("itemGet");
+      }
+    }
+  }
+
+  function startVNScene(sceneKey){
+    S.vnScene = sceneKey || "palace";
+    const sc = VN_SCENES[S.vnScene];
+    const ov = document.getElementById("vnOverlay");
+    const ban = document.getElementById("vnSceneBanner");
+    const cR = document.getElementById("vnCharR");
+    resetVNEffects();
+    if(ov && sc.bg) ov.style.backgroundImage = `url('${sc.bg}')`;
+    if(ban){
+      ban.textContent = sc.banner || "";
+      ban.classList.toggle("show", !!sc.banner);
+    }
+    if(sc.mascotGuide){
+      setLeftAvatar("ghost");
+      if(cR) cR.style.display = "none";
+    } else {
+      setLeftAvatar("player");
+      if(cR) cR.style.display = "flex";
+    }
+    showVNLine(0);
+  }
+
+  function showVNLine(i){
+    clearTimers();
+    const sc = VN_SCENES[S.vnScene || "palace"];
+    const lines = sc.lines;
+    S.vnIdx = i;
+    const line = lines[i];
+    const cL = document.getElementById("vnCharL");
+    const cR = document.getElementById("vnCharR");
+    const sp = document.getElementById("vnSpeaker");
+    const tx = document.getElementById("vnText");
+    const startBtn = document.getElementById("btnStartJourney");
+    if(startBtn) startBtn.classList.remove("show");
+    /* Giữ nguyên 2 popup +49 Vàng & tài sản Nhà Vua nằm đó xuyên suốt tới khi bấm Bắt Đầu Hành Trình! */
+    if(line.event !== "mascotGet"){
+      const toast = document.getElementById("vnMascotToast");
+      if(toast) toast.classList.remove("show");
+    }
+    if(line.mood) setPlayerMood(line.mood);
+    cL.classList.toggle("speaking", line.side === "left");
+    cR.classList.toggle("speaking", line.side === "right");
+    const speakerName = typeof line.name === "function" ? line.name() : line.name;
+    const lineHtml    = typeof line.text === "function" ? line.text() : line.text;
+    sp.textContent = speakerName;
+    sp.classList.toggle("enemy", !!line.enemy);
+    /* Gọi typeText TRƯỚC rồi mới chạy runVNEvent để clearTimers() bên trong typeText không hủy timer của popup Nhà Vua! */
+    typeText(tx, lineHtml, () => {
+      if(line.showStartBtn && startBtn){
+        S.autoTimer = setTimeout(() => {
+          startBtn.classList.add("show");
+          playStorySfx("contHint");
+        }, 450);
+        return;
+      }
+      if(S.auto && S.subMode === "vn" && !line.endDemo){
+        S.autoTimer = setTimeout(() => advanceStory(), line.event === "goldTransfer" ? 3600 : 2200);
+      }
+    });
+    if(line.event) runVNEvent(line.event);
+  }
+
+  function advanceStory(){
+    if(PREVIEW_MODE !== "story") return;
+    if(S.subMode === "comic"){
+      if(S.phase === "full"){
+        if(finishTyping(document.getElementById("comicSubText"))) return;
+        shrinkIntoSlot(false);
+      } else if(S.phase === "review"){
+        if(finishTyping(document.getElementById("comicSubText"))) return;
+        shrinkIntoSlot(true);
+      }
+    } else {
+      const sc = VN_SCENES[S.vnScene || "palace"];
+      const curLine = sc.lines[S.vnIdx];
+      if(finishTyping(document.getElementById("vnText"))) return;
+      if(curLine && curLine.showStartBtn){
+        const startBtn = document.getElementById("btnStartJourney");
+        if(startBtn) startBtn.classList.add("show");
+        return;
+      }
+      if(curLine && curLine.nextScene){
+        playStorySfx("pageTurn");
+        startVNScene(curLine.nextScene);
+        return;
+      }
+      if(curLine && curLine.endDemo){
+        playStorySfx("pageTurn");
+        startVNScene("palace");
+        return;
+      }
+      if(S.vnIdx + 1 < sc.lines.length) showVNLine(S.vnIdx + 1);
+    }
+  }
+
+  function setPlayerMood(mood){
+    const svg = document.getElementById("vnPlayerSvg");
+    if(svg) svg.setAttribute("data-mood", mood || "neutral");
+    document.querySelectorAll("#vnMoodBtns button").forEach(b => {
+      b.classList.toggle("active", b.dataset.pmood === (mood || "neutral"));
+    });
+  }
+  window.setPlayerMood = setPlayerMood;
+
+  /* Tròng mắt Người Chơi di chuyển mượt theo hướng con trỏ chuột trên màn hình! */
+  window.addEventListener("pointermove", (ev) => {
+    if(PREVIEW_MODE !== "story" || S.subMode !== "vn") return;
+    const svg = document.getElementById("vnPlayerSvg");
+    const pL = document.getElementById("pPupilL");
+    const pR = document.getElementById("pPupilR");
+    if(!svg || !pL || !pR) return;
+    const rect = svg.getBoundingClientRect();
+    if(!rect.width || !rect.height) return;
+    const mx = ((ev.clientX - rect.left) / rect.width) * 514;
+    const my = ((ev.clientY - rect.top) / rect.height) * 1060;
+    const eyes = [
+      { el: pL, cx: 252, cy: 286, rx: 24, ry: 22 },
+      { el: pR, cx: 382, cy: 289, rx: 22, ry: 20 }
+    ];
+    eyes.forEach(e => {
+      const dx = mx - e.cx, dy = my - e.cy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const k = Math.min(1, dist / 160);
+      const ox = (dx / dist) * e.rx * k;
+      const oy = (dy / dist) * e.ry * k;
+      e.el.setAttribute("cx", (e.cx + ox).toFixed(1));
+      e.el.setAttribute("cy", (e.cy + oy).toFixed(1));
+    });
+  });
+
+  function setLeftAvatar(kind){
+    const pSvg = document.getElementById("vnPlayerSvg");
+    const gSvg = document.getElementById("vnGhostSvg");
+    const kImg = document.getElementById("vnKirbyImg");
+    if(pSvg) pSvg.style.display = kind === "player" ? "block" : "none";
+    if(gSvg) gSvg.style.display = kind === "ghost"  ? "block" : "none";
+    if(kImg) kImg.style.display = kind === "kirby"  ? "block" : "none";
+    document.querySelectorAll("#vnAvatarBtns button").forEach(b => {
+      b.classList.toggle("active", b.dataset.vnav === kind);
+    });
+  }
+  window.setLeftAvatar = setLeftAvatar;
+  document.querySelectorAll("#vnAvatarBtns button").forEach(btn => {
+    btn.onclick = (ev) => { ev.stopPropagation(); setLeftAvatar(btn.dataset.vnav); };
+  });
+
+  document.querySelectorAll("#vnMoodBtns button").forEach(btn => {
+    btn.onclick = (ev) => { ev.stopPropagation(); setPlayerMood(btn.dataset.pmood); };
+  });
+
+  function setStorySubMode(m){
+    clearTimers();
+    S.subMode = m;
+    document.getElementById("btnStoryComic").classList.toggle("active", m === "comic");
+    document.getElementById("btnStoryVN").classList.toggle("active", m === "vn");
+    document.getElementById("comicJumpSec").style.display = m === "comic" ? "block" : "none";
+    document.getElementById("vnMoodSec").style.display = m === "vn" ? "block" : "none";
+    document.getElementById("vnOverlay").style.display = m === "vn" ? "block" : "none";
+    document.getElementById("comicFullOverlay").style.display = "none";
+    document.getElementById("comicFlyClone").style.display = "none";
+    document.getElementById("btnComicContinue").style.display = "none";
+    document.getElementById("comicReviewTip").style.display = "none";
+    if(m === "comic") jumpToComicPanel(0);
+    else startVNScene("palace");
+  }
+
+  document.getElementById("btnStartJourney").onclick = (ev) => {
+    ev.stopPropagation();
+    playStorySfx("itemGet");
+    startVNScene("skilltree");
+  };
+
+  window.initStoryDemo = function(){
+    if(!S.inited){
+      S.inited = true;
+      buildComicBoard();
+    }
+    setStorySubMode(S.subMode);
+  };
+
+  document.getElementById("btnModeStory").onclick = () => setPreviewMode("story");
+  document.getElementById("btnStoryComic").onclick = () => setStorySubMode("comic");
+  document.getElementById("btnStoryVN").onclick = () => setStorySubMode("vn");
+  document.getElementById("btnStoryNext").onclick = () => advanceStory();
+  document.getElementById("btnStoryReplay").onclick = () => setStorySubMode(S.subMode);
+  document.getElementById("btnComicContinue").onclick = (ev) => {
+    ev.stopPropagation();
+    setStorySubMode("vn");
+  };
+  function toggleStoryAuto(ev){
+    if(ev) ev.stopPropagation();
+    S.auto = !S.auto;
+    syncAutoUI();
+    if(!S.auto){
+      if(S.autoTimer){ clearTimeout(S.autoTimer); S.autoTimer = null; }
+    } else if(!S.typingTimer){
+      if(S.subMode === "comic" && S.phase === "full") scheduleComicAuto(false);
+      else if(S.subMode === "vn") S.autoTimer = setTimeout(() => advanceStory(), 1600);
+    }
+  }
+  document.getElementById("btnStoryAuto").onclick = toggleStoryAuto;
+  document.getElementById("comicAutoPill").onclick = toggleStoryAuto;
+  document.getElementById("comicMutePill").onclick = (ev) => {
+    ev.stopPropagation();
+    S.muted = !S.muted;
+    syncAutoUI();
+    if(S.muted) STORY_BGM.pause();
+    else ensureStoryBgm();
+  };
+  document.getElementById("rngFlyMs").oninput = e => {
+    S.flyMs = Number(e.target.value) || 680;
+    document.getElementById("valFlyMs").textContent = (S.flyMs / 1000).toFixed(2) + "s";
+  };
+  document.getElementById("storyDemoStage").addEventListener("click", (ev) => {
+    ensureStoryBgm();
+    if(S.subMode === "comic" && S.phase === "done"){
+      /* Bấm vùng nền ngoài trang truyện để sang trang / chuyển tiếp */
+      if(!ev.target.closest("#comicPage")){ playStorySfx("pageTurn"); setStorySubMode("vn"); }
+      return;
+    }
+    advanceStory();
+  });
+  window.addEventListener("keydown", e => {
+    if(PREVIEW_MODE === "story" && (e.code === "Space" || e.code === "Enter")){
+      e.preventDefault();
+      ensureStoryBgm();
+      if(S.subMode === "comic" && S.phase === "done"){ playStorySfx("pageTurn"); setStorySubMode("vn"); }
+      else advanceStory();
+    }
+  });
+  if(location.hash === "#story") setPreviewMode("story");
+})();
 </script>
 </body>
 </html>

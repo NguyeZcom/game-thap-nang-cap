@@ -33,6 +33,7 @@
   ".world-hotspot",
   ".statseg",
   ".iconbtn",
+  ".book-close-x",
   "#rewardBtn",
   "#dpsToggle",
   "#treeZoomIn",

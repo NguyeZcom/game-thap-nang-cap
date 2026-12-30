@@ -205,10 +205,11 @@ function loop(now){labTick();
     - Trong trận đang đánh: vẽ mọi khung như cũ. */
  const covered=
   !$("upgrades").classList.contains("hidden")||
+  !$("worldMap").classList.contains("hidden");
+ const menuModalSlow=screen==="menu"&&(
   !$("help").classList.contains("hidden")||
-  !$("worldMap").classList.contains("hidden")||
   !$("settings").classList.contains("hidden")||
-  !$("creditsScreen").classList.contains("hidden");
+  !$("creditsScreen").classList.contains("hidden"));
  if(!covered){
   const throttle=
    !$("levelup").classList.contains("hidden")||
@@ -217,7 +218,7 @@ function loop(now){labTick();
    !$("summary").classList.contains("hidden")||
    (screen==="menu"&&typeof isMobileLayout==="function"&&
     isMobileLayout());
-  renderAcc+=dt;
+  renderAcc+=menuModalSlow?(dt/3):dt;
   if(!throttle||now-lastRenderAt>=33){
    lastRenderAt=now;
    const tR=performance.now();
