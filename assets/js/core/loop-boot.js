@@ -271,30 +271,41 @@ requestAnimationFrame(loop);
   tier+"_1_teal",tier+"_2_teal",tier+"_3_teal",tier+"_4_teal",tier+"_5_teal",tier+"_6_teal",
   "custom1_1_teal","custom2_1_teal"
  ];
+ const storyAlreadySeen=!!localStorage.getItem("ttt_story_intro_seen_v1");
  const urls=[
   "assets/maps/map-01.webp",
   "assets/towers/castle-form1.webp",
   "assets/towers/castle-form2.webp",
   "assets/towers/castle-form3.webp",
+  "assets/towers/tower-archer.webp",
+  "assets/towers/tower-cannon.webp",
+  "assets/towers/tower-wind.webp",
+  "assets/chars/hero/swordsman-lv1.webp",
+  "assets/chars/hero/shieldbearer-lv1.webp",
+  "assets/chars/hero/archer-lv1.webp",
   "assets/ui/menu-parchment-dark.webp",
   "assets/ui/dialogue-frame-wood.webp",
   "assets/ui/buttons_demo/grunge_btn_01.webp",
   "assets/ui/buttons_demo/wear_01.webp",
-  "assets/ui/buttons_demo/wear_02.webp",
-  /* v0.3.1 (STT 23): preload sẵn toàn bộ ảnh cắt cảnh & VN ngay trong màn hình loading */
-  "assets/story/1-1-2-end.webp",
-  "assets/story/1-2-demon-wake.webp",
-  "assets/story/1-3-chill-town.webp",
-  "assets/story/1-4-king-jojo.webp",
-  "assets/story/1-5-hero-poster.webp",
-  "assets/story/1-6-demon-throne.webp",
-  "assets/story/vn-palace-hall.webp",
-  "assets/story/vn-king-jojo.webp",
-  "assets/story/vn-player-base.webp",
-  "assets/story/vn-mascot-ghost.webp",
-  "assets/story/vn-mascot-ghost-head.webp",
-  "assets/story/vn-mascot-ghost-body.webp"
+  "assets/ui/buttons_demo/wear_02.webp"
  ];
+ /* Chỉ preload 12 ảnh cắt cảnh/VN khi người chơi CHƯA xem mở đầu (tránh lag loading thừa) */
+ if(!storyAlreadySeen){
+  urls.push(
+   "assets/story/1-1-2-end.webp",
+   "assets/story/1-2-demon-wake.webp",
+   "assets/story/1-3-chill-town.webp",
+   "assets/story/1-4-king-jojo.webp",
+   "assets/story/1-5-hero-poster.webp",
+   "assets/story/1-6-demon-throne.webp",
+   "assets/story/vn-palace-hall.webp",
+   "assets/story/vn-king-jojo.webp",
+   "assets/story/vn-player-base.webp",
+   "assets/story/vn-mascot-ghost.webp",
+   "assets/story/vn-mascot-ghost-head.webp",
+   "assets/story/vn-mascot-ghost-body.webp"
+  );
+ }
  sliceBases.forEach(b=>{
   urls.push("assets/ui/buttons_pixel3/"+b+"_L.webp");
   urls.push("assets/ui/buttons_pixel3/"+b+"_M.webp");

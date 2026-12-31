@@ -173,6 +173,35 @@ function recordDamage(source,amount,type){
  const cutoff=G.time-DPS_WINDOW-1;
  while(G.dmgEvents.length&&G.dmgEvents[0].t<cutoff)G.dmgEvents.shift();
 }
+/* Tra cấp hiện tại của nguồn sát thương (Tháp / Tướng / Bẫy / Cung Lâu Đài) để hiển thị trong Bảng DPS & Log */
+function sourceLevelFor(source){
+ if(!G||!source)return null;
+ const src=String(source);
+ if(src.startsWith("Tháp · ")){
+  const name=src.slice(7);
+  const d=(typeof TOWERS!=="undefined"?TOWERS:[]).find(x=>x.name===name);
+  if(d){
+   if(G.towers&&G.towers[d.id])return G.towers[d.id].level||1;
+   const br=(G.brokenTowers||[]).find(b=>b&&b.def&&b.def.id===d.id);
+   if(br)return br.level||1;
+  }
+  return null;
+ }
+ if(src.startsWith("Tướng · ")){
+  const name=src.slice(8);
+  const d=(typeof MINIONS!=="undefined"?MINIONS:[]).find(x=>x.name===name);
+  if(d&&G.minions&&G.minions[d.id])return G.minions[d.id].level||1;
+  return null;
+ }
+ if(src.startsWith("Bẫy ")){
+  const tName=src.slice(4);
+  const trList=(G.traps||[]).filter(x=>x&&((typeof trapTypeDef==="function"&&trapTypeDef(x.type)&&trapTypeDef(x.type).name===tName)||x.type===tName));
+  if(trList.length)return Math.max(...trList.map(x=>x.level||1));
+  return null;
+ }
+ if(src==="Cung lâu đài"||src==="Cung Lâu Đài")return G.castleBowLevel||1;
+ return null;
+}
 function dpsRows(){
  if(!G||!G.dmgStats)return[];
  const recent={},recentType={physical:0,magic:0};
@@ -190,7 +219,7 @@ function dpsRows(){
   const total=typeof v==="number"?v:v.total;
   const physical=typeof v==="number"?0:v.physical;
   const magic=typeof v==="number"?total:v.magic;
-  return{source,total,physical,magic,
+  return{source,level:sourceLevelFor(source),total,physical,magic,
    type:physical>0&&magic>0?"mixed":
     physical>magic?"physical":"magic",
    dps:(recent[source]||0)/span,
@@ -204,22 +233,22 @@ function dpsRows(){
   magic:rows.reduce((a,r)=>a+r.magic,0)};
  return rows;
 }
-/* tên nguồn sát thương hiển thị theo ngôn ngữ: khóa nội bộ
-   ("Tướng · X", "Tháp · X"...) giữ nguyên để thống kê không
-   tách khóa, chỉ dịch tiền tố lúc vẽ (chuẩn Godot: khóa dịch
-   tách khỏi dữ liệu). Tên đơn vị đã theo ngôn ngữ hiện tại. */
-function displaySourceName(source){
+/* tên nguồn sát thương hiển thị theo ngôn ngữ + kèm (LvX) nếu có cấp */
+function displaySourceName(source,level){
  const src=String(source||"Khác");
  const cut=prefix=>src.slice(prefix.length);
+ let label;
  if(src.startsWith("Tướng · "))
-  return tr("SOURCE_HERO",{name:cut("Tướng · ")});
- if(src.startsWith("Tháp · "))
-  return tr("SOURCE_TOWER",{name:cut("Tháp · ")});
- if(src.startsWith("Thần Thông · "))
-  return tr("SOURCE_ULTIMATE",{name:cut("Thần Thông · ")});
- if(src.startsWith("Bẫy "))
-  return tr("SOURCE_TRAP",{name:trSource(cut("Bẫy "))});
- return trSource(src);
+  label=tr("SOURCE_HERO",{name:cut("Tướng · ")});
+ else if(src.startsWith("Tháp · "))
+  label=tr("SOURCE_TOWER",{name:cut("Tháp · ")});
+ else if(src.startsWith("Thần Thông · "))
+  label=tr("SOURCE_ULTIMATE",{name:cut("Thần Thông · ")});
+ else if(src.startsWith("Bẫy "))
+  label=tr("SOURCE_TRAP",{name:trSource(cut("Bẫy "))});
+ else label=trSource(src);
+ const lv=level!=null?level:sourceLevelFor(src);
+ return lv>0?(label+" (Lv"+lv+")"):label;
 }
 function renderDpsPanel(force){
  const box=$("dpsBox");if(!box)return;
@@ -254,7 +283,7 @@ function renderDpsPanel(force){
  [...wrap.children].forEach((el,i)=>{
   const r=rows[i];
   const src=el.querySelector(".src");
-  src.textContent=(i+1)+". "+displaySourceName(r.source);
+  src.textContent=(i+1)+". "+displaySourceName(r.source,r.level);
   src.className="src "+(r.type==="physical"?"dmg-phys":
    r.type==="mixed"?"dmg-mixed":"dmg-magic");
   el.querySelector(".num").textContent=fmtBig(r.dps)+"/s ("+fmtN(r.pct)+"%)";
@@ -302,7 +331,7 @@ function balanceLogObject(){
   gemsEarned:Math.ceil(G.gemsEarned||0),
   shardsEarned:Math.ceil(G.shardsEarned||0),
   levelTimes:(G.levelTimes||[]).map(t=>Math.ceil(t)),
-  dpsBySource:dpsRows().map(r=>({source:r.source,
+  dpsBySource:dpsRows().map(r=>({source:r.source,level:r.level||null,
    type:r.type==="physical"?"Vật lý":
     r.type==="mixed"?"50% Vật lý · 50% Phép":"Phép",
    physical:Math.ceil(r.physical),magic:Math.ceil(r.magic),
@@ -379,7 +408,7 @@ function logReportData(){
     ?o.levelTimes.map(t=>fmtT(t)).join(" · ")
     :tr("REPORT_NO_LEVEL")],
   ],
-  damage:o.dpsBySource.map(r=>({source:r.source,type:r.type,
+  damage:o.dpsBySource.map(r=>({source:r.source,level:r.level||null,type:r.type,
    physical:r.physical,magic:r.magic,kills:r.kills,total:r.total,
    avgDps:r.total/time,pct:r.percent})),
   taken:[
@@ -532,7 +561,7 @@ function renderBalanceReport(){
   srcEl.appendChild(iconImg(reportSourceIcon(d.source)));
   const nameEl=mk("span",d.type==="Vật lý"?"dmg-phys":
    d.type&&d.type.indexOf("50%")===0?"dmg-mixed":"dmg-magic",
-   (i+1)+". "+displaySourceName(d.source));
+   (i+1)+". "+displaySourceName(d.source,d.level));
   srcEl.appendChild(nameEl);top.appendChild(srcEl);
   const numEl=mk("span","num");
   const phys=d.physical||0,mag=d.magic||0;
@@ -740,6 +769,7 @@ function normalizeRunForJson(raw,options){
     const total=jsonInt(r.total,physical+magic);
     return{rank:i+1,
      source:typeof r.source==="string"?r.source:"Khác",
+     level:jsonInt(r.level,null),
      damageType:reportDamageTypeInfo(r.type,physical,magic),
      physicalDamage:physical,magicDamage:magic,totalDamage:total,
      averageDps:duration>0?jsonRound2(total/duration):0,

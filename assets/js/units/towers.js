@@ -513,17 +513,17 @@ function updateTowers(dt){
    continue;
   }
   if(def.behavior==="wind"){
-   /* THÁP GIÓ — LỐC XOÁY QUAY CHẬM QUANH THÁP:
-      Lv1-4: 1 lốc · Lv5-9: +1 lốc (tổng 2) · Lv10: +2 lốc (tổng 4).
-      Lốc đi chậm rãi vòng quanh tháp, gây sát thương & lực đẩy NHẸ vừa phải (không bất tử). */
-   t.windOrbit=((t.windOrbit==null?Math.atan2(t.y-CY,t.x-CX):t.windOrbit)+dt*0.65)%(Math.PI*2);
+   /* THÁP GIÓ — LỐC XOÁY QUAY QUANH THÁP + LƯỠI GIÓ XUYÊN TẦM XA:
+      Lv1-4: 1 lốc + 1 lưỡi gió xuyên · Lv5-9: 2 lốc + 2 lưỡi gió · Lv10: 4 lốc + 3 lưỡi gió.
+      Hưởng trọn tốc bắn towerRate(t) & Hoá Vàng, không bị phế khi quái ở xa chân tháp. */
+   t.windOrbit=((t.windOrbit==null?Math.atan2(t.y-CY,t.x-CX):t.windOrbit)+dt*0.75)%(Math.PI*2);
    if(t.timer>0)continue;
-   t.timer=0.38;
+   t.timer=Math.max(0.18,towerRate(t)*0.85);
    const vCount=t.level>=10?4:t.level>=5?2:1;
-   const orbitR=Math.min(125,Math.max(76,range*0.44));
-   const vortexR=t.level>=10?50:t.level>=5?44:38;
-   const pushDist=t.level>=10?18:t.level>=5?15:12; /* lực đẩy nhẹ, không hất văng quá đà */
-   const tickDmg=Math.max(1,Math.round(dmg*0.45));
+   const orbitR=Math.min(185,Math.max(92,range*0.48));
+   const vortexR=t.level>=10?64:t.level>=5?54:46;
+   const pushDist=t.level>=10?18:t.level>=5?15:12;
+   const tickDmg=Math.max(1,Math.round(dmg*0.85));
    let hitAny=false,firstTarget=null;
    const hitSet=new Set();
    for(let vi=0;vi<vCount;vi++){
@@ -531,7 +531,6 @@ function updateTowers(dt){
     const vx=t.x+Math.cos(ang)*orbitR;
     const vy=t.y+Math.sin(ang)*orbitR;
     const victims=gridQueryRadius(vx,vy,vortexR);
-    /* hướng đẩy nhẹ theo chiều xoáy tiếp tuyến + hơi đẩy ra ngoài tâm tháp */
     const dirX=Math.cos(ang+0.55),dirY=Math.sin(ang+0.55);
     for(let ci=0;ci<victims.length;ci++){
      const m=victims[ci];if(m.dead||hitSet.has(m))continue;
@@ -540,25 +539,41 @@ function updateTowers(dt){
      hitAny=true;
      damageMonster(m,tickDmg,"wind",{
       knock:pushDist,knockX:dirX*pushDist,knockY:dirY*pushDist,
-      slow:0.88,slowDur:0.65,quietFx:ci>=3&&!m.boss,
+      slow:0.86,slowDur:0.75,quietFx:ci>=3&&!m.boss,
       source:"Tháp · "+def.name,dmgType:def.dmgType});
     }
    }
-   /* v0.3.1: xóa vùng mù sát chân Tháp Gió — tránh đánh trùng quái đã dính lốc trong cùng nhịp */
-   const closeHits=gridQueryRadius(t.x,t.y,74);
+   /* xóa vùng mù sát chân Tháp Gió */
+   const closeHits=gridQueryRadius(t.x,t.y,84);
    for(let ci=0;ci<closeHits.length;ci++){
     const m=closeHits[ci];if(m.dead||hitSet.has(m))continue;
     hitSet.add(m);
     if(!firstTarget)firstTarget=m;
     hitAny=true;
     const dx=m.x-t.x,dy=m.y-t.y,dl=distFast(dx,dy)||1;
-    damageMonster(m,Math.max(1,Math.round(tickDmg*0.75)),"wind",{
+    damageMonster(m,Math.max(1,Math.round(tickDmg*0.85)),"wind",{
      knock:pushDist*0.8,knockX:(dx/dl)*pushDist*0.8,knockY:(dy/dl)*pushDist*0.8,
-     slow:0.9,slowDur:0.5,quietFx:true,
+     slow:0.88,slowDur:0.6,quietFx:true,
      source:"Tháp · "+def.name,dmgType:def.dmgType});
    }
+   /* Lưỡi gió xuyên tầm xa mỗi 2 nhịp: giúp Tháp Gió bắn tới mọi quái trong tầm range */
+   t._windBladeTick=(t._windBladeTick||0)+1;
+   if(t._windBladeTick%2===0){
+    const bladeCount=t.level>=10?3:t.level>=5?2:1;
+    const bladeTargets=pickTargets(t,range,bladeCount);
+    const bladeDmg=Math.max(1,Math.round(dmg*1.15));
+    for(let bi=0;bi<bladeTargets.length;bi++){
+     const bt=bladeTargets[bi];
+     if(!firstTarget)firstTarget=bt;
+     hitAny=true;
+     fireProjectile(t.x,t.y-24,bt,{dmg:bladeDmg,el:"wind",speed:660,
+      pierceLeft:t.level>=10?3:2,projFx:def.proj||"wind/wind-blade",
+      hitFx:def.hit||"wind/air-burst",projKind:"tower",projLevel:t.level,
+      source:"Tháp · "+def.name,dmgType:def.dmgType});
+    }
+   }
    if(hitAny&&firstTarget){
-    towerAttackAnim(t,0.25,firstTarget);
+    towerAttackAnim(t,0.28,firstTarget);
     if(Math.random()<0.35)sfx("whoosh");
    }
    continue;

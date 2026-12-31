@@ -82,7 +82,9 @@ function resize(){
  if(pixelsChanged){canvas.width=pw;canvas.height=ph}
  ctx.setTransform(DPR*VIEW,0,0,DPR*VIEW,0,0);
  ctx.imageSmoothingEnabled=true;
- ctx.imageSmoothingQuality="high";
+ /* Bỏ "high" (Lanczos phần mềm làm tụt 30-50% FPS trên Mobile & strip 12 khung):
+    dùng "low" trên Mobile/Khoai Tây và "medium" trên PC để mượt 60 FPS ổn định */
+ ctx.imageSmoothingQuality=(isMobileLayout(vw,vh)||graphicsKey()==="potato")?"low":"medium";
  /* đổi tầm nhìn/xoay màn giữa trận: tâm thế giới dời đi, mọi
     thực thể dời theo đúng độ lệch tâm để giữ nguyên vị trí
     tương đối với lâu đài; tháp phụ neo lại đúng ô xây mới */

@@ -506,7 +506,8 @@ function dpsLabRenderTable(){
   const avg=Math.round((r.total||0)/Math.max(0.5,elapsed));
   const kills=(G.unitKills&&G.unitKills[r.source])||0;
   const pct=Math.round(((r.total||0)/totalAll)*100);
-  lines.push(r.source+" | "+fmtN(r.total)+" | "+fmtN(avg)+"/s | "+fmtN(r.dps)+"/s | "+kills+" | "+pct+"%");
+  const lvTag=r.level>0?(" (Lv"+r.level+")"):"";
+  lines.push(r.source+lvTag+" | "+fmtN(r.total)+" | "+fmtN(avg)+"/s | "+fmtN(r.dps)+"/s | "+kills+" | "+pct+"%");
  });
  box.textContent=lines.join("\n");
 }

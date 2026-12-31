@@ -69,18 +69,28 @@ function bossNonLinearFrame(prog,frames){
  else norm=0.75+((p-0.72)/0.28)*0.25;
  return Math.min(frames-1,Math.floor(norm*frames));
 }
-Object.keys(BOSS11_STRIPS).forEach(k=>{
- const bk=k==="run"?"walk":k;
- IMG["boss11_"+k]=loadImg("assets/ts/boss11-"+k+".png");
- IMG["boss12_"+k]=loadImg("assets/ts/boss12-"+k+".png");
- IMG["boss13_"+k]=loadImg("assets/ts/boss13-"+k+".png");
- IMG["boss13p2_"+k]=loadImg("assets/ts/boss13p2-"+k+".png");
- IMG["boss21_"+k]=loadImg("assets/bosses/boss_2_1/boss_2_1_"+bk+".png");
- IMG["boss22_"+k]=loadImg("assets/bosses/boss_2_2/boss_2_2_"+bk+".png");
- IMG["boss23_"+k]=loadImg("assets/bosses/boss_2_3/boss_2_3_p1_"+bk+".png");
- IMG["boss23p2_"+k]=loadImg("assets/bosses/boss_2_3/boss_2_3_p2_"+bk+".png");
- IMG["boss31_"+k]=loadImg("assets/bosses/boss_3_1/boss_3_1_"+bk+".png");
-});
+/* Tối ưu khởi động: chỉ tải lười 4 strip của đúng con Boss sắp xuất hiện,
+   không tải trước cả 36 file PNG Boss của toàn bộ 3 Map (~25MB) ngay lúc mở game! */
+function getBossStrip(bPref,stKey){
+ const k=bPref+"_"+stKey;
+ if(!IMG[k]){
+  const bk=stKey==="run"?"walk":stKey;
+  let path;
+  if(bPref==="boss11"||bPref==="boss12"||bPref==="boss13"||bPref==="boss13p2")
+   path="assets/ts/"+bPref+"-"+stKey+".png";
+  else if(bPref==="boss21")path="assets/bosses/boss_2_1/boss_2_1_"+bk+".png";
+  else if(bPref==="boss22")path="assets/bosses/boss_2_2/boss_2_2_"+bk+".png";
+  else if(bPref==="boss23")path="assets/bosses/boss_2_3/boss_2_3_p1_"+bk+".png";
+  else if(bPref==="boss23p2")path="assets/bosses/boss_2_3/boss_2_3_p2_"+bk+".png";
+  else if(bPref==="boss31")path="assets/bosses/boss_3_1/boss_3_1_"+bk+".png";
+  if(path){
+   const im=loadImg(path);
+   if(im&&im.decode)im.onload=()=>im.decode().catch(()=>{});
+   IMG[k]=im;
+  }
+ }
+ return IMG[k];
+}
 /* Boss Map 3 (3-2, 3-3): dùng bộ Tiny Swords tạm trong lúc chờ vẽ bộ Thủy Mặc */
 const TS_BOSS_MAP={
  boss_3_2:"shaman",boss_3_3:"bomber"
@@ -126,8 +136,12 @@ function getTowerAnimStrip(id,evolved,state){
  let entry=TOWER_ANIM_CACHE[key];
  if(!entry){
   const im=new Image();
+  im.decoding="async";
   entry={img:im,ok:false,fail:false};
-  im.onload=()=>{entry.ok=im.naturalWidth>=256*12;};
+  im.onload=()=>{
+   const mark=()=>{entry.ok=im.naturalWidth>=256*12;};
+   if(im.decode)im.decode().then(mark).catch(mark);else mark();
+  };
   im.onerror=()=>{entry.fail=true;};
   im.src="assets/towers/anim/tower-"+id+"-"+lvTag+"-"+state+".webp";
   TOWER_ANIM_CACHE[key]=entry;
@@ -140,7 +154,6 @@ function drawTowerAnimStrip(stripImg,refSprite,x,baseY,w,frameIdx){
  const m=TOWER_METRICS[refSprite];
  const imgRef=towerImg(refSprite);
  const refW=(imgRef&&imgRef.naturalWidth)||512;
- const refH=(imgRef&&imgRef.naturalHeight)||512;
  const hNat=m?m[0]*(w/refW):w*0.92;
  /* Trong strip 620x620->256x256, thân tháp cao 480/620 = 77.4% khung, đáy đế ở 600/620 = 96.8% khung */
  const drawH=hNat/(480/620);
@@ -148,11 +161,7 @@ function drawTowerAnimStrip(stripImg,refSprite,x,baseY,w,frameIdx){
  const drawY=baseY-drawH*(600/620);
  const baseW=m?m[1]*(w/refW):w*0.68;
  shadow(x,baseY+1,baseW/2*0.97,0.15);
- const prevSmooth=ctx.imageSmoothingEnabled;
- ctx.imageSmoothingEnabled=true;
- ctx.imageSmoothingQuality="high";
  ctx.drawImage(stripImg,fi*fw,0,fw,fh,x-drawW/2,drawY,drawW,drawH);
- ctx.imageSmoothingEnabled=prevSmooth;
  return hNat;
 }
 ["light_01","flame_01","magic_01","spark_01","circle_01","smoke_01"].forEach(partImg);
@@ -289,12 +298,27 @@ const NEW_CHARS={};
 Object.keys(NEW_CHARS).forEach(id=>{[1,10].forEach(lv=>{
  IMG["hero_"+id+"_lv"+lv]=loadImg("assets/chars/hero/"+id+"-lv"+lv+".webp");
 })});
-preloadDecode([].concat(Object.values(TOWER_IMG),
- Object.keys(PG_MONSTERS).flatMap(id=>
-  [IMG["pg_"+id],IMG["pg_"+id+"_elite"],
-   IMG["pg_"+id+"_giant"]]),
- Object.keys(NEW_CHARS).flatMap(id=>
-  [IMG["hero_"+id+"_lv1"],IMG["hero_"+id+"_lv10"]])));
+/* Hoãn giải mã nền cho tới khi màn hình Loading khởi động xong (ttt-boot-done)
+   để không giành băng thông & CPU lúc vào game; rải nhẹ 2 ảnh/đợt lúc rảnh */
+window.addEventListener("ttt-boot-done",()=>{
+ const allImgs=[].concat(Object.values(TOWER_IMG),
+  Object.keys(PG_MONSTERS).flatMap(id=>
+   [IMG["pg_"+id],IMG["pg_"+id+"_elite"],IMG["pg_"+id+"_giant"]]),
+  Object.keys(NEW_CHARS).flatMap(id=>
+   [IMG["hero_"+id+"_lv1"],IMG["hero_"+id+"_lv10"]]));
+ const queue=allImgs.filter(Boolean);
+ const step=()=>{
+  for(let i=0;i<2&&queue.length;i++){
+   const im=queue.shift();
+   if(im.decode)im.decode().catch(()=>{});
+  }
+  if(queue.length){
+   if(window.requestIdleCallback)requestIdleCallback(step,{timeout:1000});
+   else setTimeout(step,180);
+  }
+ };
+ setTimeout(step,600);
+},{once:true});
 const CHAR_FILTER={};
 /* ----- CHU KỲ ÁNH SÁNG MỘT NGÀY TRONG TRẬN -----
    Đầu trận sáng sớm: mặt trời hướng Đông (bên phải), bóng đổ
@@ -550,7 +574,7 @@ function drawChar(id,x,y,o){
   const isHiRes256=id==="boss_2_1"||id==="boss_2_2"||id==="boss_2_3"||id==="boss_3_1";
   const bPref=id==="boss_3_1"?"boss31":id==="boss_2_3"?(isP2?"boss23p2":"boss23"):id==="boss_2_2"?"boss22":id==="boss_2_1"?"boss21":id==="boss_1_3"?(isP2?"boss13p2":"boss13"):id==="boss_1_2"?"boss12":"boss11";
   const stKey=BOSS11_STRIPS[anim]?anim:(anim==="attack"?"attack":anim==="run"?"run":"idle");
-  const cfg=BOSS11_STRIPS[stKey],img=IMG[bPref+"_"+stKey];
+  const cfg=BOSS11_STRIPS[stKey],img=getBossStrip(bPref,stKey);
   if(img&&img.complete&&img.naturalWidth){
    const fw=isHiRes256?256:96,fh=isHiRes256?256:96,ax=isHiRes256?128:48,ay=isHiRes256?244:84;
    const f=(stKey==="attack"||stKey==="skill2")
@@ -560,7 +584,6 @@ function drawChar(id,x,y,o){
    const bs=s*(id==="boss_3_1"?0.88:id==="boss_2_3"?(isP2?0.94:0.86):id==="boss_2_2"?0.80:id==="boss_2_1"?0.72:id==="boss_1_3"?(isP2?2.62:2.48):id==="boss_1_2"?2.45:2.35);
    const prevSmooth=c.imageSmoothingEnabled;
    c.imageSmoothingEnabled=isHiRes256;
-   if(isHiRes256)c.imageSmoothingQuality="high";
    /* Chuyển động 2.5D có trọng lượng cho từng Boss (nhấp nhô / lấy đà / lao đòn / giật lùi):
       - Boss bay/lơ lửng (2-2 Pharaoh, 2-3 P2 Long Cát cánh vàng, 3-1 Băng Kiếm Tiên): bay êm 60 FPS
       - Boss bộ binh nặng (1-1, 1-2, 1-3, 2-1, 2-3 P1): bước chân nảy có độ nặng khi chạy
@@ -1261,11 +1284,7 @@ function drawTowerSprite(name,x,baseY,w,flash,hOverride){
  /* 0.1.96: bóng tiếp xúc tháp nhẹ, ôm trong hình đế; đế ảnh
     đã làm sáng sạch nên không chồng bóng đen dày gây lem */
  shadow(x,baseY+1,baseW/2*0.97,0.15);
- const prevSmooth=ctx.imageSmoothingEnabled;
- ctx.imageSmoothingEnabled=true;
- ctx.imageSmoothingQuality="high";
  ctx.drawImage(img,x-w/2,drawY,w,h);
- ctx.imageSmoothingEnabled=prevSmooth;
  /* chiều cao thân thật trên màn hình để neo ngọc/hào quang */
  return m?m[0]*(h/img.naturalHeight):h;
 }
@@ -1951,9 +1970,12 @@ function drawTower(t,x,y,tsec){
    img0&&img0.naturalWidth?img0.naturalHeight*bw/img0.naturalWidth*squash:undefined);
  }
  const topY=baseY+dy-h+h*topFrac;
- drawTowerFx(t,x+dx,baseY+dy,bw,h,tsec);
+ /* Khi tháp đã có animation 12 khung gflow thật: bỏ bớt hạt trang trí phụ khi máy nặng/mobile
+    (giữ nguyên lốc xoáy thật của Tháp Gió) để tối ưu FPS triệt để */
+ const lowFx=hasRealAnim&&t.def.id!=="wind"&&(graphicsKey()==="potato"||(typeof frameEma!=="undefined"&&frameEma>12));
+ if(!lowFx)drawTowerFx(t,x+dx,baseY+dy,bw,h,tsec);
  ctx.restore();
- drawTowerAttackFx(t,x+dx,baseY+dy,bw,h,stage,atkPr,atkE,tsec,stageColor);
+ if(!lowFx)drawTowerAttackFx(t,x+dx,baseY+dy,bw,h,stage,atkPr,atkE,tsec,stageColor);
  if(evolved){
   /* mảnh ngọc bay quanh thân Tiến hoá Lv10: sáu mảnh */
   const shards=6;

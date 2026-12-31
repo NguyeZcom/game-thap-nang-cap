@@ -813,10 +813,10 @@ let saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:nu
 function persistSlotsMeta(){
  try{localStorage.setItem(SAVE_SLOTS_META_KEY,JSON.stringify(saveSlotsMeta))}catch(e){}
 }
-/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.2.90, Ngài chốt 29/12/2026):
+/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.3.1, Ngài chốt 31/12/2026):
    Xóa toàn bộ save cũ ở cả 3 slot + save legacy + nhật ký trận cũ,
    chỉ giữ lại cài đặt (âm thanh, đồ họa, tỉ lệ UI, ngôn ngữ). */
-const WIPE_0290_KEY=SAVE_KEY+"-wipe-0290";
+const WIPE_0290_KEY=SAVE_KEY+"-wipe-031-261231";
 try{
  if(!localStorage.getItem(WIPE_0290_KEY)){
   let keptSettings=null;
