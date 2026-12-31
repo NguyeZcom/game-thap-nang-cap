@@ -79,8 +79,8 @@
   const l=bg.querySelector(".px3-l");
   const m=bg.querySelector(".px3-m");
   const r=bg.querySelector(".px3-r");
-  const p=typeof assetURL==="function"?assetURL(basePath):basePath;
-  const srcL=p+"_L.webp",srcM=p+"_M.webp",srcR=p+"_R.webp";
+  const u=p=>typeof assetURL==="function"?assetURL(p):p;
+  const srcL=u(basePath+"_L.webp"),srcM=u(basePath+"_M.webp"),srcR=u(basePath+"_R.webp");
   if(l&&l.dataset.src!==srcL){l.src=srcL;l.dataset.src=srcL}
   if(m&&m.dataset.src!==srcM){m.style.backgroundImage="url('"+srcM+"')";m.dataset.src=srcM}
   if(r&&r.dataset.src!==srcR){r.src=srcR;r.dataset.src=srcR}

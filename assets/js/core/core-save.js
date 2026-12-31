@@ -681,10 +681,9 @@ function renderChangelog(){
 function assetURL(path){
  const d=window.__ASSET_DATA__;
  if(d&&d[path])return d[path];
- /* v0.3.1 chống cache toàn diện (STT 23): gắn phiên bản game vào TẤT CẢ
-    asset ảnh/video/audio trong assets/ để trình duyệt luôn nạp bộ ảnh mới
-    tự động mà KHÔNG buộc người chơi xóa cache và KHÔNG mất save. */
- if(/^assets\//.test(path))
+ /* v0.3.1 chống cache toàn diện (STT 23): chỉ gắn ?v= cho đường dẫn có đuôi file thực
+    để KHÔNG làm hỏng các lời gọi truyền tiền tố (như pixel-ui-skin basePath + "_L.webp"). */
+ if(/^assets\/.+\.(webp|png|jpg|jpeg|svg|mp4|mp3|wav|woff2)$/i.test(path))
   return path+(path.indexOf("?")>=0?"&":"?")+"v="+GAME_VERSION;
  return path;
 }
