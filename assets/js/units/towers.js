@@ -520,12 +520,12 @@ function updateTowers(dt){
       Hưởng trọn tốc bắn towerRate(t) & Hoá Vàng, không bị phế khi quái ở xa chân tháp. */
    t.windOrbit=((t.windOrbit==null?Math.atan2(t.y-CY,t.x-CX):t.windOrbit)+dt*0.75)%(Math.PI*2);
    if(t.timer>0)continue;
-   t.timer=Math.max(0.18,def.rate*0.85);
+   t.timer=Math.max(0.24,def.rate);
    const vCount=t.level>=10?4:t.level>=5?2:1;
-   const orbitR=Math.min(185,Math.max(92,range*0.48));
-   const vortexR=t.level>=10?64:t.level>=5?54:46;
-   const pushDist=t.level>=10?18:t.level>=5?15:12;
-   const tickDmg=Math.max(1,Math.round(dmg*0.85));
+   const orbitR=Math.min(165,Math.max(88,range*0.44));
+   const vortexR=t.level>=10?54:t.level>=5?46:40;
+   const pushDist=t.level>=10?16:t.level>=5?13:10;
+   const tickDmg=Math.max(1,Math.round(dmg*0.65));
    let hitAny=false,firstTarget=null;
    const hitSet=new Set();
    for(let vi=0;vi<vCount;vi++){
@@ -558,21 +558,21 @@ function updateTowers(dt){
      slow:0.88,slowDur:0.6,quietFx:true,
      source:"Tháp · "+def.name,dmgType:def.dmgType});
    }
-   /* Lưỡi gió xuyên tầm xa mỗi 2 nhịp: giúp Tháp Gió bắn tới mọi quái trong tầm range */
+   /* Lưỡi gió xuyên tầm xa mỗi 3 nhịp: cân bằng đúng bậc Thường (ngang Tháp Pháo & Cung) */
    t._windBladeTick=(t._windBladeTick||0)+1;
-   if(t._windBladeTick%2===0){
-    const bladeCount=t.level>=10?3:t.level>=5?2:1;
+   if(t._windBladeTick%3===0){
+    const bladeCount=t.level>=10?2:1;
     const bladeTargets=gridQueryRadius(t.x,t.y,range)
      .filter(m=>!m.dead)
      .sort((a,b)=>dist2(a.x,a.y,t.x,t.y)-dist2(b.x,b.y,t.x,t.y))
      .slice(0,bladeCount);
-    const bladeDmg=Math.max(1,Math.round(dmg*1.15));
+    const bladeDmg=Math.max(1,Math.round(dmg*0.90));
     for(let bi=0;bi<bladeTargets.length;bi++){
      const bt=bladeTargets[bi];
      if(!firstTarget)firstTarget=bt;
      hitAny=true;
-     fireProjectile(t.x,t.y-24,bt,{dmg:bladeDmg,el:"wind",speed:660,
-      pierceLeft:t.level>=10?3:2,projFx:def.proj||"wind/wind-blade",
+     fireProjectile(t.x,t.y-24,bt,{dmg:bladeDmg,el:"wind",speed:640,
+      pierceLeft:t.level>=10?2:1,projFx:def.proj||"wind/wind-blade",
       hitFx:def.hit||"wind/air-burst",projKind:"tower",projLevel:t.level,
       source:"Tháp · "+def.name,dmgType:def.dmgType});
     }
