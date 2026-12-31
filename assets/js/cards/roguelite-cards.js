@@ -107,7 +107,7 @@ function minionCardOptions(){
    :evoLv?(m.desc+tr("CARD_DESC_HERO_EVO",{lv:evoLv}))
    :m.desc,
   lvText:"",
-  icon:m.icon,weight:unitCardWeight(m,cur),
+  icon:m.icon,weight:unitCardWeight(m,cur)*(cur>0?1.35:1),
   };
  });
 }
@@ -1120,16 +1120,16 @@ function buildTower(def,slotIdx,gain,opts){
  const tfx=typeof treeFx==="function"?treeFx():null;
  const tMaxNew=towerMaxLevel(def);
  let startLv=Math.min(tMaxNew,gain);
- /* Trụ Tiên Phong (219): tách hoàn toàn khỏi Tháp Cung khởi đầu (214).
-    Chỉ cộng +1 cấp cho 1/2/3 trụ đầu tiên người chơi tự chọn đặt mới. */
- const vMax=(tfx&&tfx.vanguardTowerCount)||0;
- if(!opts.isStartArcher&&vMax>0&&(G.vanguardTowersBoosted||0)<vMax){
+ /* Cổ Vật Trụ Tiên Phong (v0.3.1): mọi Tháp đặt mới lần đầu tự +1 cấp sẵn
+    theo phẩm chất (Bậc 1 Thường · Bậc 2 Hiếm · Bậc 3 Sử Thi) + bất tử 4s */
+ const rVt=typeof relicLevel==="function"?relicLevel("relic_vanguard_tower"):0;
+ const tTierIdx=typeof unitTier==="function"?unitTier(def).minTier:1;
+ if(!opts.isStartArcher&&rVt>0&&tTierIdx<=rVt){
   startLv=Math.min(tMaxNew,startLv+1);
-  G.vanguardTowersBoosted=(G.vanguardTowersBoosted||0)+1;
-  addText(pos.x,pos.y-88,"Trụ Tiên Phong +1 cấp","#ffe27a",16);
+  addText(pos.x,pos.y-88,"🗼 Trụ Tiên Phong +1 cấp","#ffe27a",16);
  }
  const hasHealTower=!!(G&&G.towers&&G.towers.heal&&G.towers.heal.hp>0);
- const invulnSec=Math.max(hasHealTower?5.0:2.5,(tfx&&tfx.towerBuildInvulnSec)||0);
+ const invulnSec=Math.max(hasHealTower?5.0:2.5,rVt>0?4.0:0);
  const maxHpNew=subTowerMaxHp(def,startLv);
  const t={def,slot,x:pos.x,y:pos.y,level:startLv,timer:rand(0.1,0.4),beamTarget:null,beamT:0,flash:0,
   invulnT:invulnSec,
@@ -1237,8 +1237,18 @@ function summonMinion(def,gain){
  const idx=Object.keys(G.minions).length;
  const pos=guardPos(idx,Math.max(4,idx+1));
  const mMaxNew=minionMaxLevel(def);
- const startLv=Math.min(mMaxNew,gain);
- const mn={def,x:CX+rand(-30,30),y:CY+rand(-10,30),level:startLv,alive:true,
+ let startLv=Math.min(mMaxNew,gain);
+ /* Nút 219 Tướng Tiên Phong (v0.3.1): 1/2/3 Tướng gọi mới đầu tiên +1 cấp sẵn + bất tử 3/4/5s */
+ const tfxM=typeof treeFx==="function"?treeFx():null;
+ const vhMax=(tfxM&&tfxM.vanguardHeroCount)||0;
+ let heroInvuln=0;
+ if(vhMax>0&&(G.vanguardHeroesBoosted||0)<vhMax){
+  startLv=Math.min(mMaxNew,startLv+1);
+  G.vanguardHeroesBoosted=(G.vanguardHeroesBoosted||0)+1;
+  heroInvuln=(tfxM&&tfxM.heroBuildInvulnSec)||3;
+  addText(CX,CY-78,"⚔️ Tướng Tiên Phong +1 cấp","#86efac",16);
+ }
+ const mn={def,x:CX+rand(-30,30),y:CY+rand(-10,30),level:startLv,alive:true,invulnT:heroInvuln,
   maxHp:minionMaxHp(def,startLv),hp:minionMaxHp(def,startLv),
   maxArmor:minionMaxArmor(def,startLv),
   armor:minionMaxArmor(def,startLv),

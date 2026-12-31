@@ -1219,14 +1219,14 @@ if($("btnBanCancel"))$("btnBanCancel").onclick=()=>{if(typeof cancelPendingBan==
 
 /* ==================== CẤM THẺ TRONG TRẬN ("Tao nghỉ chơi với mày" - 025) ==================== */
 function cardBanMaxSlots(){
- if(typeof nodeLv==="function")return clamp(nodeLv("025"),0,3);
+ if(typeof nodeLv==="function")return clamp(nodeLv("025"),0,5);
  if(typeof treeFx==="function"){
   const fx=treeFx();
-  if(fx&&typeof fx.cardBanMax==="number")return clamp(fx.cardBanMax,0,3);
+  if(fx&&typeof fx.cardBanMax==="number")return clamp(fx.cardBanMax,0,5);
  }
  const st=typeof save!=="undefined"&&save&&save.skilltree;
  const lv=Number((st&&(st["025"]||st.n025))||0);
- return clamp(Math.floor(lv),0,3);
+ return clamp(Math.floor(lv),0,5);
 }
 function isCardBanned(kind,id){
  if(!kind||!id||typeof G==="undefined"||!G||!G.bannedInRun)return false;

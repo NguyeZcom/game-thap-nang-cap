@@ -116,7 +116,7 @@ const MONSTERS=[
  {id:"d_mummyarcher",name:"Cung Thủ Xác Ướp",code:3033,map:2,worldFrom:"2-1",hp:52,speed:50,dmg:11,xp:3.8,gold:2.6,scale:3.4,size:58,armorPercent:15,behavior:"ranged",atkRange:230,fromWave:2,weight:5,goldChance:0.34},
  {id:"d_cactusroll",name:"Xương Rồng Lăn",code:3034,map:2,worldFrom:"2-1",hp:88,speed:54,dmg:11,xp:4.0,gold:2.8,scale:3.6,size:58,thorns:0.15,fromWave:2,weight:4.5,goldChance:0.36},
  {id:"d_mummy",name:"Xác Ướp Quấn Băng",code:3035,map:2,worldFrom:"2-1",hp:115,speed:38,dmg:12,xp:4.2,gold:3.0,scale:3.6,size:60,dustCloud:true,fromWave:3,weight:5,goldChance:0.38},
- {id:"d_goldscarab",name:"Bọ Hung Vàng",code:3036,map:2,worldFrom:"2-1",hp:130,speed:62,dmg:8,xp:8.5,gold:10,scale:3.5,size:54,armorPercent:35,bonusGoldMul:2,fromWave:4,weight:1.4,goldChance:0.95},
+ {id:"d_goldscarab",name:"Bọ Hung Vàng",code:3036,map:2,worldFrom:"2-1",hp:130,speed:62,dmg:8,xp:8.5,gold:6,scale:3.5,size:54,armorPercent:35,bonusGoldMul:1.5,fromWave:4,weight:1.4,goldChance:0.95},
  {id:"d_sandworm",name:"Giun Cát Khổng Lồ",code:3037,map:2,worldFrom:"2-2",hp:165,speed:56,dmg:15,xp:5.8,gold:4.2,scale:4.0,size:64,burrow:true,fromWave:2,weight:4,goldChance:0.44},
  {id:"d_miragemage",name:"Pháp Sư Ảo Ảnh",code:3038,map:2,worldFrom:"2-2",hp:64,speed:48,dmg:13,xp:4.6,gold:3.2,scale:3.5,size:60,behavior:"ranged",atkRange:260,sandArmor:0.25,fromWave:3,weight:4,goldChance:0.40},
  {id:"d_anubis",name:"Chiến Binh Anubis",code:3039,map:2,worldFrom:"2-2",hp:128,speed:52,dmg:15,xp:5.2,gold:3.8,scale:3.8,size:64,armorPercent:20,sandArmor:0.25,fromWave:3,weight:4,goldChance:0.42},

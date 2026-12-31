@@ -231,6 +231,24 @@ function loop(now){labTick();
    recordPerfSpike(rawGapMs,updateMs,fxMs,renderMs,totalWorkMs);
   }
  }else renderAcc=0;
+ /* Self-Healing Watchdog (v0.3.1): nếu game bị kẹt state modal (chest/levelup/bossIntro/unitIntro/pact)
+    mà KHÔNG có bất kỳ overlay nào đang hiện quá 1,5 giây -> tự giải phóng về "playing" chống đơ vĩnh viễn! */
+ if(screen==="game"&&G&&!G.over&&!G.pausedFlag&&
+    (G.state==="chest"||G.state==="levelup"||G.state==="bossIntro"||G.state==="unitIntro"||G.state==="pact")){
+  const anyModal=
+   ($("levelup")&&!$("levelup").classList.contains("hidden"))||
+   ($("chestOpen")&&!$("chestOpen").classList.contains("hidden"))||
+   ($("bossIntro")&&!$("bossIntro").classList.contains("hidden"))||
+   ($("unitIntro")&&!$("unitIntro").classList.contains("hidden"))||
+   ($("meoPactModal")&&!$("meoPactModal").classList.contains("hidden"));
+  if(!anyModal){
+   G._stuckNoModalT=(G._stuckNoModalT||0)+dt;
+   if(G._stuckNoModalT>=1.5){
+    G._stuckNoModalT=0;G.chestOpening=false;G.state="playing";
+    if(typeof updateRewardBtn==="function")updateRewardBtn();
+   }
+  }else G._stuckNoModalT=0;
+ }else if(G)G._stuckNoModalT=0;
 }
 /* ---------------- KHỞI ĐỘNG ---------------- */
 /* RESET TOÀN BỘ NGƯỜI CHƠI CŨ ĐÚNG MỘT LẦN (0.1.41, Ngài

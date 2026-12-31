@@ -93,12 +93,13 @@ function collectOrb(o){
  if(o.kind==="xp"){
   if(G.economy)G.economy.xpCollected+=o.val;
   addXp(o.val);
-  if(Math.random()<0.3)fxPool("xp",CX,CY-52,{scale:0.7,layer:2});
+  if(Math.random()<0.25){fxPool("xp",CX,CY-52,{scale:0.7,layer:2});sfx("xp",{x:o.x})}
  }else{
   if(G.economy)G.economy.goldCollected+=o.val;
   G.goldRun=(G.goldRun||0)+o.val;
   addText(CX+rand(-28,28),CY-92,"+"+fmtN(o.val),"#ffd94d",14);
-  if(Math.random()<0.35){fxPool("coin",CX,CY-52,{scale:0.7,layer:2});sfx("coin")}
+  if(Math.random()<0.35)fxPool("coin",CX,CY-52,{scale:0.7,layer:2});
+  sfx("coin",{x:o.x});
  }
 }
 /* vòng chuột của người chơi có chạm món đồ không (nhặt thủ công) */
@@ -170,7 +171,8 @@ function updateEarlyGoldAndComfort(){
    hình; ngoài vùng tròn, càng xa tâm sát thương càng giảm,
    tối đa còn 30%. Dùng fx/sfx sẵn có, không chớp trắng. */
 function rollMouseEffects(fxTree,rng){
- const rate=fxTree?fxTree.mouseEffectRatePct||0:0;
+ const baseRate=fxTree?fxTree.mouseEffectRatePct||0:0;
+ const rate=Math.min(95,baseRate*(G&&G.relicMouseProcMul?G.relicMouseProcMul:1));
  const roll=()=>rate>0&&(rng||Math.random)()*100<rate;
  return{thienThu:!!(fxTree&&fxTree.thienThuLv>0&&roll()),
   thienDinh:!!(fxTree&&fxTree.thienDinhLv>0&&roll())};
@@ -907,7 +909,7 @@ function updateMonsters(dt){
   }
   if(d>stopD){
    let sp=m.speed*m.slowF*(m.buffSpeed||1);
-   if(m.boss)sp*=1+0.18*((m.phase||1)-1);
+   if(m.boss)sp*=(1+0.18*((m.phase||1)-1))*(m.enrageSpdMul||1);
    let mvx=(tx-m.x)/d,mvy=(ty-m.y)/d;
    if(typeof desertMonsterSpeedMul==="function")sp*=desertMonsterSpeedMul(m,mvx,mvy);
    /* VÒNG QUA TƯỜNG THÀNH: chỉ kích hoạt khi quái thật sự
@@ -941,7 +943,7 @@ function updateMonsters(dt){
     else m.face=(tx-m.x)>=0?1:-1;
    }else m.face=(tx-m.x)>=0?1:-1;
   }else{
-   m.atkT-=dt*(m.atkSlowT>0?(m.atkSlowF||1):1);
+   m.atkT-=dt*(m.atkSlowT>0?(m.atkSlowF||1):1)*(m.boss?(m.enrageSpdMul||1):1);
    m.face=(tx-m.x)>=0?1:-1;
    /* quái nổ tự kích nổ: chạm Tướng/tháp (<64px) hoặc chạm
       tường Lâu Đài (mục tiêu Lâu Đài, đứng ở vòng dừng 122px)
@@ -1307,6 +1309,26 @@ function bossStomp(m){
   (aoe.count===1?", đơn mục tiêu x1,65":"")});
 }
 function updateBoss(m,dt){
+ /* BOSS CUỒNG NỘ THEO THỜI GIAN (v0.3.1): sau 25s giao tranh,
+    cứ mỗi 12s Boss tăng 1 tầng Cuồng Nộ (+18% ST, +8% tốc đánh/chạy,
+    tối đa 20 tầng) tránh tình trạng câu giờ đánh Boss lâu để farm vàng */
+ m.bossFightT=(m.bossFightT||0)+dt*(G&&G.relicBossEnrageSlow?G.relicBossEnrageSlow:1);
+ const targetEnrage=m.bossFightT>=25?Math.min(20,Math.floor((m.bossFightT-25)/12)+1):0;
+ if(targetEnrage>(m.enrageStack||0)){
+  m.enrageStack=targetEnrage;
+  m.enrageDmgMul=1+0.18*targetEnrage;
+  m.enrageSpdMul=Math.min(2.2,1+0.08*targetEnrage);
+  m.dmg=Math.ceil(bossDmgForPhase(m.baseDmg||m.dmg,m.phase||1)*m.enrageDmgMul);
+  const gSc=m.phaseScale||1;
+  fx("status/berserk",m.x,m.y-36*gSc,{scale:1.25*gSc,life:1.5,layer:3});
+  fxPool("enrage",m.x,m.y-30*gSc,{scale:1.15*gSc,layer:3});
+  addText(m.x,m.y-130*gSc,"🔥 Cuồng Nộ x"+targetEnrage+" (+"+Math.round((m.enrageDmgMul-1)*100)+"% ST)","#ff5a3c",19);
+  const bTitleE=(m.def&&(m.def.titleName||m.def.name))||"Boss";
+  const maxPhE=(m.def&&m.def.phases)||4;
+  if($("bossname"))$("bossname").textContent=bTitleE+" · Pha "+(m.phase||1)+"/"+maxPhE+" · 🔥 Cuồng Nộ x"+targetEnrage;
+  sfx("roar");
+  logEvent("boss_enrage",{detail:bTitleE+" Cuồng Nộ x"+targetEnrage+" sau "+Math.round(m.bossFightT)+"s: ST x"+m.enrageDmgMul.toFixed(2)+", tốc độ x"+m.enrageSpdMul.toFixed(2)});
+ }
  /* hoạt ảnh biến hình phình to khi qua mốc 25% máu: nở từ
     kích thước cũ sang kích thước vượt trội của pha mới trong
     1,15 giây, vọt quá đích rồi nảy về đúng hệ số pha
@@ -1358,8 +1380,8 @@ function updateBoss(m,dt){
    logEvent("shard_drop",{detail:"Phá phase Boss: +"+fmtDecimal(phaseShardGain)+" Đá Đỏ"});
   }
   /* mỗi lần biến hình cộng 25% VÀO BASE GỐC (0.1.38):
-     100% -> 125% -> 150% -> 175% của sát thương gốc */
-  m.dmg=bossDmgForPhase(m.baseDmg||m.dmg,newPhase);
+     100% -> 125% -> 150% -> 175% của sát thương gốc, nhân thêm Cuồng Nộ */
+  m.dmg=Math.ceil(bossDmgForPhase(m.baseDmg||m.dmg,newPhase)*(m.enrageDmgMul||1));
   /* pha mới tung kỹ năng sớm: khóa tháp/dậm sắp tới gần hơn */
   m.lockT=Math.min(m.lockT==null?9:m.lockT,5);
   m.stompT=Math.min(m.stompT==null?6.5:m.stompT,4);
@@ -1378,7 +1400,8 @@ function updateBoss(m,dt){
   if(newPhase>=3)m.armorPercent=30;
   if(newPhase>=4)fx("status/berserk",m.x,m.y-30*grow,{scale:1.4*grow,life:2,layer:3});
   const bTitle=(m.def&&(m.def.titleName||m.def.name))||"Boss";
-  $("bossname").textContent=bTitle+" · Pha "+newPhase+"/"+maxPhase;
+  const enrTag=(m.enrageStack||0)>0?(" · 🔥 Cuồng Nộ x"+m.enrageStack):"";
+  $("bossname").textContent=bTitle+" · Pha "+newPhase+"/"+maxPhase+enrTag;
   logEvent("boss_phase",{detail:bTitle+" giai đoạn "+oldPhase+" -> "+newPhase+
    ": biến hình kích thước x"+grow+
    ", sát thương "+fmtN(m.dmg)});

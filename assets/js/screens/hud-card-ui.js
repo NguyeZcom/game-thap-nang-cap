@@ -571,9 +571,14 @@ function queueRewardChest(source,preset,front){
  /* Quay bậc thật ngay lúc rương xuất hiện và hiển thị đúng
     bậc đó. Thẻ chưa bốc: chỉ lúc mở mới chọn thẻ theo
     trạng thái trận lúc đó, thẻ cao nhất đúng bậc rương. */
- const tier=preset&&preset.tier
+ let tier=preset&&preset.tier
   ?clamp(Math.floor(preset.tier),1,5)
   :rollChestTierForSource(source||"level");
+ /* Cổ Vật Xúc Xắc Bị Nguyền: 35% cơ hội tự thăng +1 bậc Rương (kể cả lên Thần Thoại!) */
+ if(G&&G.relicChestUpgradeChance>0&&tier<5&&Math.random()<G.relicChestUpgradeChance){
+  tier=Math.min(5,tier+1);
+  if(typeof addText==="function")addText(CX,CY-120,"🎲 Xúc Xắc Bị Nguyền · Thăng Bậc Rương!","#ffd94d",17);
+ }
  const chest={options:null,tier:tier,
   tierName:CHEST_TIERS[tier],duration:chestOpenDuration(tier),
   context:preset&&preset.context?preset.context:null,
@@ -799,9 +804,14 @@ function deferRewardChest(){
    vỡ vẫn gắn lại đúng luật, không reroll để né khôi phục. */
 function updateRerollBtn(){
  const b=$("btnReroll");if(!b)return;
+ const maxR=typeof treeFx==="function"?(treeFx().rerollMax||0):0;
  const left=G?Math.max(0,G.rerollsLeft||0):0;
- b.textContent=tr("LEVELUP_REROLL",{n:left});
- b.disabled=left<=0||chestInteractionLocked();
+ const showBtn=!!G&&(maxR>0||left>0||(G.rerollsUsed||0)>0);
+ b.classList.toggle("hidden",!showBtn);
+ if(showBtn){
+  b.textContent=tr("LEVELUP_REROLL",{n:left});
+  b.disabled=left<=0||chestInteractionLocked();
+ }
  updateBanBtn();
 }
 let pendingBanCard=null;
@@ -1056,7 +1066,7 @@ function openRewardChest(forceInstant,chestRef){
  logEvent("chest_open",{detail:"mở "+sourceName+" "+chest.tierName+
   (instant?" ngay lập tức":" trong "+chest.duration+" giây")});
  if(instant){
-  audioInit();sfx("card");
+  audioInit();sfx("chest",{tier:chest.tier,dur:0.45});
   fxPool("card",CX,CY-60,{scale:1+chest.tier*0.18,layer:3});
   openLevelUp("reward");
   return true;
@@ -1096,11 +1106,13 @@ function openRewardChest(forceInstant,chestRef){
   stage.appendChild(el);
  }
  overlay.classList.remove("hidden");
- /* âm thanh leo thang theo bậc: bậc cao rung lâu và cao trào hơn */
- audioInit();sfx("chest");
- for(let i=0;i<chest.tier+3;i++)
-  setTimeout(()=>sfx(i%2?"coin":"card"),i*(chest.duration*620/(chest.tier+3)));
- setTimeout(()=>{sfx("level");sfx("boom")},chest.duration*820);
+ /* âm thanh hòa âm 5 bậc phẩm chất (Riser + Sub-bass + Shimmer + Ngũ cung) */
+ audioInit();sfx("chest",{tier:chest.tier,dur:chest.duration});
+ if(chest.tier>=2){
+  const coinsN=Math.min(6,chest.tier+1);
+  for(let i=0;i<coinsN;i++)
+   setTimeout(()=>sfx("coin",{x:CX+rand(-260,260)}),chest.duration*780+i*55);
+ }
  fxPool("card",CX,CY-40,{scale:1+chest.tier*0.22,layer:3});
  if(chest.tier>=3)setTimeout(()=>{
   fxPool("card",CX,CY-60,{scale:1.4+chest.tier*0.25,layer:3});
@@ -1118,6 +1130,16 @@ function openRewardChest(forceInstant,chestRef){
      timeout của trận cũ không được mở thẻ vào trận mới */
   if(G!==chestRun||!G||G.over)return;
   G.chestOpening=false;
+  /* Chống đơ khi Boss Intro / Unit Intro / Khế Ước cắt ngang lúc rương đang bật nắp:
+     trả rương về đầu hàng chờ để tự mở sạch ngay khi intro đóng */
+  if(G.state!=="chest"){
+   if(G.openChest){
+    G.rewardQueue.unshift(G.openChest);
+    G.openChest=null;
+    syncRewardQueue();updateRewardBtn();
+   }
+   return;
+  }
   openLevelUp("reward");
  },chest.duration*1000);
  return true;
@@ -1488,6 +1510,13 @@ function resumeAfterUnitIntro(){
   G.stageIntroPending=false;
   if(typeof currentStageAnnouncement==="function")
    banner(currentStageAnnouncement(),3200);
+ }
+ if(G.bossIntroPendingDef&&G.boss&&!G.boss.dead){
+  const pDef=G.bossIntroPendingDef;
+  G.bossIntroPendingDef=null;
+  if(typeof startBossIntro==="function"&&startBossIntro(pDef)){
+   updateHud();return;
+  }
  }
  if(G.wave>=10&&!G.bossIntroDone){
   G.bossIntroDone=true;

@@ -419,7 +419,7 @@ function updateTowers(dt){
    (typeof resonanceStatMul==="function"?resonanceStatMul("tower",def.id):1)*
    (G&&G.ttFrenzyT>0?1.30:1)*
    (t.divineGoldT>0?2.0:1);
-  t.timer-=dt*rateMul;
+  t.timer-=dt*rateMul*(t.sharedFate?(t.sharedFateRateMul||1.20):1);
   const range=towerRange(t),dmg=towerDmg(t);
   if(def.behavior==="beam"){
    const evo=isEvolvedTower(t);
@@ -991,12 +991,13 @@ function castleBowStats(level){
     độ bắn cung; thẻ Cung Lâu Đài trong trận cộng cấp
     tạm thời như cũ */
  /* 108 Bậc 2 cộng trực tiếp sau phần % nút 101, không nhân % */
- const dmg=percentOfInt(percentOfInt(60,100+35*(level-1)),
+ const rawDmg=percentOfInt(percentOfInt(60,100+35*(level-1)),
   100+fx.bowDmgPct)+(fx.bowDmgFlat||0);
+ const dmg=Math.round(rawDmg*((G&&G.castleBowPactDmgMul)||1));
  const hitsPerSec=1.5*(100+8*(level-1)+fx.bowRatePct)/100;
  const rate=1/hitsPerSec;
  return{dmg,rate,hitsPerSec,range:300+12*(level-1),
-  arrows:1+fx.bowArrowsExtra,level,
+  arrows:1+fx.bowArrowsExtra+((G&&G.castleBowPactArrows)||0),level,
   dmgPct:fx.bowDmgPct,dmgFlat:fx.bowDmgFlat||0,
   ratePct:fx.bowRatePct};
 }

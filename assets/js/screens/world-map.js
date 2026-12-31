@@ -231,6 +231,7 @@ function seedWorldMapProgress(){
  return wm;
 }
 function worldMapUnlocked(){
+ if(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE)return true;
  seedWorldMapProgress();
  return worldStageCompleted("1-1");
 }
@@ -263,6 +264,7 @@ function startNextIncompleteRun(){
  startRun(def.stage,def.id);
 }
 function worldStageAvailable(def){
+ if(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE)return true;
  if(!worldMapUnlocked())return false;
  if(def.id==="1-1")return true;
  if(def.id==="1-2")return worldStageCompleted("1-1");
@@ -280,6 +282,23 @@ function worldStageAvailable(def){
   if(def.id==="3-3")return worldStageCompleted("3-2");
  }
  return false;
+}
+/* Hệ số kinh tế Màn mới vs Cày lại màn cũ (v0.3.1):
+   - Màn chưa phá đảo (đang chinh phục): x1,20 (FRESH)
+   - Màn đã qua liền kề (cách 1 màn): x0,85
+   - Màn cũ hơn (cách >= 2 màn): x0,60 (chặn AFK farm màn 1) */
+const STAGE_PROGRESSION_ORDER=["1-1","1-2","1-3","2-1","2-2","2-3","3-1","3-2","3-3"];
+function stageFreshReplayMul(stageId){
+ const sid=stageId||"1-1";
+ const curIdx=STAGE_PROGRESSION_ORDER.indexOf(sid);
+ if(curIdx<0)return 1;
+ if(!worldStageCompleted(sid))return 1.20;
+ let highestUnfinished=STAGE_PROGRESSION_ORDER.length-1;
+ for(let i=0;i<STAGE_PROGRESSION_ORDER.length;i++){
+  if(!worldStageCompleted(STAGE_PROGRESSION_ORDER[i])){highestUnfinished=i;break}
+ }
+ const gap=highestUnfinished-curIdx;
+ return gap>=2?0.60:0.85;
 }
 function recordWorldMapRun(g){
  if(!g)return false;
@@ -322,11 +341,13 @@ function recordWorldMapRun(g){
  return true;
 }
 function syncWorldMapButtons(){
- const unlocked=worldMapUnlocked();
+ const dbg=(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE);
+ const unlocked=dbg||worldMapUnlocked();
  ["btnWorldMap","btnUpWorldMap"].forEach(id=>{
   const btn=$(id);
   if(btn)btn.classList.toggle("hidden",!unlocked);
  });
+ if(dbg&&$("btnUpThanThong"))$("btnUpThanThong").classList.remove("hidden");
  if(typeof syncRelicsButton==="function")syncRelicsButton();
  return unlocked;
 }

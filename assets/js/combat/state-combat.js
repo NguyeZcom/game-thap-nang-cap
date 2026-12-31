@@ -169,9 +169,8 @@ function newRun(stage){
   respawnCut:0,placing:null,subTowerHpPicks:0,regenAcc:0,castleDmgAcc:0,
   xpPercent:100,goldPercent:100,armorFlat:0,maxArmor:0,
   magnet:0,magnetLevel:0,magnetFlySec:0,magnetSpeed:0,magnetRadius:0,cardMagnetRadius:0,magnetCardOffers:0,nova:0,novaTimer:8,rewardChest:null,rewardQueue:[],openChest:null,chestTimer:30,chestOpening:false,
-  /* Thay Lòng Đổi Dạ (0.1.75): lượt reroll phần thưởng mỗi
-     trận = mặc định 2 + cấp nút 012, tối đa 12 */
-  rerollsLeft:(typeof treeFx==="function"?treeFx().rerollMax:2),
+  /* Thay Lòng Đổi Dạ (v0.3.1): chỉ mở sau khi nâng nút 012 (0 -> 5 lượt/trận) */
+  rerollsLeft:(typeof treeFx==="function"?treeFx().rerollMax:0),
   bansLeft:(typeof cardBanMaxSlots==="function"?cardBanMaxSlots():0),
   bansUsed:0,bannedInRun:{},banMode:false,
   rerollsUsed:0,
@@ -211,6 +210,7 @@ function newRun(stage){
     chỉ nút 105, chưa nâng thì không có lớp Giáp */
  g.armor=g.maxArmor||0;
  g.hp=g.maxHp;
+ if(typeof applyRelicsOnRunStart==="function")applyRelicsOnRunStart(g);
  G=keepG;
  return g;
 }
@@ -373,6 +373,14 @@ function damageMonster(m,amount,el,opts){
  const baseAmount=amount;
  const dmgType=resolveDmgType(el,opts);
  let dmg=amount;
+ /* Cổ Vật Lưỡi Hái Diệt Vương: +35% ST lên Boss & Tinh Anh */
+ if(G&&G.relicBossEliteDmgMul&&(m.boss||m.elite||m.giant))
+  dmg=Math.ceil(dmg*G.relicBossEliteDmgMul);
+ /* Cổ Vật Lò Luyện Cộng Hưởng: +45% ST Bẫy & Cộng Hưởng */
+ if(G&&G.relicTrapDmgMul&&opts&&opts.source&&String(opts.source).indexOf("Bẫy")>=0)
+  dmg=Math.ceil(dmg*G.relicTrapDmgMul);
+ if(G&&G.relicResonanceDmgMul&&opts&&opts.source&&String(opts.source).indexOf("Cộng Hưởng")>=0)
+  dmg=Math.ceil(dmg*G.relicResonanceDmgMul);
  /* giáp % hiệu lực = giáp gốc + buff giáp (portal/bao vây) - giáp
     đã bị bẫy Độc đốt; bẫy Ánh Sáng xóa buff giáp/tốc độ.
     Chỉ giảm sát thương VẬT LÝ; phép và đòn xuyên giáp bỏ qua. */
@@ -645,9 +653,15 @@ function killMonster(m){
  const early11Mul=isStage11?(G.time<75?1.75:G.time<110?(1.75-0.75*(G.time-75)/35):1):1;
  const bonusGoldMul=(m.def&&m.def.bonusGoldMul)||1;
  const achGoldMul=typeof achievementGoldMul==="function"?achievementGoldMul():1;
+ /* Chống câu giờ Boss farm vàng: khi Boss Cuồng Nộ, vàng rơi từ quái phụ giảm dần tối đa còn 15% */
+ const bossStallGoldMul=(!m.boss&&G.boss&&!G.boss.dead&&(G.boss.enrageStack||0)>0)
+  ?Math.max(0.15,1-0.15*G.boss.enrageStack):1;
+ /* Màn mới x1,25 · lùi 1 màn x0,80 · lùi >=2 màn x0,55 (không nhân vào An Ủi 30s) */
+ const freshReplayMul=typeof stageFreshReplayMul==="function"
+  ?stageFreshReplayMul(G.worldStageId||"1-1"):1;
  const goldVal=goldDrops?Math.max(1,Math.ceil(
   m.gold*sizeGoldMul*Number(G.goldPercent)/100*
-  goldTimeValueMul()*lv10Gold*GLOBAL_GOLD_MUL*stageGoldMul*early11Mul*bonusGoldMul*achGoldMul)):0;
+  goldTimeValueMul()*lv10Gold*GLOBAL_GOLD_MUL*stageGoldMul*early11Mul*bonusGoldMul*achGoldMul*bossStallGoldMul*freshReplayMul)):0;
  if(typeof desertOnMonsterDeath==="function")desertOnMonsterDeath(m);
  if(typeof onMonsterKilledAlliedHooks==="function")onMonsterKilledAlliedHooks(m);
  if(m.giant){
@@ -758,6 +772,7 @@ function damageTower(amount,srcX,srcY,opts){
     toàn đội 5 giây (0.2.5) */
  if(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE&&G.debugInvincible)return;
  if((G.teamInvulnT||0)>0)return;
+ if(G.relicCastleDmgTakenMul)amount*=G.relicCastleDmgTakenMul;
  if(opts.continuous){
   G.castleDmgAcc=(G.castleDmgAcc||0)+amount;
   if(G.castleDmgAcc<1)return;
@@ -783,7 +798,10 @@ function damageTower(amount,srcX,srcY,opts){
   fxPool("hit",CX+rand(-24,24),CY-50,{scale:0.9,layer:2});
   sfx("hurt");
  }
- if(G.hp<=0){G.hp=0;gameOver(false)}
+ if(G.hp<=0){
+  if(typeof tryTriggerHourglassRevive==="function"&&tryTriggerHourglassRevive())return;
+  G.hp=0;gameOver(false);
+ }
 }
 /* Giáp tự hồi 2%/giây sau 5 giây không bị đánh (Lâu Đài,
    tháp phụ, Tướng) */

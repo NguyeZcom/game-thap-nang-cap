@@ -823,7 +823,7 @@ function updateMinions(dt){
    /* đang regen ở quảng trường Lâu Đài: máu/giáp hồi dần
       từ 0 tới đầy trong đúng respawnTotal, hết giờ mới ra
       lại trận đầy máu (0.1.103) */
-   mn.respawnT-=dt;
+   mn.respawnT-=dt/(G&&G.relicRespawnMul?G.relicRespawnMul:1);
    const total=mn.respawnTotal||minionRespawnTime();
    const frac=clamp(1-Math.max(0,mn.respawnT)/total,0,1);
    mn.hp=Math.floor(mn.maxHp*frac);
@@ -852,6 +852,7 @@ function updateMinions(dt){
    (typeof frostHeroRateMul==="function"?frostHeroRateMul(mn.def):1)*
    (typeof resonanceStatMul==="function"?resonanceStatMul("hero",mn.def.id):1)*
    (G&&G.ttFrenzyT>0?1.30:1)*
+   (1+((G&&G.minionRateBonus)||0))*
    (mn.divineGoldT>0?2.0:1);
   mn.flash=Math.max(0,mn.flash-dt);mn.timer-=dt*mRateMul;
   /* bị Boss dậm đẩy lùi (0.1.38): văng ra xa rồi tắt dần,
@@ -1459,7 +1460,7 @@ function moveMinion(mn,tx,ty,dt,speedMul){
  ty=clamp(ty,68,Math.max(100,H-44));
  const dx=tx-mn.x,dy=ty-mn.y,d=distFast(dx,dy);
  if(d<8)return;
- const sp=mn.def.speed*(speedMul||1)*(mn.divineGoldT>0?1.6:1)*(typeof desertHeroSpeedMul==="function"?desertHeroSpeedMul(mn):1);
+ const sp=mn.def.speed*(speedMul||1)*(mn.divineGoldT>0?1.6:1)*(G&&G.relicHeroSpeedMul?G.relicHeroSpeedMul:1)*(typeof desertHeroSpeedMul==="function"?desertHeroSpeedMul(mn):1);
  mn.x+=dx/d*Math.min(d,sp*dt);mn.y+=dy/d*Math.min(d,sp*dt);
  /* không để Tướng bị kẹt trong tâm Lâu Đài (kể cả khi dc === 0) */
  const dc=distFast(mn.x-CX,mn.y-CY);

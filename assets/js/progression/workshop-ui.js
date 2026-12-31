@@ -41,5 +41,8 @@ function openUpgrades(){
  show("upgrades",true);
  if(window.__worldMapFx)window.__worldMapFx.stop();
  if(typeof syncWorldMapButtons==="function")syncWorldMapButtons();
+ if(typeof syncThanThongButtons==="function")syncThanThongButtons();
+ if(typeof pickUpgradesBgm==="function")pickUpgradesBgm(true);
+ if(typeof updateBgmContext==="function")updateBgmContext(true);
  renderWorkshop();
 }

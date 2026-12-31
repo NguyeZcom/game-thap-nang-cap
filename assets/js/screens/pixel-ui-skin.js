@@ -164,7 +164,7 @@
   if(btn.closest(".toggle")||btn.closest(".settings-data-group"))return 2;
   if(btn.classList.contains("booktab"))return 4;
   if(btn.classList.contains("logexport"))return 3;
-  if(btn.classList.contains("bc-ui-btn")||btn.classList.contains("bc-sbtn")||btn.classList.contains("bc-roll")||btn.classList.contains("bc-cont"))return 5;
+  if(btn.classList.contains("bc-ui-btn")||btn.classList.contains("bc-sbtn")||btn.classList.contains("bc-roll")||btn.classList.contains("bc-cont")||btn.classList.contains("rl-ui-btn"))return 5;
   if(btn.classList.contains("sbuy")||btn.classList.contains("tdbuy")||btn.classList.contains("packbtn"))return 1;
   return (fallbackIdx%6)+1;
  }
@@ -191,7 +191,7 @@
   const headers=document.querySelectorAll(".modal h2, .bc-ribbon");
   headers.forEach(h=>{
    if(h.id==="upTitle"||h.closest("#debugPanel")||h.closest("#pauseHead"))return;
-   const isCastle=CASTLE_BANNER_IDS.has(h.id)||h.classList.contains("bc-ribbon")||!!h.closest("#meoPactModal");
+   const isCastle=CASTLE_BANNER_IDS.has(h.id)||h.classList.contains("bc-ribbon")||h.classList.contains("rl-ribbon")||!!h.closest("#meoPactModal");
    h.classList.add("px3-modal-banner");
    if(isCastle)h.classList.add("px3-castle-banner");
    ensurePx3Bg(h,isCastle?"assets/ui/buttons_pixel3/custom2_1_teal":"assets/ui/buttons_pixel3/custom1_1_teal");
@@ -214,6 +214,7 @@
   let idx=0;
   allBtns.forEach(btn=>{
    if(btn.closest("#menu .panel")&&btn.classList.contains("mbtn"))return;
+   if(btn.id==="btnSkillBaucua"||btn.id==="btnSkillRelics"||btn.id==="vnTutSkip"||btn.id==="btnRelicDiceClose")return;
    if(btn.matches(EXCLUDE_BTN_SELECTOR))return;
    const tone=resolveButtonTone(btn);
    const styleIdx=resolveButtonStyleIdx(btn,idx++);

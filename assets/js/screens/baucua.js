@@ -6,9 +6,9 @@
 
 /* 6 mặt xúc xắc (khớp góc Euler lập phương 3D) */
 const BAUCUA_FACES=[
- {id:"rong",         name:"Rồng",          img:"assets/baucua/rong.svg",          rx:0,   ry:0},
+ {id:"rong",         name:"Rồng",          img:"assets/baucua/rong.webp",         rx:0,   ry:0},
  {id:"lau-dai",      name:"Lâu Đài",       img:"assets/baucua/lau-dai.webp",      rx:0,   ry:180},
- {id:"golem",        name:"Golem",         img:"assets/baucua/golem.svg",         rx:0,   ry:-90},
+ {id:"golem",        name:"Golem",         img:"assets/baucua/golem.webp",        rx:0,   ry:-90},
  {id:"thap-anh-sang",name:"Tháp Ánh Sáng", img:"assets/baucua/thap-anh-sang.webp",rx:0,   ry:90},
  {id:"meo-nguyez",   name:"Mèo NguyeZ",    img:"assets/baucua/meo-nguyez.webp",   rx:-90, ry:0},
  {id:"thap-ho-den",  name:"Tháp Hố Đen",   img:"assets/baucua/thap-ho-den.webp",  rx:90,  ry:0}
@@ -519,6 +519,8 @@ function bcCloseModal(){
  BC.sessionLocked=false;
  BC.rounds=0;
  show("baucuaModal",false);
+ if(!baucuaUnlocked()&&$("btnSkillBaucua"))$("btnSkillBaucua").classList.add("hidden");
+ if(typeof drawTree==="function")drawTree();
  sfx("click");
 }
 
@@ -560,12 +562,17 @@ function bcRender(){
   $("bcCurrGem").disabled=locked||BC.rolling||BC.awaitingOpen;
  }
 
- if($("bcRoundBadge"))$("bcRoundBadge").textContent="Ván "+BC.rounds+"/"+BC.minRounds+" · Cược ≥ "+fmtBig(bcMinBet())+" "+unit;
+ BC.mode="open";
  const leaveBtn=$("btnBcClose");
+ const leaveLbl=$("bcCloseLbl");
  if(leaveBtn){
   const ok=bcCanClose();
   leaveBtn.disabled=!ok;
-  leaveBtn.textContent=ok?"Bạn sợ à?":("Bạn sợ à? ("+BC.rounds+"/"+BC.minRounds+")");
+  const txt=BC.rounds>=BC.minRounds
+   ?"Bạn sợ à? · Thoát"
+   :("Bạn sợ à? · Chơi tối thiểu "+BC.minRounds+" ván ("+BC.rounds+"/"+BC.minRounds+")");
+  if(leaveLbl)leaveLbl.textContent=txt;
+  else leaveBtn.textContent="🚪 "+txt;
  }
 
  BAUCUA_FACES.forEach((f,idx)=>{
@@ -624,7 +631,11 @@ function initBaucua(){
  if($("baucuaModal"))$("baucuaModal").addEventListener("click",e=>{
   if(e.target===$("baucuaModal"))bcCloseModal();
  });
- if($("btnBcGuide"))$("btnBcGuide").onclick=()=>{sfx("click");show("bcGuideModal",true)};
+ if($("btnBcGuide"))$("btnBcGuide").onclick=()=>{
+  sfx("click");
+  if(typeof startBaucuaTutorial==="function")startBaucuaTutorial();
+  else show("bcGuideModal",true);
+ };
  if($("btnBcGuideClose"))$("btnBcGuideClose").onclick=()=>{sfx("click");show("bcGuideModal",false)};
  if($("btnBcPoorClose"))$("btnBcPoorClose").onclick=()=>{sfx("click");show("bcPoorModal",false)};
 
@@ -656,6 +667,11 @@ function initBaucua(){
 }
 
 function openBaucuaModal(){
+ if(!baucuaUnlocked()){
+  if(typeof toast==="function")toast("Cần tối thiểu 10.000 Vàng để vào gặp Mèo NguyeZ!");
+  if($("btnSkillBaucua"))$("btnSkillBaucua").classList.add("hidden");
+  return;
+ }
  initBaucua();
  bcClearHits();
  bcHideCatTaunt();
@@ -663,18 +679,21 @@ function openBaucuaModal(){
  const b=$("bcResultBanner");if(b)b.className="bc-res";
  show("baucuaModal",true);
  bcRender();
+ if(typeof save!=="undefined"&&save&&!save.seenBaucuaGuide&&typeof startBaucuaTutorial==="function"){
+  setTimeout(()=>{
+   const m=$("baucuaModal");
+   if(m&&!m.classList.contains("hidden"))startBaucuaTutorial();
+  },220);
+ }
  if(bcBal()<bcMinBet()&&bcTotalBet()<bcMinBet()){
   setTimeout(bcShowPoorKick,280);
  }
 }
 
-/* Neo nút vuông Bầu Cua (đồng bộ nút kỹ năng) cao hơn Lâu Đài 2 tầng (y = -470);
-   chỉ xuất hiện khi tổng vàng tích lũy >= 30.000 */
+/* Chỉ xuất hiện và cho vào khi vàng HIỆN CÓ >= 10.000 (trong ?debug=1 luôn mở sẵn) */
 function baucuaUnlocked(){
- const total=typeof lifetimeGoldTotal==="function"
-  ?lifetimeGoldTotal()
-  :Math.max(Number(save&&save.lifetimeGoldEarned)||0,Number(save&&save.coins)||0);
- return total>=30000;
+ if(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE)return true;
+ return Math.floor(Number(save&&save.coins)||0)>=10000;
 }
 function positionSkillBaucuaBtn(ox,oy,z,r){
  const btn=$("btnSkillBaucua");if(!btn)return;

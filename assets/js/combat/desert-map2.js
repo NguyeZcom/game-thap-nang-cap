@@ -73,7 +73,7 @@ function updateDesertEnvironment(dt){
    fx("impacts/hit-spark",mg.x+rand(-16,16),mg.y+rand(-16,16),{scale:0.8,layer:2});
    if(mg.hp<=0){
     // Phá vỡ Ảo Ảnh -> thưởng vàng + buff tốc đánh +20% trong 10s
-    const bonusGold=Math.max(120,Math.ceil(180*(G.wave||1)*((worldStageConfig()||{}).goldMul||2)));
+    const bonusGold=Math.max(80,Math.ceil(90*(G.wave||1)*((worldStageConfig()||{}).goldMul||2)));
     spawnPickup("gold",bonusGold,mg.x,mg.y);
     G.mirageHasteT=10;
     fx("holy/aegis-ward",mg.x,mg.y,{scale:1.4,layer:2});
@@ -159,7 +159,7 @@ function updateDesertEnvironment(dt){
    if(gate.hp<=0){
     fx("explosions/big-explosion",gate.x,gate.y-12,{scale:1.25,layer:2});
     sfx("boom");
-    const rewardG=Math.max(160,Math.ceil((180+(G.wave||1)*45)*((worldStageConfig()||{}).goldMul||2.3)));
+    const rewardG=Math.max(100,Math.ceil((100+(G.wave||1)*25)*((worldStageConfig()||{}).goldMul||2.3)));
     spawnPickup("gold",rewardG,gate.x,gate.y);
     spawnPickup("xp",Math.max(15,Math.ceil(12+(G.wave||1)*4)),gate.x+16,gate.y);
     addText(gate.x,gate.y-36,"Phá Ụ Cát! +"+fmtN(rewardG)+" Vàng","#7bf19a",18);

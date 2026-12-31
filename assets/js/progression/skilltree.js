@@ -313,26 +313,32 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
  treeLink("004","008");treeLink("004","006");
  treeLink("006","007");
  treeLink("009","010");
- /* Thay Lòng Đổi Dạ (0.1.75, Ngài chốt): reroll chọn lại
-    phần thưởng, mặc định sẵn 2 lượt/trận, nút 10 cấp mỗi
-    cấp +1 lượt, tổng tối đa 12 lượt/trận; giá thang cao
-    đúng như EXP (001)/vàng (009) TREE_COST_P. Đặt trên nút
-    EXP đối xứng nút Tăng Tốc trên nút Vàng. */
+ /* Thay Lòng Đổi Dạ (v0.3.1): chỉ mở sau khi nâng nút (0 lượt mặc định),
+    5 cấp: Lv1-3 rẻ -> trung bình, Lv4-5 đắt. Mỗi cấp +1 lượt reroll/trận. */
  treeNode("012","chung","Thay Lòng Đổi Dạ","icons/p_reroll.svg",-1440,-1440,
-  {vals:[3,4,5,6,7,8,9,10,11,12],kind:"reroll",important:true,
-   baseVal:2,effLabel:"Thay Lòng Đổi Dạ",
-   lines:["Chọn lại phần thưởng"]});
- treeLink("001","012");
- /* Nút 025 — Cấm Thẻ ("Tao nghỉ chơi với mày", nối từ 012, tối đa 3 cấm/màn) */
- treeNode("025","chung","Tao nghỉ chơi với mày","icons/p_reroll.svg",-1440,-1920,
-  {vals:[1,2,3],kind:"cardBan",important:true,max:3,
+  {vals:[1,2,3,4,5],kind:"reroll",important:true,max:5,
    costs:[
-    {coins:12000,gems:800},
-    {coins:65000,gems:4200,shards:3},
-    {coins:240000,gems:15000,shards:8}
+    {coins:1200},
+    {coins:4500,gems:180},
+    {coins:18000,gems:850},
+    {coins:85000,gems:4500,shards:3},
+    {coins:280000,gems:16000,shards:10}
    ],
-   effLabel:"Số lượt cấm thẻ trong trận (tối đa 3)",
-   lines:["Bấm nút Cấm lúc chọn thẻ (như Reroll) để loại vĩnh viễn thẻ đó khỏi trận đấu"]});
+   effLabel:"Số lượt chọn lại thẻ mỗi trận (tối đa 5)",
+   lines:["Chỉ mở khóa khi nâng nút · Chọn lại phần thưởng trong trận"]});
+ treeLink("001","012");
+ /* Nút 025 — Cấm Thẻ ("Tao nghỉ chơi với mày", nối từ 012, 5 cấp: Lv1-3 rẻ->TB, Lv4-5 đắt) */
+ treeNode("025","chung","Tao nghỉ chơi với mày","icons/p_reroll.svg",-1440,-1920,
+  {vals:[1,2,3,4,5],kind:"cardBan",important:true,max:5,
+   costs:[
+    {coins:2000},
+    {coins:7500,gems:320},
+    {coins:28000,gems:1400},
+    {coins:120000,gems:6800,shards:4},
+    {coins:360000,gems:20000,shards:12}
+   ],
+   effLabel:"Số lượt cấm thẻ trong trận (tối đa 5)",
+   lines:["Chỉ mở khóa khi nâng nút · Bấm nút Cấm lúc chọn thẻ để loại vĩnh viễn thẻ đó khỏi trận đấu"]});
  treeLink("012","025");
  /* An Ủi Vàng Bậc 1 (013) + nhánh lên trên An Ủi Linh Thạch Bậc 1 (019) */
  treeNode("013","chung","An Ủi Vàng Bậc 1","icons/tree/013-comfort-coin.svg",-2880,-960,
@@ -481,12 +487,12 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
   {vals:[1,2,3],kind:"startArcher",important:true,max:3,refundable:true,
    costs:[{coins:999,shards:1},{coins:4999,shards:3},{coins:14999,shards:5}],
    lines:["Đầu trận có sẵn 1 Tháp Cung"]});
- /* 2 nút mới tách từ Mở Slot Tháp (213):
-    - 219 Trụ Tiên Phong: 1/2/3 trụ bạn chọn đặt đầu tiên mỗi trụ +1 cấp (tách khỏi Tháp Cung khởi đầu) + bất tử 3/4/5s khi đặt/tái tạo
+ /* 2 nút tách từ Mở Slot Tháp (213):
+    - 219 Tướng Tiên Phong (v0.3.1): 1/2/3 Tướng bạn chọn gọi đầu tiên mỗi Tướng +1 cấp sẵn + bất tử 3/4/5s khi ra sân (Trụ Tiên Phong chuyển sang Cổ Vật)
     - 220 Tự Phục Hồi Tháp: hồi 0.5% -> 5% HP/s, đầy máu hồi Giáp */
- treeNode("219","towers","Trụ Tiên Phong","icons/tree/201-stone-wall.svg",1440,960,
-  {vals:[1,2,3],kind:"towerStartBoost",important:true,max:3,
-   costs:RED_TIER3_COSTS,effLabel:"Trụ Tiên Phong"});
+ treeNode("219","minions","Tướng Tiên Phong","icons/minion-swordsman.svg",1440,960,
+  {vals:[1,2,3],kind:"heroStartBoost",important:true,max:3,
+   costs:RED_TIER3_COSTS,effLabel:"Tướng Tiên Phong"});
  const TOWER_REGEN_COSTS=[
   {coins:4999,gems:499,shards:1},
   {coins:8999,gems:899,shards:2},
@@ -1040,10 +1046,9 @@ function treeFx(){
   thienThuSizeMul:lv("015")?MOUSE_EFFECT_SIZE_MUL[lv("015")-1]:0,
   thienDinhLv:lv("016"),thienDinhDmgPct:v("016"),
   thienDinhSizeMul:lv("016")?MOUSE_EFFECT_SIZE_MUL[lv("016")-1]:0,
-  /* Thay Lòng Đổi Dạ: mặc định 2 lượt/trận + cấp nút 012,
-     tối đa 12 (0.1.75) · Cấm thẻ 025 tối đa 3 lượt/trận */
-  rerollMax:Math.min(12,2+lv("012")),
-  cardBanMax:Math.min(3,lv("025")),
+  /* Thay Lòng Đổi Dạ (012) & Cấm thẻ (025): chỉ mở sau khi nâng nút, tối đa 5 lượt/trận */
+  rerollMax:Math.min(5,lv("012")),
+  cardBanMax:Math.min(5,lv("025")),
   bowDmgPct:v("101"),bowDmgFlat:v("108"),
   bowArrowsExtra:bowArrowsExtra(lv("101")),
   shieldMax:v("102"),bowRatePct:v("103"),
@@ -1060,8 +1065,10 @@ function treeFx(){
   towerCritRate:v("216"),towerCritDmgPct:v("217"),
   towerRangePct:v("218"),
   slotLv:lv("213"),startArcherLv:lv("214"),
-  vanguardTowerCount:lv("219")>0?v("219"):0,
-  towerBuildInvulnSec:lv("219")>0?(2+lv("219")):0,
+  vanguardHeroCount:lv("219")>0?v("219"):0,
+  heroBuildInvulnSec:lv("219")>0?(2+lv("219")):0,
+  vanguardTowerCount:0,
+  towerBuildInvulnSec:0,
   towerRegenPct:v("220"),
   minionDmgPct,
   minionHpPct:v("302")+v("307")+v("309"),
@@ -1143,7 +1150,7 @@ function refundSkillNode(node){
  persist();
  if(typeof currencyPills==="function")currencyPills();
  if(typeof menuStats==="function")menuStats();
- if(typeof sfx==="function")sfx("coin");
+ if(typeof sfx==="function")sfx("buy");
  drawSkillTree();
  return true;
 }
@@ -1172,7 +1179,7 @@ function buySkillNode(node){
   save.uw.unlocked[node.ultSkill]=true;
  }
  persist();
- audioInit();sfx("coin");currencyPills();
+ audioInit();sfx("buy");currencyPills();
  if(typeof syncSwarmControls==="function")syncSwarmControls();
  if(typeof syncBanCardsButton==="function")syncBanCardsButton();
  const newlyVisible=SKILL_NODES.filter(
@@ -2434,24 +2441,24 @@ function treeNodeLines(n){
   return[row(trSource("Phẩm chất bảo đảm"),trSource(tName(cur)),
    maxed?null:trSource(tName(next)))];
  }
- if(n.kind==="towerStartBoost"){
+ if(n.kind==="heroStartBoost"||n.kind==="towerStartBoost"){
   const cntCur=lv>0?cur:0,cntNext=maxed?cntCur:next;
   const invCur=lv>0?(2+lv):0,invNext=maxed?invCur:(2+lv+1);
-  return[row(trSource("Trụ chọn đầu (+1 cấp)"),fmtN(cntCur),fmtN(cntNext),trSource("trụ")),
-   row(trSource("Bất tử khi đặt/tái tạo"),fmtN(invCur),fmtN(invNext),tr("UNIT_SECONDS")),
-   {text:kwHTML(trSource("Chỉ áp dụng cho trụ bạn chọn đặt mới đầu tiên, không tính Tháp Cung khởi đầu"))}];
+  return[row(trSource("Tướng gọi đầu (+1 cấp)"),fmtN(cntCur),fmtN(cntNext),trSource("tướng")),
+   row(trSource("Bất tử khi ra sân"),fmtN(invCur),fmtN(invNext),tr("UNIT_SECONDS")),
+   {text:kwHTML(trSource("Áp dụng cho các Tướng bạn chọn gọi đầu tiên trong trận (không tốn slot Cổ Vật)"))}];
  }
  if(n.kind==="towerRegen"){
   return[row(tr("STAT_REGEN"),fmtDecimal(cur,1)+"%",fmtDecimal(next,1)+"%",tr("UNIT_PER_SEC")),
    {text:kwHTML(trSource("Đầy máu sẽ hồi Giáp"))}];
  }
  if(n.kind==="reroll"){
-  return[row(tr("TREE_REROLLS_PER_RUN"),fmtN(Math.min(12,2+lv)),
-   fmtN(Math.min(12,3+lv)))];
+  return[row(tr("TREE_REROLLS_PER_RUN"),fmtN(Math.min(5,lv)),
+   fmtN(Math.min(5,lv+1)))];
  }
  if(n.kind==="cardBan"){
-  return[row(trSource("Lượt cấm thẻ / màn"),fmtN(Math.min(3,lv)),
-   fmtN(Math.min(3,lv+1)))];
+  return[row(trSource("Lượt cấm thẻ / màn"),fmtN(Math.min(5,lv)),
+   fmtN(Math.min(5,lv+1)))];
  }
  if(n.center){
   return[{text:kwHTML(tr("TREE_UNLOCK_TREE"))}];

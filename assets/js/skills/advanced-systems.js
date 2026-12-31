@@ -23,6 +23,7 @@ const THAN_THONG_LIST=[
 ];
 
 function thanThongUnlockedSlots(){
+ if(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE)return 3;
  if(typeof worldStageCompleted!=="function")return 0;
  let slots=0;
  if(worldStageCompleted("1-3")||worldStageCompleted("1-1")&&typeof worldMapProgress==="function"&&worldMapProgress().stages&&worldMapProgress().stages["2-1"])slots=1;
@@ -364,18 +365,51 @@ function refreshSynergiesUI(){
 function updateSynergyTicks(){/* đã gộp về resonance.js */}
 function triggerFireSynergyExplosion(){/* đã gộp về resonance.js */}
 
-/* ==================== 3. KHẾ ƯỚC MÈO NGUYEZ (WAVE 4 & 8) ==================== */
+/* ==================== 3. KHẾ ƯỚC MÈO NGUYEZ (WAVE 4 & 8 — 15 LỰA CHỌN TÁCH TÀI NGUYÊN + KHÓA 3s) ==================== */
 const MEO_PACTS=[
- {id:"pact_greed",icon:"🪙",name:"Khế Ước Tham Lam",
-  upside:"25% Vàng & EXP cả trận",downside:"Quái tăng 25% Máu"},
- {id:"pact_glass",icon:"⚔️",name:"Khế Ước Cuồng Công",
-  upside:"Toàn bộ Tháp +18% Sát Thương",downside:"Khóa hồi máu Lâu Đài cả trận"},
+ /* 6 Khế ước đổi tài nguyên tách riêng Vàng / EXP / Linh Thạch để người chơi chọn đúng thứ đang cần */
+ {id:"pact_gold_rush",icon:"💰",name:"Khế Ước Đổ Vàng",
+  upside:"+15% Vàng rơi cả trận",downside:"Giảm 12% EXP nhận được"},
+ {id:"pact_scholar",icon:"📘",name:"Khế Ước Học Giả",
+  upside:"+15% EXP nhận được cả trận",downside:"Giảm 12% Vàng rơi"},
+ {id:"pact_gem_for_gold",icon:"💎",name:"Khế Ước Thợ Đá",
+  upside:"+15% Linh Thạch cuối trận",downside:"Giảm 15% Vàng rơi"},
+ {id:"pact_gold_for_gem",icon:"🪙",name:"Khế Ước Thương Nhân",
+  upside:"+15% Vàng rơi cả trận",downside:"Giảm 15% Linh Thạch cuối trận"},
+ {id:"pact_gem_for_xp",icon:"🔮",name:"Khế Ước Tụ Linh",
+  upside:"+15% Linh Thạch cuối trận",downside:"Giảm 12% EXP nhận được"},
+ {id:"pact_xp_for_gem",icon:"📜",name:"Khế Ước Khai Ngộ",
+  upside:"+15% EXP nhận được cả trận",downside:"Giảm 12% Linh Thạch cuối trận"},
+ /* 9 Khế ước chiến đấu cân bằng */
+ {id:"pact_hero_fury",icon:"⚔️",name:"Khế Ước Chiến Thần",
+  upside:"+14% Sát Thương mọi Tướng",downside:"Tháp phụ giảm 8% Sát Thương"},
+ {id:"pact_tower_overclock",icon:"🗼",name:"Khế Ước Quá Tải Tháp",
+  upside:"+12% Sát Thương mọi Tháp",downside:"Tướng giảm 8% Máu tối đa"},
+ {id:"pact_swift_hands",icon:"⚡",name:"Khế Ước Ma Tốc",
+  upside:"+12% Tốc Đánh Chuột & Tướng",downside:"Giảm 10% bán kính Vòng Chuột"},
+ {id:"pact_crit_eye",icon:"🎯",name:"Khế Ước Ưng Nhãn",
+  upside:"+8% Tỉ Lệ Chí Mạng toàn đội",downside:"Lâu Đài mất ngay 12% Máu hiện tại"},
+ {id:"pact_iron_fort",icon:"🛡️",name:"Khế Ước Thiết Bích",
+  upside:"+14% Máu tối đa Lâu Đài & Tháp",downside:"Giảm 10% Vàng nhặt được"},
+ {id:"pact_blood_pact",icon:"🩸",name:"Khế Ước Huyết Thệ",
+  upside:"+12% Sát Thương toàn đội",downside:"Giảm 50% Hồi Máu Lâu Đài"},
  {id:"pact_giants",icon:"🎁",name:"Khế Ước Săn Kho Báu",
-  upside:"Rơi ngay 1 Rương Hiếm+ khi hạ",downside:"Triệu hồi ngay 2 Quái Khổng Lồ"}
+  upside:"Rơi ngay 1 Rương Hiếm+ khi hạ",downside:"Triệu hồi ngay 2 Quái Khổng Lồ"},
+ {id:"pact_hero_regen",icon:"💫",name:"Khế Ước Bất Tử Tướng",
+  upside:"Tướng hồi sinh nhanh hơn 2s & +10% Máu",downside:"Quái tăng 8% Tốc Chạy"},
+ {id:"pact_castle_bow",icon:"🏹",name:"Khế Ước Hoàng Cung",
+  upside:"+15% ST Cung Lâu Đài & +1 mũi tên",downside:"Giảm 10% Sát Thương Chuột"}
 ];
 
+let meoPactLockTimer=null;
+let meoPactLockedUntil=0;
+
+function clearMeoPactLock(){
+ if(meoPactLockTimer){clearInterval(meoPactLockTimer);meoPactLockTimer=null;}
+ meoPactLockedUntil=0;
+}
 function maybeOfferMeoPact(wave){
- if(!G||G.over||G.state!=="playing")return;
+ if(!G||G.over||G.state!=="playing"||G.chestOpening||G.openChest)return;
  if(wave!==4&&wave!==8)return;
  if(!G.pactsOffered)G.pactsOffered={};
  if(G.pactsOffered[wave])return;
@@ -388,44 +422,148 @@ function openMeoPactModal(wave){
  G.state="pact";
  const list=$("meoPactList");if(!list)return;
  list.innerHTML="";
- MEO_PACTS.forEach(p=>{
+ if(!G.pactsSigned)G.pactsSigned=[];
+ const pool=MEO_PACTS.filter(p=>!G.pactsSigned.includes(p.id));
+ const shuffled=(pool.length>=3?pool:MEO_PACTS).slice().sort(()=>Math.random()-0.5).slice(0,3);
+ const skipBtn=$("btnMeoPactSkip");
+ const subEl=$("meoPactSub");
+ const baseSub="Wave "+wave+" · Mèo NguyeZ ghé ngang — chọn 1 Khế Ước cân não!";
+
+ const setLocked=locked=>{
+  list.querySelectorAll(".pact-card").forEach(b=>{
+   b.disabled=locked;
+   b.style.opacity=locked?"0.62":"1";
+   b.style.pointerEvents=locked?"none":"auto";
+  });
+  if(skipBtn){
+   skipBtn.disabled=locked;
+   skipBtn.style.opacity=locked?"0.55":"1";
+   skipBtn.style.pointerEvents=locked?"none":"auto";
+  }
+ };
+
+ shuffled.forEach(p=>{
   const card=document.createElement("button");
   card.type="button";card.className="pact-card";
   card.innerHTML=
    '<div class="pact-nm"><span class="pact-ic">'+(p.icon||"📜")+'</span><span>'+escHTML(p.name)+'</span></div>'+
    '<div class="pact-up"><span class="pact-sign">+</span><span>'+escHTML(p.upside)+'</span></div>'+
    '<div class="pact-dn"><span class="pact-sign">−</span><span>'+escHTML(p.downside)+'</span></div>';
-  card.onclick=()=>{audioInit();sfx("coin");applyMeoPact(p.id)};
+  card.onclick=()=>{
+   if(Date.now()<meoPactLockedUntil)return;
+   audioInit();sfx("coin");applyMeoPact(p.id);
+  };
   list.appendChild(card);
  });
- if($("meoPactSub"))$("meoPactSub").textContent="Wave "+wave+" · Mèo NguyeZ ghé ngang — dám ký kèo liều ăn nhiều không?";
+
+ /* Khóa bấm 3 giây (chống bấm nhầm trên Mobile, giống cơ chế mở rương thẻ) */
+ clearMeoPactLock();
+ meoPactLockedUntil=Date.now()+3000;
+ setLocked(true);
+ const updateLockText=()=>{
+  const leftMs=meoPactLockedUntil-Date.now();
+  if(leftMs<=0){
+   clearMeoPactLock();
+   setLocked(false);
+   if(subEl)subEl.textContent=baseSub;
+  }else if(subEl){
+   subEl.textContent="⏳ Đọc kỹ kèo — mở khóa sau "+Math.ceil(leftMs/1000)+"s...";
+  }
+ };
+ updateLockText();
+ meoPactLockTimer=setInterval(updateLockText,200);
  show("meoPactModal",true);
 }
 function applyMeoPact(pactId){
+ clearMeoPactLock();
  show("meoPactModal",false);
  if(!G)return;
+ if(!G.pactsSigned)G.pactsSigned=[];
+ G.pactsSigned.push(pactId);
  if(pactId==="pact_greed"){
-  G.goldPercent=(G.goldPercent||100)+25;
-  G.xpPercent=(G.xpPercent||100)+25;
-  G.pactEnemyHpMul=(G.pactEnemyHpMul||1)*1.25;
-  addText(CX,CY-90,"Khế Ước Tham Lam: +25% Vàng/EXP!","#ffd94d",20);
- }else if(pactId==="pact_glass"){
-  G.towerDmgPercent=(G.towerDmgPercent||100)+18;
-  G.pactNoCastleRegen=true;
-  G.regen=0;
-  addText(CX,CY-90,"Khế Ước Cuồng Công: +18% ST Tháp!","#ff9a3d",20);
+  G.goldPercent=(G.goldPercent||100)+12;
+  G.xpPercent=(G.xpPercent||100)+12;
+  G.pactEnemyHpMul=(G.pactEnemyHpMul||1)*1.10;
+  addText(CX,CY-90,"Tham Lam: +12% Vàng/EXP · Quái +10% HP","#ffd94d",18);
+ }else if(pactId==="pact_hero_fury"){
+  G.minionDmgPercent=(G.minionDmgPercent||100)+14;
+  G.towerDmgPercent=Math.max(40,(G.towerDmgPercent||100)-8);
+  addText(CX,CY-90,"Chiến Thần: +14% ST Tướng · -8% ST Tháp","#57e389",18);
+ }else if(pactId==="pact_tower_overclock"){
+  G.towerDmgPercent=(G.towerDmgPercent||100)+12;
+  G.minionHpPercent=Math.max(50,(G.minionHpPercent||100)-8);
+  if(typeof refreshMinionHp==="function")refreshMinionHp();
+  addText(CX,CY-90,"Quá Tải Tháp: +12% ST Tháp · -8% HP Tướng","#ff9a3d",18);
+ }else if(pactId==="pact_swift_hands"){
+  G.mouseSpeedPercent=(G.mouseSpeedPercent||100)+12;
+  G.minionRateBonus=(G.minionRateBonus||0)+0.12;
+  G.mouseRadius=Math.max(44,Math.round((G.mouseRadius||70)*0.90));
+  addText(CX,CY-90,"Ma Tốc: +12% Tốc Đánh · -10% Vòng Chuột","#7dd3fc",18);
+ }else if(pactId==="pact_crit_eye"){
+  G.crit=Math.min(95,(G.crit||0)+8);
+  G.hp=Math.max(1,Math.round(G.hp*0.88));
+  addText(CX,CY-90,"Ưng Nhãn: +8% Chí Mạng · -12% HP Lâu Đài","#fbbf24",18);
+ }else if(pactId==="pact_iron_fort"){
+  G.towerHpPercent=(G.towerHpPercent||100)+14;
+  const addHp=Math.round(G.maxHp*0.14);
+  G.maxHp+=addHp;G.hp=Math.min(G.maxHp,G.hp+addHp);
+  if(typeof refreshTowerHp==="function")refreshTowerHp();
+  G.goldPercent=Math.max(50,(G.goldPercent||100)-10);
+  addText(CX,CY-90,"Thiết Bích: +14% HP Thành/Tháp · -10% Vàng","#60a5fa",18);
+ }else if(pactId==="pact_gold_rush"){
+  G.goldPercent=(G.goldPercent||100)+15;
+  G.xpPercent=Math.max(50,(G.xpPercent||100)-12);
+  addText(CX,CY-90,"Đổ Vàng: +15% Vàng · -12% EXP","#ffd94d",18);
+ }else if(pactId==="pact_scholar"){
+  G.xpPercent=(G.xpPercent||100)+15;
+  G.goldPercent=Math.max(50,(G.goldPercent||100)-12);
+  addText(CX,CY-90,"Học Giả: +15% EXP · -12% Vàng","#c084fc",18);
+ }else if(pactId==="pact_gem_for_gold"){
+  G.pactGemMul=(G.pactGemMul||1)*1.15;
+  G.goldPercent=Math.max(50,(G.goldPercent||100)-15);
+  addText(CX,CY-90,"Thợ Đá: +15% Linh Thạch · -15% Vàng","#38bdf8",18);
+ }else if(pactId==="pact_gold_for_gem"){
+  G.goldPercent=(G.goldPercent||100)+15;
+  G.pactGemMul=Math.max(0.5,(G.pactGemMul||1)*0.85);
+  addText(CX,CY-90,"Thương Nhân: +15% Vàng · -15% Linh Thạch","#ffd94d",18);
+ }else if(pactId==="pact_gem_for_xp"){
+  G.pactGemMul=(G.pactGemMul||1)*1.15;
+  G.xpPercent=Math.max(50,(G.xpPercent||100)-12);
+  addText(CX,CY-90,"Tụ Linh: +15% Linh Thạch · -12% EXP","#67e8f9",18);
+ }else if(pactId==="pact_xp_for_gem"){
+  G.xpPercent=(G.xpPercent||100)+15;
+  G.pactGemMul=Math.max(0.5,(G.pactGemMul||1)*0.88);
+  addText(CX,CY-90,"Khai Ngộ: +15% EXP · -12% Linh Thạch","#c084fc",18);
+ }else if(pactId==="pact_blood_pact"){
+  G.towerDmgPercent=(G.towerDmgPercent||100)+12;
+  G.minionDmgPercent=(G.minionDmgPercent||100)+12;
+  G.regen=Math.max(0,(G.regen||0)*0.5);
+  addText(CX,CY-90,"Huyết Thệ: +12% ST Toàn Đội · -50% Hồi Máu","#f87171",18);
  }else if(pactId==="pact_giants"){
-  addText(CX,CY-90,"2 Quái Khổng Lồ Xuất Hiện!","#ffe066",20);
+  addText(CX,CY-90,"Săn Kho Báu: 2 Quái Khổng Lồ Xuất Hiện!","#ffe066",18);
   if(typeof spawnMonster==="function"){
    G.giantPackSeq=(G.giantPackSeq||0)+1;
    const pid=G.giantPackSeq;
    spawnMonster(null,null,null,{giant:true,giantPackId:pid});
    spawnMonster(null,null,null,{giant:true,giantPackId:pid});
   }
+ }else if(pactId==="pact_hero_regen"){
+  G.respawnCut=(G.respawnCut||0)+2;
+  G.minionHpPercent=(G.minionHpPercent||100)+10;
+  if(typeof refreshMinionHp==="function")refreshMinionHp();
+  G.pactEnemySpeedMul=(G.pactEnemySpeedMul||1)*1.08;
+  addText(CX,CY-90,"Bất Tử Tướng: -2s Hồi Sinh & +10% HP · Quái +8% Tốc","#86efac",18);
+ }else if(pactId==="pact_castle_bow"){
+  G.castleBowPactArrows=(G.castleBowPactArrows||0)+1;
+  G.castleBowPactDmgMul=(G.castleBowPactDmgMul||1)*1.15;
+  G.mouseDmg=Math.max(1,Math.round((G.mouseDmg||10)*0.90));
+  addText(CX,CY-90,"Hoàng Cung: +15% ST & +1 Tên Cung LĐ · -10% Chuột","#fde047",18);
  }
  G.state="playing";
 }
 function skipMeoPact(){
+ if(Date.now()<meoPactLockedUntil)return;
+ clearMeoPactLock();
  show("meoPactModal",false);
  if(G&&G.state==="pact")G.state="playing";
 }

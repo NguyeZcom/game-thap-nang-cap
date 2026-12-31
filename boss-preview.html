@@ -644,6 +644,7 @@
     <button id="btnModeStory" style="padding:5px 10px;border-color:#f472b6">📖 Demo Mở Đầu (Comic + VN)</button>
     <button id="btnModeRework" style="padding:5px 10px;border-color:#fbbf24">🔱 Thương / Lửa / Bẫy Mới</button>
     <button id="btnModePilot" style="padding:5px 10px;border-color:#38bdf8">🎬 Pilot Anim (gflow)</button>
+    <button id="btnModeRelicUI" style="padding:5px 10px;border-color:#c084fc">🏺 Mẫu UI Cổ Vật (A/B)</button>
     <button id="btnSfx" class="active" style="padding:5px 10px">🔊 SFX: Bật</button>
     <div class="badge" id="fpsBadge">60 FPS</div>
   </div>
@@ -652,6 +653,8 @@
 <div class="wrap">
   <div class="stage-wrap">
     <canvas id="cv"></canvas>
+    <!-- DEMO 2 MẪU UI CỔ VẬT DÙNG ĐÚNG BỘ ASSET PAPER / RIBBON / PIXEL CỦA GAME -->
+    <div id="relicUiStage" style="position:absolute;inset:0;display:none;overflow:auto;padding:16px 20px;background:radial-gradient(circle at 50% 20%,#26313c 0%,#151b23 75%,#0d1117 100%)"></div>
     <div id="uiDemoStage">
       <div class="demo-menu-panel ver2" id="demoMenuPanel">
         <span class="panel-bg-grunge"></span>
@@ -4571,6 +4574,382 @@ requestAnimationFrame(loop);
   window.initPilotDemo = function(){ PL.t = 0; };
   requestAnimationFrame(drawPilot);
   if(location.hash === "#pilot") setPreviewMode("pilot");
+})();
+
+/* ==================== MẪU UI CỔ VẬT — ĐÚNG CHUẨN PIXEL / GIẤY DA TRUNG CỔ CỦA GAME ==================== */
+(function(){
+  const style = document.createElement("style");
+  style.textContent = `
+    .rui-wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:12px;color:#332010}
+    .rui-ribbon{
+      margin:0 auto;padding:12px 72px 16px;min-width:min(540px,94%);text-align:center;
+      font-family:"UVNChimBien",Georgia,serif;font-size:26px;color:#fff7d6;
+      text-shadow:0 2px 4px #1b1006;letter-spacing:.5px;
+      background:url(assets/ui/ribbon-blue.png) center/100% 100% no-repeat;
+    }
+    .rui-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+    .rui-tbtn{
+      font-family:"UVNChimBien",sans-serif;font-size:15.5px;padding:6px 14px;min-height:40px;
+      color:#3a2410;background:none;border:10px solid transparent;border-radius:0;cursor:pointer;
+      border-image:url(assets/ui/paper.png) 44 52 45 52 fill/10px stretch;
+    }
+    .rui-tbtn.on{
+      color:#fff7d6;text-shadow:0 1px 2px #000;
+      border-image:url(assets/ui/btn-blue.png) 47 45 47 45 fill/10px stretch;
+    }
+    .rui-paper{
+      background:none;border:18px solid transparent;border-radius:0;padding:12px 14px;
+      border-image:url(assets/ui/paper.png) 44 52 45 52 fill/18px stretch;
+      filter:sepia(.05) saturate(1.04);
+    }
+    /* BỆ ĐÁ LỚN Ở TRÊN — KHUNG GỖ ĐÁ TRUNG CỔ, KHÔNG BO TRÒN HIỆN ĐẠI */
+    .rui-altar{
+      position:relative;padding:24px 18px 14px;margin-bottom:14px;
+      background:#22170e;border:4px solid #5c3b1e;
+      box-shadow:inset 0 0 38px rgba(0,0,0,.72),0 4px 0 #140c06;
+      display:flex;align-items:flex-end;justify-content:center;gap:28px;flex-wrap:wrap;min-height:265px;
+    }
+    .rui-pedestal{
+      position:relative;width:236px;display:flex;flex-direction:column;align-items:center;
+      cursor:pointer;
+    }
+    .rui-pedestal.drag-over{filter:brightness(1.22);outline:3px dashed #ffd94d;outline-offset:4px}
+    .rui-ped-stage{
+      position:relative;width:236px;height:142px;display:flex;align-items:center;justify-content:center;
+      z-index:2;margin-bottom:-44px;
+    }
+    .rui-ped-aura{
+      position:absolute;width:136px;height:136px;pointer-events:none;
+      background:radial-gradient(circle,rgba(255,224,102,.38) 0%,rgba(255,217,77,.12) 45%,rgba(255,217,77,0) 72%);
+      animation:ruiAuraPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes ruiAuraPulse{
+      0%,100%{transform:scale(.94);opacity:.72}
+      50%{transform:scale(1.1);opacity:1}
+    }
+    .rui-ped-img{
+      width:236px;height:auto;display:block;pointer-events:none;
+      filter:drop-shadow(0 10px 14px rgba(0,0,0,.72));
+    }
+    .rui-pedestal.empty .rui-ped-img{filter:brightness(.7) drop-shadow(0 8px 12px rgba(0,0,0,.6))}
+    .rui-slot-lbl{
+      margin-top:4px;padding:3px 12px;font-family:"UVNChimBien",serif;font-size:15px;
+      background:#1b1109;border:2px solid #7d5628;color:#f5deb3;
+    }
+    /* CHUYỂN ĐỘNG LƠ LỬNG NHẸ NHÀNG + HÀO QUANG (KHÔNG XOAY!) */
+    .rui-item-art{
+      width:128px;height:128px;object-fit:contain;pointer-events:none;position:relative;z-index:2;
+      filter:drop-shadow(0 10px 12px rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(255,217,77,.42));
+      animation:ruiFloatGentle 2.8s ease-in-out infinite;
+    }
+    @keyframes ruiFloatGentle{
+      0%,100%{transform:translateY(0px)}
+      50%{transform:translateY(-7px)}
+    }
+    /* LƯỚI Ô CỔ VẬT — KHUNG GIẤY DA PHẲNG TRUNG CỔ, KHÔNG VIỀN TIER, CHỈ HIỆN KHUNG KHI ĐANG CHỌN */
+    .rui-grid{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;
+      padding:4px 2px;
+    }
+    .rui-cell{
+      position:relative;min-height:208px;cursor:pointer;
+      background:rgba(92,59,30,.12);
+      border:3px solid rgba(92,59,30,.32);border-radius:0;
+      display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+      padding:10px 8px 9px;transition:background .12s,border-color .12s;
+    }
+    .rui-cell:hover{background:rgba(138,91,44,.22)}
+    /* CHỈ CÁI ĐANG CHỌN MỚI CÓ KHUNG VIỀN NỔI BẬT */
+    .rui-cell.selected{
+      background:rgba(255,217,77,.18);
+      border:4px solid #c98a1c;
+      box-shadow:inset 0 0 0 2px #fff2b2,0 4px 10px rgba(0,0,0,.3);
+    }
+    .rui-cell.locked{cursor:default;opacity:.75}
+    .rui-cell.locked:hover{background:rgba(92,59,30,.12)}
+    .rui-num{
+      position:absolute;top:5px;left:7px;font-family:Consolas,monospace;
+      font-size:12px;font-weight:900;color:#6b4726;
+    }
+    .rui-eqmark{
+      position:absolute;top:5px;right:7px;font-size:12px;font-weight:900;
+      color:#15803d;background:rgba(255,248,220,.9);padding:1px 5px;border:1.5px solid #15803d;
+    }
+    .rui-art-box{
+      position:relative;width:120px;height:120px;display:flex;align-items:center;justify-content:center;
+      margin-top:8px;
+    }
+    .rui-art-box .rui-item-art{width:110px;height:110px;animation:none;transition:transform .2s ease,filter .2s ease}
+    .rui-cell:hover .rui-art-box .rui-item-art{
+      animation:ruiFloatGentle 2.2s ease-in-out infinite;
+      filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(255,217,77,.7));
+    }
+    .rui-unknown{
+      width:86px;height:86px;display:flex;align-items:center;justify-content:center;
+      background:rgba(36,22,12,.22);border:2px dashed rgba(92,59,30,.45);
+      font-family:"UVNChimBien",serif;font-size:48px;color:#6b4726;
+    }
+    .rui-stars{
+      font-size:15px;letter-spacing:1px;line-height:1;color:#d98e04;
+      text-shadow:0 1px 1px rgba(0,0,0,.45);margin-top:2px;
+    }
+    .rui-stars .off{color:rgba(92,59,30,.28);text-shadow:none}
+    /* MÀU SẮC TÊN CỔ VẬT ĐẠI DIỆN CHO ĐỘ HIẾM TIER */
+    .rui-name{
+      font-family:"UVNChimBien",Georgia,serif;font-size:17px;text-align:center;line-height:1.15;
+      margin-top:3px;text-shadow:0 1px 1px rgba(0,0,0,.22);
+    }
+    .rui-name.t-common{color:#3b2b1d}
+    .rui-name.t-rare{color:#157a3c}
+    .rui-name.t-epic{color:#7e22ce}
+    .rui-name.t-legend{color:#b45309}
+    .rui-body-b{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;align-items:start}
+    @media(max-width:960px){.rui-body-b{grid-template-columns:1fr}}
+    .rui-info-bar{
+      display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+      padding:12px 14px;margin-top:12px;
+      background:rgba(52,33,16,.11);border:3px solid #7d5628;
+    }
+    .rui-inspect{
+      display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 10px;text-align:center;
+    }
+    .rui-actbtn{
+      font-family:"UVNChimBien",sans-serif;font-size:16px;padding:7px 16px;min-height:44px;
+      color:#fff;text-shadow:0 1px 2px #000;background:none;border:10px solid transparent;border-radius:0;cursor:pointer;
+      border-image:url(assets/ui/btn-blue.png) 47 45 47 45 fill/10px stretch;
+      display:inline-flex;align-items:center;gap:7px;
+    }
+    .rui-actbtn.red{border-image:url(assets/ui/btn-red.png) 47 45 47 45 fill/10px stretch}
+  `;
+  document.head.appendChild(style);
+
+  const MOCK_RELICS = [
+    {num:"01",id:"crown",img:"assets/relics/crown.webp",name:"Vương Miện Thống Lĩnh",rarityVi:"Sử Thi",r:"epic",lv:2,max:5,owned:true,
+     desc:"Giảm 2 ô Tháp phụ (tối thiểu 1), đổi lại toàn bộ Tướng +35% Sát Thương, +25% tốc đánh và giảm 40% thời gian hồi sinh."},
+    {num:"02",id:"shield",img:"assets/relics/shield.webp",name:"Khiên Vương Quốc",rarityVi:"Hiếm",r:"rare",lv:2,max:5,owned:true,
+     desc:"Cung Lâu Đài bắn thêm +2 mũi tên & +35% Sát Thương, Lâu Đài giảm 25% sát thương nhận vào; tốc độ di chuyển Tướng -15%."},
+    {num:"03",id:"glass",img:"assets/relics/hourglass.webp",name:"Đồng Hồ Cát Ngược",rarityVi:"Huyền Thoại",r:"legend",lv:1,max:5,owned:true,
+     desc:"1 lần mỗi trận khi Lâu Đài chạm 0 HP: đóng băng toàn bản đồ 5 giây, hồi ngay 50% Máu Lâu Đài và hồi sinh tức thì mọi Tướng."},
+    {num:"04",id:"scythe",img:"assets/relics/scythe.webp",name:"Lưỡi Hái Diệt Vương",rarityVi:"Huyền Thoại",r:"legend",lv:3,max:5,owned:true,
+     desc:"Gây +35% Sát Thương lên Boss & Tinh Anh, làm chậm tốc độ tích tầng Boss Cuồng Nộ 40%; quái thường +15% Máu."},
+    {num:"05",id:"vtow",img:"assets/baucua/thap-anh-sang.webp",name:"Trụ Tiên Phong",rarityVi:"Sử Thi",r:"epic",lv:2,max:3,owned:true,
+     desc:"Mọi Tháp đặt mới lần đầu tự +1 cấp sẵn theo phẩm chất (Bậc 1: Thường · Bậc 2: Hiếm · Bậc 3: Sử Thi) và bất tử 4 giây khi đặt."},
+    {num:"06",id:"forge",img:"assets/baucua/thap-ho-den.webp",name:"Lò Luyện Cộng Hưởng",rarityVi:"Sử Thi",r:"epic",lv:1,max:5,owned:true,
+     desc:"Tăng +45% Sát Thương Cộng Hưởng & Bẫy, đồng thời giảm 25% thời gian hồi chiêu Cộng Hưởng."},
+    {num:"07",id:"tevo",img:"assets/baucua/lau-dai.webp",name:"Tiến Hoá Tháp",rarityVi:"Hiếm",r:"rare",lv:1,max:3,owned:true,
+     desc:"Giảm 1 cấp tiến hoá cho Tháp (Lv10 → Lv9) theo từng phẩm chất: Bậc 1 Thường · Bậc 2 Hiếm · Bậc 3 Sử Thi."},
+    {num:"08",id:"unk8",img:null,name:"???",rarityVi:"Chưa mở khoá",r:"common",lv:0,max:5,owned:false,
+     desc:"Cổ vật chưa được khám phá. Hạ Boss cuối màn (-3) để có cơ hội tìm thấy."}
+  ];
+
+  const RUI = { layout:"A", slots:2, equipped:["crown","scythe"], selected:"crown", hoverId:null, dragId:null };
+
+  function starsHtml(lv){
+    return lv > 0 ? "★".repeat(lv) : "";
+  }
+
+  function updateRelicInfoPanel(host){
+    const infoId = RUI.hoverId || RUI.selected;
+    const item = MOCK_RELICS.find(x => x.id === infoId) || MOCK_RELICS[0];
+    const elTitle = host.querySelector("#ruiInfoTitle");
+    const elDesc = host.querySelector("#ruiInfoDesc");
+    const elImg = host.querySelector("#ruiInfoImg");
+    const elStars = host.querySelector("#ruiInfoStars");
+    if(elTitle){
+      elTitle.textContent = "#" + item.num + " · " + item.name + " (" + item.rarityVi + ")";
+      elTitle.className = "rui-name t-" + item.r;
+    }
+    if(elDesc) elDesc.textContent = item.desc;
+    if(elStars) elStars.innerHTML = item.owned ? starsHtml(item.lv, item.max) : "Chưa sở hữu";
+    if(elImg){
+      if(item.owned && item.img){ elImg.src = item.img; elImg.style.display = "block"; }
+      else { elImg.style.display = "none"; }
+    }
+  }
+
+  function toggleEquipId(id){
+    const r = MOCK_RELICS.find(x => x.id === id);
+    if(!r || !r.owned) return;
+    const idx = RUI.equipped.indexOf(id);
+    if(idx >= 0) RUI.equipped.splice(idx, 1);
+    else {
+      if(RUI.equipped.length >= RUI.slots) RUI.equipped.shift();
+      RUI.equipped.push(id);
+    }
+    renderRelicUI();
+  }
+
+  function placeAtSlot(id, slotIdx){
+    const r = MOCK_RELICS.find(x => x.id === id);
+    if(!r || !r.owned) return;
+    RUI.equipped = RUI.equipped.filter(x => x !== id);
+    if(slotIdx < RUI.equipped.length) RUI.equipped[slotIdx] = id;
+    else if(RUI.equipped.length < RUI.slots) RUI.equipped.push(id);
+    else RUI.equipped[slotIdx % RUI.slots] = id;
+    renderRelicUI();
+  }
+
+  function renderRelicUI(){
+    const host = document.getElementById("relicUiStage");
+    if(!host) return;
+    if(RUI.equipped.length > RUI.slots) RUI.equipped = RUI.equipped.slice(0, RUI.slots);
+    const sel = MOCK_RELICS.find(x => x.id === RUI.selected) || MOCK_RELICS[0];
+    const shown = MOCK_RELICS.find(x => x.id === (RUI.hoverId || RUI.selected)) || sel;
+
+    let altarHtml = "";
+    for(let i = 0; i < RUI.slots; i++){
+      const rid = RUI.equipped[i];
+      const r = MOCK_RELICS.find(x => x.id === rid);
+      altarHtml += `
+        <div class="rui-pedestal ${r ? "" : "empty"}" data-slot="${i}" data-unequip="${r ? r.id : ""}" data-hover="${r ? r.id : ""}" draggable="${r ? "true" : "false"}" title="${r ? "Nhấn đúp hoặc kéo ra để tháo " + r.name : "Kéo thả hoặc nhấn đúp cổ vật vào đây"}">
+          <div class="rui-ped-stage">
+            ${r ? `<div class="rui-ped-aura"></div><img class="rui-item-art" src="${r.img}" alt="${r.name}">`
+                : `<div style="width:68px;height:68px;border:2px dashed rgba(255,217,77,.45);display:flex;align-items:center;justify-content:center;color:rgba(255,217,77,.6);font-size:30px;font-weight:900">+</div>`}
+          </div>
+          <img class="rui-ped-img" src="assets/relics/pedestal.webp" alt="Bệ Đá">
+          <div class="rui-slot-lbl">${r ? "#" + r.num + " " + r.name + " · " + "★".repeat(r.lv) : "Bệ Đá " + (i + 1) + " · Trống"}</div>
+        </div>`;
+    }
+
+    const cardsHtml = MOCK_RELICS.map(r => {
+      const eq = RUI.equipped.includes(r.id);
+      const isSel = RUI.selected === r.id;
+      return `
+        <div class="rui-cell ${isSel ? "selected" : ""} ${r.owned ? "" : "locked"}" data-pick="${r.id}" data-hover="${r.id}" draggable="${r.owned ? "true" : "false"}">
+          <span class="rui-num">#${r.num}</span>
+          <div class="rui-art-box">
+            ${r.owned ? `<img class="rui-item-art" src="${r.img}" alt="${r.name}">` : `<div class="rui-unknown">?</div>`}
+          </div>
+          <div class="rui-stars">${r.owned ? starsHtml(r.lv) : ""}</div>
+          <div class="rui-name t-${r.r}">${r.name}</div>
+        </div>`;
+    }).join("");
+
+    const selEq = RUI.equipped.includes(sel.id);
+    const bodyHtml = RUI.layout === "A"
+      ? `<div class="rui-paper">
+           <div class="rui-altar" id="ruiAltarDrop">${altarHtml}</div>
+           <div class="rui-grid" id="ruiGridDrop">${cardsHtml}</div>
+           <div class="rui-info-bar">
+             <div style="display:flex;align-items:flex-start;gap:14px;flex:1;min-width:280px">
+               <img id="ruiInfoImg" src="${shown.img || ""}" style="width:68px;height:68px;object-fit:contain;flex:none;display:${shown.owned ? "block" : "none"};filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))">
+               <div style="display:flex;flex-direction:column;gap:4px">
+                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                   <b id="ruiInfoTitle" class="rui-name t-${shown.r}" style="font-size:20px;text-align:left;margin:0">#${shown.num} · ${shown.name} (${shown.rarityVi})</b>
+                   <span id="ruiInfoStars" class="rui-stars" style="margin:0">${shown.owned ? starsHtml(shown.lv, shown.max) : "Chưa sở hữu"}</span>
+                 </div>
+                 <div id="ruiInfoDesc" style="font-size:14.5px;line-height:1.45;color:#3d2612;font-weight:600">${shown.desc}</div>
+               </div>
+             </div>
+             <div style="display:flex;gap:8px;flex:none">
+               <button class="rui-actbtn ${selEq ? "red" : ""}" id="ruiBtnEq" ${sel.owned ? "" : "disabled"}>${selEq ? "✖ Tháo" : "🛡️ Đặt Lên Bệ"}</button>
+               <button class="rui-actbtn" id="ruiBtnRoll" ${sel.owned && sel.lv < sel.max ? "" : "disabled"}>🎲 Lắc Xí Ngầu</button>
+             </div>
+           </div>
+         </div>`
+      : `<div class="rui-body-b">
+           <div class="rui-paper">
+             <div class="rui-altar" id="ruiAltarDrop">${altarHtml}</div>
+             <div class="rui-grid" id="ruiGridDrop">${cardsHtml}</div>
+           </div>
+           <div class="rui-paper rui-inspect">
+             <b id="ruiInfoTitle" class="rui-name t-${shown.r}" style="font-size:20px">#${shown.num} · ${shown.name} (${shown.rarityVi})</b>
+             <div id="ruiInfoStars" class="rui-stars" style="font-size:18px">${shown.owned ? starsHtml(shown.lv, shown.max) : "Chưa sở hữu"}</div>
+             <div style="position:relative;width:156px;height:156px;display:flex;align-items:center;justify-content:center;margin:4px 0">
+               <div class="rui-ped-aura"></div>
+               <img id="ruiInfoImg" class="rui-item-art" src="${shown.img || ""}" style="width:136px;height:136px;display:${shown.owned ? "block" : "none"}">
+             </div>
+             <div id="ruiInfoDesc" style="font-size:14px;line-height:1.5;color:#3d2612;font-weight:600;background:rgba(52,33,16,.1);padding:10px 12px;border:2px solid #8a5b2c;text-align:left;width:100%">${shown.desc}</div>
+             <div style="display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px">
+               <button class="rui-actbtn ${selEq ? "red" : ""}" id="ruiBtnEq" style="justify-content:center" ${sel.owned ? "" : "disabled"}>${selEq ? "✖ Tháo Khỏi Bệ" : "🛡️ Đặt Lên Bệ"}</button>
+               <button class="rui-actbtn" id="ruiBtnRoll" style="justify-content:center" ${sel.owned && sel.lv < sel.max ? "" : "disabled"}>🎲 Lắc 3 Xí Ngầu</button>
+             </div>
+           </div>
+         </div>`;
+
+    host.innerHTML = `
+      <div class="rui-wrap">
+        <div class="rui-ribbon">🏺 CỔ VẬT · MẪU ${RUI.layout} (KÉO THẢ / NHẤN ĐÚP)</div>
+        <div class="rui-bar">
+          <button class="rui-tbtn ${RUI.layout==="A"?"on":""}" id="ruiSetA">Mẫu A · Lưới + Thanh Thông Tin Dưới</button>
+          <button class="rui-tbtn ${RUI.layout==="B"?"on":""}" id="ruiSetB">Mẫu B · Lưới + Cột Chi Tiết Phải</button>
+          <span style="color:#ffd94d;font-weight:800;margin-left:10px">Số bệ mở:</span>
+          ${[1,2,3,4].map(n => `<button class="rui-tbtn ${RUI.slots===n?"on":""}" data-slots="${n}">${n} Bệ</button>`).join("")}
+        </div>
+        ${bodyHtml}
+      </div>`;
+
+    host.querySelector("#ruiSetA").onclick = () => { RUI.layout = "A"; renderRelicUI(); };
+    host.querySelector("#ruiSetB").onclick = () => { RUI.layout = "B"; renderRelicUI(); };
+    host.querySelectorAll("[data-slots]").forEach(b => b.onclick = () => { RUI.slots = Number(b.dataset.slots); renderRelicUI(); });
+
+    host.querySelectorAll("[data-pick]").forEach(el => {
+      el.onclick = () => { RUI.selected = el.dataset.pick; RUI.hoverId = null; renderRelicUI(); };
+      el.ondblclick = () => { toggleEquipId(el.dataset.pick); };
+      el.ondragstart = e => {
+        RUI.dragId = el.dataset.pick;
+        e.dataTransfer.setData("text/plain", el.dataset.pick);
+      };
+    });
+
+    host.querySelectorAll("[data-slot]").forEach(el => {
+      el.ondblclick = () => { if(el.dataset.unequip) toggleEquipId(el.dataset.unequip); };
+      el.ondragstart = e => {
+        if(!el.dataset.unequip) return;
+        RUI.dragId = "unequip:" + el.dataset.unequip;
+        e.dataTransfer.setData("text/plain", RUI.dragId);
+      };
+      el.ondragover = e => { e.preventDefault(); el.classList.add("drag-over"); };
+      el.ondragleave = () => el.classList.remove("drag-over");
+      el.ondrop = e => {
+        e.preventDefault(); el.classList.remove("drag-over");
+        const id = (e.dataTransfer.getData("text/plain") || RUI.dragId || "").replace(/^unequip:/, "");
+        if(id) placeAtSlot(id, Number(el.dataset.slot));
+      };
+    });
+
+    const gridDrop = host.querySelector("#ruiGridDrop");
+    if(gridDrop){
+      gridDrop.ondragover = e => e.preventDefault();
+      gridDrop.ondrop = e => {
+        e.preventDefault();
+        const raw = e.dataTransfer.getData("text/plain") || RUI.dragId || "";
+        if(raw.startsWith("unequip:")) toggleEquipId(raw.replace("unequip:", ""));
+      };
+    }
+
+    host.querySelectorAll("[data-hover]").forEach(el => {
+      el.addEventListener("mouseenter", () => {
+        if(el.dataset.hover){ RUI.hoverId = el.dataset.hover; updateRelicInfoPanel(host); }
+      });
+      el.addEventListener("mouseleave", () => {
+        RUI.hoverId = null; updateRelicInfoPanel(host);
+      });
+    });
+
+    const bEq = host.querySelector("#ruiBtnEq");
+    if(bEq) bEq.onclick = () => toggleEquipId(sel.id);
+    const bRoll = host.querySelector("#ruiBtnRoll");
+    if(bRoll) bRoll.onclick = () => { if(sel.owned && sel.lv < sel.max){ sel.lv++; renderRelicUI(); } };
+  }
+
+  document.getElementById("btnModeRelicUI").onclick = () => {
+    document.querySelectorAll("header button").forEach(b => b.classList.remove("active"));
+    document.getElementById("btnModeRelicUI").classList.add("active");
+    document.getElementById("cv").style.display = "none";
+    document.getElementById("uiDemoStage").style.display = "none";
+    document.getElementById("relicUiStage").style.display = "block";
+    document.getElementById("hdrTitle").textContent = "MẪU UI CỔ VẬT — ĐÚNG CHUẨN PIXEL/GIẤY DA · SAO · KÉO THẢ · NHẤN ĐÚP";
+    renderRelicUI();
+  };
+  ["btnModeTowers","btnModeHeroes","btnModeMenuUI","btnModeStory","btnModeRework","btnModePilot"].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener("click", () => { document.getElementById("relicUiStage").style.display = "none"; });
+  });
+  document.querySelectorAll("[data-boss]").forEach(el => el.addEventListener("click", () => {
+    document.getElementById("relicUiStage").style.display = "none";
+  }));
+  if(location.hash === "#relicui") document.getElementById("btnModeRelicUI").click();
 })();
 </script>
 </body>

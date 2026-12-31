@@ -13,12 +13,23 @@
    chơi chạm/bấm (audioInit) để iOS không câm. */
 const AU={ctx:null,master:null,sfxBus:null,musicBus:null,
  musicTimer:0,step:0,noiseBuf:null,
+ /* Master Bus chống vỡ + Ducking + PumpCoins + Voice Buckets (v0.3.1) */
+ duckGain:null,coinQ:[],coinStep:0,coinLastAt:0,coinTimer:null,
+ buyStep:0,buyLastAt:0,activeVoices:{},
  /* trạng thái nhạc nền theo khúc (0.1.67) */
  bgmContext:null,bgmSource:null,bgmGain:null,bgmTrackKey:null,
  bgmHtml:null,bgmHtmlTrack:null,
  bgmStartedAt:0,bgmStartOffset:0,bgmLoopDur:0,bgmGainTarget:0,
  bgmBuffers:{},bgmLoading:{},bgmPositions:{},bgmToken:0,
  victoryUntil:0};
+function makeSoftClipCurve(amount){
+ const n=1024,curve=new Float32Array(n),k=amount||1.8;
+ for(let i=0;i<n;i++){
+  const x=(i*2)/n-1;
+  curve[i]=Math.tanh(x*k)/Math.tanh(k);
+ }
+ return curve;
+}
 function audioInit(){
  if(AU.ctx){if(AU.ctx.state==="suspended")AU.ctx.resume();
   /* tương tác đầu tiên (hoặc lần chạm sau) mới phát nhạc nền */
@@ -26,15 +37,25 @@ function audioInit(){
   return}
  try{
   AU.ctx=new (window.AudioContext||window.webkitAudioContext)();
+  /* Master Bus: DynamicsCompressor (-14dB, ratio 6, 3ms/120ms) + Soft Clipper tanh
+     giữ âm dày, ấm, tuyệt đối không rè/vỡ loa khi đông quái hoặc nổ hàng trăm đồng vàng */
   const comp=AU.ctx.createDynamicsCompressor();
-  comp.threshold.value=-18;comp.ratio.value=6;
-  comp.connect(AU.ctx.destination);
-  AU.master=AU.ctx.createGain();AU.master.gain.value=0.55;
+  comp.threshold.value=-14;comp.knee.value=12;comp.ratio.value=6;
+  comp.attack.value=0.003;comp.release.value=0.12;
+  const shaper=AU.ctx.createWaveShaper();
+  shaper.curve=makeSoftClipCurve(1.65);
+  shaper.oversample="2x";
+  comp.connect(shaper);
+  shaper.connect(AU.ctx.destination);
+  AU.master=AU.ctx.createGain();AU.master.gain.value=0.58;
   AU.master.connect(comp);
   AU.sfxBus=AU.ctx.createGain();
   AU.sfxBus.connect(AU.master);
   AU.musicBus=AU.ctx.createGain();
-  AU.musicBus.connect(AU.master);
+  AU.duckGain=AU.ctx.createGain();
+  AU.duckGain.gain.value=1;
+  AU.musicBus.connect(AU.duckGain);
+  AU.duckGain.connect(AU.master);
   applyAudioVolumes(true);
   /* đệm nhiễu dùng chung 1 giây, tránh cấp phát mỗi tiếng */
   const n=AU.ctx.sampleRate;
@@ -42,6 +63,21 @@ function audioInit(){
   const d=AU.noiseBuf.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
   updateBgmContext(true);
+ }catch(e){}
+}
+/* Hạ mượt nhạc nền (ducking) trong khoảnh khắc cao trào (mở rương lớn, Boss gầm) */
+function duckBgm(depth,holdSec,releaseSec){
+ if(!AU.ctx||!AU.duckGain)return;
+ const t=AU.ctx.currentTime;
+ const d=clamp(depth==null?0.55:depth,0.2,1);
+ const hold=Math.max(0.15,holdSec==null?0.45:holdSec);
+ const rel=Math.max(0.3,releaseSec==null?1.15:releaseSec);
+ try{
+  AU.duckGain.gain.cancelScheduledValues(t);
+  AU.duckGain.gain.setValueAtTime(AU.duckGain.gain.value,t);
+  AU.duckGain.gain.linearRampToValueAtTime(d,t+0.12);
+  AU.duckGain.gain.setValueAtTime(d,t+hold);
+  AU.duckGain.gain.linearRampToValueAtTime(1,t+hold+rel);
  }catch(e){}
 }
 /* ÂM LƯỢNG NHẠC / SFX (0.1.47, Ngài chốt): thanh kéo 0-10
@@ -71,8 +107,25 @@ function busFor(bus){
  if(bus==="music")return save.settings.music?AU.musicBus:null;
  return save.settings.sfx?AU.sfxBus:null;
 }
+/* Tính Stereo Pan (-0.62 .. +0.62) theo tọa độ X trên canvas */
+function panForX(x){
+ if(x==null||!Number.isFinite(x))return 0;
+ const w=(typeof W==="number"&&W>0)?W:1280;
+ return clamp(((x/w)*2-1)*0.62,-0.62,0.62);
+}
+function connectOut(node,bus,panVal){
+ const out=busFor(bus);if(!AU.ctx||!out)return false;
+ if(panVal&&Math.abs(panVal)>0.03&&typeof AU.ctx.createStereoPanner==="function"){
+  const p=AU.ctx.createStereoPanner();
+  p.pan.value=clamp(panVal,-0.7,0.7);
+  node.connect(p);p.connect(out);
+ }else{
+  node.connect(out);
+ }
+ return true;
+}
 /* một dao động có bao hình mềm: tấn công nhanh, tắt dần mũ */
-function voice(f0,f1,dur,type,vol,delay,bus,attack){
+function voice(f0,f1,dur,type,vol,delay,bus,attack,panVal){
  const out=busFor(bus);if(!AU.ctx||!out)return;
  const t=AU.ctx.currentTime+(delay||0);
  const o=AU.ctx.createOscillator(),g=AU.ctx.createGain();
@@ -83,11 +136,13 @@ function voice(f0,f1,dur,type,vol,delay,bus,attack){
  g.gain.setValueAtTime(0.0001,t);
  g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol||0.1),t+a);
  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
- o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+0.03);
+ o.connect(g);
+ if(!connectOut(g,bus,panVal))return;
+ o.start(t);o.stop(t+dur+0.03);
 }
-function tone(f0,f1,dur,type,vol,delay){voice(f0,f1,dur,type,vol,delay,"sfx")}
+function tone(f0,f1,dur,type,vol,delay,panVal){voice(f0,f1,dur,type,vol,delay,"sfx",null,panVal)}
 /* nhiễu qua bộ lọc quét tần số: whoosh cung tên, gió phép, nổ */
-function noiseSweep(dur,f0,f1,vol,delay,type,q,bus){
+function noiseSweep(dur,f0,f1,vol,delay,type,q,bus,panVal){
  const out=busFor(bus);if(!AU.ctx||!out)return;
  const t=AU.ctx.currentTime+(delay||0);
  const src=AU.ctx.createBufferSource();src.buffer=AU.noiseBuf;
@@ -100,145 +155,270 @@ function noiseSweep(dur,f0,f1,vol,delay,type,q,bus){
  g.gain.setValueAtTime(0.0001,t);
  g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol),t+dur*0.25);
  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
- src.connect(f);f.connect(g);g.connect(out);
+ src.connect(f);f.connect(g);
+ if(!connectOut(g,bus,panVal))return;
  src.start(t,Math.random()*0.5);src.stop(t+dur+0.03);
 }
-function noiseHit(dur,freq,vol,delay){
- noiseSweep(dur,freq||1200,(freq||1200)*0.35,vol||0.15,delay,"lowpass",0.7);
+function noiseHit(dur,freq,vol,delay,panVal){
+ noiseSweep(dur,freq||1200,(freq||1200)*0.35,vol||0.15,delay,"lowpass",0.7,"sfx",panVal);
 }
 /* gảy dây đàn lute/hạc: sóng tam giác + hài bậc 2 tắt nhanh */
-function pluck(freq,vol,delay,bus,dur){
+function pluck(freq,vol,delay,bus,dur,panVal){
  dur=dur||0.55;
- voice(freq,freq*0.995,dur,"triangle",vol,delay,bus,0.004);
- voice(freq*2,freq*1.99,dur*0.4,"sine",vol*0.35,delay,bus,0.003);
- voice(freq*3,freq*2.98,dur*0.18,"sine",vol*0.12,delay,bus,0.002);
+ voice(freq,freq*0.995,dur,"triangle",vol,delay,bus,0.004,panVal);
+ voice(freq*2,freq*1.99,dur*0.4,"sine",vol*0.35,delay,bus,0.003,panVal);
+ voice(freq*3,freq*2.98,dur*0.18,"sine",vol*0.12,delay,bus,0.002,panVal);
 }
 /* chuông kim loại: các hài không nguyên rung lâu */
-function bell(freq,vol,delay,bus,dur){
+function bell(freq,vol,delay,bus,dur,panVal){
  dur=dur||0.9;
  [1,2.76,5.4,8.9].forEach((m,i)=>
   voice(freq*m,freq*m*0.999,dur/(1+i*0.9),"sine",
-   vol/[1,2.4,5,9][i],delay,bus,0.003));
+   vol/[1,2.4,5,9][i],delay,bus,0.003,panVal));
+}
+/* lớp lấp lánh cao tần (Shimmer) & tụ lực kéo căng (Riser) cho mở Rương / Huyền Thoại */
+function shimmer(baseFreq,vol,delay,dur,panVal){
+ dur=dur||0.65;
+ voice(baseFreq*2,baseFreq*2.02,dur,"sine",vol*0.45,delay,"sfx",0.02,panVal);
+ voice(baseFreq*3,baseFreq*3.03,dur*0.75,"sine",vol*0.24,(delay||0)+0.03,"sfx",0.02,panVal);
+ noiseSweep(dur*0.7,4800,8200,vol*0.18,delay,"highpass",1.2,"sfx",panVal);
+}
+function riser(f0,f1,dur,vol,delay){
+ voice(f0,f1,dur,"triangle",vol*0.65,delay,"sfx",dur*0.55);
+ voice(f0*1.5,f1*1.5,dur,"sine",vol*0.35,delay,"sfx",dur*0.65);
+ noiseSweep(dur,600,4800,vol*0.38,delay,"bandpass",1.8,"sfx");
 }
 /* trống trầm / đá rơi: sine tụt tần + nhiễu trầm */
-function thump(f0,f1,dur,vol,delay,bus){
- voice(f0,f1,dur,"sine",vol,delay,bus,0.005);
- noiseSweep(dur*0.7,420,90,vol*0.5,delay,"lowpass",0.6,bus);
+function thump(f0,f1,dur,vol,delay,bus,panVal){
+ voice(f0,f1,dur,"sine",vol,delay,bus,0.005,panVal);
+ noiseSweep(dur*0.7,420,90,vol*0.5,delay,"lowpass",0.6,bus,panVal);
 }
 /* gõ gỗ: xung tam giác ngắn + nhiễu dải hẹp */
-function woodKnock(freq,vol,delay){
- voice(freq,freq*0.72,0.09,"triangle",vol,delay,"sfx",0.002);
- noiseSweep(0.05,freq*3,freq*1.6,vol*0.5,delay,"bandpass",2.2);
+function woodKnock(freq,vol,delay,panVal){
+ voice(freq,freq*0.72,0.09,"triangle",vol,delay,"sfx",0.002,panVal);
+ noiseSweep(0.05,freq*3,freq*1.6,vol*0.5,delay,"bandpass",2.2,"sfx",panVal);
 }
 /* sét lách tách: nhiều xung nhiễu cao tần ngẫu nhiên */
-function crackle(count,span,vol,delay){
+function crackle(count,span,vol,delay,panVal){
  for(let i=0;i<count;i++)
   noiseSweep(0.02+Math.random()*0.05,5200+Math.random()*3800,1800,
    vol*(0.5+Math.random()*0.7),(delay||0)+Math.random()*span,
-   "highpass",0.8);
+   "highpass",0.8,"sfx",panVal);
 }
 /* hợp âm hạc rải lên: rương, thẻ, lên cấp */
-function harpArp(notes,vol,step,delay){
- notes.forEach((f,i)=>pluck(f,vol,(delay||0)+i*(step||0.07),"sfx",0.8));
+function harpArp(notes,vol,step,delay,panVal){
+ notes.forEach((f,i)=>pluck(f,vol,(delay||0)+i*(step||0.07),"sfx",0.8,panVal));
+}
+/* THANG NGŨ CUNG ĐÔ TRƯỞNG (C Major Pentatonic: C5->C7) cho PumpCoins & mua Cây Kỹ Năng */
+const COIN_PENTATONIC=[523.25,587.33,659.25,783.99,880.00,1046.50,1174.66,1318.51,1567.98,1760.00,2093.00];
+const BUY_ARP_NOTES=[523.25,659.25,783.99,1046.50,1318.51,1567.98];
+function enqueueCoinChime(kind,panVal){
+ if(!AU.ctx||!save.settings.sfx)return;
+ if(AU.coinQ.length>=16)AU.coinQ.shift();
+ AU.coinQ.push({kind:kind||"coin",pan:panVal||0});
+ if(!AU.coinTimer)pumpCoinQueue();
+}
+function pumpCoinQueue(){
+ if(!AU.coinQ.length){AU.coinTimer=null;return}
+ const item=AU.coinQ.shift();
+ const now=performance.now();
+ /* Ngưng nhặt > 600ms thì reset chuỗi về bậc 0 */
+ if(now-(AU.coinLastAt||0)>600)AU.coinStep=0;
+ AU.coinLastAt=now;
+ const idx=Math.min(AU.coinStep,COIN_PENTATONIC.length-1);
+ const f=COIN_PENTATONIC[idx];
+ AU.coinStep=Math.min(AU.coinStep+1,COIN_PENTATONIC.length-1);
+ if(item.kind==="xp"){
+  voice(f*1.5,f*1.505,0.16,"sine",0.032,0,"sfx",0.004,item.pan);
+  voice(f*3,f*3.01,0.09,"triangle",0.014,0.015,"sfx",0.003,item.pan);
+ }else{
+  /* Vàng: nốt ngũ cung chính + hài chuông kim loại sáng, càng leo bậc càng lấp lánh */
+  const boost=1+idx*0.03;
+  voice(f*2,f*2.004,0.22,"triangle",0.048*boost,0,"sfx",0.003,item.pan);
+  bell(f*2,0.034*boost,0.012,"sfx",0.26,item.pan);
+  if(idx>=5)voice(f*4,f*4.01,0.18,"sine",0.022,0.02,"sfx",0.003,item.pan);
+ }
+ AU.coinTimer=setTimeout(pumpCoinQueue,50);
+}
+/* HÒA ÂM MỞ RƯƠNG 5 BẬC PHẨM CHẤT (chung giọng Đô Trưởng, không chỏi nốt) */
+function sfxChestOpen(tier,durSec){
+ if(!AU.ctx||!save.settings.sfx)return;
+ const t=clamp(Math.floor(tier||1),1,5);
+ const d=Math.max(0.45,Number(durSec)||0.9);
+ /* Bậc 3+ nén nhẹ nhạc nền để nổi bật khoảnh khắc vỡ rương */
+ if(t>=3)duckBgm(t>=4?0.45:0.62,d*0.95,1.15);
+ /* Tiếng bản lề / lắc rương ban đầu */
+ woodKnock(175+t*14,0.13,0);
+ if(t>=3){
+  /* Riser kéo căng tới đúng nhịp bật nắp */
+  riser(220+t*22,523.25*(t>=5?1.5:1),d*0.72,t>=4?0.12:0.075,0.04);
+ }else{
+  voice(150,310,Math.min(0.32,d*0.55),"triangle",0.035,0.02,"sfx",0.06);
+ }
+ /* Nhịp bật nắp chính (~78% thời lượng animation) */
+ const pop=d*0.78;
+ if(t===1){
+  /* Thường: 2 nốt sáng gọn */
+  woodKnock(210,0.12,pop*0.9);
+  harpArp([523.25,783.99],0.095,0.065,pop);
+ }else if(t===2){
+  /* Hiếm: arpeggio 3 nốt + chuông nhỏ */
+  woodKnock(230,0.13,pop*0.9);
+  harpArp([523.25,659.25,783.99],0.105,0.06,pop);
+  bell(1567.98,0.045,pop+0.14,"sfx",0.55);
+ }else if(t===3){
+  /* Sử Thi: arpeggio 4 nốt + shimmer lấp lánh */
+  thump(145,52,0.32,0.16,pop);
+  harpArp([523.25,659.25,783.99,1046.50],0.115,0.055,pop);
+  shimmer(783.99,0.09,pop+0.12,0.75);
+  bell(2093.00,0.055,pop+0.20,"sfx",0.8);
+ }else if(t===4){
+  /* Huyền Thoại: Sub-bass boom + hợp âm 5 nốt + shimmer dày */
+  thump(120,34,0.52,0.24,pop);
+  harpArp([523.25,659.25,783.99,987.77,1046.50,1318.51],0.125,0.052,pop);
+  shimmer(1046.50,0.11,pop+0.10,1.0);
+  bell(2093.00,0.07,pop+0.22,"sfx",1.1);
+  bell(2637.02,0.05,pop+0.30,"sfx",1.15);
+ }else{
+  /* Thần Thoại (7 Màu): Sub-bass sâu + cascade 7 nốt lên C7 + chuông thiên thần */
+  thump(108,28,0.68,0.28,pop);
+  harpArp([523.25,659.25,783.99,1046.50,1318.51,1567.98,2093.00],0.13,0.048,pop);
+  shimmer(1046.50,0.13,pop+0.08,1.25,-0.35);
+  shimmer(1318.51,0.13,pop+0.16,1.25,0.35);
+  bell(2093.00,0.075,pop+0.24,"sfx",1.35,-0.25);
+  bell(2637.02,0.065,pop+0.32,"sfx",1.4,0.25);
+  bell(3135.96,0.055,pop+0.42,"sfx",1.5,0);
+ }
+}
+/* Voice Bucket Limiter: chống quá tải số voice đồng thời mỗi nhóm khi đông quái */
+const SFX_BUCKET_MAP={shoot:"proj",arrow:"proj",hit:"imp",die:"imp",crit:"imp",boom:"heavy",thunder:"heavy",zap:"elem",freeze:"elem"};
+const SFX_BUCKET_LIMITS={proj:5,imp:5,heavy:3,elem:4};
+const SFX_BUCKET_TTL={proj:180,imp:220,heavy:420,elem:260};
+function claimSfxBucket(name,now){
+ const bk=SFX_BUCKET_MAP[name];if(!bk)return true;
+ const arr=AU.activeVoices[bk]||(AU.activeVoices[bk]=[]);
+ const ttl=SFX_BUCKET_TTL[bk]||200;
+ while(arr.length&&now-arr[0]>ttl)arr.shift();
+ if(arr.length>=(SFX_BUCKET_LIMITS[bk]||5))return false;
+ arr.push(now);
+ return true;
 }
 let lastSfx={};
 const SFX_GAPS={
- heal:650,freeze:280,zap:220,arrow:190,boom:180,
- hit:150,shoot:150,die:160,crit:150,coin:110
+ heal:650,freeze:240,zap:200,arrow:140,boom:150,
+ hit:110,shoot:110,die:130,crit:120,coin:0,xp:0,buy:55
 };
-function sfx(name){
+function sfx(name,opts){
  if(!AU.ctx||!save.settings.sfx)return;
+ const pan=(opts&&typeof opts==="object")?(opts.pan!=null?opts.pan:panForX(opts.x)):0;
+ /* Hàng đợi vàng / EXP leo thang ngũ cung (PumpCoins) không bị cắt gap cứng */
+ if(name==="coin"){enqueueCoinChime("coin",pan);return}
+ if(name==="xp"){enqueueCoinChime("xp",pan);return}
  const now=performance.now();
- /* chống chồng tiếng & giảm ồn khi nhiều tháp tốc đánh cao cùng bắn */
- const gap=SFX_GAPS[name]||90;
- if(lastSfx[name]&&now-lastSfx[name]<gap)return;
+ /* chống chồng tiếng & giới hạn voice khi đông quái */
+ const gap=SFX_GAPS[name]!=null?SFX_GAPS[name]:85;
+ if(gap>0&&lastSfx[name]&&now-lastSfx[name]<gap)return;
+ if(!claimSfxBucket(name,now))return;
  lastSfx[name]=now;
  switch(name){
   case "hit": /* kiếm/gậy chạm giáp: kim loại ngắn + gỗ */
-   noiseSweep(0.06,3200,900,0.042,0,"bandpass",1.6);
-   voice(rand(620,840),rand(300,420),0.06,"triangle",0.036);
+   noiseSweep(0.06,3200,900,0.042,0,"bandpass",1.6,"sfx",pan);
+   voice(rand(620,840),rand(300,420),0.06,"triangle",0.036,0,"sfx",null,pan);
    break;
   case "crit": /* chí mạng: chém gió + chuông nhỏ sáng */
-   noiseSweep(0.14,900,4200,0.085,0,"bandpass",1.4);
-   bell(rand(1560,1880),0.07,0.02,"sfx",0.45);
-   thump(210,80,0.14,0.09,0.01);
+   noiseSweep(0.14,900,4200,0.085,0,"bandpass",1.4,"sfx",pan);
+   bell(rand(1560,1880),0.07,0.02,"sfx",0.45,pan);
+   thump(210,80,0.14,0.09,0.01,"sfx",pan);
    break;
   case "die": /* quái ngã: thud trầm + hơi thở tắt */
-   thump(rand(150,190),52,0.24,0.095);
-   noiseSweep(0.20,1100,240,0.038,0.02,"bandpass",0.8);
+   thump(rand(150,190),52,0.24,0.095,0,"sfx",pan);
+   noiseSweep(0.20,1100,240,0.038,0.02,"bandpass",0.8,"sfx",pan);
    break;
   case "zap": /* sét giật: dịu hơn tránh chói tai */
-   crackle(5,0.12,0.065);
-   voice(1700,240,0.15,"sawtooth",0.028);
-   voice(900,180,0.17,"triangle",0.042,0.01);
+   crackle(5,0.12,0.065,0,pan);
+   voice(1700,240,0.15,"sawtooth",0.028,0,"sfx",null,pan);
+   voice(900,180,0.17,"triangle",0.042,0.01,"sfx",null,pan);
    break;
   case "arrow": /* dây cung bật nhẹ */
-   pluck(rand(180,220),0.065,0,"sfx",0.18);
-   noiseSweep(0.14,700,2800,0.042,0.01,"bandpass",1.8);
+   pluck(rand(180,220),0.065,0,"sfx",0.18,pan);
+   noiseSweep(0.14,700,2800,0.042,0.01,"bandpass",1.8,"sfx",pan);
    break;
   case "boom": /* nổ pháo/hố đen */
-   thump(130,32,0.55,0.26);
-   noiseSweep(0.45,850,110,0.18,0,"lowpass",0.6);
-   crackle(4,0.24,0.035,0.05);
+   thump(130,32,0.55,0.26,0,"sfx",pan);
+   noiseSweep(0.45,850,110,0.18,0,"lowpass",0.6,"sfx",pan);
+   crackle(4,0.24,0.035,0.05,pan);
    break;
   case "freeze": /* kính băng dịu tai */
-   bell(rand(1900,2200),0.048,0,"sfx",0.65);
-   crackle(4,0.16,0.022,0.02);
+   bell(rand(1900,2200),0.048,0,"sfx",0.65,pan);
+   crackle(4,0.16,0.022,0.02,pan);
    break;
   case "heal": /* hồi phục: dịu nhẹ, 2 nốt mềm không ồn ào */
-   voice(523,523,0.34,"sine",0.024,0,"sfx",0.04);
-   voice(659,659,0.34,"sine",0.018,0.06,"sfx",0.04);
-   bell(1047,0.024,0.12,"sfx",0.55);
+   voice(523,523,0.34,"sine",0.024,0,"sfx",0.04,pan);
+   voice(659,659,0.34,"sine",0.018,0.06,"sfx",0.04,pan);
+   bell(1047,0.024,0.12,"sfx",0.55,pan);
    break;
   case "level": /* lên cấp: hạc rải + chuông ngân */
-   harpArp([523,659,784,1047,1319],0.11,0.075);
-   bell(1568,0.06,0.34,"sfx",1.1);
+   harpArp([523.25,659.25,783.99,1046.50,1318.51],0.11,0.072);
+   bell(1567.98,0.06,0.32,"sfx",1.1);
    break;
   case "card": /* thẻ phép hiện: hạc hai nốt + gió nhẹ */
-   harpArp([784,1175],0.10,0.06);
-   noiseSweep(0.22,1200,3400,0.035,0,"bandpass",1.2);
+   harpArp([783.99,1174.66],0.10,0.06,0,pan);
+   noiseSweep(0.22,1200,3400,0.035,0,"bandpass",1.2,"sfx",pan);
    break;
-  case "chest": /* rương gỗ mở: bản lề kẽo kẹt + vàng leng keng */
-   voice(140,320,0.34,"sawtooth",0.028,0,"sfx",0.08);
-   woodKnock(190,0.14,0.3);
-   [2093,2637,3136].forEach((f,i)=>bell(f,0.045,0.34+i*0.07,"sfx",0.45));
+  case "buy": { /* mua nâng cấp Cây Kỹ Năng: gỗ chắc tay + hợp âm leo thang khi mua liên tiếp */
+   if(now-(AU.buyLastAt||0)>1400)AU.buyStep=0;
+   AU.buyLastAt=now;
+   const bi=Math.min(AU.buyStep,BUY_ARP_NOTES.length-1);
+   AU.buyStep=Math.min(AU.buyStep+1,BUY_ARP_NOTES.length-1);
+   const root=BUY_ARP_NOTES[bi];
+   woodKnock(240+bi*24,0.11,0);
+   pluck(root,0.095,0.01,"sfx",0.45);
+   pluck(root*1.25,0.085,0.065,"sfx",0.5);
+   bell(root*2,0.045,0.11,"sfx",0.55);
    break;
-  case "coin": /* đồng vàng kim loại thật */
-   bell(rand(2349,2794),0.055,0,"sfx",0.32);
-   bell(rand(3136,3729),0.035,0.035,"sfx",0.26);
+  }
+  case "chest": /* rương gỗ mở: gọi hòa âm 5 bậc nếu có opts.tier */
+   if(opts&&opts.tier){sfxChestOpen(opts.tier,opts.dur);break}
+   voice(140,320,0.34,"sawtooth",0.028,0,"sfx",0.08,pan);
+   woodKnock(190,0.14,0.3,pan);
+   [2093,2637,3136].forEach((f,i)=>bell(f,0.045,0.34+i*0.07,"sfx",0.45,pan));
    break;
   case "build": /* xây tháp: búa gõ gỗ/đá ba nhịp */
-   woodKnock(150,0.18,0);woodKnock(175,0.16,0.13);
-   thump(120,55,0.24,0.16,0.26);
-   noiseSweep(0.18,700,220,0.07,0.26,"lowpass",0.8);
+   woodKnock(150,0.18,0,pan);woodKnock(175,0.16,0.13,pan);
+   thump(120,55,0.24,0.16,0.26,"sfx",pan);
+   noiseSweep(0.18,700,220,0.07,0.26,"lowpass",0.8,"sfx",pan);
    break;
   case "summon": /* triệu hồi Tướng: cổng phép mở + hạc */
-   noiseSweep(0.5,500,2600,0.08,0,"bandpass",1.5);
-   voice(392,784,0.5,"sine",0.07,0,"sfx",0.12);
-   harpArp([587,880,1175],0.08,0.09,0.08);
+   noiseSweep(0.5,500,2600,0.08,0,"bandpass",1.5,"sfx",pan);
+   voice(392,784,0.5,"sine",0.07,0,"sfx",0.12,pan);
+   harpArp([587.33,880,1174.66],0.08,0.09,0.08,pan);
    break;
   case "hurt": /* lâu đài trúng đòn: đá nứt + trống cảnh báo */
    thump(170,48,0.4,0.24);
    crackle(6,0.18,0.07,0.02);
    noiseSweep(0.3,800,180,0.14,0,"lowpass",0.7);
    break;
-  case "roar": /* boss gầm: hai lớp saw trầm rung + hơi */
-   voice(82,48,1.05,"sawtooth",0.20,0,"sfx",0.09);
-   voice(123,71,1.0,"sawtooth",0.11,0.04,"sfx",0.09);
-   voice(55,36,1.1,"triangle",0.22,0,"sfx",0.06);
-   noiseSweep(0.95,620,160,0.13,0.05,"bandpass",0.7);
+  case "roar": /* boss gầm: hai lớp saw trầm rung + hơi + ducking nhạc nền */
+   duckBgm(0.52,0.85,1.1);
+   voice(82,48,1.05,"sawtooth",0.20,0,"sfx",0.09,pan);
+   voice(123,71,1.0,"sawtooth",0.11,0.04,"sfx",0.09,pan);
+   voice(55,36,1.1,"triangle",0.22,0,"sfx",0.06,pan);
+   noiseSweep(0.95,620,160,0.13,0.05,"bandpass",0.7,"sfx",pan);
    break;
   case "click": /* nút gỗ trong lâu đài */
    woodKnock(rand(520,600),0.09,0);
    break;
   case "thunder": /* sấm trời: crack đầu + rền trầm dài */
-   crackle(10,0.1,0.16);
-   thump(96,28,1.0,0.32,0.03);
-   noiseSweep(0.9,1100,90,0.22,0.03,"lowpass",0.55);
+   crackle(10,0.1,0.16,0,pan);
+   thump(96,28,1.0,0.32,0.03,"sfx",pan);
+   noiseSweep(0.9,1100,90,0.22,0.03,"lowpass",0.55,"sfx",pan);
    break;
   case "shoot": /* tháp bắn: bật dây/nỏ ngắn, nhẹ để không chói */
-   pluck(rand(300,380),0.045,0,"sfx",0.16);
-   noiseSweep(0.09,900,2600,0.03,0,"bandpass",1.7);
+   pluck(rand(300,380),0.045,0,"sfx",0.16,pan);
+   noiseSweep(0.09,900,2600,0.03,0,"bandpass",1.7,"sfx",pan);
+   break;
+  case "whoosh": /* lướt gió / đạn bay nhanh */
+   noiseSweep(0.16,650,2400,0.055,0,"bandpass",1.4,"sfx",pan);
    break;
  }
 }
@@ -307,6 +487,20 @@ const BGM_MAP_POOLS={
  map2:["m2_0","m2_1","m2_2","m2_3","m2_4","m2_5"],
  map3:["m3_0","m3_1","m3_2","m3_3","m3_4"]
 };
+const BGM_UPGRADES_POOL=[
+ "upgrades",
+ "m1_0","m1_1","m1_2","m1_3","m1_4","m1_5",
+ "m2_0","m2_1","m2_2","m2_3","m2_4","m2_5",
+ "m3_0","m3_1","m3_2","m3_3","m3_4"
+];
+function pickUpgradesBgm(forceNew){
+ if(!forceNew&&AU._upTrack&&BGM_TRACKS[AU._upTrack])return AU._upTrack;
+ const prev=AU._upTrack;
+ const cands=BGM_UPGRADES_POOL.filter(k=>k!==prev&&BGM_TRACKS[k]);
+ const chosen=cands[Math.floor(Math.random()*cands.length)]||"upgrades";
+ AU._upTrack=chosen;
+ return chosen;
+}
 function pickRunMapBgm(mapKey){
  if(!G)return "battle";
  if(G._bgmRunKey&&G._bgmRunMap===mapKey&&BGM_TRACKS[G._bgmRunKey])return G._bgmRunKey;
@@ -469,11 +663,11 @@ function desiredBgmContext(){
  const upEl=typeof $==="function"?$("upgrades"):null;
  const inUpgrades=!!(upEl&&!upEl.classList.contains("hidden"));
  if(typeof screen==="undefined"||screen!=="game"||
-  typeof G==="undefined"||!G)return inUpgrades?"upgrades":"menu";
+  typeof G==="undefined"||!G)return inUpgrades?pickUpgradesBgm(false):"menu";
  if(G.over){
   if(G.victory&&AU.ctx&&AU.ctx.currentTime<AU.victoryUntil)
    return "victory";
-  return inUpgrades?"upgrades":"menu";
+  return inUpgrades?pickUpgradesBgm(false):"menu";
  }
  if(G.boss&&!G.boss.dead)return "boss";
  /* Nhạc riêng xoay vòng theo từng Map (không lặp lại bài vừa chơi) */

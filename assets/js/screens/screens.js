@@ -200,11 +200,17 @@ function awardRunGold(countRun){
  const stCfg=typeof worldStageConfig==="function"?worldStageConfig():null;
  const stageGoldMul=stCfg&&stCfg.goldMul?stCfg.goldMul:1;
  const gGoldMul=typeof GLOBAL_GOLD_MUL!=="undefined"?GLOBAL_GOLD_MUL:1.30;
- G.goldBonus=Math.ceil((G.wave*4+G.bossKills*110+(G.stage-1)*30)*gGoldMul*stageGoldMul);
+ const stageId=G.worldStageId||(G.stage===1?"1-1":"1-1");
+ const freshReplayMul=typeof stageFreshReplayMul==="function"?stageFreshReplayMul(stageId):1;
+ const mapIdx=stCfg&&stCfg.map?stCfg.map:(stageId.indexOf("3-")===0?3:stageId.indexOf("2-")===0?2:1);
+ const mapGemMul=mapIdx===3?2.2:mapIdx===2?1.5:1.0;
+ G.freshReplayMul=freshReplayMul;
+ G.goldBonus=Math.ceil((G.wave*4+G.bossKills*110+(G.stage-1)*30)*gGoldMul*stageGoldMul*freshReplayMul);
  G.coinsEarned=Math.ceil(G.goldRun||0)+G.goldGroundCredited+G.goldBonus;
  const baseGems=Math.ceil((Math.min(10,G.wave)*3+G.bossKills*35)*stageGoldMul);
  const ratioGems=Math.ceil((G.coinsEarned||0)/15);
- G.gemsEarned=Math.max(baseGems,ratioGems)+Math.ceil(G.comfortGems||0);
+ const pactGemMul=G.pactGemMul||1;
+ G.gemsEarned=Math.ceil(Math.max(baseGems,ratioGems)*mapGemMul*(freshReplayMul>1?freshReplayMul:1)*pactGemMul)+Math.ceil(G.comfortGems||0);
  /* Đá đỏ thưởng hạ Boss theo đúng Sheet tab 3901 - Boss
     (cộng thêm +0.5/pha phá trong trận = 1-1:2, 1-2:3.5, 1-3:4.5,
     2-1:4.5, 2-2:5.5, 2-3:6.5, 3-1:6.5, 3-2:7.5, 3-3:8.5) */
@@ -216,6 +222,20 @@ function awardRunGold(countRun){
    :Math.max(1,G.stage||1);
  }
  G.shardsEarned=Math.round(((G.shardsRun||0)+bossShards)*10)/10;
+ /* THƯỞNG PHÁ ĐẢO BOSS LẦN ĐẦU (v0.3.1): mỗi màn nhận đúng 1 lần duy nhất
+    +80% Vàng trận, +50% Linh Thạch trận + cục Linh Thạch cố định + 1..3 Đá Đỏ */
+ const FIRST_CLEAR_GEMS={"1-1":150,"1-2":350,"1-3":600,"2-1":1200,"2-2":1800,"2-3":2500,"3-1":3500,"3-2":4800,"3-3":6500};
+ const isFirstClear=!!G.victory&&(typeof worldStageCompleted==="function"?!worldStageCompleted(stageId):false);
+ if(isFirstClear){
+  const fcGold=Math.ceil(G.coinsEarned*0.80);
+  const fcGems=Math.ceil(G.gemsEarned*0.50)+(FIRST_CLEAR_GEMS[stageId]||300);
+  const fcShards=mapIdx;
+  G.firstClearBonus={gold:fcGold,gems:fcGems,shards:fcShards};
+  G.coinsEarned+=fcGold;
+  G.gemsEarned+=fcGems;
+  G.shardsEarned=Math.round((G.shardsEarned+fcShards)*10)/10;
+  if(typeof logEvent==="function")logEvent("first_clear_bonus",{detail:"Phá đảo lần đầu "+stageId+": +"+fcGold+" vàng, +"+fcGems+" Linh Thạch, +"+fcShards+" Đá Đỏ"});
+ }
  /* Nhiệm vụ phụ từng màn (Mục #11): kiểm chứng & cộng thưởng 1 lần/nhiệm vụ */
  if(typeof evaluateStageMissionsOnEnd==="function"){
   const mRes=evaluateStageMissionsOnEnd();
@@ -236,6 +256,14 @@ function awardRunGold(countRun){
   recordPlayerRunFinished(G.victory?"victory":
    G.over?"defeat":"abandoned");
  if(typeof recordWorldMapRun==="function")recordWorldMapRun(G);
+ /* Hạ Boss cuối màn (-3): rớt 1 Cổ Vật (trùng -> thành Bản Sao +2 điểm lắc xí ngầu) */
+ if(G.victory&&typeof rollBossRelicDrop==="function"){
+  const drop=rollBossRelicDrop(stageId);
+  if(drop){
+   G.relicDrop=drop;
+   if(typeof logEvent==="function")logEvent("relic_drop",{detail:(drop.isCopy?"Bản sao Cổ Vật ":"Mở khoá Cổ Vật ")+drop.relic.name});
+  }
+ }
  persist();
  if(typeof appendRunLog==="function")appendRunLog();
  return G.coinsEarned;
@@ -285,7 +313,8 @@ function gameOver(victory){
   sfx("boom");
  }
  $("sumTitle").textContent=victory
-  ?tr("SUMMARY_VICTORY",{n:G.stage}):tr("SUMMARY_DEFEAT");
+  ?(tr("SUMMARY_VICTORY",{n:G.stage})+(G.firstClearBonus?" · 🏆 PHÁ ĐẢO LẦN ĐẦU!":""))
+  :tr("SUMMARY_DEFEAT");
  /* thẻ chỉ số + báo cáo gọn do renderBalanceReport dựng */
  renderBalanceReport();
  if(typeof debugOnRunEnd==="function")debugOnRunEnd(victory);
