@@ -13,57 +13,57 @@ const RARE_TOWER_IDS=new Set(["frost","venom","flame","tesla","spear","barracks"
    nhưng chỉ nhận 1 lần/nhiệm vụ để không phá vỡ cân bằng tài nguyên. */
 const STAGE_MISSIONS={
  "1-1":[
-  {id:"m11_common",type:"only_common_towers",title:"Thuần Cổ Điển",desc:"Thắng 1-1 chỉ dùng Tháp Thường (Cung, Pháo, Gió)",reward:{coins:4500,gems:300,shards:1}},
-  {id:"m11_nolost",type:"no_tower_lost",title:"Vững Như Bàn Thạch",desc:"Thắng 1-1 không để vỡ bất kỳ Tháp nào",reward:{coins:3500,gems:250,shards:1}},
-  {id:"m11_fast",type:"boss_kill_fast",param:40,title:"Trảm Hộ Vệ Thần Tốc",desc:"Hạ Boss 1-1 trong vòng 40 giây kể từ lúc Boss xuất hiện",reward:{coins:5500,gems:380,shards:2}}
+  {id:"m11_common",type:"only_common_towers",title:"Thuần Cổ Điển",desc:"Thắng 1-1 chỉ dùng Tháp Thường (Cung, Pháo, Gió)",reward:{coins:2500,gems:150,shards:0.5}},
+  {id:"m11_nolost",type:"no_tower_lost",title:"Vững Như Bàn Thạch",desc:"Thắng 1-1 không để vỡ bất kỳ Tháp nào",reward:{coins:2000,gems:120,shards:0.5}},
+  {id:"m11_fast",type:"boss_kill_fast",param:40,title:"Trảm Hộ Vệ Thần Tốc",desc:"Hạ Boss 1-1 trong vòng 40 giây kể từ lúc Boss xuất hiện",reward:{coins:3000,gems:180,shards:1}}
  ],
  "1-2":[
-  {id:"m12_nomn",type:"no_minions",title:"Pháo Đài Độc Lập",desc:"Thắng 1-2 chỉ dùng Tháp, không triệu hồi Tướng",reward:{coins:9000,gems:600,shards:2}},
-  {id:"m12_nohp",type:"castle_no_hp_loss",title:"Thành Bất Khả Xâm Phạm",desc:"Thắng 1-2 mà Lâu Đài không mất máu",reward:{coins:11000,gems:750,shards:2}},
-  {id:"m12_nolv10",type:"no_tower_lv10",title:"Sức Mạnh Khiêm Nhường",desc:"Thắng 1-2 không có Tháp nào lên Lv10",reward:{coins:10000,gems:650,shards:2}},
-  {id:"m12_fast",type:"boss_kill_fast",param:45,title:"Phá Giáp Chiến Tướng",desc:"Hạ Boss 1-2 trong vòng 45 giây",reward:{coins:12500,gems:850,shards:3}}
+  {id:"m12_nomn",type:"no_minions",title:"Pháo Đài Độc Lập",desc:"Thắng 1-2 chỉ dùng Tháp, không triệu hồi Tướng",reward:{coins:4800,gems:280,shards:1}},
+  {id:"m12_nohp",type:"castle_no_hp_loss",title:"Thành Bất Khả Xâm Phạm",desc:"Thắng 1-2 mà Lâu Đài không mất máu",reward:{coins:5800,gems:340,shards:1}},
+  {id:"m12_nolv10",type:"no_tower_lv10",title:"Sức Mạnh Khiêm Nhường",desc:"Thắng 1-2 không có Tháp nào lên Lv10",reward:{coins:5200,gems:300,shards:1}},
+  {id:"m12_fast",type:"boss_kill_fast",param:45,title:"Phá Giáp Chiến Tướng",desc:"Hạ Boss 1-2 trong vòng 45 giây",reward:{coins:6500,gems:380,shards:1.5}}
  ],
  "1-3":[
-  {id:"m13_rare",type:"only_rare_towers",title:"Tinh Hoa Hiếm Có",desc:"Thắng 1-3 chỉ dùng Tháp Hiếm (Băng, Độc, Lửa, Sét, Thương, Doanh Trại)",reward:{coins:22000,gems:1500,shards:3}},
-  {id:"m13_3t10",type:"three_towers_lv10",param:3,title:"Tam Trụ Đỉnh Phong",desc:"Thắng 1-3 với ít nhất 3 Tháp đạt Lv10",reward:{coins:24000,gems:1600,shards:3}},
-  {id:"m13_1t2m",type:"max_1t_2m",title:"Đội Hình Tinh Gọn",desc:"Thắng 1-3 chỉ xây tối đa 1 Tháp và 2 Tướng",reward:{coins:28000,gems:1900,shards:4}},
-  {id:"m13_fast",type:"boss_kill_fast",param:55,title:"Dập Tắt Quỷ Vương",desc:"Hạ Boss 1-3 trong vòng 55 giây",reward:{coins:26000,gems:1750,shards:4}}
+  {id:"m13_rare",type:"only_rare_towers",title:"Tinh Hoa Hiếm Có",desc:"Thắng 1-3 chỉ dùng Tháp Hiếm (Băng, Độc, Lửa, Sét, Thương, Doanh Trại)",reward:{coins:11000,gems:620,shards:1.5}},
+  {id:"m13_3t10",type:"three_towers_lv10",param:3,title:"Tam Trụ Đỉnh Phong",desc:"Thắng 1-3 với ít nhất 3 Tháp đạt Lv10",reward:{coins:12500,gems:700,shards:1.5}},
+  {id:"m13_1t2m",type:"max_1t_2m",title:"Đội Hình Tinh Gọn",desc:"Thắng 1-3 chỉ xây tối đa 1 Tháp và 2 Tướng",reward:{coins:14500,gems:820,shards:2}},
+  {id:"m13_fast",type:"boss_kill_fast",param:55,title:"Dập Tắt Quỷ Vương",desc:"Hạ Boss 1-3 trong vòng 55 giây",reward:{coins:13500,gems:760,shards:2}}
  ],
  "2-1":[
-  {id:"m21_common",type:"only_common_towers",title:"Bản Lĩnh Sa Mạc",desc:"Thắng 2-1 chỉ dùng Tháp Thường",reward:{coins:55000,gems:3600,shards:4}},
-  {id:"m21_nolost",type:"no_tower_lost",title:"Chống Chọi Bão Cát",desc:"Thắng 2-1 không để vỡ bất kỳ Tháp nào",reward:{coins:48000,gems:3200,shards:4}},
-  {id:"m21_mn10",type:"minions_lv10",param:4,title:"Tứ Đại Tướng Quân",desc:"Thắng 2-1 với ít nhất 4 Tướng đạt Lv10",reward:{coins:62000,gems:4200,shards:5}},
-  {id:"m21_fast",type:"boss_kill_fast",param:50,title:"Diệt Độc Cạp Thần Tốc",desc:"Hạ Boss 2-1 trong vòng 50 giây",reward:{coins:60000,gems:4000,shards:5}}
+  {id:"m21_common",type:"only_common_towers",title:"Bản Lĩnh Sa Mạc",desc:"Thắng 2-1 chỉ dùng Tháp Thường",reward:{coins:26000,gems:1350,shards:2}},
+  {id:"m21_nolost",type:"no_tower_lost",title:"Chống Chọi Bão Cát",desc:"Thắng 2-1 không để vỡ bất kỳ Tháp nào",reward:{coins:23000,gems:1200,shards:2}},
+  {id:"m21_mn10",type:"minions_lv10",param:4,title:"Tứ Đại Tướng Quân",desc:"Thắng 2-1 với ít nhất 4 Tướng đạt Lv10",reward:{coins:30000,gems:1550,shards:2.5}},
+  {id:"m21_fast",type:"boss_kill_fast",param:50,title:"Diệt Độc Cạp Thần Tốc",desc:"Hạ Boss 2-1 trong vòng 50 giây",reward:{coins:28500,gems:1450,shards:2.5}}
  ],
  "2-2":[
-  {id:"m22_rare",type:"only_rare_towers",title:"Ngọn Lửa Hoang Mạc",desc:"Thắng 2-2 chỉ dùng Tháp Hiếm",reward:{coins:95000,gems:6400,shards:5}},
-  {id:"m22_nomn",type:"no_minions",title:"Tháp Trấn Bão Cát",desc:"Thắng 2-2 chỉ dùng Tháp, không dùng Tướng",reward:{coins:90000,gems:6000,shards:5}},
-  {id:"m22_nohp",type:"castle_no_hp_loss",title:"Lâu Đài Không Sứt Mẻ",desc:"Thắng 2-2 mà Lâu Đài không mất máu",reward:{coins:115000,gems:7600,shards:6}},
-  {id:"m22_fast",type:"boss_kill_fast",param:60,title:"Trảm Pharaoh",desc:"Hạ Boss 2-2 trong vòng 60 giây",reward:{coins:110000,gems:7200,shards:6}}
+  {id:"m22_rare",type:"only_rare_towers",title:"Ngọn Lửa Hoang Mạc",desc:"Thắng 2-2 chỉ dùng Tháp Hiếm",reward:{coins:46000,gems:2200,shards:2.5}},
+  {id:"m22_nomn",type:"no_minions",title:"Tháp Trấn Bão Cát",desc:"Thắng 2-2 chỉ dùng Tháp, không dùng Tướng",reward:{coins:43000,gems:2050,shards:2.5}},
+  {id:"m22_nohp",type:"castle_no_hp_loss",title:"Lâu Đài Không Sứt Mẻ",desc:"Thắng 2-2 mà Lâu Đài không mất máu",reward:{coins:54000,gems:2600,shards:3}},
+  {id:"m22_fast",type:"boss_kill_fast",param:60,title:"Trảm Pharaoh",desc:"Hạ Boss 2-2 trong vòng 60 giây",reward:{coins:51000,gems:2450,shards:3}}
  ],
  "2-3":[
-  {id:"m23_3t10",type:"three_towers_lv10",param:3,title:"Tam Tháp Cực Đại",desc:"Thắng 2-3 với ít nhất 3 Tháp đạt Lv10",reward:{coins:160000,gems:10500,shards:7}},
-  {id:"m23_mn10",type:"minions_lv10",param:5,title:"Ngũ Hổ Tướng Sa Mạc",desc:"Thắng 2-3 với ít nhất 5 Tướng đạt Lv10",reward:{coins:185000,gems:12000,shards:8}},
-  {id:"m23_1t2m",type:"max_1t_2m",title:"Thiểu Số Thắng Đa Số",desc:"Thắng 2-3 chỉ xây tối đa 1 Tháp và 2 Tướng",reward:{coins:210000,gems:14000,shards:9}},
-  {id:"m23_fast",type:"boss_kill_fast",param:70,title:"Săn Leviathan Cát",desc:"Hạ Boss 2-3 trong vòng 70 giây",reward:{coins:195000,gems:13000,shards:8}}
+  {id:"m23_3t10",type:"three_towers_lv10",param:3,title:"Tam Tháp Cực Đại",desc:"Thắng 2-3 với ít nhất 3 Tháp đạt Lv10",reward:{coins:75000,gems:3400,shards:3}},
+  {id:"m23_mn10",type:"minions_lv10",param:5,title:"Ngũ Hổ Tướng Sa Mạc",desc:"Thắng 2-3 với ít nhất 5 Tướng đạt Lv10",reward:{coins:86000,gems:3900,shards:3.5}},
+  {id:"m23_1t2m",type:"max_1t_2m",title:"Thiểu Số Thắng Đa Số",desc:"Thắng 2-3 chỉ xây tối đa 1 Tháp và 2 Tướng",reward:{coins:98000,gems:4400,shards:4}},
+  {id:"m23_fast",type:"boss_kill_fast",param:70,title:"Săn Leviathan Cát",desc:"Hạ Boss 2-3 trong vòng 70 giây",reward:{coins:90000,gems:4100,shards:3.5}}
  ],
  "3-1":[
-  {id:"m31_nolost",type:"no_tower_lost",title:"Chống Băng Tuyệt Đối",desc:"Thắng 3-1 không để vỡ bất kỳ Tháp nào",reward:{coins:260000,gems:17000,shards:8}},
-  {id:"m31_nolv10",type:"no_tower_lv10",title:"Chưa Cần Đỉnh Phong",desc:"Thắng 3-1 không có Tháp nào lên Lv10",reward:{coins:290000,gems:19000,shards:9}},
-  {id:"m31_rare",type:"only_rare_towers",title:"Hàn Băng Lôi Điện",desc:"Thắng 3-1 chỉ dùng Tháp Hiếm",reward:{coins:280000,gems:18500,shards:9}},
-  {id:"m31_fast",type:"boss_kill_fast",param:65,title:"Hạ Băng Kiếm Tiên Chớp Nhoáng",desc:"Hạ Boss 3-1 trong vòng 65 giây",reward:{coins:310000,gems:20500,shards:10}}
+  {id:"m31_nolost",type:"no_tower_lost",title:"Chống Băng Tuyệt Đối",desc:"Thắng 3-1 không để vỡ bất kỳ Tháp nào",reward:{coins:125000,gems:5200,shards:3.5}},
+  {id:"m31_nolv10",type:"no_tower_lv10",title:"Chưa Cần Đỉnh Phong",desc:"Thắng 3-1 không có Tháp nào lên Lv10",reward:{coins:140000,gems:5800,shards:4}},
+  {id:"m31_rare",type:"only_rare_towers",title:"Hàn Băng Lôi Điện",desc:"Thắng 3-1 chỉ dùng Tháp Hiếm",reward:{coins:135000,gems:5600,shards:4}},
+  {id:"m31_fast",type:"boss_kill_fast",param:65,title:"Hạ Băng Kiếm Tiên Chớp Nhoáng",desc:"Hạ Boss 3-1 trong vòng 65 giây",reward:{coins:150000,gems:6200,shards:4.5}}
  ],
  "3-2":[
-  {id:"m32_nomn",type:"no_minions",title:"Phòng Tuyến Băng Giá",desc:"Thắng 3-2 chỉ dùng Tháp, không dùng Tướng",reward:{coins:420000,gems:28000,shards:10}},
-  {id:"m32_nohp",type:"castle_no_hp_loss",title:"Tường Băng Bất Hoại",desc:"Thắng 3-2 mà Lâu Đài không mất máu",reward:{coins:480000,gems:32000,shards:12}},
-  {id:"m32_3t10",type:"three_towers_lv10",param:3,title:"Tam Trụ Đỉnh Tuyết",desc:"Thắng 3-2 với ít nhất 3 Tháp đạt Lv10",reward:{coins:450000,gems:30000,shards:11}},
-  {id:"m32_fast",type:"boss_kill_fast",param:75,title:"Phá Giải Phù Thủy Băng",desc:"Hạ Boss 3-2 trong vòng 75 giây",reward:{coins:470000,gems:31000,shards:12}}
+  {id:"m32_nomn",type:"no_minions",title:"Phòng Tuyến Băng Giá",desc:"Thắng 3-2 chỉ dùng Tháp, không dùng Tướng",reward:{coins:200000,gems:8000,shards:4.5}},
+  {id:"m32_nohp",type:"castle_no_hp_loss",title:"Tường Băng Bất Hoại",desc:"Thắng 3-2 mà Lâu Đài không mất máu",reward:{coins:230000,gems:9200,shards:5}},
+  {id:"m32_3t10",type:"three_towers_lv10",param:3,title:"Tam Trụ Đỉnh Tuyết",desc:"Thắng 3-2 với ít nhất 3 Tháp đạt Lv10",reward:{coins:215000,gems:8600,shards:5}},
+  {id:"m32_fast",type:"boss_kill_fast",param:75,title:"Phá Giải Phù Thủy Băng",desc:"Hạ Boss 3-2 trong vòng 75 giây",reward:{coins:225000,gems:9000,shards:5}}
  ],
  "3-3":[
-  {id:"m33_mn10",type:"minions_lv10",param:6,title:"Lục Đại Thần Tướng",desc:"Thắng 3-3 với ít nhất 6 Tướng đạt Lv10",reward:{coins:750000,gems:50000,shards:15}},
-  {id:"m33_nolost",type:"no_tower_lost",title:"Toàn Quân Bảo Toàn",desc:"Thắng 3-3 không để vỡ bất kỳ Tháp nào",reward:{coins:700000,gems:46000,shards:14}},
-  {id:"m33_1t2m",type:"max_1t_2m",title:"Huyền Thoại Tối Giản",desc:"Thắng 3-3 chỉ xây tối đa 1 Tháp và 2 Tướng",reward:{coins:900000,gems:60000,shards:18}},
-  {id:"m33_fast",type:"boss_kill_fast",param:85,title:"Đồ Long Thần Tốc",desc:"Hạ Băng Long Cổ Đại (3-3) trong vòng 85 giây",reward:{coins:850000,gems:56000,shards:16}}
+  {id:"m33_mn10",type:"minions_lv10",param:6,title:"Lục Đại Thần Tướng",desc:"Thắng 3-3 với ít nhất 6 Tướng đạt Lv10",reward:{coins:340000,gems:13500,shards:5.5}},
+  {id:"m33_nolost",type:"no_tower_lost",title:"Toàn Quân Bảo Toàn",desc:"Thắng 3-3 không để vỡ bất kỳ Tháp nào",reward:{coins:320000,gems:12500,shards:5.5}},
+  {id:"m33_1t2m",type:"max_1t_2m",title:"Huyền Thoại Tối Giản",desc:"Thắng 3-3 chỉ xây tối đa 1 Tháp và 2 Tướng",reward:{coins:410000,gems:16000,shards:6.5}},
+  {id:"m33_fast",type:"boss_kill_fast",param:85,title:"Đồ Long Thần Tốc",desc:"Hạ Băng Long Cổ Đại (3-3) trong vòng 85 giây",reward:{coins:385000,gems:15000,shards:6}}
  ]
 };
 

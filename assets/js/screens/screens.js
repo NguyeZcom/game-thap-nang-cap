@@ -157,22 +157,21 @@ function awardRunGold(countRun){
     giây 90 trong killMonster */
  const stCfg=typeof worldStageConfig==="function"?worldStageConfig():null;
  const stageGoldMul=stCfg&&stCfg.goldMul?stCfg.goldMul:1;
- const gGoldMul=typeof GLOBAL_GOLD_MUL!=="undefined"?GLOBAL_GOLD_MUL:1.30;
+ const gGoldMul=typeof GLOBAL_GOLD_MUL!=="undefined"?GLOBAL_GOLD_MUL:1.00;
  const stageId=G.worldStageId||(G.stage===1?"1-1":"1-1");
  const freshReplayMul=typeof stageFreshReplayMul==="function"?stageFreshReplayMul(stageId):1;
  const mapIdx=stCfg&&stCfg.map?stCfg.map:(stageId.indexOf("3-")===0?3:stageId.indexOf("2-")===0?2:1);
- const mapGemMul=mapIdx===3?2.2:mapIdx===2?1.5:1.0;
+ const mapGemMul=mapIdx===3?1.45:mapIdx===2?1.20:1.0;
  G.freshReplayMul=freshReplayMul;
  G.goldBonus=Math.ceil((G.wave*4+G.bossKills*110+(G.stage-1)*30)*gGoldMul*stageGoldMul*freshReplayMul);
  G.coinsEarned=Math.ceil(G.goldRun||0)+G.goldGroundCredited+G.goldBonus;
  const baseGems=Math.ceil((Math.min(10,G.wave)*3+G.bossKills*35)*stageGoldMul);
- const ratioGems=Math.ceil((G.coinsEarned||0)/15);
+ const gemDiv=mapIdx===3?24:mapIdx===2?20:16;
+ const ratioGems=Math.ceil((G.coinsEarned||0)/gemDiv);
  const pactGemMul=G.pactGemMul||1;
  G.gemsEarned=Math.ceil(Math.max(baseGems,ratioGems)*mapGemMul*(freshReplayMul>1?freshReplayMul:1)*pactGemMul)+Math.ceil(G.comfortGems||0);
- /* Đá đỏ thưởng hạ Boss theo đúng Sheet tab 3901 - Boss
-    (cộng thêm +0.5/pha phá trong trận = 1-1:2, 1-2:3.5, 1-3:4.5,
-    2-1:4.5, 2-2:5.5, 2-3:6.5, 3-1:6.5, 3-2:7.5, 3-3:8.5) */
- const BOSS_KILL_SHARDS={"1-1":1,"1-2":1,"1-3":2,"2-1":2,"2-2":3,"2-3":4,"3-1":4,"3-2":5,"3-3":6};
+ /* Đá đỏ thưởng hạ Boss (cộng thêm +0.5/pha phá trong trận) */
+ const BOSS_KILL_SHARDS={"1-1":1,"1-2":1,"1-3":1.5,"2-1":1.5,"2-2":2,"2-3":2.5,"3-1":3,"3-2":3.5,"3-3":4};
  let bossShards=0;
  if(G.victory){
   bossShards=BOSS_KILL_SHARDS[G.worldStageId]!=null
@@ -180,14 +179,14 @@ function awardRunGold(countRun){
    :Math.max(1,G.stage||1);
  }
  G.shardsEarned=Math.round(((G.shardsRun||0)+bossShards)*10)/10;
- /* THƯỞNG PHÁ ĐẢO BOSS LẦN ĐẦU (v0.3.1): mỗi màn nhận đúng 1 lần duy nhất
-    +80% Vàng trận, +50% Linh Thạch trận + cục Linh Thạch cố định + 1..3 Đá Đỏ */
- const FIRST_CLEAR_GEMS={"1-1":150,"1-2":350,"1-3":600,"2-1":1200,"2-2":1800,"2-3":2500,"3-1":3500,"3-2":4800,"3-3":6500};
+ /* THƯỞNG PHÁ ĐẢO BOSS LẦN ĐẦU (Đợt 2 chống lạm phát, giữ nhịp 7-15 ván/màn):
+    +35% Vàng trận, +25% Linh Thạch trận + cục Linh Thạch cố định vừa phải + 1..2 Đá Đỏ */
+ const FIRST_CLEAR_GEMS={"1-1":100,"1-2":200,"1-3":350,"2-1":650,"2-2":950,"2-3":1350,"3-1":1900,"3-2":2600,"3-3":3500};
  const isFirstClear=!!G.victory&&(typeof worldStageCompleted==="function"?!worldStageCompleted(stageId):false);
  if(isFirstClear){
-  const fcGold=Math.ceil(G.coinsEarned*0.80);
-  const fcGems=Math.ceil(G.gemsEarned*0.50)+(FIRST_CLEAR_GEMS[stageId]||300);
-  const fcShards=mapIdx;
+  const fcGold=Math.ceil(G.coinsEarned*0.35);
+  const fcGems=Math.ceil(G.gemsEarned*0.25)+(FIRST_CLEAR_GEMS[stageId]||200);
+  const fcShards=mapIdx===3?2:(mapIdx===2?1.5:1);
   G.firstClearBonus={gold:fcGold,gems:fcGems,shards:fcShards};
   G.coinsEarned+=fcGold;
   G.gemsEarned+=fcGems;

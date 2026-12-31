@@ -568,12 +568,12 @@ function damageMonster(m,amount,el,opts){
    tinh anh thật, đủ đưa trận 14.000-16.000 về khoảng
    8.000-10.000 mà không cắt phút đầu. */
 function hiddenDropMul(){
- return 1+0.10*Math.floor(Math.max(0,G?G.time:0)/30);
+ return Math.min(1.50,1+0.10*Math.floor(Math.max(0,G?G.time:0)/30));
 }
 function hiddenGoldChanceMul(){
  return Math.min(1.30,hiddenDropMul());
 }
-const GLOBAL_GOLD_MUL=1.30;
+const GLOBAL_GOLD_MUL=1.00;
 const GOLD_TIME_VALUE_ANCHORS=[[0,1],[60,1],[90,0.90],[150,0.74],[180,0.68]];
 function goldTimeValueMul(t){
  const time=Math.max(0,t==null?(G?G.time:0):t);

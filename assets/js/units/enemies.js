@@ -34,15 +34,15 @@ const STAGE1_DIFF_MUL=1.3;
    thường (tinh anh/khổng lồ suy theo) và sức bền/sát thương
    Boss tạm thời, trong lúc chờ Ngài chọn Boss riêng. */
 const WORLD_STAGE_CONFIG={
- "1-1":{id:"1-1",map:1,globalMul:0.94,timeScaleMul:0.98,goldMul:1.00,bossTime:180,bossHpMul:0.92,bossDmgMul:0.92,eliteRate:0.050,eliteCap:12,eliteShardChance:0,bossNormalSpawn:false},
- "1-2":{id:"1-2",map:1,globalMul:1.20,timeScaleMul:1.08,goldMul:1.35,bossTime:195,bossHpMul:1.08,bossDmgMul:1.00,eliteRate:0.055,eliteCap:12,eliteShardChance:0,bossNormalSpawn:true},
- "1-3":{id:"1-3",map:1,globalMul:1.48,timeScaleMul:1.18,goldMul:1.75,bossTime:210,bossHpMul:1.15,bossDmgMul:0.95,eliteRate:0.075,eliteCap:15,eliteShardChance:0,bossNormalSpawn:true},
- "2-1":{id:"2-1",map:2,globalMul:1.78,timeScaleMul:1.20,goldMul:2.35,bossTime:225,bossHpMul:1.35,bossDmgMul:1.10,eliteRate:0.078,eliteCap:16,eliteShardChance:0.12,bossNormalSpawn:true},
- "2-2":{id:"2-2",map:2,globalMul:2.15,timeScaleMul:1.26,goldMul:3.00,bossTime:240,bossHpMul:1.40,bossDmgMul:1.15,eliteRate:0.088,eliteCap:18,eliteShardChance:0.16,bossNormalSpawn:true},
- "2-3":{id:"2-3",map:2,globalMul:2.58,timeScaleMul:1.32,goldMul:3.75,bossTime:255,bossHpMul:1.45,bossDmgMul:1.20,eliteRate:0.095,eliteCap:20,eliteShardChance:0.14,bossNormalSpawn:true},
- "3-1":{id:"3-1",map:3,globalMul:3.05,timeScaleMul:1.36,goldMul:4.60,bossTime:270,bossHpMul:1.50,bossDmgMul:1.22,eliteRate:0.10,eliteCap:20,eliteShardChance:0.16,bossNormalSpawn:true},
- "3-2":{id:"3-2",map:3,globalMul:3.65,timeScaleMul:1.42,goldMul:5.60,bossTime:285,bossHpMul:1.58,bossDmgMul:1.26,eliteRate:0.11,eliteCap:22,eliteShardChance:0.18,bossNormalSpawn:true},
- "3-3":{id:"3-3",map:3,globalMul:4.35,timeScaleMul:1.48,goldMul:6.80,bossTime:300,bossHpMul:1.68,bossDmgMul:1.32,eliteRate:0.12,eliteCap:24,eliteShardChance:0.20,bossNormalSpawn:true},
+ "1-1":{id:"1-1",map:1,globalMul:0.94,timeScaleMul:0.98,spawnMul:1.00,goldMul:1.00,bossTime:180,bossHpMul:0.92,bossDmgMul:0.92,eliteRate:0.050,eliteCap:12,eliteShardChance:0,bossNormalSpawn:false},
+ "1-2":{id:"1-2",map:1,globalMul:1.25,timeScaleMul:1.08,spawnMul:1.10,goldMul:1.25,bossTime:195,bossHpMul:1.15,bossDmgMul:1.02,eliteRate:0.060,eliteCap:14,eliteShardChance:0,bossNormalSpawn:true},
+ "1-3":{id:"1-3",map:1,globalMul:1.58,timeScaleMul:1.18,spawnMul:1.20,goldMul:1.65,bossTime:210,bossHpMul:1.20,bossDmgMul:1.05,eliteRate:0.075,eliteCap:16,eliteShardChance:0,bossNormalSpawn:true},
+ "2-1":{id:"2-1",map:2,globalMul:2.45,timeScaleMul:1.24,spawnMul:1.38,goldMul:2.60,bossTime:225,bossHpMul:1.32,bossDmgMul:1.12,eliteRate:0.085,eliteCap:19,eliteShardChance:0.06,bossNormalSpawn:true},
+ "2-2":{id:"2-2",map:2,globalMul:3.05,timeScaleMul:1.30,spawnMul:1.50,goldMul:3.60,bossTime:240,bossHpMul:1.36,bossDmgMul:1.16,eliteRate:0.095,eliteCap:22,eliteShardChance:0.08,bossNormalSpawn:true},
+ "2-3":{id:"2-3",map:2,globalMul:3.75,timeScaleMul:1.36,spawnMul:1.62,goldMul:4.90,bossTime:255,bossHpMul:1.40,bossDmgMul:1.20,eliteRate:0.105,eliteCap:25,eliteShardChance:0.09,bossNormalSpawn:true},
+ "3-1":{id:"3-1",map:3,globalMul:5.60,timeScaleMul:1.42,spawnMul:1.78,goldMul:6.80,bossTime:270,bossHpMul:1.35,bossDmgMul:1.15,eliteRate:0.115,eliteCap:28,eliteShardChance:0.10,bossNormalSpawn:true},
+ "3-2":{id:"3-2",map:3,globalMul:6.80,timeScaleMul:1.48,spawnMul:1.90,goldMul:8.60,bossTime:285,bossHpMul:1.38,bossDmgMul:1.18,eliteRate:0.125,eliteCap:32,eliteShardChance:0.11,bossNormalSpawn:true},
+ "3-3":{id:"3-3",map:3,globalMul:8.20,timeScaleMul:1.54,spawnMul:2.05,goldMul:10.80,bossTime:300,bossHpMul:1.42,bossDmgMul:1.22,eliteRate:0.135,eliteCap:36,eliteShardChance:0.12,bossNormalSpawn:true},
 };
 function worldStageConfig(){
  const id=G&&G.worldStageId;
@@ -290,18 +290,17 @@ function spawnMonster(defId,atX,atY,opts){
  const globalMul=cfgStage?cfgStage.globalMul:1;
  const pactHpMul=((G&&G.pactEnemyHpMul)||1)*((!opts.elite&&!opts.giant&&G&&G.relicNormalHpMul)?G.relicNormalHpMul:1);
  const pactSpdMul=(G&&G.pactEnemySpeedMul)||1;
- /* Map 3 (STT 18 & 20): tăng số lượng bầy quái +45% để Cộng Hưởng quét bầy cực đã,
-    nhưng giảm máu & vàng/EXP mỗi con về 0,72x để giữ cân bằng tổng EHP, kinh tế & FPS */
- const isMap3Horde=typeof isFrostRun==="function"&&isFrostRun();
- const map3HpMul=isMap3Horde?0.72:1;
- const map3RewMul=isMap3Horde?0.72:1;
- const hp=Math.max(1,Math.ceil(def.hp*2.3*monsterHpGrowth(effWave)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*MONSTER_HP_MUL*HORDE_HP_MUL*s1*dtMul*globalMul*pactHpMul*map3HpMul*rand(0.9,1.1)));
+ /* Cân bằng Đợt 2: bỏ giảm 0.72x máu ở Map 3 để quái Map 3 thật sự trâu & đông;
+    tự co phần thưởng mỗi con theo spawnMul để tăng số lượng quái không gây lạm phát vàng/EXP */
+ const stageSpawnMul=(cfgStage&&cfgStage.spawnMul)?cfgStage.spawnMul:1;
+ const hordeRewMul=stageSpawnMul>1?(1/Math.pow(stageSpawnMul,0.80)):1;
+ const hp=Math.max(1,Math.ceil(def.hp*2.3*monsterHpGrowth(effWave)*Math.pow(1.5,G.stage-1)*tierHpMul(G.tier)*diff*MONSTER_HP_MUL*HORDE_HP_MUL*s1*dtMul*globalMul*pactHpMul*rand(0.9,1.1)));
  const mon={def,x,y,hp,maxHp:hp,armor:0,maxArmor:0,elite:false,
   eliteLight:false,captain:false,giant:false,atkRate:0.85,
   speed:def.speed*1.12*diff*MONSTER_SPEED_MUL*s1*pactSpdMul*rand(0.9,1.1)*Math.min(1.22,1+(effWave-1)*0.015),
   dmg:Math.max(1,Math.ceil(def.dmg*3.9*monsterDmgGrowth(effWave)*Math.pow(1.25,G.stage-1)*Math.pow(1.3,G.tier-1)*diff*MONSTER_DMG_MUL*HORDE_DMG_MUL*s1*dtMul*globalMul)),
-  xp:def.xp*1.4*(1+(effWave-1)*0.15)*Math.pow(1.3,G.stage-1)*HORDE_XP_MUL*map3RewMul,
-  gold:def.gold*1.6*(1+(effWave-1)*0.12)*tierRewardMul(G.tier)*HORDE_GOLD_MUL*map3RewMul,
+  xp:def.xp*1.4*(1+(effWave-1)*0.15)*Math.pow(1.3,G.stage-1)*HORDE_XP_MUL*hordeRewMul,
+  gold:def.gold*1.6*(1+(effWave-1)*0.12)*tierRewardMul(G.tier)*HORDE_GOLD_MUL*hordeRewMul,
   armorPercent:def.armorPercent?Math.min(85,Math.ceil(def.armorPercent*diff*globalMul)):0,
   flash:0,slowT:0,slowF:1,freezeT:0,stunT:0,
   burnT:0,burnDps:0,frostT:0,frostDps:0,poisonT:0,poisonDps:0,atkT:0,shootT:rand(1,2),dead:false,
@@ -436,8 +435,9 @@ function portalDirectionName(a){
    51,2 làm tròn 51; 128 x 0,8 = 102,4 làm tròn 102.
    Đội trưởng theo công thức cũ floor(n/32): 1 / 1 / 3. */
 function swarmCountFor(waveNo){
- /* 0.2.38: bầy mỗi 20 giây, +12 con mỗi đợt, trần 96 */
- return Math.min(96,16+12*(Math.max(1,waveNo)-1));
+ /* Bầy mỗi 20 giây, nhân theo spawnMul từng màn để số lượng quái tăng dần đến kín màn hình (tối đa ~197 con/đợt ở 3-3) */
+ const sw=typeof swarmSpawnMul==="function"?swarmSpawnMul():1;
+ return Math.min(200,Math.round(Math.min(96,16+12*(Math.max(1,waveNo)-1))*sw));
 }
 function spawnSwarmMonster(x,y,isCaptain,fromPortal){
  const captainPool=MONSTERS.filter(m=>monsterAvailableInStage(m)&&
@@ -526,9 +526,11 @@ function spawnEncircleWave(){
 function swarmMaxLevel(){return 0}
 function swarmActiveLevel(){return 0}
 function swarmSpawnMul(){
- return (typeof isFrostRun==="function"&&isFrostRun())?1.45:1;
+ const cfg=typeof worldStageConfig==="function"?worldStageConfig():null;
+ if(cfg&&cfg.spawnMul)return cfg.spawnMul;
+ return (typeof isFrostRun==="function"&&isFrostRun())?1.50:1;
 }
-function swarmAliveCap(){return Math.round(MONSTER_ALIVE_CAP*swarmSpawnMul())}
+function swarmAliveCap(){return Math.min(620,Math.round(MONSTER_ALIVE_CAP*swarmSpawnMul()))}
 /* rải spawn vòng vây theo khung hình (0.1.94): tối đa 14
    con/khung và tôn trọng trần quái sống, phần còn lại chờ
    khung sau: không cắt số lượng đợt */
