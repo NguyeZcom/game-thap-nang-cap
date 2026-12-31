@@ -452,10 +452,10 @@ function damageMonster(m,amount,el,opts){
    else dmg=percentOfInt(dmg,150);
   }
  }
- /* Chảy Máu (Bẫy Chông): khuếch đại +35% khi trúng Độc, Gió hoặc STVL (Băng/Lửa/Phép thuần không ảnh hưởng) */
- if(m.bleedT>0&&el!=="ice"&&el!=="fire"&&(el==="wind"||el==="nature"||dmgType==="physical"||opts.poison)){
+ /* Chảy Máu (Bẫy Chông): khuếch đại +35% khi trúng Độc, Gió hoặc STVL (không tự khuếch đại chính Chảy Máu; Băng/Lửa/Phép thuần không ảnh hưởng) */
+ if(m.bleedT>0&&!opts.isBleed&&(dmgType==="physical"||dmgType==="mixed"||el==="wind"||el==="nature"||opts.poison)){
   if(dmgType==="mixed"){physAmt=percentOfInt(physAmt,135);dmg=physAmt+magicAmt;}
-  else dmg=percentOfInt(dmg,135);
+  else if(el!=="ice"&&(el!=="fire"||dmgType==="physical"))dmg=percentOfInt(dmg,135);
  }
  /* Nút 023 Thợ Săn Ụ Cát & Tinh Anh: +10..50% ST lên Rương & Quái Tinh Anh */
  if((m.elite||m.isChest)&&typeof treeFx==="function"&&treeFx().gateEliteDmgPct>0){
@@ -519,10 +519,11 @@ function damageMonster(m,amount,el,opts){
   if(!opts.quietFx)fx("status/frozen-chill",m.x,m.y-14,{scale:0.8,life:m.boss?0.35:1,layer:2});
  }
  if(opts.burn){const burnPower=opts.burn===true?1:
-   Math.min(1,Math.max(0,Number(opts.burn)||0));
-  m.burnT=Math.max(m.burnT,3);
-  m.burnDps=Math.max(m.burnDps,percentOfInt(baseAmount,35*burnPower));
-  m.burnSource=opts.source||m.burnSource}
+   Math.min(3,Math.max(0,Number(opts.burn)||0));
+  m.burnT=Math.max(m.burnT,opts.burnDur||3);
+  const newBurn=percentOfInt(baseAmount,35*burnPower);
+  if(newBurn>=m.burnDps){m.burnDps=newBurn;m.burnSource=opts.source||m.burnSource;}
+ }
  if(opts.poison){m.poisonT=Math.max(m.poisonT,opts.poisonDur||5);
   m.poisonDps=Math.max(m.poisonDps,
    Math.ceil(m.maxHp*(opts.poisonPct||0.015)+baseAmount*20/100));

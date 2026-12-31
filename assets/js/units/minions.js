@@ -96,7 +96,7 @@ function isLv10KillerSource(source){
 }
 function minionDamageFor(def,level,percent){
  if(!def.dmg)return 0;
- const v=percentOfInt(def.dmg,minionChainPercent(level));
+ const v=percentOfInt(def.dmg,minionChainPercent(level,def));
  /* Tướng kế thừa thêm 35% phần tăng trưởng vượt 100% của nút lõi Tháp để cuối Map 2-3 không bị tụt xuống <1% DPS */
  const towerSpill=(percent==null&&typeof G!=="undefined"&&G&&G.towerDmgPercent>100)
   ?Math.round((G.towerDmgPercent-100)*0.35):0;
@@ -117,7 +117,8 @@ function minionDmg(mn){
    hồi phục rồi nhân tiếp buff sức mạnh x2 (0.1.43) */
 function minionHealAmount(base,level,heroId){
  const resMul=(heroId&&typeof resonanceStatMul==="function")?resonanceStatMul("hero",heroId):1;
- return Math.round(percentOfInt(base,minionChainPercent(level))*2*MINION_POWER_MUL*resMul);
+ const hDef=heroId&&typeof MINIONS!=="undefined"?MINIONS.find(m=>m.id===heroId):null;
+ return Math.round(percentOfInt(base,minionChainPercent(level,hDef))*2*MINION_POWER_MUL*resMul);
 }
 function minionRespawnTime(){
  /* nút 311 (0.1.105, Ngài chốt "12s" + "2s tối thiểu"):
@@ -472,10 +473,6 @@ function updateHeroSkillState(dt,list){
     monstersNear(q.x,q.y,q.r,false).slice().forEach(m=>
      damageMonster(m,q.dmg,"fire",{burn:q.burn,
       source:q.source,dmgType:"magic"}));
-    if(G.mapChest&&
-       ((G.mapChest.x-q.x)*(G.mapChest.x-q.x)+(G.mapChest.y-q.y)*(G.mapChest.y-q.y))<=q.r*q.r)
-     damageMonster(G.mapChest,q.dmg,"fire",{burn:q.burn,
-      source:q.source,dmgType:"magic"});
     sfx("boom");
    }
   });
@@ -529,9 +526,8 @@ function updateHeroSkillState(dt,list){
 function castMinionSkill(mn,list,guard){
  const tier=heroSkillTier(mn);
  if(tier<1)return false; /* dưới Lv5 chưa mở skill */
- /* skill tính sau (0.1.43): dùng sát thương TRƯỚC buff x2 để
-    sát thương tuyệt đối của skill giữ nguyên như cũ */
- const def=mn.def,dmg=minionDmg(mn)/MINION_POWER_MUL,id=def.id;
+ /* Skill chủ động chuẩn tỷ lệ 1.3-1.6x đòn thường (bỏ chia MINION_POWER_MUL=3.2 gây yếu hơn đánh thường) */
+ const def=mn.def,dmg=Math.max(1,Math.round(minionDmg(mn)/1.6)),id=def.id;
  const near120=monstersNear(mn.x,mn.y,120);
  const done=()=>{mn.skillCdT=def.skill.cd;
   return true};
@@ -801,8 +797,8 @@ function castMinionSkill(mn,list,guard){
     source:"Tướng · "+def.name,dmgType:"magic"});
   });
   if(typeof spawnAlliedPet==="function"){
-   const skCap=tier>=2?5:3;
-   spawnAlliedPet("skeleton",mn,tgt.x+rand(-24,24),tgt.y+rand(-18,18),{cap:skCap,aoe:false,giant:tier>=2});
+   const skCap=tier>=2?14:10;
+   spawnAlliedPet("skeleton",mn,tgt.x+rand(-24,24),tgt.y+rand(-18,18),{cap:skCap,aoe:tier>=2,giant:tier>=2});
   }
   sfx("zap");return done();
  }
@@ -893,7 +889,7 @@ function updateMinions(dt){
     if(deadHero){
      deadHero.alive=true;deadHero.hp=deadHero.maxHp;deadHero.armor=deadHero.maxArmor||0;
      deadHero.shield=Math.max(deadHero.shield||0,Math.ceil(deadHero.maxHp*0.30));
-     deadHero.retreat=false;deadHero.respawn=0;
+     deadHero.retreat=false;deadHero.respawnT=0;
      mn.reviveCdT=revCd;
      fx("holy/revive-pillar",deadHero.x,deadHero.y,{scale:1.35,layer:3});
      addText(deadHero.x,deadHero.y-58,"✨ Hồi Sinh Tức Thì!","#86efac",15);
@@ -1022,14 +1018,14 @@ function updateMinions(dt){
    moveMinion(mn,dest.x,dest.y,dt);
    if(mn.timer<=0){
     mn.timer=def.rate;
-    if(hurt){hurt.hp=Math.min(hurt.maxHp,hurt.hp+minionHealAmount(55,mn.level)*(heroSkillTier(mn)>=2?2:1));
+    if(hurt){hurt.hp=Math.min(hurt.maxHp,hurt.hp+minionHealAmount(55,mn.level,"priest")*(heroSkillTier(mn)>=2?2:1));
      priestHealFx(hurt.x,hurt.y-18,0.95,2);sfx("heal")}
-    /* Mục Sư hỗ trợ hồi máu & bơm giáp ảo cho lính Doanh Trại */
+    /* Mục Sư hỗ trợ hồi máu & bơm giáp ảo cho lính Doanh Trại (chạy độc lập, không chặn nhánh hồi Lâu Đài & Tháp) */
     if(typeof supportHealBarracksSoldiers==="function")supportHealBarracksSoldiers(0.24,0.24);
-    else if(G.hp<G.maxHp||Object.values(G.towers).some(t=>t.hp<t.maxHp)){healTower(minionHealAmount(14,mn.level)*(heroSkillTier(mn)>=2?2:1));
+    if(G.hp<G.maxHp||Object.values(G.towers).some(t=>t.hp<t.maxHp)){healTower(minionHealAmount(14,mn.level,"priest")*(heroSkillTier(mn)>=2?2:1));
      const hurtT=Object.values(G.towers).filter(t=>t.hp<t.maxHp)
       .sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
-     if(hurtT){hurtT.hp=Math.min(hurtT.maxHp,hurtT.hp+minionHealAmount(40,mn.level)*(heroSkillTier(mn)>=2?2:1));
+     if(hurtT){hurtT.hp=Math.min(hurtT.maxHp,hurtT.hp+minionHealAmount(40,mn.level,"priest")*(heroSkillTier(mn)>=2?2:1));
       priestHealFx(hurtT.x,hurtT.y-22,0.85,2)}
      if(Math.random()<0.5)priestHealFx(CX,CY-30,0.85,2)}
    }
@@ -1357,11 +1353,10 @@ function updateMinions(dt){
    fireProjectile(mn.x,mn.y-36,target,{dmg,el:"ice",splash:def.splash+(heroSkillTier(mn)>=2?36:0),
     slow:heroSkillTier(mn)>=2?0.38:0.55,pierceLeft:heroPierceCount(mn),
     projFx:def.proj,hitFx:def.hit,projKind:"hero",projLevel:mn.level,source:"Tướng · "+def.name,dmgType:def.dmgType});
-  }else{ /* Cung Thủ: Lv5 bắn 3 mũi (mũi phụ 60%), Lv10 bắn 5
-     mũi (mũi phụ 70%); đạn xuyên thấu theo heroPierceCount */
+  }else{ /* Cung Thủ: sẵn xuyên 1 mục tiêu từ Lv1; Lv5 bắn 3 mũi (mũi phụ 48%), Lv10 bắn 5 mũi (mũi phụ 55%) */
    const tier=heroSkillTier(mn);
    const arrows=tier>=2?5:tier>=1?3:1;
-   const sidePct=tier>=2?70:60;
+   const sidePct=tier>=2?55:48;
    const others=G.monsters.filter(m=>!m.dead&&m!==target&&
      distFast(m.x-mn.x,m.y-mn.y)<=minionRange(mn)+50)
     .sort((a,b)=>dist2(a.x,a.y,target.x,target.y)-
@@ -1376,7 +1371,7 @@ function updateMinions(dt){
      {dmg:main?dmg:percentOfInt(dmg,sidePct),el:def.el,
       projFx:def.proj,hitFx:def.hit,ballistic:true,
       projKind:"hero",projLevel:mn.level,
-      pierceLeft:heroPierceCount(mn),
+      pierceLeft:heroPierceCount(mn)+1,
       source:"Tướng · "+def.name,dmgType:def.dmgType});
    }
   }

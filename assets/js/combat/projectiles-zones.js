@@ -37,7 +37,7 @@ function updateProjectiles(dt){
        {slow:p.slow,slowDur:1.8,burn:p.burn,poison:p.poison,
         poisonDur:p.poisonDur,poisonPct:p.poisonPct,poisonPierce:p.poisonPierce,
         stun:p.stunChance&&Math.random()<p.stunChance
-         ?(m.boss?(p.stunDur||3)/2:(p.stunDur||3)):0,
+         ?(p.stunDur||3):0,
         freeze:p.el==="ice"?0.12:0,source:p.source,dmgType:p.dmgType});
     }
     if(G.mapChest&&((G.mapChest.x-tx)*(G.mapChest.x-tx)+(G.mapChest.y-(ty+20))*(G.mapChest.y-(ty+20)))<=p.splash*p.splash)
@@ -604,7 +604,7 @@ function updateTraps(dt){
   }
   if(m.bleedT>0){
    m.bleedT-=dt;
-   if(m.bleedDps>0)damageMonster(m,m.bleedDps*dt,"nature",{continuous:true,source:m.bleedSource||"Bẫy Chông",dmgType:"physical"});
+   if(m.bleedDps>0)damageMonster(m,m.bleedDps*dt,"nature",{continuous:true,isBleed:true,noCrit:true,source:m.bleedSource||"Bẫy Chông",dmgType:"physical"});
    if(m.dead)continue;
   }
   const trap=trapAt(m.x,m.y);
@@ -631,13 +631,15 @@ function updateTraps(dt){
   m.trapMarks[trap.type]=Math.max(m.trapMarks[trap.type]||0,Math.max(5,trapEffectDuration(trap.level)));
   if(trap.type==="wind"){
    const dx=m.x-CX,dy=m.y-CY,d=distFast(dx,dy)||1;
-   const push=(m.boss?0.5:1)*(9+trap.level*2);
+   const push=9+trap.level*2;
    damageMonster(m,dmg,"wind",{knock:push,knockX:(dx/d)*push,knockY:(dy/d)*push,source:src,dmgType:"magic"});
   }else if(trap.type==="earth"){
-   /* Tường Đất: sát thương nhẹ, phá giáp cao; chịu đòn quái cho tới khi vỡ rồi tự hồi 30->20s */
+   /* Tường Đất: sát thương nhẹ, phá giáp cao (Boss giới hạn 1,5%/nhịp tránh bốc hơi 100% giáp trong 5s) */
    if(m.armor>0){
-    const shred=Math.ceil((m.maxArmor||m.armor)*0.10+14*mul);
+    const pctShred=m.boss?0.015:0.10;
+    const shred=Math.min(m.armor,Math.ceil((m.maxArmor||m.armor)*pctShred+14*mul));
     m.armor=Math.max(0,m.armor-shred);
+    if(shred>0)recordDamage(src,shred,"physical");
    }
    damageMonster(m,dmg,"nature",{source:src,dmgType:"physical"});
    if(trap.placed&&trap.placed.wallHp>0){
@@ -653,15 +655,8 @@ function updateTraps(dt){
     m.bleedSource=src;
    }
   }else if(trap.type==="ice"){
-   /* Bẫy Băng (0.1.78, Ngài chốt lại thiết kế bẫy): bẫy gây
-      sát thương lâu dài khi quái ĐI QUA, tuyệt đối không giữ
-      quái kẹt tại bẫy. Chỉ chậm nhẹ 20% (+2%/cấp, tối đa
-      28%, boss một nửa) trong đúng 1 giây: quái vẫn đi
-      xuyên qua dải bẫy, ra khỏi bẫy tối đa 1 giây là hết
-      chậm; không chậm tốc độ đánh. Phần chính là rút máu
-      băng theo thời gian ảnh hưởng bẫy còn chạy tiếp sau khi quái đã qua bẫy. */
    const slowPct=Math.min(28,20+2*(trap.level-1));
-   const f=1-(m.boss?slowPct/2:slowPct)/100;
+   const f=1-slowPct/100;
    const dur=trapEffectDuration(trap.level);
    damageMonster(m,dmg,"ice",{slow:f,slowDur:1,source:src,dmgType:trap.def.dmgType});
    if(!m.dead){m.frostT=Math.max(m.frostT||0,dur);

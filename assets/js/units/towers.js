@@ -44,7 +44,7 @@ function lightBeamFalloff(index){
 }
 function towerDamageFor(def,level,percent){
  if(!def.dmg)return 0;
- const v=percentOfInt(def.dmg,towerChainPercent(level));
+ const v=percentOfInt(def.dmg,towerChainPercent(level,def));
  /* sát thương tháp theo phân cấp: nút 202 + nút sát thương
     Thường/Hiếm/Sử thi (205/208/211) + thẻ trong trận */
  const pct=percent==null
@@ -177,7 +177,7 @@ function updateTowerHidden(t,dt){
   const maxR=distFast(Math.max(t.x,W-t.x),Math.max(t.y,H-t.y))+60;
   if(!G.fxWaves)G.fxWaves=[];
   G.fxWaves.push({kind:"frostWave",x:t.x,y:t.y,r:20,maxR:maxR,
-   speed:maxR/4,dir:1,ret:lv>=10,slowPct:10+3*(lv-5),
+   speed:maxR/4,dir:1,ret:lv>=10,slowPct:15+3*Math.min(5,lv-5),
    hit:new Set(),fxCount:0,source:src});
   fx("ice/frost-nova",t.x,t.y,{scale:1.5,layer:1,alpha:0.75});
   sfx("freeze");
@@ -518,7 +518,7 @@ function updateTowers(dt){
       Hưởng trọn tốc bắn towerRate(t) & Hoá Vàng, không bị phế khi quái ở xa chân tháp. */
    t.windOrbit=((t.windOrbit==null?Math.atan2(t.y-CY,t.x-CX):t.windOrbit)+dt*0.75)%(Math.PI*2);
    if(t.timer>0)continue;
-   t.timer=Math.max(0.18,towerRate(t)*0.85);
+   t.timer=Math.max(0.18,def.rate*0.85);
    const vCount=t.level>=10?4:t.level>=5?2:1;
    const orbitR=Math.min(185,Math.max(92,range*0.48));
    const vortexR=t.level>=10?64:t.level>=5?54:46;
@@ -560,7 +560,10 @@ function updateTowers(dt){
    t._windBladeTick=(t._windBladeTick||0)+1;
    if(t._windBladeTick%2===0){
     const bladeCount=t.level>=10?3:t.level>=5?2:1;
-    const bladeTargets=pickTargets(t,range,bladeCount);
+    const bladeTargets=gridQueryRadius(t.x,t.y,range)
+     .filter(m=>!m.dead)
+     .sort((a,b)=>dist2(a.x,a.y,t.x,t.y)-dist2(b.x,b.y,t.x,t.y))
+     .slice(0,bladeCount);
     const bladeDmg=Math.max(1,Math.round(dmg*1.15));
     for(let bi=0;bi<bladeTargets.length;bi++){
      const bt=bladeTargets[bi];
@@ -665,7 +668,7 @@ function updateTowers(dt){
    const spears=isLv10?6:isLv5?4:1;
    const perArrowMul=isLv10?0.52:isLv5?0.62:1.0;
    const stepBonus=isLv10?0.14:isLv5?0.12:0.12;
-   const capBonus=isLv10?0.75:isLv5?0.55:0.60;
+   const capBonus=isLv10?0.75:isLv5?0.65:0.60;
    const halfW=isLv5?34:28;
    const distSeg=(ax,ay,bx,by,px,py)=>{
     const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1;
@@ -712,7 +715,7 @@ function updateTowers(dt){
      pts.push({x:t.x+Math.cos(ang)*range,y:(t.y-30)+Math.sin(ang)*range});
     }else{
      let cxP=t.x,cyP=t.y-30,sgn=(si%2===0?1:-1);
-     const segLen=96;
+     const segLen=Math.max(96,Math.round(range/3.4));
      for(let sg=0;sg<4;sg++){
       let bestA=ang+sgn*(sg===0?0.45:0.98),bestSc=-1;
       const degs=sg===0?[22,34,46]:[52,64,76];
@@ -897,7 +900,7 @@ function updateTowers(dt){
    const stunDur=t.level>=10?5:3;
    fx("smoke/gunpowder-smoke",t.x,t.y-56,{scale:1.1,layer:2});
    fireProjectile(t.x,t.y-44,target,{dmg,el:"fire",
-    splash:isEvolvedTower(t)?115:def.splash,speed:360,
+    splash:isEvolvedTower(t)?130:def.splash,speed:360,
     stunChance:stunCh,stunDur:stunDur,
     projFx:"smoke/gunpowder-smoke",
     hitFx:t.level>=10?"explosions/big-explosion":"explosions/small-explosion",
@@ -935,11 +938,11 @@ function updateTowers(dt){
     poisonSpread:t.level>=5?(t.level>=10?150:95):0,
     poisonPierce:t.level>=10,
     projFx:def.proj,hitFx:def.hit,projKind:"tower",projLevel:t.level,source:"Tháp · "+def.name,dmgType:def.dmgType});
-  }else{ /* single: Cung: Lv5 bắn 3 mũi (phụ 35%) + 65% nảy 2 mục tiêu; Lv10 5 mũi (phụ 50%) + 85% nảy 3 mục tiêu */
-   const bLeft=t.level>=10?3:t.level>=5?2:1;
-   const bCh=t.level>=10?0.85:t.level>=5?0.65:0.45;
+  }else{ /* single: Cung: Lv1-4 55% nảy 2 mục tiêu; Lv5 3 mũi + 68% nảy 2; Lv10 5 mũi + 85% nảy 3 */
+   const bLeft=t.level>=10?3:2;
+   const bCh=t.level>=10?0.85:t.level>=5?0.68:0.55;
    fireProjectile(t.x,t.y-44,target,{dmg,el:def.el,projFx:def.proj,hitFx:def.hit,ballistic:true,projScale:1.15,
-    bounceLeft:bLeft,bounceChance:bCh,bounceMul:72,bounceRange:165,
+    bounceLeft:bLeft,bounceChance:bCh,bounceMul:76,bounceRange:175,
     projKind:"tower",projLevel:t.level,source:"Tháp · "+def.name,dmgType:def.dmgType});
    const arrows=t.level>=10?5:t.level>=5?3:1;
    if(arrows>1){
@@ -949,9 +952,9 @@ function updateTowers(dt){
     for(let i=1;i<arrows;i++){
      const tgt=pool[i-1]||target;
      fireProjectile(t.x+(i-(arrows-1)/2)*10,t.y-52,tgt,
-      {dmg:percentOfInt(dmg,t.level>=10?50:35),
+      {dmg:percentOfInt(dmg,t.level>=10?48:38),
        el:def.el,projFx:def.proj,hitFx:def.hit,ballistic:true,
-       bounceLeft:bLeft,bounceChance:bCh,bounceMul:72,bounceRange:165,
+       bounceLeft:bLeft,bounceChance:bCh,bounceMul:76,bounceRange:175,
        projKind:"tower",projLevel:t.level,
        source:"Tháp · "+def.name,dmgType:def.dmgType});
     }

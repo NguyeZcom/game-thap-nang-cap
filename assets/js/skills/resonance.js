@@ -147,8 +147,10 @@ function spawnAlliedPet(kind,owner,x,y,opts){
   mine[0].dead=true;
  }
  const lv=(owner&&owner.level)||1;
- const baseDmg=opts.dmg||Math.max(8,Math.ceil((owner?minionDmg(owner):20)*(kind==="wolf"?0.48:0.32)));
- const maxHp=opts.hp||Math.max(40,Math.ceil((owner?owner.maxHp:180)*(kind==="wolf"?0.36:0.22)));
+ const giantMulDmg=opts.giant?1.6:1;
+ const giantMulHp=opts.giant?1.8:1;
+ const baseDmg=opts.dmg||Math.max(8,Math.ceil((owner?minionDmg(owner):20)*(kind==="wolf"?0.48:0.32)*giantMulDmg));
+ const maxHp=opts.hp||Math.max(40,Math.ceil((owner?owner.maxHp:180)*(kind==="wolf"?0.36:0.22)*giantMulHp));
  G.alliedPets.push({
   kind,ownerId:owner&&owner.def?owner.def.id:kind,
   source:opts.source||(kind==="wolf"?"Tướng · Thợ Săn":"Tướng · Tử Linh Sư"),

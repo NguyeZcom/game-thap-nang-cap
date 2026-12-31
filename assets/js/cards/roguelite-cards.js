@@ -976,15 +976,15 @@ function minionMaxHp(def,level){
  const resMul=(def&&typeof resonanceStatMul==="function")?resonanceStatMul("hero",def.id):1;
  return resMul===1?base:Math.ceil(base*resMul);
 }
-/* Giáp Tướng riêng biệt cho từng Tướng (def.armor trong MINIONS):
-   Cung Thủ 45 -> Khiên Binh 260 -> Golem 390 (x1,5 Khiên Binh),
-   tăng theo chuỗi cấp + cộng thẳng Giáp từ cây kỹ năng. */
+/* Giáp Tướng riêng biệt cho từng Tướng (def.armor trong MINIONS), nhân MINION_POWER_MUL
+   đồng bộ với minionMaxHp để giữ đúng tỉ lệ 50% Giáp/Máu cho Tank (Khiên Binh & Golem) */
 function minionMaxArmor(def,level){
  const base=(def&&def.armor!=null)?def.armor:
   (typeof MINION_BASE_ARMOR!=="undefined"?MINION_BASE_ARMOR:100);
  const flat=typeof treeFx==="function"
   ?treeFx().minionArmorFlat:0;
- const raw=percentOfInt(base,minionChainPercent(level,def))+flat;
+ const mul=(typeof MINION_POWER_MUL!=="undefined")?MINION_POWER_MUL:1;
+ const raw=Math.ceil(percentOfInt(base,minionChainPercent(level,def))*mul)+flat;
  const resMul=(def&&typeof resonanceStatMul==="function")?resonanceStatMul("hero",def.id):1;
  return resMul===1?raw:Math.ceil(raw*resMul);
 }

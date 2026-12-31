@@ -1058,3 +1058,19 @@ async function uploadBalanceLogOneClick(source,btnEl){
   return {ok:false,error:String(err)};
  }
 }
+
+/* TỰ ĐỘNG GỬI LOG NGẦM MỖI 10 PHÚT (600s, Ngài chốt 31/12/2026):
+   Chỉ gửi khi người chơi thực sự có dữ liệu chơi (đang trong trận >= 30s hoặc đã có runHistory),
+   tránh spam log rỗng; không hiện popup làm phiền. */
+if(typeof window!=="undefined"&&!window.__tttAutoLog10mInit){
+ window.__tttAutoLog10mInit=true;
+ setInterval(()=>{
+  try{
+   const hasActiveRun=!!(typeof G!=="undefined"&&G&&(G.time||0)>=30);
+   const hasHistory=(typeof loadRunLogs==="function"&&loadRunLogs().length>0);
+   if(!hasActiveRun&&!hasHistory)return;
+   if(Date.now()-lastLogUploadAt<540000)return;
+   uploadBalanceLogOneClick("auto_10m",null).catch(()=>{});
+  }catch(_){}
+ },600000);
+}
