@@ -72,9 +72,10 @@ function createBarracksSoldier(t,kind,idx,total){
   :Math.max(12,Math.ceil(hDef.dmg*0.48*(1+lv*0.65)));
  const hasLv10Hero=!!(G&&G.minions&&G.minions[heroId]&&(G.minions[heroId].level||1)>=10);
  const resMul=(typeof resonanceStatMul==="function")?resonanceStatMul("tower","barracks"):1;
+ const goldMul=(t&&t.divineGoldT>0)?2.0:1;
  const mul=(hasLv10Hero?1.15:1)*resMul;
  const maxHp=Math.ceil(baseHp*mul);
- const dmg=Math.max(3,Math.ceil(baseDmg*mul));
+ const dmg=Math.max(3,Math.ceil(baseDmg*mul*goldMul));
  const hasSupport=!!((G.minions&&G.minions.priest&&G.minions.priest.alive)||(G.towers&&G.towers.heal&&G.towers.heal.hp>0));
  const shieldInit=hasSupport?Math.ceil(maxHp*0.35):0;
  const ang=(idx/Math.max(1,total))*Math.PI*2+rand(-0.25,0.25);
@@ -279,7 +280,8 @@ function updateAlliedUnits(dt){
     }else{
      damageMonster(tgt,p.dmg,p.kind==="wolf"?"nature":"shadow",{source:p.source,dmgType:p.kind==="wolf"?"physical":"magic",quietFx:true});
     }
-    p.hp-=Math.max(1,Math.ceil((tgt.dmg||5)*0.3));
+    if(!tgt.dead&&!(tgt.stunT>0)&&!(tgt.freezeT>0))
+     p.hp-=Math.max(1,Math.ceil((tgt.dmg||5)*0.3));
    }
   }
  }
@@ -295,7 +297,7 @@ function updateAlliedUnits(dt){
     u.timer=u.rate;
     if(u.pierce){
      const ang=Math.atan2(tgt.y-u.y,tgt.x-u.x);
-     const near=gridQueryRadius(tgt.x,tgt.y,70);
+     const near=gridQueryRadius(tgt.x,tgt.y,70).filter(m=>m&&m!==tgt&&!m.dead);
      damageMonster(tgt,u.dmg,"lightning",{source:u.source,dmgType:"physical",quietFx:true});
      for(let k=0;k<Math.min(2,near.length);k++){
       if(near[k]!==tgt)damageMonster(near[k],Math.ceil(u.dmg*0.65),"lightning",{source:u.source,dmgType:"physical",quietFx:true});
@@ -471,26 +473,28 @@ function resonanceStatMul(kind,unitId){
 function checkResonanceCondition(def){
  if(!G||def.comingSoon)return false;
  let total=0,lv10Count=0;
+ const isTowerEvo=t=>typeof isEvolvedTower==="function"?isEvolvedTower(t):(t.level||1)>=10;
+ const isHeroEvo=m=>typeof isEvolvedMinion==="function"?isEvolvedMinion(m):(m.level||1)>=10;
  for(let i=0;i<def.towers.length;i++){
   const t=G.towers&&G.towers[def.towers[i]];
   if(!t||t.hp<=0)return false;
   total++;
-  if((t.level||1)>=10)lv10Count++;
+  if(isTowerEvo(t))lv10Count++;
  }
  for(let i=0;i<def.heroes.length;i++){
   const m=G.minions&&G.minions[def.heroes[i]];
   if(!m)return false;
   total++;
-  if((m.level||1)>=10)lv10Count++;
+  if(isHeroEvo(m))lv10Count++;
  }
  if(def.extraCommonHeroes){
   const commons=Object.values(G.minions||{}).filter(m=>m&&m.def&&m.def.tier==="common"&&!def.heroes.includes(m.def.id));
   if(commons.length<def.extraCommonHeroes)return false;
   total+=def.extraCommonHeroes;
-  const lv10Commons=commons.filter(m=>(m.level||1)>=10).length;
+  const lv10Commons=commons.filter(m=>isHeroEvo(m)).length;
   lv10Count+=Math.min(def.extraCommonHeroes,lv10Commons);
  }
- /* Chỉ kích hoạt khi đủ thành viên trên sân VÀ có ít nhất 2/3 đơn vị đạt Lv10 */
+ /* Chỉ kích hoạt khi đủ thành viên trên sân VÀ có ít nhất 2/3 đơn vị đạt mốc Tiến Hoá */
  const needLv10=Math.ceil((total*2)/3);
  return total>0&&lv10Count>=needLv10;
 }

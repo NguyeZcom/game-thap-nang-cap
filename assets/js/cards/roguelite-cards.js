@@ -616,9 +616,9 @@ function cardBaseTierIndex(card){
    rương Huyền thoại chỉ còn thẻ Sử thi như lỗi Ngài chụp. */
 function cardGainCap(card){
  if(card.kind==="tower")
-  return Math.max(1,TOWER_MAX_LEVEL-(card.level||0));
+  return Math.max(1,(typeof towerMaxLevel==="function"?towerMaxLevel(card.def):TOWER_MAX_LEVEL)-(card.level||0));
  if(card.kind==="minion")
-  return Math.max(1,minionMaxLevel()-(card.level||0));
+  return Math.max(1,minionMaxLevel(card.def)-(card.level||0));
  if(card.kind==="power"&&card.def.key==="trap"){
   const placed=placedTrapSectors(card.def.val);
   const curMax=placed.length?Math.max(...placed.map(x=>x.level)):0;
@@ -1098,6 +1098,11 @@ function buildTower(def,slotIdx,gain,opts){
   existing.maxHp=newMax;
   existing.maxArmor=subTowerMaxArmor(def,existing.level);
   existing.armor=existing.maxArmor;
+  const newMaxShield=percentOfInt(newMax,G.towerShieldPercent||0);
+  if(newMaxShield>(existing.maxShield||0)){
+   existing.shield=(existing.shield||0)+(newMaxShield-(existing.maxShield||0));
+   existing.maxShield=newMaxShield;
+  }
   fxPool("build",existing.x,existing.y-30,{scale:1.2,layer:2});
   fxPool("crafting",existing.x,existing.y-20,{scale:0.9,layer:2});
   if(!wasEvolved&&isEvolvedTower(existing))towerTransformFx(existing);
@@ -1139,10 +1144,10 @@ function buildTower(def,slotIdx,gain,opts){
  /* dựng lại bằng bất kỳ đường nào cũng dọn trạng thái khôi
     phục của tháp này ngay (0.1.93), không để thẻ/cờ cũ sót */
  syncRestoreState(def.id);
- if(startLv>=10){t.hiddenT=0.8;
+ if(startLv>=tMaxNew){t.hiddenT=0.8;
   if(typeof queueUnitIntro==="function")queueUnitIntro("tower",def);
   addText(pos.x,pos.y-96,
-   tr("FLOAT_EVOLUTION",{lv:10,
+   tr("FLOAT_EVOLUTION",{lv:tMaxNew,
     name:def.evo?def.evo.name:def.name}),
    "#ffd94d",20)}
  fx("arcane/magic-circle",pos.x,pos.y,{scale:1.2,layer:0});

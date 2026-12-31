@@ -660,36 +660,32 @@ function updateTraps(dt){
    const dur=trapEffectDuration(trap.level);
    damageMonster(m,dmg,"ice",{slow:f,slowDur:1,source:src,dmgType:trap.def.dmgType});
    if(!m.dead){m.frostT=Math.max(m.frostT||0,dur);
-    m.frostDps=Math.max(m.frostDps||0,trapDotFlat(trap.def,trap.level));
-    m.trapFrostPct=Math.max(m.trapFrostPct||0,trapDotPct(trap.def,trap.level));
-    m.frostSource=src}
+    const nf=trapDotFlat(trap.def,trap.level);
+    if(nf>=(m.frostDps||0)){m.frostDps=nf;m.frostSource=src;}
+    m.trapFrostPct=Math.max(m.trapFrostPct||0,trapDotPct(trap.def,trap.level));}
   }else if(trap.type==="fire"){
    damageMonster(m,dmg,"fire",{source:src,dmgType:trap.def.dmgType});
    if(!m.dead){m.burnT=Math.max(m.burnT,trapEffectDuration(trap.level));
-    m.burnDps=Math.max(m.burnDps,trapDotFlat(trap.def,trap.level));
-    m.trapBurnPct=Math.max(m.trapBurnPct||0,trapDotPct(trap.def,trap.level));
-    m.burnSource=src}
+    const nb=trapDotFlat(trap.def,trap.level);
+    if(nb>=(m.burnDps||0)){m.burnDps=nb;m.burnSource=src;}
+    m.trapBurnPct=Math.max(m.trapBurnPct||0,trapDotPct(trap.def,trap.level));}
   }else if(trap.type==="poison"){
    damageMonster(m,dmg,"nature",{source:src,dmgType:trap.def.dmgType});
    if(!m.dead){
     m.poisonT=Math.max(m.poisonT,trapEffectDuration(trap.level));
-    m.poisonDps=Math.max(m.poisonDps,trapDotFlat(trap.def,trap.level));
+    const np=trapDotFlat(trap.def,trap.level);
+    if(np>=(m.poisonDps||0)){m.poisonDps=np;m.poisonSource=src;}
     m.trapPoisonPct=Math.max(m.trapPoisonPct||0,trapDotPct(trap.def,trap.level));
-    m.poisonSource=src;
     /* đốt giáp: mỗi nhịp trừ điểm giáp, có trần, hồi dần ngoài bẫy */
     const cap=m.boss?12:24;
     m.armorCut=Math.min(cap,(m.armorCut||0)+4*mul);
    }
   }else if(trap.type==="lightning"){
-   /* Bẫy Sét (0.1.78): BỎ HẲN choáng: lỗi cũ choáng 0,5 giây
-      mỗi nhịp bẫy 0,5 giây khiến quái đứng kẹt vĩnh viễn
-      trong dải bẫy. Nay chỉ giật chuỗi + đốt điện lâu dài
-      theo thời gian ảnh hưởng bẫy sau khi quái đi qua, quái không bị giữ lại. */
    damageMonster(m,dmg,"lightning",{source:src,dmgType:trap.def.dmgType});
    if(!m.dead){m.burnT=Math.max(m.burnT,trapEffectDuration(trap.level));
-    m.burnDps=Math.max(m.burnDps,trapDotFlat(trap.def,trap.level));
-    m.trapBurnPct=Math.max(m.trapBurnPct||0,trapDotPct(trap.def,trap.level));
-    m.burnSource=src}
+    const nl=trapDotFlat(trap.def,trap.level);
+    if(nl>=(m.burnDps||0)){m.burnDps=nl;m.burnSource=src;}
+    m.trapBurnPct=Math.max(m.trapBurnPct||0,trapDotPct(trap.def,trap.level));}
    const chained=G.monsters.filter(o=>o!==m&&!o.dead&&
     ((o.x-m.x)*(o.x-m.x)+(o.y-m.y)*(o.y-m.y))<=135*135)
     .sort((a,b)=>dist2(a.x,a.y,m.x,m.y)-dist2(b.x,b.y,m.x,m.y))

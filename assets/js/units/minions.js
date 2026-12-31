@@ -325,8 +325,8 @@ function minionApproachPoint(mn,target,idx){
    chiêu khai trong units-data. */
 function heroSkillTier(mn){
  /* bản mạnh theo mốc Tiến hoá thật: Lv10 mặc định, hoặc
-    Lv9/Lv8/Lv7 khi đã nâng Tiến Hoá Sớm */
- return (mn.level||1)>=minionMaxLevel()?2:
+    Lv9 khi đã nâng Di Vật Tiến Hoá Sớm */
+ return (mn.level||1)>=minionMaxLevel(mn.def)?2:
   (mn.level||1)>=5?1:0;
 }
 /* ĐẠN XUYÊN THẤU (0.1.106, Ngài chốt): Tướng tay dài có đạn
@@ -871,7 +871,7 @@ function updateMinions(dt){
   mn.hasteT=Math.max(0,(mn.hasteT||0)-dt);
   mn.bardBuffT=Math.max(0,(mn.bardBuffT||0)-dt);
   mn.divineGoldT=Math.max(0,(mn.divineGoldT||0)-dt);
-  if(mn.hasteT>0)mn.timer-=dt*0.35; /* cờ trận Kỵ Sĩ Lv10 / Thi Sĩ: +35% tốc đánh */
+  if(mn.hasteT>0)mn.timer-=dt*mRateMul*0.35; /* cờ trận Kỵ Sĩ Lv10 / Thi Sĩ: nhân tốc đánh +35% */
   mn.stealthT=Math.max(0,(mn.stealthT||0)-dt);
   mn.buffT-=dt;
   if(mn.buffT<=0){mn.buffT=rand(5,9);

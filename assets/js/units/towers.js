@@ -83,7 +83,8 @@ function towerRange(t){
    toàn bộ yếu tố hồi phục + Cộng Hưởng */
 function healAmountFor(base,level,towerId){
  const resMul=(towerId&&typeof resonanceStatMul==="function")?resonanceStatMul("tower",towerId):1;
- return Math.round(percentOfInt(base,towerChainPercent(level))*2*resMul);
+ const tDef=towerId&&typeof TOWERS!=="undefined"?TOWERS.find(x=>x.id===towerId):null;
+ return Math.round(percentOfInt(base,towerChainPercent(level,tDef))*2*resMul);
 }
 
 /* ----- TÍNH NĂNG ẨN LV5 / BIẾN HÌNH LV10 (0.1.22) -----
@@ -214,13 +215,14 @@ function updateTowerHidden(t,dt){
   fx("nature/fissure",t.x,t.y,{scale:2,layer:0});
   sfx("boom");
   G.shake=Math.max(G.shake,save.settings.shake?6:0);
-  const stunCh=lv>=10?0.30:0.15,stunDur=lv>=10?5:3;
+  const evoQ=isEvolvedTower(t);
+  const stunCh=evoQ?0.30:0.15,stunDur=evoQ?5:3;
   const qHits=gridQueryRadius(t.x,t.y,range*1.25);
   for(let qi=0;qi<qHits.length;qi++){
    const m=qHits[qi];
    if(m.dead)continue;
    damageMonster(m,dmg*2,"nature",{knock:120+16*lv,
-    stun:Math.random()<stunCh?(m.boss?stunDur/2:stunDur):0,
+    stun:Math.random()<stunCh?stunDur:0,
     source:src,dmgType:"physical"});
   }
  }else if(def.id==="light"){
@@ -276,7 +278,7 @@ function updateFxWaves(dt){
     if(Math.abs(distFast(m.x-w.x,m.y-w.y)-w.r)<34){
      w.hit.add(m);
      const pct=m.boss?w.slowPct*0.20:w.slowPct;
-     const dur=m.boss?2.6*0.20:2.6;
+     const dur=m.boss?3.0*0.20:3.0;
      m.slowT=Math.max(m.slowT,dur);m.slowF=Math.min(m.slowF||1,1-pct/100);
      m.atkSlowT=Math.max(m.atkSlowT||0,dur);m.atkSlowF=Math.min(m.atkSlowF||1,1-pct/100);
      if((w.fxCount||0)<6&&Math.random()<0.15){
