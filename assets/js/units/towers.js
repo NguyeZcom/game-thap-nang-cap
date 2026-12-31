@@ -10,13 +10,15 @@
    rương cao tính vào mốc này, đạt cấp 10 biến hình ngay.
    Áp dụng cho sát thương, máu và hồi máu của tháp. */
 const TOWER_MAX_LEVEL=10;
-function towerEvoThreshold(def){
+/* Cổ Vật Tiến Hoá Tháp: cộng +1 cấp khởi điểm khi đặt tháp mới theo phẩm chất (giữ nguyên trần Lv10, tương thích 100% kỹ năng & nhiệm vụ Lv10) */
+function towerRelicStartBonus(def){
  const early=(typeof relicLevel==="function")?relicLevel("relic_tower_evo"):0;
+ if(!early||!def)return 0;
  const tier=(def&&def.tier)||"common";
- const hit=(tier==="common"&&early>=1)||(tier==="rare"&&early>=2)||(tier==="epic"&&early>=3);
- return hit?8:9;
+ return ((tier==="common"&&early>=1)||(tier==="rare"&&early>=2)||(tier==="epic"&&early>=3))?1:0;
 }
-function towerMaxLevel(def){return 1+towerEvoThreshold(def)}
+function towerEvoThreshold(def){return 9;}
+function towerMaxLevel(def){return TOWER_MAX_LEVEL;}
 function towerAddedPercentTotal(level,def){
  const maxLv=towerMaxLevel(def);
  const ups=Math.max(0,Math.min(maxLv,Math.floor(level||1))-1);
@@ -656,7 +658,7 @@ function updateTowers(dt){
    const sRange2=(range+80)*(range+80);
    if(G.mapChest&&!G.mapChest.dead&&dist2(G.mapChest.x,G.mapChest.y,t.x,t.y)<=sRange2)
     structs.push({kind:"chest",ref:G.mapChest,x:G.mapChest.x,y:G.mapChest.y});
-   if(Array.isArray(G.desertSandGates))for(const g of G.desertSandGates)
+   if(Array.isArray(G.sandGates))for(const g of G.sandGates)
     if(g&&g.hp>0&&dist2(g.x,g.y,t.x,t.y)<=sRange2)structs.push({kind:"gate",ref:g,x:g.x,y:g.y});
    if(Array.isArray(G.frostHuts))for(const h of G.frostHuts)
     if(h&&h.hp>0&&dist2(h.x,h.y,t.x,t.y)<=sRange2)structs.push({kind:"hut",ref:h,x:h.x,y:h.y});
@@ -760,6 +762,12 @@ function updateTowers(dt){
        hitSet.add(st);
        if(st.kind==="chest"&&!st.ref.dead){
         damageMonster(st.ref,arrowDmg,"nature",{pierce:true,source:src,dmgType:def.dmgType});
+       }else if(st.kind==="hut"&&st.ref&&st.ref.hp>0){
+        if(typeof damageFrostHut==="function")damageFrostHut(st.ref,1);
+        else st.ref.hp=Math.max(0,st.ref.hp-1);
+       }else if(st.kind==="rift"&&st.ref&&st.ref.alive&&st.ref.hp>0){
+        if(typeof damageFrostRiftNode==="function")damageFrostRiftNode(st.ref,1);
+        else st.ref.hp=Math.max(0,st.ref.hp-1);
        }else if(st.ref&&st.ref.hp>0){
         st.ref.hp=Math.max(0,st.ref.hp-Math.ceil(arrowDmg*1.25));
         fx("impacts/hit-spark",st.x,st.y-12,{scale:0.85,layer:2});

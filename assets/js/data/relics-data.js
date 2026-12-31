@@ -78,7 +78,7 @@ const RELICS=[
    {coins:3500000,gems:240000,shards:75}
   ],
   lines:[
-   {t:"pos",s:"Giảm 1 cấp tiến hoá Tháp: <b>Lv10 → Lv9</b>"},
+   {t:"pos",s:"Tháp xây mới tự <b>+1 cấp khởi điểm</b> (cộng dồn với Trụ Tiên Phong, giữ trần Lv10)"},
    {t:"note",s:"Phạm vi: <b>1★</b> Thường · <b>2★</b> Hiếm · <b>3★</b> Sử Thi"}
   ]
  },
@@ -93,7 +93,7 @@ const RELICS=[
    {coins:3500000,gems:240000,shards:75}
   ],
   lines:[
-   {t:"pos",s:"Giảm 1 cấp tiến hoá Tướng: <b>Lv10 → Lv9</b>"},
+   {t:"pos",s:"Tướng gọi mới tự <b>+1 cấp khởi điểm</b> (cộng dồn với Tướng Tiên Phong, giữ trần Lv10)"},
    {t:"note",s:"Phạm vi: <b>1★</b> Thường · <b>2★</b> Hiếm · <b>3★</b> Sử Thi"}
   ]
  },
@@ -109,11 +109,14 @@ const RELICS=[
    {coins:1800000,gems:115000,shards:65},
    {coins:2900000,gems:185000,shards:95}
   ],
-  lines:[
-   {t:"pos",s:"Toàn bộ Tướng <b>+35% Sát Thương</b> & <b>+25% Tốc Đánh</b>"},
-   {t:"pos",s:"Giảm <b>40%</b> thời gian hồi sinh Tướng"},
-   {t:"neg",s:"Giảm <b>-2 ô Tháp phụ</b> (tối thiểu còn 1 ô)"}
-  ]
+  linesForLevel(lv){
+   const ex=relicStepBonusPct(lv,5);
+   return [
+    {t:"pos",s:"Toàn bộ Tướng <b>+"+(35+ex)+"% Sát Thương</b> & <b>+"+(25+ex)+"% Tốc Đánh</b>"},
+    {t:"pos",s:"Giảm <b>40%</b> thời gian hồi sinh Tướng"},
+    {t:"neg",s:"Giảm <b>-2 ô Tháp phụ</b> (tối thiểu còn 1 ô)"}
+   ];
+  }
  },
  {
   num:"06",id:"relic_kingdom_shield",
@@ -127,11 +130,14 @@ const RELICS=[
    {coins:1500000,gems:95000,shards:52},
    {coins:2400000,gems:150000,shards:78}
   ],
-  lines:[
-   {t:"pos",s:"Cung Lâu Đài <b>+2 mũi tên</b> & <b>+35% Sát Thương</b>"},
-   {t:"pos",s:"Lâu Đài giảm <b>25%</b> sát thương nhận vào"},
-   {t:"neg",s:"Tốc độ di chuyển Tướng <b>-15%</b>"}
-  ]
+  linesForLevel(lv){
+   const ex=relicStepBonusPct(lv,5);
+   return [
+    {t:"pos",s:"Cung Lâu Đài <b>+2 mũi tên</b> & <b>+"+(35+ex)+"% Sát Thương</b>"},
+    {t:"pos",s:"Lâu Đài giảm <b>"+Math.min(50,25+Math.round(ex/2))+"%</b> sát thương nhận vào"},
+    {t:"neg",s:"Tốc độ di chuyển Tướng <b>-15%</b>"}
+   ];
+  }
  },
  {
   num:"07",id:"relic_thunder_glove",
@@ -145,11 +151,14 @@ const RELICS=[
    {coins:1680000,gems:108000,shards:58},
    {coins:2700000,gems:172000,shards:86}
   ],
-  lines:[
-   {t:"pos",s:"Vòng chuột mở rộng <b>+30%</b>"},
-   {t:"pos",s:"Tỉ lệ kích hoạt Thiên Thủ & Thiên Định Kiếm <b>×1,8</b>"},
-   {t:"neg",s:"Tháp phụ giảm <b>-12% Sát Thương</b>"}
-  ]
+  linesForLevel(lv){
+   const ex=relicStepBonusPct(lv,5);
+   return [
+    {t:"pos",s:"Vòng chuột mở rộng <b>+"+(30+ex)+"%</b>"},
+    {t:"pos",s:"Tỉ lệ kích hoạt Thiên Thủ & Thiên Định Kiếm <b>×"+(1.8+ex/100).toFixed(2).replace(".",",")+"</b>"},
+    {t:"neg",s:"Tháp phụ giảm <b>-12% Sát Thương</b>"}
+   ];
+  }
  },
  {
   num:"08",id:"relic_resonance_forge",
@@ -163,10 +172,13 @@ const RELICS=[
    {coins:1950000,gems:125000,shards:70},
    {coins:3100000,gems:200000,shards:105}
   ],
-  lines:[
-   {t:"pos",s:"Sát thương Cộng Hưởng & Bẫy <b>+45%</b>"},
-   {t:"pos",s:"Giảm <b>25%</b> thời gian hồi chiêu Cộng Hưởng"}
-  ]
+  linesForLevel(lv){
+   const ex=relicStepBonusPct(lv,5);
+   return [
+    {t:"pos",s:"Sát thương Cộng Hưởng & Bẫy <b>+"+(45+ex)+"%</b>"},
+    {t:"pos",s:"Giảm <b>"+Math.min(50,25+Math.round(ex/2))+"%</b> thời gian hồi chiêu Cộng Hưởng"}
+   ];
+  }
  },
  {
   num:"09",id:"relic_king_slayer",
@@ -180,11 +192,14 @@ const RELICS=[
    {coins:2750000,gems:175000,shards:96},
    {coins:4400000,gems:280000,shards:140}
   ],
-  lines:[
-   {t:"pos",s:"Sát thương lên Boss & Tinh Anh <b>+35%</b>"},
-   {t:"pos",s:"Làm chậm tích tầng Boss Cuồng Nộ <b>40%</b>"},
-   {t:"neg",s:"Quái thường tăng <b>+15% Máu</b>"}
-  ]
+  linesForLevel(lv){
+   const ex=relicStepBonusPct(lv,5);
+   return [
+    {t:"pos",s:"Sát thương lên Boss & Tinh Anh <b>+"+(35+ex)+"%</b>"},
+    {t:"pos",s:"Làm chậm tích tầng Boss Cuồng Nộ <b>"+Math.min(75,40+ex)+"%</b>"},
+    {t:"neg",s:"Quái thường tăng <b>+15% Máu</b>"}
+   ];
+  }
  },
  {
   num:"10",id:"relic_cursed_dice",
@@ -198,10 +213,13 @@ const RELICS=[
    {coins:2450000,gems:158000,shards:86},
    {coins:3900000,gems:250000,shards:128}
   ],
-  lines:[
-   {t:"pos",s:"Mỗi khi mở Rương có <b>35%</b> tự thăng <b>+1 bậc</b> (tới Thần Thoại)"},
-   {t:"neg",s:"Toàn bộ quái tăng <b>+15% Máu</b>"}
-  ]
+  linesForLevel(lv){
+   const ex=relicStepBonusPct(lv,5);
+   return [
+    {t:"pos",s:"Mỗi khi mở Rương có <b>"+Math.min(85,35+ex)+"%</b> tự thăng <b>+1 bậc</b> (tới Thần Thoại)"},
+    {t:"neg",s:"Toàn bộ quái tăng <b>+15% Máu</b>"}
+   ];
+  }
  },
  {
   num:"11",id:"relic_meo_pouch",
@@ -215,11 +233,14 @@ const RELICS=[
    {coins:1580000,gems:102000,shards:54},
    {coins:2550000,gems:165000,shards:82}
   ],
-  lines:[
-   {t:"pos",s:"Toàn trận <b>+25% Vàng</b> & <b>+20% Linh Thạch</b>"},
-   {t:"pos",s:"Tự động hút vàng & EXP nằm đất sau <b>3 giây</b>"},
-   {t:"neg",s:"Lâu Đài giảm <b>-20% Máu tối đa</b>"}
-  ]
+  linesForLevel(lv){
+   const ex=relicStepBonusPct(lv,5);
+   return [
+    {t:"pos",s:"Toàn trận <b>+"+(25+ex)+"% Vàng</b> & <b>+"+(20+ex)+"% Linh Thạch</b>"},
+    {t:"pos",s:"Tự động hút vàng & EXP nằm đất sau <b>3 giây</b>"},
+    {t:"neg",s:"Lâu Đài giảm <b>-20% Máu tối đa</b>"}
+   ];
+  }
  },
  {
   num:"12",id:"relic_hourglass",
@@ -233,11 +254,15 @@ const RELICS=[
    {coins:3050000,gems:195000,shards:104},
    {coins:4850000,gems:310000,shards:150}
   ],
-  lines:[
-   {t:"note",s:"Kích hoạt <b>1 lần duy nhất</b> mỗi trận khi Lâu Đài chạm <b>0 HP</b>"},
-   {t:"pos",s:"Đóng băng toàn bản đồ <b>5 giây</b> & hồi ngay <b>50% Máu Lâu Đài</b>"},
-   {t:"pos",s:"Hồi sinh tức thì toàn bộ Tướng đang ngã"}
-  ]
+  linesForLevel(lv){
+   const ex=relicStepBonusPct(lv,5);
+   const sec=(5+ex/20).toFixed(2).replace(/\.00$/,"").replace(".",",");
+   return [
+    {t:"note",s:"Kích hoạt <b>1 lần duy nhất</b> mỗi trận khi Lâu Đài chạm <b>0 HP</b>"},
+    {t:"pos",s:"Đóng băng toàn bản đồ <b>"+sec+" giây</b> & hồi ngay <b>"+(50+ex)+"% Máu Lâu Đài</b>"},
+    {t:"pos",s:"Hồi sinh tức thì toàn bộ Tướng đang ngã"}
+   ];
+  }
  }
 ];
 
@@ -549,8 +574,11 @@ function applyRelicsOnRunStart(g){
 function tryTriggerHourglassRevive(){
  if(!G||!G.relicHourglassReady||relicLevel("relic_hourglass")<1)return false;
  G.relicHourglassReady=false;
- G.hp=Math.max(1,Math.ceil((G.maxHp||1000)*0.50));
- for(const m of G.monsters||[]){if(!m||m.dead)continue;m.freezeT=Math.max(m.freezeT||0,m.boss?3.0:5.0);}
+ const healPct=clamp(Number(G.relicHourglassHealPct||0.50),0.50,0.85);
+ const freezeSec=Math.max(5.0,Number(G.relicHourglassFreezeSec||5.0));
+ const bossFreezeSec=Math.max(3.0,Math.round(freezeSec*0.6*10)/10);
+ G.hp=Math.max(1,Math.ceil((G.maxHp||1000)*healPct));
+ for(const m of G.monsters||[]){if(!m||m.dead)continue;m.freezeT=Math.max(m.freezeT||0,m.boss?bossFreezeSec:freezeSec);}
  for(const id in G.minions||{}){
   const mn=G.minions[id];if(!mn||mn.alive)continue;
   mn.alive=true;mn.hp=mn.maxHp;mn.armor=mn.maxArmor||0;mn.retreat=false;mn.respawnT=0;
@@ -558,7 +586,8 @@ function tryTriggerHourglassRevive(){
  }
  fx("ice/blizzard-nova",CX,CY,{scale:2.8,layer:3});
  fx("holy/radiant-burst",CX,CY-40,{scale:2.2,layer:3});
- addText(CX,CY-110,"⏳ ĐỒNG HỒ CÁT NGƯỢC! HỒI 50% MÁU & ĐÓNG BĂNG 5s!","#7dd3fc",21);
+ const secLbl=freezeSec.toFixed(2).replace(/\.00$/,"").replace(".",",");
+ addText(CX,CY-110,"⏳ ĐỒNG HỒ CÁT NGƯỢC! HỒI "+Math.round(healPct*100)+"% MÁU & ĐÓNG BĂNG "+secLbl+"s!","#7dd3fc",21);
  if(typeof sfx==="function")sfx("level");
  if(typeof logEvent==="function")logEvent("relic_hourglass",{detail:"Đồng Hồ Cát Ngược cứu Lâu Đài ở "+fmtT(G.time)});
  return true;
@@ -739,8 +768,10 @@ function doRelicUnlockDirect(id){
  save.shards=(save.shards||0)-(c.shards||0);
  if(!save.relics)save.relics={};
  save.relics[id]=1;
- if(equippedRelicsList().length<unlockedRelicSlots()){
-  const cur=equippedRelicsList();if(!cur.includes(id)){cur.push(id);save.equippedRelics=cur;}
+ const slots=equippedRelicsSlots();
+ if(!slots.includes(id)){
+  const emptyIdx=slots.findIndex(v=>!v);
+  if(emptyIdx>=0){slots[emptyIdx]=id;save.equippedRelics=slots;}
  }
  if(typeof treeBonusCache!=="undefined")treeBonusCache=null;
  persist();
@@ -867,8 +898,30 @@ function doRelicUpgradeRoll(id){
  const target=relicDiceTarget(def,lv);
  const need3=target-pity-(useCopy?2:0)-(finalDice[0]+finalDice[1]);
  const isSuspense=(finalDice[0]===finalDice[1])||(need3>=2&&need3<=6);
+ /* Chốt kết quả & lưu ngay khi bấm nút để chống F5 né lượt xịt; hoạt ảnh 777 diễn lại kết quả đã chốt */
+ const [d1,d2,d3]=finalDice;
+ const sum=d1+d2+d3;
+ const isTriple=(d1===d2&&d2===d3);
+ const total=sum+pity+(useCopy?2:0);
+ const didWin=(isTriple||total>=target);
+ if(!save.relicPity)save.relicPity={};
+ if(didWin){
+  save.relics[def.id]=lv+1;
+  save.relicPity[def.id]=0;
+  if(isTriple){
+   save.coins+=Math.floor((cost.coins||0)*0.5);
+   save.gems+=Math.floor((cost.gems||0)*0.5);
+   save.shards=Math.round(((save.shards||0)+(cost.shards||0)*0.5)*10)/10;
+  }
+ }else{
+  save.relicPity[def.id]=pity+1;
+ }
+ if(typeof treeBonusCache!=="undefined")treeBonusCache=null;
+ persist();
 
  relicRollBusy=true;
+ const closeBtn=document.getElementById("btnRelicsClose");
+ if(closeBtn)closeBtn.disabled=true;
  relicMascotMood="eating";
  relicMascotText=RELIC_MASCOT_LINES.eating;
  relicDieStates=["idle","idle","idle"];
@@ -923,31 +976,21 @@ function doRelicUpgradeRoll(id){
     if(typeof sfx==="function")sfx("gem");
    },1180);
 
-   /* Chốt viên 3 & công bố kết quả */
+   /* Chốt viên 3 & công bố kết quả (dữ liệu đã được lưu an toàn ngay khi bấm nút) */
    const d3Delay=isSuspense?2050:1720;
    setTimeout(()=>{
     clearInterval(spinIv);
     locked[2]=true;
     relicRollDice[2]=finalDice[2];
-    const [d1,d2,d3]=finalDice;
-    const sum=d1+d2+d3;
-    const isTriple=(d1===d2&&d2===d3);
-    const total=sum+pity+(useCopy?2:0);
-    if(!save.relicPity)save.relicPity={};
 
     const stage=document.querySelector(".rl-upg-stage");
     const fxLayer=stage?stage.querySelector("#rlFxLayer"):null;
     const sRect=stage?stage.getBoundingClientRect():null;
 
-    if(isTriple||total>=target){
-     save.relics[def.id]=lv+1;
-     save.relicPity[def.id]=0;
+    if(didWin){
      relicDieStates=isTriple?["jackpot-glow","jackpot-glow","jackpot-glow"]:["win-glow","win-glow","win-glow"];
      relicMascotMood="win";
      if(isTriple){
-      save.coins+=Math.floor((cost.coins||0)*0.5);
-      save.gems+=Math.floor((cost.gems||0)*0.5);
-      save.shards=Math.round(((save.shards||0)+(cost.shards||0)*0.5)*10)/10;
       relicMascotText=RELIC_MASCOT_LINES.jackpot;
       relicRollMsg="🎉 TAM HOA ("+d1+"-"+d2+"-"+d3+")! Lên "+(lv+1)+"★ & hoàn 50% nguyên liệu!";
       if(typeof sfx==="function")sfx("chest",{tier:5,dur:0.7});
@@ -958,7 +1001,6 @@ function doRelicUpgradeRoll(id){
      }
      if(fxLayer&&sRect)spawnRelicBurst(fxLayer,sRect.width/2,sRect.height*0.48,"win",16);
     }else{
-     save.relicPity[def.id]=pity+1;
      relicDieStates=["locked","locked","locked"];
      relicMascotMood="miss";
      relicMascotText=RELIC_MASCOT_LINES.miss;
@@ -966,8 +1008,8 @@ function doRelicUpgradeRoll(id){
      if(typeof sfx==="function")sfx("hurt");
     }
     relicRollBusy=false;
-    if(typeof treeBonusCache!=="undefined")treeBonusCache=null;
-    persist();
+    const closeBtnDone=document.getElementById("btnRelicsClose");
+    if(closeBtnDone)closeBtnDone.disabled=false;
     if(typeof currencyPills==="function")currencyPills();
     renderRelicsModal();
    },d3Delay);

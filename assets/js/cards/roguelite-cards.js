@@ -14,7 +14,7 @@
 function unitCardWeight(def,cur){
  const base=unitTier(def).weight;
  if(cur)return base;
- const luck=chestLuckLevel()/10,key=unitTierKey(def);
+ const luck=chestLuckLevel()/13,key=unitTierKey(def);
  if(key==="rare")return base*(0.25+0.75*luck);
  if(key==="epic"||key==="legend"||key==="mythic")return base*(0.10+0.90*luck);
  return base;
@@ -653,7 +653,7 @@ const CHEST_TIER_RATES_START=[88,10,1.6,0.35,0.05];
 const CHEST_TIER_RATES_MAX=[50,30,13,5,2];
 function chestLuckLevel(){
  return typeof skillLv==="function"
-  ?clamp(skillLv("n003"),0,10):0;
+  ?clamp(skillLv("n003"),0,13):0;
 }
 function chestTierRates(luck){
  const t=clamp(luck==null?chestLuckLevel():luck,0,13)/13;
@@ -1128,6 +1128,12 @@ function buildTower(def,slotIdx,gain,opts){
   startLv=Math.min(tMaxNew,startLv+1);
   addText(pos.x,pos.y-88,"🗼 Trụ Tiên Phong +1 cấp","#ffe27a",16);
  }
+ /* Cổ Vật Tiến Hoá Tháp: cộng dồn +1 cấp khởi điểm khi đặt tháp mới (giữ trần Lv10) */
+ const rTe=typeof towerRelicStartBonus==="function"?towerRelicStartBonus(def):0;
+ if(!opts.isStartArcher&&rTe>0){
+  startLv=Math.min(tMaxNew,startLv+rTe);
+  addText(pos.x,pos.y-106,"✨ Tiến Hoá Tháp +1 cấp","#93c5fd",15);
+ }
  const hasHealTower=!!(G&&G.towers&&G.towers.heal&&G.towers.heal.hp>0);
  const invulnSec=Math.max(hasHealTower?5.0:2.5,rVt>0?4.0:0);
  const maxHpNew=subTowerMaxHp(def,startLv);
@@ -1247,6 +1253,12 @@ function summonMinion(def,gain){
   G.vanguardHeroesBoosted=(G.vanguardHeroesBoosted||0)+1;
   heroInvuln=(tfxM&&tfxM.heroBuildInvulnSec)||3;
   addText(CX,CY-78,"⚔️ Tướng Tiên Phong +1 cấp","#86efac",16);
+ }
+ /* Cổ Vật Tiến Hoá Tướng: cộng dồn +1 cấp khởi điểm khi gọi Tướng mới (giữ trần Lv10) */
+ const rHe=typeof minionRelicStartBonus==="function"?minionRelicStartBonus(def):0;
+ if(rHe>0){
+  startLv=Math.min(mMaxNew,startLv+rHe);
+  addText(CX,CY-96,"✨ Tiến Hoá Tướng +1 cấp","#c4b5fd",15);
  }
  const mn={def,x:CX+rand(-30,30),y:CY+rand(-10,30),level:startLv,alive:true,invulnT:heroInvuln,
   maxHp:minionMaxHp(def,startLv),hp:minionMaxHp(def,startLv),

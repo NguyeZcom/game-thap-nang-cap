@@ -59,17 +59,17 @@ function barracksCountForLevel(lv){
  return lv<=4?lv:4+(lv-4)*2;
 }
 
-/* Chỉ số lính = 1/10 Tướng tương ứng cùng cấp; có Tướng Lv10 cùng loại trên sân -> +15% chỉ số */
+/* Chỉ số lính = 10% Máu & 10% Sát thương Tướng tương ứng cùng cấp; có Tướng Lv10 cùng loại trên sân -> +15% chỉ số */
 function createBarracksSoldier(t,kind,idx,total){
  const heroId=kind==="shield"?"shieldbearer":kind==="archer"?"archer":"swordsman";
  const hDef=(typeof MINIONS!=="undefined"&&MINIONS.find(m=>m.id===heroId))||{hp:150,dmg:15,rate:0.8,speed:100,range:60};
  const lv=t.level||1;
  const baseHp=typeof minionMaxHp==="function"
-  ?Math.max(24,Math.ceil(minionMaxHp(hDef,lv)/7))
-  :Math.max(24,Math.ceil(hDef.hp*0.14*(1+lv*0.65)));
+  ?Math.max(18,Math.ceil(minionMaxHp(hDef,lv)*0.10))
+  :Math.max(18,Math.ceil(hDef.hp*0.10*(1+lv*0.65)));
  const baseDmg=typeof minionDamageFor==="function"
-  ?Math.max(12,Math.ceil(minionDamageFor(hDef,lv)/2.1))
-  :Math.max(12,Math.ceil(hDef.dmg*0.48*(1+lv*0.65)));
+  ?Math.max(6,Math.ceil(minionDamageFor(hDef,lv)*0.10))
+  :Math.max(6,Math.ceil(hDef.dmg*0.10*(1+lv*0.65)));
  const hasLv10Hero=!!(G&&G.minions&&G.minions[heroId]&&(G.minions[heroId].level||1)>=10);
  const resMul=(typeof resonanceStatMul==="function")?resonanceStatMul("tower","barracks"):1;
  const goldMul=(t&&t.divineGoldT>0)?2.0:1;
@@ -100,10 +100,10 @@ function spawnBarracksWave(t){
  t._barracksCycle=((t._barracksCycle||0)+1)%3;
  t._barracksWaveSeq=(t._barracksWaveSeq||0)+1;
  const waveId=t._barracksWaveSeq;
- const mainKind=types[t._barracksCycle];
+ const startOff=t._barracksCycle;
  /* Cơ chế Stack đạo quân (Ngài chốt):
     Lv1-4 tối đa 1 đạo, Lv5-9 tối đa 2 đạo, Lv10 tối đa 3 đạo sống song song.
-    Tới cooldown mà lính cũ chưa ngã thì sinh đạo mới stack vào; chỉ thay thế đạo cũ nhất khi vượt trần! */
+    Trong cùng 1 đợt phân bổ xen kẽ khiên / cung / kiếm, không dùng cơ chế 50% gọi thêm. */
  const maxWaves=lv>=10?3:lv>=5?2:1;
  const aliveWaves=[];
  for(let i=0;i<G.barracksSoldiers.length;i++){
@@ -118,7 +118,8 @@ function spawnBarracksWave(t){
  }
  const count=barracksCountForLevel(lv);
  for(let i=0;i<count;i++){
-  const s=createBarracksSoldier(t,mainKind,i,count);
+  const kind=types[(i+startOff)%3];
+  const s=createBarracksSoldier(t,kind,i,count);
   s.waveId=waveId;
   G.barracksSoldiers.push(s);
  }
@@ -695,7 +696,8 @@ function updateResonances(dt){
   if(!def.cd||!hasResonance(def.id))return;
   G.resTimers[def.id]=(G.resTimers[def.id]==null?1.5:G.resTimers[def.id])-dt;
   if(G.resTimers[def.id]<=0){
-   G.resTimers[def.id]=def.cd;
+   const cdMul=(G&&G.relicResonanceCdMul>0)?G.relicResonanceCdMul:1;
+   G.resTimers[def.id]=Math.max(1.5,def.cd*cdMul);
    triggerResonanceEffect(def);
   }
  });

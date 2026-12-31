@@ -932,7 +932,11 @@ function buildBalanceReportJson(source){
      (save&&save.cards&&save.cards.owned)||{}),
     cardsEquipped:jsonSafeValue(
      (save&&save.cards&&save.cards.equipped)||[]),
-    ultimateWeapons:jsonSafeValue((save&&save.uw)||{})}},
+    ultimateWeapons:jsonSafeValue((save&&save.uw)||{}),
+    relics:jsonSafeValue((save&&save.relics)||{}),
+    equippedRelics:jsonSafeValue((save&&save.equippedRelics)||[]),
+    thanThongEquipped:jsonSafeValue((save&&save.thanThongEquipped)||[]),
+    stageMissions:jsonSafeValue((save&&save.stageMissions)||{})}},
  };
  return jsonSafeValue(doc);
 }

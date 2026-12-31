@@ -111,57 +111,15 @@ function startRun(stage,worldStageId){
  openLevelUp();
 }
 function continueStage(){
- if(typeof cancelBossIntro==="function")cancelBossIntro();
- if(typeof cancelUnitIntro==="function")cancelUnitIntro();
- if(typeof cancelGiantIntro==="function")cancelGiantIntro();
- if(typeof recordPlayerRunStarted==="function")recordPlayerRunStarted();
- /* thắng boss: đánh tiếp tháp kế tiếp theo đúng thứ tự WORLD_MAP_STAGES,
-    giữ tháp/tướng/cấp, reset vàng trận để không cộng lặp vàng màn trước */
- let nextDef=null;
+ if(!G)return;
+ let nextId=null;
  if(typeof WORLD_MAP_STAGES!=="undefined"&&WORLD_MAP_STAGES.length){
   const curIdx=WORLD_MAP_STAGES.findIndex(x=>x.id===G.worldStageId);
-  if(curIdx>=0&&curIdx+1<WORLD_MAP_STAGES.length)nextDef=WORLD_MAP_STAGES[curIdx+1];
-  else if(curIdx>=0)nextDef=WORLD_MAP_STAGES[curIdx];
+  if(curIdx>=0&&curIdx+1<WORLD_MAP_STAGES.length)nextId=WORLD_MAP_STAGES[curIdx+1].id;
+  else if(curIdx>=0)nextId=WORLD_MAP_STAGES[curIdx].id;
  }
- if(nextDef){
-  G.worldStageId=nextDef.id;
-  G.stage=nextDef.id.indexOf("1-")===0?1:nextDef.stage;
-  G.mapNum=nextDef.id.indexOf("3-")===0?3:nextDef.id.indexOf("2-")===0?2:1;
- }else{
-  G.stage++;G.worldStageId=null;
-  G.mapNum=G.stage>=7?3:G.stage>=4?2:1;
- }
- G.isDesert=(G.mapNum===2);
- G.isFrost=(G.mapNum===3);
- G.stageIntroPending=true;G.wave=1;G.waveTime=0;
- G.waveDur=(typeof WORLD_STAGE_CONFIG!=="undefined"&&G.worldStageId&&WORLD_STAGE_CONFIG[G.worldStageId])
-  ?WORLD_STAGE_CONFIG[G.worldStageId].bossTime/9:(G.stage===1?180/9:15);
- G.encircleTimer=20;G.encircleCount=0;G.portalTimer=18;
- G.portal=null;G.portals=[];G.encircleQueue=null;G.giantTimer=rand(55,80);G.giantCount=0;
- G.boss=null;G.bossIntroDone=false;
- G.mapChest=null;G.mapChestTimer=rand(18,24);G.goldRun=0;G.coinsEarned=0;G.goldBonus=0;G.goldGroundTotal=0;G.goldGroundCredited=0;
- G.earlyGoldStage=0;G.comfortPaid=false;G.comfortGems=0;G.shardsRun=0;
- G.gemsEarned=0;G.shardsEarned=0;G.logged=false;G.brokenTowers=[];G.restorePending=false;G.restoreOfferChest=null;G.restoreOfferedIds=[];
- G.bossStartTime=null;G.bossKillTime=null;
- G.hp=Math.min(G.maxHp,G.hp+percentOfInt(G.maxHp,110));
- G.kills=0;G.bossKills=0;G.over=false;G.victory=false;G.awarded=false;
- G.monsters=[];G.projectiles=[];G.eProjectiles=[];G.zones=[];G.corpses=[];
- G.barracksSoldiers=[];G.alliedPets=[];G.alliedTurrets=[];G.techMines=[];G.resFx=[];
- G.bannedInRun={};G.banMode=false;G.bansUsed=0;
- G.bansLeft=(typeof cardBanMaxSlots==="function"?cardBanMaxSlots():0);
- G.pendingPicks++;G.pickContext="start";G.pausedFlag=false;
- if(typeof initStageMissionsRun==="function")initStageMissionsRun();
- if(typeof refreshResonances==="function")refreshResonances();
- if(typeof pickRunMapBg==="function")pickRunMapBg();
- if(typeof rebuildFields==="function")rebuildFields();
- initBalanceState(G);G.levelTimes=[]; /* log riêng cho màn tiếp theo */
- logEvent("stage_continue",{detail:"đánh tiếp "+(G.worldStageId||("màn "+G.stage))});
- screen="game";
- document.body.classList.remove("paused","placing","place-hover");
- document.body.classList.add("playing");
- show("summary",false);show("hud",true);
- if(typeof renderPermBar==="function")renderPermBar();
- openLevelUp();updateHud();
+ show("summary",false);
+ startGame(nextId||"1-1");
 }
 /* Thưởng cuối trận vào kho đúng một lần, dù thua, thắng, hay
    thoát giữa trận về menu:

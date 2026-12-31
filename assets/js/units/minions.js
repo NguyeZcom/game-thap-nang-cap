@@ -33,14 +33,15 @@ const MINION_EVO_TOTAL_PERCENT=750;
    skill Mục Sư 50% -> 25% máu tối đa mới) cho tới khi Ngài
    chốt lại số skill. */
 const MINION_POWER_MUL=3.2;
-function minionEvoThreshold(def){
+/* Cổ Vật Tiến Hoá Tướng: cộng +1 cấp khởi điểm khi gọi Tướng mới theo phẩm chất (giữ nguyên trần Lv10, tương thích 100% kỹ năng & nhiệm vụ Lv10) */
+function minionRelicStartBonus(def){
  const early=(typeof relicLevel==="function")?relicLevel("relic_hero_evo"):0;
- if(!def)return 9;
+ if(!early||!def)return 0;
  const tier=(def.def&&def.def.tier)||def.tier||"common";
- const hit=(tier==="common"&&early>=1)||(tier==="rare"&&early>=2)||(tier==="epic"&&early>=3);
- return hit?8:9;
+ return ((tier==="common"&&early>=1)||(tier==="rare"&&early>=2)||(tier==="epic"&&early>=3))?1:0;
 }
-const minionMaxLevel=def=>1+minionEvoThreshold(def);
+function minionEvoThreshold(def){return 9;}
+const minionMaxLevel=def=>MINION_MAX_LEVEL;
 const MINION_MAX_LEVEL=10; /* cấp tối đa mặc định, Tiến hoá Lv10 */
 const minionUpgradePercent=upgradeNo=>(40+10*upgradeNo)*0.75; /* lần 1-9, 75% tháp */
 function minionAddedPercentTotal(level,def){

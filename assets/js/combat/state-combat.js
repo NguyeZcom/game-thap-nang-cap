@@ -379,7 +379,7 @@ function damageMonster(m,amount,el,opts){
  /* Cổ Vật Lò Luyện Cộng Hưởng: +45% ST Bẫy & Cộng Hưởng */
  if(G&&G.relicTrapDmgMul&&opts&&opts.source&&String(opts.source).indexOf("Bẫy")>=0)
   dmg=Math.ceil(dmg*G.relicTrapDmgMul);
- if(G&&G.relicResonanceDmgMul&&opts&&opts.source&&String(opts.source).indexOf("Cộng Hưởng")>=0)
+ if(G&&G.relicResonanceDmgMul&&opts&&opts.source&&String(opts.source).toLowerCase().indexOf("cộng hưởng")>=0)
   dmg=Math.ceil(dmg*G.relicResonanceDmgMul);
  /* giáp % hiệu lực = giáp gốc + buff giáp (portal/bao vây) - giáp
     đã bị bẫy Độc đốt; bẫy Ánh Sáng xóa buff giáp/tốc độ.
@@ -637,19 +637,18 @@ function killMonster(m){
     quái khổng lồ và Boss luôn rơi. Quái càng TO vàng càng
     nhiều theo hệ số kích thước thân. */
  const sizeGoldMul=clamp(1+(m.def.scale-3.2)*0.9,0.82,1.9);
- /* 0.1.87 (Ngài chốt): tỉ lệ rơi vàng MÀN 1 tối thiểu 25%
-    mọi quái thường (quái trâu/Rương Quái giữ tỉ lệ cao hơn
-    sẵn có), tinh anh/khổng lồ/Boss vẫn chắc chắn rơi */
+ const stCfg=typeof worldStageConfig==="function"?worldStageConfig():null;
+ const isStage11=!stCfg||stCfg.id==="1-1"||G.worldStageId==="1-1";
+ /* 0.1.87 (Ngài chốt): tỉ lệ rơi vàng MÀN 1-1 tối thiểu 25%
+    mọi quái thường (không lan sang 1-2..3-3), tinh anh/khổng lồ/Boss vẫn chắc chắn rơi */
  const goldChance=(m.boss||m.elite||m.giant)?1:
-  Math.min(1,Math.max(G.stage===1?0.25:0,
+  Math.min(1,Math.max(isStage11?0.25:0,
    clamp((m.def.goldChance==null?0.27:m.def.goldChance)*
     (typeof HORDE_GOLD_CHANCE_MUL!=="undefined"?
      HORDE_GOLD_CHANCE_MUL:1),0,1))*hiddenGoldChanceMul());
  const goldDrops=Math.random()<goldChance;
- const stCfg=typeof worldStageConfig==="function"?worldStageConfig():null;
  const stageGoldMul=stCfg&&stCfg.goldMul?stCfg.goldMul:1;
  /* v0.3.1 (STT 23): tăng vàng phút đầu màn 1-1 lên 1.75x (giảm mượt về 1.0x từ giây 75->110) */
- const isStage11=!stCfg||stCfg.id==="1-1";
  const early11Mul=isStage11?(G.time<75?1.75:G.time<110?(1.75-0.75*(G.time-75)/35):1):1;
  const bonusGoldMul=(m.def&&m.def.bonusGoldMul)||1;
  const achGoldMul=typeof achievementGoldMul==="function"?achievementGoldMul():1;

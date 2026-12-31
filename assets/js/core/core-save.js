@@ -476,17 +476,15 @@ const GAME_VERSION="0.3.1";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
- {version:"0.3.1",time:"31/12/2026 11:30",items:[
-  "Ra mắt Cốt Truyện Mở Đầu (Chương 0) gồm 6 khung truyện tranh xéo kèm video 1080p hành tinh → lâu đài (vòng lặp mượt 0 rung), cảnh Visual Novel yết kiến Nhà Vua Ngèo Cực Ngèo (+49 Vàng / đếm số tài sản), linh vật Lizg Zật Zô Zụng và 12 hiệu ứng âm thanh mới (xem lại trong Chiến Tích → Cốt Truyện)",
-  "Ra mắt 4 Tháp mới (Tháp Gió, Tháp Thương, Tháp Doanh Trại, Tháp Công Nghệ) và 5 Tướng mới (Thợ Săn, Nhà Giả Kim, Thi Sĩ, Kỹ Sư, Tử Linh Sư) với đầy đủ hình thái Lv1/Lv5/Lv10, đòn đánh thường & kỹ năng riêng biệt",
-  "Hoàn thiện hệ thống Cộng Hưởng đội hình (mở từ Map 3, tách sạch khỏi Synergy cũ, áp dụng đầy đủ +15% cho sát thương, tốc đánh, máu, tầm đánh và hồi phục) cùng sửa lỗi Lính Doanh Trại bất tử do NaN HP và tích tụ vô hạn lính xương",
-  "Sửa triệt để các lỗi báo cáo tester: vá nút ảnh 3-Slice (assetURL), vá nút Cấm Thẻ trên Rương Thưởng, đồng bộ giá Cây Kỹ Năng đơn điệu, tăng vàng đầu màn 1-1, sửa lỗi đạn bay mất mục tiêu / bẫy giật CD / tốc độ phá băng Map 3 / cổng cát Map 2 / Bầu Cua đổi tiền tệ",
-  "Nâng cấp Tháp Thương (Lv5 bắn 4 mũi thông minh khóa Top-5 HP / Công trình / cụm đông; Lv10 bắn 6 mũi Zíc-Zắc góc rộng 4 khúc), Tháp Lửa Lv10 (2 vòng lửa co giãn chậm lệch nhịp, ưu tiên đồng minh đối xứng) và Hệ thống Bẫy (Lv5 mở lớp trong gấp đôi phạm vi, dấu bẫy ≥5s tăng +50% ST trụ cùng loại, thêm Bẫy Gió / Bẫy Tường Đất / Bẫy Chông Chảy Máu)",
-  "Nâng cấp hiệu năng & đồ họa: sửa Cannon tràn cache glow, bật làm mịn HD cho Tướng & ảnh nền, mở rộng thanh máu/giáp Lâu Đài không đè chữ, tải trước 12 ảnh cốt truyện và đổi tên Cài Đặt thành Chỉnh Gì Đó"
+ {version:"0.3.1",time:"01/01/2027 02:05",items:[
+  "Đại tu Hệ thống Cổ Vật Cổ Đại với giao diện 2 tab cố định (Trang Bị 4 Bệ Đá & Nâng Cấp 3 Xí Ngầu kiểu 777 có linh vật dẫn trò), kéo thả trực tiếp từng bệ, hiển thị đầy đủ chỉ số theo cấp sao và chuyển Cổ Vật Tiến Hoá Tháp/Tướng sang cộng +1 cấp khởi điểm (giữ trần Lv10)",
+  "Sửa triệt để các lỗi chiến đấu quan trọng: vá lỗi 2 Chòi Băng chồng nhau buff quái vô hạn ở Map 3, kích hoạt lại hệ số vàng phút đầu màn 1-1, sửa 15 Khế Ước Mèo NguyeZ không bị mất hiệu lực khi chọn thẻ, kích hoạt đầy đủ Cổ Vật Lò Luyện Cộng Hưởng & Đồng Hồ Cát Ngược theo cấp sao",
+  "Nâng cấp Tháp Doanh Trại (mỗi đợt xen kẽ đồng đều lính khiên, cung, kiếm theo đúng chỉ số 10% Tướng), sửa Tháp Giáo nhắm & phá chuẩn Ụ Cát Map 2 và Rãnh Băng / Chòi Băng Map 3, mở đủ trần 13 cấp cho nút Nhân Phẩm",
+  "Cải thiện toàn diện HUD chiến đấu PC/Mobile (gộp thanh Máu/Khiên/EXP, bảng DPS ghi cấp, menu Tạm Dừng gọn thoáng, thanh nút Cây Kỹ Năng phủ ngang, xoay vòng ngẫu nhiên toàn bộ 18 bản nhạc nền) và làm mới dữ liệu lưu 1 lần (giữ nguyên cài đặt)"
  ]},
  {version:"0.2.89",time:"29/12/2026 19:33",items:[
   "Ra mắt Boss 2-1: Bọ Cạp Chúa Cát Độc theo phong cách Anime Cel-Shaded Chibi độ phân giải cao 256px (32 khung hoạt ảnh: Đứng / Đi bộ / Kẹp Càng Độc / Quất Đuôi Tia Độc, bật làm mịn nét anime sắc nét)",
-  "Áp dụng bộ giao diện nút & banner True 3-Slice Pixel Art (hệ Teal) đồng bộ cho 100% nút bấm và 19 tiêu đề modal trên toàn game (Cài Đặt, HUD, Cây Kỹ Năng, Bầu Cua, Sách Chiến Tích, Cổ Vật, Nhiệm Vụ, Lên Cấp, Tổng Kết...)",
+  "Áp dụng bộ giao diện nút & banner True 3-Slice Pixel Art (hệ Teal) đồng bộ cho 100% nút bấm và 19 tiêu đề modal trên toàn game (Cài Đặt, HUD, Cây Kỹ Năng, Sới Xí Ngầu, Sách Chiến Tích, Cổ Vật, Nhiệm Vụ, Lên Cấp, Tổng Kết...)",
   "Đổi tên tùy chọn 'Chỉnh xa gần' thành 'Tầm nhìn' và reset sạch save cũ 1 lần để trải nghiệm bản cân bằng & giao diện mới"
  ]},
  {version:"0.2.88",time:"29/12/2026 13:47",items:[
@@ -497,7 +495,7 @@ const VERSION_CHANGELOG=[
   "Tối ưu CPU trong trận bằng AI LOD giãn nhịp cập nhật mục tiêu cho quái ở xa (>380px) và bỏ tạo mảng rác trong vòng lặp quái"
  ]},
  {version:"0.2.87",time:"29/12/2026 12:45",items:[
-  "Cân bằng lại toàn bộ kinh tế Cây Kỹ Năng 63 nút & thưởng Đá Đỏ Boss khớp Sheet 3901 - Boss (tổng 100% cây 30,36M Vàng / 1,96M LT / 735 ĐĐ; cắt đoạn 85%→100% từ 372M xuống 6,68M; nâng đất đầu tư Lâu Đài & Tướng lên 15,3%)",
+  "Cân bằng lại toàn bộ kinh tế Cây Kỹ Năng 63 nút & thưởng Đá Đỏ Boss (nâng đất đầu tư Lâu Đài & Tướng lên 15,3%)",
   "Chỉnh độ khó Map 3 mượt hơn (+20% từ 2-3 sang 3-1: 2.35 → 2.82 → 3.38 → 4.10) và cố định phá băng 5–7 đòn cho Trụ/Tướng, Rãnh Băng, Chòi Băng và Rương Đóng Băng",
   "Thêm nút cấm thẻ 'Tao nghỉ chơi với mày' (025, nối từ 012, tối đa 3 cấm/màn) lọc khỏi mọi lượt chọn thẻ (khởi đầu, rương, reroll, trước Boss)",
   "Ra mắt Hệ thống Nhiệm Vụ Phụ từng màn (35 nhiệm vụ, đủ 10 loại thử thách) kiểm chứng trực tiếp bằng log trận",
@@ -510,17 +508,15 @@ const VERSION_CHANGELOG=[
  {version:"0.2.85",time:"28/12/2026 19:20",items:[
   "Sửa bầy quái màn hình chờ dồn nửa dưới (chọn ngẫu nhiên khi giảm bầy thay vì xóa nửa trên + cân bằng spawn 2 nửa màn hình)",
   "Màn hình chờ tự đổi ngẫu nhiên đội hình Tháp/Tướng và bản đồ nền (theo đúng map người chơi đã tới) ngay khi tải trang và mỗi 20 giây",
-  "Sửa nút Debug 'Mở hết 9 màn' ghi đúng dữ liệu save.worldMap và hiện ngay nút Bản Đồ",
-  "Giảm âm lượng nhạc nền mặc định thêm 20% và đặt sẵn ở mức 3/10",
   "Tăng cỡ chữ & độ tương phản popup Khế Ước Mèo NguyeZ, thay dấu ✓/✕ thành +/- kèm icon hợp lý và nút 'Bỏ qua, chơi an toàn (nhát gan)'",
-  "Xóa toàn bộ Gift Code cũ, thay bằng 2 mã test dùng nhiều lần (nguyez100k mở Map 2, nguyez1m mở Map 3) và reset save cũ 1 lần trên toàn bộ 3 slot"
+  "Làm mới hệ thống Gift Code và reset save cũ 1 lần trên toàn bộ 3 slot"
  ]},
  {version:"0.2.84",time:"28/12/2026 16:04",items:[
   "Cập nhật bộ nhận diện chính thức (Favicon, Icon, Logo Tháp Tháp Tháp) và làm mới dữ liệu lưu (reset save 1 lần trên toàn bộ 3 slot, giữ nguyên cài đặt âm thanh/đồ họa)"
  ]},
  {version:"0.2.83",time:"28/12/2026 13:36",items:[
   "Vẽ lại hoàn toàn Boss 1-1 (Hộ Vệ Cổng Cổ) phong cách pixel siêu chibi chuẩn nb3-pixel-craft với 4 dải 8 khung sắc nét (Đứng 8f, Đi 8f, Đánh thường 1 tay 8f, Skill 2 tụ lực 2 tay đập nổ đất 8f) + ảnh chân dung pixel mới đồng bộ toàn game",
-  "Vá khẩn cấp lỗi đứng trận ở v0.2.82: gỡ khai báo trùng dist2 trong spatial-grid.js (xung đột với const dist2 ở core-save.js khiến GRID_DIRTY chưa khởi tạo và làm đứng combat khi quái/tháp đánh nhau)",
+  "Vá khẩn cấp lỗi đứng trận ở v0.2.82 (lỗi khởi tạo lưới không gian trong giao tranh)",
   "Chuẩn hoá màu phẩm chất Cổ Vật (Thường trắng/xám, Hiếm xanh lá) và bảo toàn chính xác tổng bể Máu/Giáp trong Đồng Cam Cộng Khổ (không trôi máu khi còn 1 HP, không cộng giáp ảo cho tháp 0 giáp)"
  ]},
  {version:"0.2.82",time:"28/12/2026 01:32",items:[
@@ -528,14 +524,14 @@ const VERSION_CHANGELOG=[
   "Tính năng Khiêu Khích Quái (nút 024 nhánh Chung, 5 cấp): mở rộng trần tăng tốc độ & số lượng quái +20%..+100% (không tăng HP/DMG từng con) kèm bảng Bật/Tắt & chỉnh −/+ trực tiếp trên Bản Đồ và Cây Kỹ Năng",
   "Sách Chiến Tích thành nguồn buff vĩnh viễn: mỗi mốc Chiến Tích đã đạt cộng +1% Sát thương toàn đội (Chuột + Tháp + Tướng) và +1% Vàng thu được, hiển thị tổng buff ngay đầu sách",
   "Map 3 Đỉnh Tuyết Vĩnh Cửu — Rương Đóng Băng: rương bản đồ xuất hiện trong khối băng (5–8 đòn chuột phá băng tùy màn 3-1→3-3), giữ nguyên 100% màu bậc rương thật đã chốt từ đầu",
-  "Khởi tạo Hệ thống Cổ Vật ngoài map (data/relics-data.js) với 3 Cổ Vật đầu tiên: Đồng Cam Cộng Khổ (sau 60s liên kết 2 Tháp +10% Máu/Giáp & dùng chung bể máu/giáp) và tách 2 nút Tiến Hoá Sớm Tháp (221) / Tướng (312) thành 2 Cổ Vật Bậc Hiếm 3 bậc kèm tự động chuyển đổi save cũ",
+  "Khởi tạo Hệ thống Cổ Vật ngoài map với 3 Cổ Vật đầu tiên: Đồng Cam Cộng Khổ (sau 60s liên kết 2 Tháp +10% Máu/Giáp & dùng chung bể máu/giáp) và 2 Cổ Vật Tiến Hoá Sớm Tháp / Tướng",
   "Hoàn tất tối ưu Pha 1–3: thêm ngưỡng teleport-snap 160px + reset prevX/prevY chống vệt trượt 1 frame và gỡ toàn bộ 111 lệnh Math.hypot trong vòng lặp chiến đấu nóng"
  ]},
  {version:"0.2.81",time:"27/12/2026 23:50",items:[
   "4 cơ chế tương tác mới cho Map 3 (Đỉnh Tuyết): Đóng băng Tháp/Tướng (tối đa 3 đồng minh, chuột phá 5–10 hit), Đường Rãnh Băng 2 trụ rộng (buff giáp băng, còn 1 trụ tự tái tạo), Chòi Băng tiếp viện quái và Hố Suối Nước Nóng phun 10–15s bào giáp",
   "Hệ thống 19 bản nhạc nền đã master chuẩn -17 LUFS nối vòng mượt 8s: giữ Cobblestone Sun (Menu) & Before the Siege (Cây kỹ năng), xoay vòng không trùng lặp riêng cho Map 1 (6 bài), Map 2 (6 bài) và Map 3 (5 bài)",
   "Kích thước Boss tăng dần theo từng màn & đủ 5 Pha (Giã Gạo Vương 1.00x→2.15x tới Băng Long Cổ Đại 1.65x→3.55x kèm hào quang Pha 5), cân bằng mượt goldMul Map 2–3 (1.65→3.00) và Boss 2-1 (412.5K)",
-  "Cải tổ nút Tăng Tốc Game (010) thành 5 cấp (1.0x → 1.5x, tốn Linh Thạch + 1/3/5/8/13 Đá Đỏ), sửa thanh cuộn Lịch sử cập nhật, bổ sung bộ nút test nâng dần 0%→100% trong ?debug=1 và reset sạch save cũ"
+  "Cải tổ nút Tăng Tốc Game (010) thành 5 cấp (1.0x → 1.5x, tốn Linh Thạch + 1/3/5/8/13 Đá Đỏ), sửa thanh cuộn Lịch sử cập nhật và reset sạch save cũ"
  ]},
  {version:"0.2.80",time:"27/12/2026 22:22",items:[
   "Tối ưu hiệu năng Pha 1 (Spatial Hash Grid 64x64px, Zero-Allocation): thay toàn bộ vòng quét quái ở Tháp, Tướng, đạn nổ, vùng AOE, chiêu chuột và tách quái (separateMonsters), tăng tốc truy vấn x2,5 lần và cắt rác bộ nhớ",
@@ -550,7 +546,7 @@ const VERSION_CHANGELOG=[
   "Cân bằng toàn diện Cây Kỹ Năng: giãn EXP (001), Vàng (009) và 4 nút lõi Toàn Bộ Tháp lên Lv20 (có điều kiện nhánh chéo & Đá Đỏ); bổ sung Linh Thạch từ Lv4+ cho mọi nút quan trọng (tỉ lệ toàn cây 15:1); thêm 4 nút Bậc 2 (020–023) chỉ mở sau khi max Bậc 1",
   "Cải tổ Nhân Phẩm (13 cấp danh hiệu không hiện số Lv), tách Tiến Hoá Sớm thành 2 nhánh Tháp (221) & Tướng (312) theo phẩm chất (Lv1 Thường, Lv2 Hiếm, Lv3 Sử Thi), thêm nút Tướng Khởi Đầu (314) + dấu − hoàn 100% tài nguyên cho 214 & 314, căn chỉnh toàn bộ 63 nút chuẩn ô lưới và đổi tên thành Phòng Thủ",
   "Cân bằng chiến đấu & hiệu năng: chặn lạm phát vàng Map 2, giảm gap Boss 1-3, tăng độ khó & số lượng đợt Quái Tinh Anh (rơi 1 rương/đợt), giảm -20% tầm đánh trụ, giảm -5% làm chậm Trụ Băng và vá đứng hình sóng băng, giảm âm lượng & spam SFX Tháp Hồi Phục, thêm log phát hiện giật khung hình (perfSpikes)",
-  "Tối ưu giao diện: sửa tính năng Phá Huỷ Tháp (+10 vàng an ủi), gọn bảng DPS (chỉ Tên & DPS/s %), gọn Bầu Cua (~ Meo ~, cược tối thiểu linh hoạt 1/10 tiền, mặc định 3 ván), sửa ảnh nền Map 2 bị lật ngược và thêm Gift Code nguyez500k"
+  "Tối ưu giao diện: sửa tính năng Phá Huỷ Tháp (+10 vàng an ủi), gọn bảng DPS (chỉ Tên & DPS/s %), gọn Sới Xí Ngầu (~ Meo ~, cược tối thiểu linh hoạt 1/10 tiền, mặc định 3 ván) và sửa ảnh nền Map 2 bị lật ngược"
  ]},
  {version:"0.2.78",time:"27/12/2026 12:41",items:[
   "Môi trường Map 2 Sa Mạc ảnh hưởng chỉ số Tháp & Tướng: Băng / Cung / Pháo giảm 20% sát thương & tốc đánh; Tháp Địa Chấn tăng +20% phạm vi; Lửa & Rồng tăng +20% sát thương; Golem / Rồng / Ánh Sáng / Hồi Phục miễn nhiễm; các đơn vị khác giảm 20% phạm vi (cộng dồn thêm -20% khi Bão Cát nổi lên)",
@@ -567,7 +563,7 @@ const VERSION_CHANGELOG=[
  ]},
  {version:"0.2.76",time:"27/12/2026 00:29",items:[
   "Sửa hệ thống 3 Slot Save: góc trên phải Menu thu gọn thành 1 icon đĩa lưu cổ điển mở popup chọn 3 slot; sửa triệt để lỗi dính dữ liệu cũ khi chuyển từ Slot 3 sang Slot trống mới",
-  "Thêm mini-game Bầu Cua nhà cái Mèo NguyeZ ngay trên Cây Kỹ Năng (nút vuông đồng bộ icon Mèo NguyeZ cao hơn Lâu Đài 2 tầng, xuất hiện khi tổng vàng tích lũy đạt 30.000)",
+  "Thêm mini-game Sới Xí Ngầu Mèo NguyeZ ngay trên Cây Kỹ Năng (xuất hiện khi đủ vàng tích lũy)",
   "Xí ngầu 3D 6 mặt xoay 3–5 giây ngẫu nhiên và dừng lệch nhịp từng viên; hỗ trợ đặt cược bằng Vàng hoặc Linh Thạch (tỉ lệ 15:1), tối thiểu 3 hoặc 7 ván, nút Lắc tiếp giữ nguyên mức cược và nút thoát 'Bạn sợ à?'",
   "Ô Mèo NguyeZ có animation thái độ mồm mép + bong bóng thoại cà khịa sau kết quả; tạo 2 icon Chibi tròn cho Rồng & Golem đồng bộ phong cách avatar",
   "Cắt sạch viền nền trắng lem cho toàn bộ sprite Rồng và Golem (Lv1 / Lv5 / Lv10) trong game"
@@ -579,7 +575,7 @@ const VERSION_CHANGELOG=[
   "Nâng sức mạnh các Tháp Sử Thi (Địa Chấn, Hố Đen, Ánh Sáng, Hồi Phục) và cân bằng lại độ khó Map 1 (mục tiêu ~1 giờ phá đảo)",
   "Cập nhật Chiến Tích → Thành Tựu: thống kê chi tiết theo từng màn và từng tháp (1-1, 1-2, 1-3)",
   "Sửa lỗi chớp hình quái cũ khi hiện thông báo Quái Tinh Anh / Boss; nén tối ưu ảnh bản đồ & tải trước để vào màn nhanh hơn",
-  "Cập nhật trang xem nhanh kỹ năng skill-preview.html với bộ skill bị động & chủ động Tháp Ánh Sáng Lv5/Lv10"
+  "Cập nhật bộ skill bị động & chủ động cho Tháp Ánh Sáng Lv5/Lv10"
  ]},
  {version:"0.2.74",time:"26/12/2026 23:22",items:[
   "Sửa dứt điểm công thức máu gốc Lâu Đài về chuẩn 1.000 HP (trước đó vẫn bị ghi đè 300)",
@@ -611,8 +607,7 @@ const VERSION_CHANGELOG=[
  {version:"0.2.70",time:"26/12/2026 15:52",items:[
   "Mở rộng nội dung Đá Đỏ (Boss 1-1/1-2/1-3 cho 1/1/2 đá, tinh anh màn 2+ có tỉ lệ rớt)",
   "Thêm nút Khởi Công Kiên Cố, Tự Phục Hồi Tháp, Rương Khởi Đầu, Phẩm Chất Rương Khởi Đầu, An Ủi Linh Thạch Bậc 1",
-  "Chuẩn hoá nhánh Tướng & Tháp 3 trụ Thủ / Công / Tốc; gom Sát Thương Chuột thành 1 nút 30 cấp",
-  "Thêm trang xem nhanh kỹ năng skill-preview.html và giftcode mới"
+  "Chuẩn hoá nhánh Tướng & Tháp 3 trụ Thủ / Công / Tốc; gom Sát Thương Chuột thành 1 nút 30 cấp"
  ]},
  {version:"0.2.69",time:"26/12/2026 11:30",items:[
   "Tháp Ánh Sáng tăng số mục tiêu theo cấp (Lv1: 3 → Lv10: 20 mục tiêu)",
@@ -804,6 +799,9 @@ function freshSaveTemplate(keepSettings){
   swarmEnabled:false,swarmLevel:0,relics:{},bannedCards:[],stageMissions:{},
   meta:{},tree:{},workshop:{},labs:{done:{},queue:null},
   cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},tier:1,maxTier:1,skilltree:{},tree58:true,
+  relics:{},equippedRelics:[],relicPity:{},relicCopies:{},
+  thanThongEquipped:[],discoveredResonances:{},seenBaucuaGuide:false,
+  bannedCards:[],stageMissions:{},
   giftCodes:{},worldMap:null,book:null,
   goldReset0138:true,fullReset0138:true,fullReset0141:true,
   moneyReset092:true,moneyReset094:true,fullReset095:true,fullReset027:true,
@@ -813,10 +811,10 @@ let saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:nu
 function persistSlotsMeta(){
  try{localStorage.setItem(SAVE_SLOTS_META_KEY,JSON.stringify(saveSlotsMeta))}catch(e){}
 }
-/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.3.1, Ngài chốt 31/12/2026):
+/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.3.1, Ngài chốt 01/01/2027):
    Xóa toàn bộ save cũ ở cả 3 slot + save legacy + nhật ký trận cũ,
    chỉ giữ lại cài đặt (âm thanh, đồ họa, tỉ lệ UI, ngôn ngữ). */
-const WIPE_0290_KEY=SAVE_KEY+"-wipe-031-261231";
+const WIPE_0290_KEY=SAVE_KEY+"-wipe-031-270101";
 try{
  if(!localStorage.getItem(WIPE_0290_KEY)){
   let keptSettings=null;
@@ -1110,6 +1108,7 @@ function makeCleanFreshSlotSave(){
 }
 function switchSaveSlot(slotId){
  if(![1,2,3].includes(slotId))return false;
+ if(typeof G!=="undefined"&&G&&!G.over&&typeof screen!=="undefined"&&screen==="game")return false;
  if(slotId===activeSaveSlot)return true;
  persist();
  activeSaveSlot=slotId;
@@ -1155,6 +1154,7 @@ function renameSaveSlot(slotId,newName){
 }
 function clearSaveSlot(slotId){
  if(![1,2,3].includes(slotId))return false;
+ if(typeof G!=="undefined"&&G&&!G.over&&typeof screen!=="undefined"&&screen==="game")return false;
  try{
   localStorage.removeItem(saveSlotKey(slotId));
   if(slotId===3)localStorage.removeItem(SAVE_KEY);

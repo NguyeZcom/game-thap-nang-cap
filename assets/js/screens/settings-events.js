@@ -164,7 +164,9 @@ function wipePlayerProgress(){
  const settings=save.settings;
  Object.assign(save,{version:SAVE_VERSION,coins:49,starterGold49:true,starterGold50:true,lifetimeGoldEarned:0,gems:0,
   shards:0,recordWave:0,recordStage:0,runs:0,
-  swarmEnabled:false,swarmLevel:0,relics:{},bannedCards:[],stageMissions:{},
+  swarmEnabled:false,swarmLevel:0,relics:{},equippedRelics:[],relicPity:{},relicCopies:{},
+  thanThongEquipped:[],discoveredResonances:{},seenBaucuaGuide:false,
+  bannedCards:[],stageMissions:{},
   stats:typeof defaultPlayerStats==="function"?defaultPlayerStats():null,
   meta:{},tree:{},
   workshop:{},labs:{done:{},queue:null},
@@ -300,7 +302,13 @@ function destroyTower(towerId){
  G.goldRun=(G.goldRun||0)+gold;
  if(G.economy)G.economy.goldCollected=(G.economy.goldCollected||0)+gold;
  delete G.towers[towerId];
- if(typeof recalcSynergies==="function")recalcSynergies();
+ if(G.sharedFatePair&&G.sharedFatePair.includes(towerId)){
+  const otherId=G.sharedFatePair.find(id=>id!==towerId);
+  if(otherId&&G.towers[otherId])G.towers[otherId].sharedFate=false;
+  G.sharedFatePair=null;
+ }
+ if(typeof refreshResonances==="function")refreshResonances();
+ if(typeof refreshSynergiesUI==="function")refreshSynergiesUI();
  if(typeof addText==="function")
   addText(t.x,t.y-50,"Phá huỷ · +"+gold+" vàng","#ffd94d",17);
  if(typeof fxPool==="function")fxPool("coin",t.x,t.y-24,{scale:1.2,layer:3});
@@ -1092,6 +1100,10 @@ if(typeof initBaucua==="function")initBaucua();
    else if(G&&G.openChest&&!$("levelup").classList.contains("hidden")&&
     typeof deferRewardChest==="function"&&deferRewardChest()){}
    else if(!$("help").classList.contains("hidden"))show("help",false);
+   else if($("vnTutOverlay")&&!$("vnTutOverlay").classList.contains("hidden")){if(typeof stopVnTutorial==="function")stopVnTutorial()}
+   else if($("relicsModal")&&!$("relicsModal").classList.contains("hidden")){if(typeof relicRollBusy==="undefined"||!relicRollBusy)show("relicsModal",false)}
+   else if($("missionsModal")&&!$("missionsModal").classList.contains("hidden"))show("missionsModal",false);
+   else if($("resonanceModal")&&!$("resonanceModal").classList.contains("hidden"))show("resonanceModal",false);
    else if(!$("thanThongModal").classList.contains("hidden"))show("thanThongModal",false);
    else if(!$("bcGuideModal").classList.contains("hidden"))show("bcGuideModal",false);
    else if(!$("bcPoorModal").classList.contains("hidden"))show("bcPoorModal",false);

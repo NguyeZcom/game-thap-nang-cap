@@ -113,33 +113,34 @@ function applyDerived(healDiff){
  const opts={rc:G.cardMul,inRun:true,
   subTowerHpPicks:G.subTowerHpPicks||0};
  const val=id=>statValueAt(statDef(id),statLv(id),opts);
+ const pm=(G&&G.pactMods)||null;
  const oldMax=G.maxHp;
- G.mouseDmgExact=val("dmg");
- G.mouseDmg=Number(G.mouseDmgExact);
- G.mouseHitsPerSec=val("speed");
+ G.mouseDmgExact=val("dmg")*(pm&&pm.mouseDmgMul?pm.mouseDmgMul:1);
+ G.mouseDmg=Math.max(1,Math.round(Number(G.mouseDmgExact)*100)/100);
+ G.mouseHitsPerSec=val("speed")*(1+(pm&&pm.mouseSpeedAdd?pm.mouseSpeedAdd:0)/100);
  G.mouseSpeedPercent=G.mouseHitsPerSec/1.25*100;
- G.mouseRate=1/G.mouseHitsPerSec;
- G.critChancePercent=val("crit");
+ G.mouseRate=1/Math.max(0.1,G.mouseHitsPerSec);
+ G.critChancePercent=clamp(val("crit")+(pm&&pm.critAdd?pm.critAdd:0),0,95);
  G.crit=G.critChancePercent/100;
  G.critPercent=val("critDmg");
- G.mouseRadius=val("range");
+ G.mouseRadius=Math.max(44,Math.round(val("range")*(pm&&pm.mouseRadiusMul?pm.mouseRadiusMul:1)));
  G.chainCount=val("chain");
- G.towerDmgPercent=val("towerDmg");
- G.minionDmgPercent=val("minionDmg");
- G.maxHp=val("castleHp");
+ G.towerDmgPercent=Math.max(40,val("towerDmg")+(pm&&pm.towerDmgAdd?pm.towerDmgAdd:0));
+ G.minionDmgPercent=Math.max(40,val("minionDmg")+(pm&&pm.minionDmgAdd?pm.minionDmgAdd:0));
+ G.maxHp=Math.max(1,Math.round(val("castleHp")*(1+(pm&&pm.castleHpPct?pm.castleHpPct:0)/100)));
  if(healDiff&&G.maxHp>oldMax)G.hp+=G.maxHp-oldMax;
  G.hp=Math.min(Math.ceil(G.hp),G.maxHp);
- G.regen=val("regen");
+ G.regen=Math.max(0,val("regen")*(pm&&pm.regenMul!=null?pm.regenMul:1));
  G.regenPct=fx?fx.castleRegenPct:0;
  /* Giáp lâu đài: lớp riêng, không Giáp gốc (0.1.75): chỉ
     số Giáp cố định nút 105 cộng thẳng, chưa nâng thì 0 */
  G.maxArmor=val("armor");
  G.armorFlat=fx?fx.castleArmorFlat:0;
  G.armor=clamp(G.armor||0,0,G.maxArmor);
- G.towerHpPercent=val("subHp");
- G.minionHpPercent=val("minionHp");
- G.xpPercent=val("xp");
- G.goldPercent=val("goldReward");
+ G.towerHpPercent=Math.max(50,val("subHp")+(pm&&pm.towerHpAdd?pm.towerHpAdd:0));
+ G.minionHpPercent=Math.max(50,val("minionHp")+(pm&&pm.minionHpAdd?pm.minionHpAdd:0));
+ G.xpPercent=Math.max(50,val("xp")+(pm&&pm.xpAdd?pm.xpAdd:0));
+ G.goldPercent=Math.max(50,val("goldReward")+(pm&&pm.goldAdd?pm.goldAdd:0));
  G.skillDmgPercent=100+25*(G.cardMul.skillDmgPicks||0);
  G.cdrPercent=val("cdr");
  G.cdr=G.cdrPercent/100;

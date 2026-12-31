@@ -480,64 +480,55 @@ function applyMeoPact(pactId){
  if(!G)return;
  if(!G.pactsSigned)G.pactsSigned=[];
  G.pactsSigned.push(pactId);
+ if(!G.pactMods)G.pactMods={
+  goldAdd:0,xpAdd:0,towerDmgAdd:0,minionDmgAdd:0,
+  towerHpAdd:0,minionHpAdd:0,castleHpPct:0,
+  mouseSpeedAdd:0,mouseRadiusMul:1,mouseDmgMul:1,
+  critAdd:0,regenMul:1
+ };
+ const pm=G.pactMods;
  if(pactId==="pact_greed"){
-  G.goldPercent=(G.goldPercent||100)+12;
-  G.xpPercent=(G.xpPercent||100)+12;
+  pm.goldAdd+=12;pm.xpAdd+=12;
   G.pactEnemyHpMul=(G.pactEnemyHpMul||1)*1.10;
   addText(CX,CY-90,"Tham Lam: +12% Vàng/EXP · Quái +10% HP","#ffd94d",18);
  }else if(pactId==="pact_hero_fury"){
-  G.minionDmgPercent=(G.minionDmgPercent||100)+14;
-  G.towerDmgPercent=Math.max(40,(G.towerDmgPercent||100)-8);
+  pm.minionDmgAdd+=14;pm.towerDmgAdd-=8;
   addText(CX,CY-90,"Chiến Thần: +14% ST Tướng · -8% ST Tháp","#57e389",18);
  }else if(pactId==="pact_tower_overclock"){
-  G.towerDmgPercent=(G.towerDmgPercent||100)+12;
-  G.minionHpPercent=Math.max(50,(G.minionHpPercent||100)-8);
-  if(typeof refreshMinionHp==="function")refreshMinionHp();
+  pm.towerDmgAdd+=12;pm.minionHpAdd-=8;
   addText(CX,CY-90,"Quá Tải Tháp: +12% ST Tháp · -8% HP Tướng","#ff9a3d",18);
  }else if(pactId==="pact_swift_hands"){
-  G.mouseSpeedPercent=(G.mouseSpeedPercent||100)+12;
+  pm.mouseSpeedAdd+=12;
   G.minionRateBonus=(G.minionRateBonus||0)+0.12;
-  G.mouseRadius=Math.max(44,Math.round((G.mouseRadius||70)*0.90));
+  pm.mouseRadiusMul*=0.90;
   addText(CX,CY-90,"Ma Tốc: +12% Tốc Đánh · -10% Vòng Chuột","#7dd3fc",18);
  }else if(pactId==="pact_crit_eye"){
-  G.crit=Math.min(95,(G.crit||0)+8);
+  pm.critAdd+=8;
   G.hp=Math.max(1,Math.round(G.hp*0.88));
   addText(CX,CY-90,"Ưng Nhãn: +8% Chí Mạng · -12% HP Lâu Đài","#fbbf24",18);
  }else if(pactId==="pact_iron_fort"){
-  G.towerHpPercent=(G.towerHpPercent||100)+14;
-  const addHp=Math.round(G.maxHp*0.14);
-  G.maxHp+=addHp;G.hp=Math.min(G.maxHp,G.hp+addHp);
-  if(typeof refreshTowerHp==="function")refreshTowerHp();
-  G.goldPercent=Math.max(50,(G.goldPercent||100)-10);
+  pm.towerHpAdd+=14;pm.castleHpPct+=14;pm.goldAdd-=10;
   addText(CX,CY-90,"Thiết Bích: +14% HP Thành/Tháp · -10% Vàng","#60a5fa",18);
  }else if(pactId==="pact_gold_rush"){
-  G.goldPercent=(G.goldPercent||100)+15;
-  G.xpPercent=Math.max(50,(G.xpPercent||100)-12);
+  pm.goldAdd+=15;pm.xpAdd-=12;
   addText(CX,CY-90,"Đổ Vàng: +15% Vàng · -12% EXP","#ffd94d",18);
  }else if(pactId==="pact_scholar"){
-  G.xpPercent=(G.xpPercent||100)+15;
-  G.goldPercent=Math.max(50,(G.goldPercent||100)-12);
+  pm.xpAdd+=15;pm.goldAdd-=12;
   addText(CX,CY-90,"Học Giả: +15% EXP · -12% Vàng","#c084fc",18);
  }else if(pactId==="pact_gem_for_gold"){
-  G.pactGemMul=(G.pactGemMul||1)*1.15;
-  G.goldPercent=Math.max(50,(G.goldPercent||100)-15);
+  G.pactGemMul=(G.pactGemMul||1)*1.15;pm.goldAdd-=15;
   addText(CX,CY-90,"Thợ Đá: +15% Linh Thạch · -15% Vàng","#38bdf8",18);
  }else if(pactId==="pact_gold_for_gem"){
-  G.goldPercent=(G.goldPercent||100)+15;
-  G.pactGemMul=Math.max(0.5,(G.pactGemMul||1)*0.85);
+  pm.goldAdd+=15;G.pactGemMul=Math.max(0.5,(G.pactGemMul||1)*0.85);
   addText(CX,CY-90,"Thương Nhân: +15% Vàng · -15% Linh Thạch","#ffd94d",18);
  }else if(pactId==="pact_gem_for_xp"){
-  G.pactGemMul=(G.pactGemMul||1)*1.15;
-  G.xpPercent=Math.max(50,(G.xpPercent||100)-12);
+  G.pactGemMul=(G.pactGemMul||1)*1.15;pm.xpAdd-=12;
   addText(CX,CY-90,"Tụ Linh: +15% Linh Thạch · -12% EXP","#67e8f9",18);
  }else if(pactId==="pact_xp_for_gem"){
-  G.xpPercent=(G.xpPercent||100)+15;
-  G.pactGemMul=Math.max(0.5,(G.pactGemMul||1)*0.88);
+  pm.xpAdd+=15;G.pactGemMul=Math.max(0.5,(G.pactGemMul||1)*0.88);
   addText(CX,CY-90,"Khai Ngộ: +15% EXP · -12% Linh Thạch","#c084fc",18);
  }else if(pactId==="pact_blood_pact"){
-  G.towerDmgPercent=(G.towerDmgPercent||100)+12;
-  G.minionDmgPercent=(G.minionDmgPercent||100)+12;
-  G.regen=Math.max(0,(G.regen||0)*0.5);
+  pm.towerDmgAdd+=12;pm.minionDmgAdd+=12;pm.regenMul*=0.5;
   addText(CX,CY-90,"Huyết Thệ: +12% ST Toàn Đội · -50% Hồi Máu","#f87171",18);
  }else if(pactId==="pact_giants"){
   addText(CX,CY-90,"Săn Kho Báu: 2 Quái Khổng Lồ Xuất Hiện!","#ffe066",18);
@@ -548,17 +539,19 @@ function applyMeoPact(pactId){
    spawnMonster(null,null,null,{giant:true,giantPackId:pid});
   }
  }else if(pactId==="pact_hero_regen"){
-  G.respawnCut=(G.respawnCut||0)+2;
-  G.minionHpPercent=(G.minionHpPercent||100)+10;
-  if(typeof refreshMinionHp==="function")refreshMinionHp();
+  G.respawnCut=(G.respawnCut||0)+2;pm.minionHpAdd+=10;
   G.pactEnemySpeedMul=(G.pactEnemySpeedMul||1)*1.08;
   addText(CX,CY-90,"Bất Tử Tướng: -2s Hồi Sinh & +10% HP · Quái +8% Tốc","#86efac",18);
  }else if(pactId==="pact_castle_bow"){
   G.castleBowPactArrows=(G.castleBowPactArrows||0)+1;
   G.castleBowPactDmgMul=(G.castleBowPactDmgMul||1)*1.15;
-  G.mouseDmg=Math.max(1,Math.round((G.mouseDmg||10)*0.90));
+  pm.mouseDmgMul*=0.90;
   addText(CX,CY-90,"Hoàng Cung: +15% ST & +1 Tên Cung LĐ · -10% Chuột","#fde047",18);
  }
+ if(typeof applyDerived==="function")applyDerived(true);
+ if(typeof refreshTowerHp==="function")refreshTowerHp();
+ if(typeof refreshMinionHp==="function")refreshMinionHp();
+ if(typeof updateHud==="function")updateHud(true);
  G.state="playing";
 }
 function skipMeoPact(){

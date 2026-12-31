@@ -152,6 +152,21 @@ function distPointToSegSq(px,py,ax,ay,bx,by){
  const dx=px-cx,dy=py-cy;
  return dx*dx+dy*dy;
 }
+function damageFrostRiftNode(pt,hits){
+ if(!pt||!pt.alive)return false;
+ pt.hp-=Math.max(1,hits||1);
+ fx("impacts/hit-spark",pt.x+rand(-10,10),pt.y-10+rand(-10,10),{scale:0.75,layer:3});
+ if(pt.hp<=0){
+  pt.alive=false;pt.hp=0;
+  fx("ice/ice-shatter",pt.x,pt.y,{scale:1.4,layer:3});
+  sfx("click");
+  const reward=Math.max(80,Math.ceil(110*(G.wave||1)));
+  spawnPickup("gold",reward,pt.x,pt.y);
+  addText(pt.x,pt.y-36,"Phá đầu Rãnh Băng!","#7bf19a",15);
+  return true;
+ }
+ return false;
+}
 function updateFrostRift(dt){
  if(!G.frostRift){
   G.frostRiftCd=(G.frostRiftCd==null?18:G.frostRiftCd)-dt;
@@ -168,16 +183,7 @@ function updateFrostRift(dt){
   pt.hitCd=Math.max(0,(pt.hitCd||0)-dt);
   if(mouse&&mouse.inside&&Math.hypot(mouse.x-pt.x,mouse.y-pt.y)<=mouseR&&pt.hitCd<=0){
    pt.hitCd=frostMouseHitInterval();
-   pt.hp-=1;
-   fx("impacts/hit-spark",pt.x+rand(-10,10),pt.y-10+rand(-10,10),{scale:0.75,layer:3});
-   if(pt.hp<=0){
-    pt.alive=false;pt.hp=0;
-    fx("ice/ice-shatter",pt.x,pt.y,{scale:1.4,layer:3});
-    sfx("click");
-    const reward=Math.max(80,Math.ceil(110*(G.wave||1)));
-    spawnPickup("gold",reward,pt.x,pt.y);
-    addText(pt.x,pt.y-36,"Phá đầu Rãnh Băng!","#7bf19a",15);
-   }
+   damageFrostRiftNode(pt,1);
   }
  });
  if(!rf.a.alive&&!rf.b.alive){
@@ -238,6 +244,25 @@ function spawnFrostHut(){
  fx("ice/freeze-encase",x,y-8,{scale:1.35,layer:2,life:1.4});
  addText(x,y-44,"Chòi Băng xuất hiện! Phá ngay!","#aeeeff",16);
 }
+function damageFrostHut(h,hits){
+ if(!h||h.hp<=0)return false;
+ h.hp-=Math.max(1,hits||1);
+ fx("impacts/hit-spark",h.x+rand(-12,12),h.y-12+rand(-10,10),{scale:0.75,layer:3});
+ if(h.hp<=0){
+  h.hp=0;
+  fx("ice/ice-shatter",h.x,h.y,{scale:1.5,layer:3});
+  sfx("click");
+  const reward=Math.max(100,Math.ceil(140*(G.wave||1)));
+  spawnPickup("gold",reward,h.x,h.y);
+  addText(h.x,h.y-40,"Phá Chòi Băng +"+fmtN(reward)+"V","#7bf19a",16);
+  if(G&&Array.isArray(G.frostHuts)){
+   const idx=G.frostHuts.indexOf(h);
+   if(idx>=0)G.frostHuts.splice(idx,1);
+  }
+  return true;
+ }
+ return false;
+}
 function updateFrostHuts(dt){
  if(!G.frostHuts)G.frostHuts=[];
  G.frostHutCd=(G.frostHutCd==null?24:G.frostHutCd)-dt;
@@ -248,6 +273,7 @@ function updateFrostHuts(dt){
  const mouseR=50+(G.mouseRadius||70)*0.45;
  for(let i=G.frostHuts.length-1;i>=0;i--){
   const h=G.frostHuts[i];
+  if(!h||h.hp<=0){G.frostHuts.splice(i,1);continue;}
   h.hitCd=Math.max(0,(h.hitCd||0)-dt);
   h.fxT=(h.fxT||0)-dt;
   if(h.fxT<=0){
@@ -257,26 +283,18 @@ function updateFrostHuts(dt){
   // Người chơi dùng chuột phá chòi băng (5-7 đòn cố định)
   if(mouse&&mouse.inside&&Math.hypot(mouse.x-h.x,mouse.y-h.y)<=mouseR&&h.hitCd<=0){
    h.hitCd=frostMouseHitInterval();
-   h.hp-=1;
-   fx("impacts/hit-spark",h.x+rand(-12,12),h.y-12+rand(-10,10),{scale:0.75,layer:3});
-   if(h.hp<=0){
-    fx("ice/ice-shatter",h.x,h.y,{scale:1.5,layer:3});
-    sfx("click");
-    const reward=Math.max(100,Math.ceil(140*(G.wave||1)));
-    spawnPickup("gold",reward,h.x,h.y);
-    addText(h.x,h.y-40,"Phá Chòi Băng +"+fmtN(reward)+"V","#7bf19a",16);
-    G.frostHuts.splice(i,1);
-    continue;
-   }
+   if(damageFrostHut(h,1))continue;
   }
-  // Quái đi ngang ghé vào trú -> Hồi máu / Tiến hoá / Tăng giáp
+  // Quái đi ngang ghé vào trú -> Hồi máu / Tiến hoá / Tăng giáp (mỗi Chòi chỉ buff mỗi quái 1 lần, chống 2 chòi chồng nhau buff vô hạn!)
   const nearMons=typeof gridQueryRadius==="function"
    ?gridQueryRadius(h.x,h.y,62)
    :(G.monsters||[]).filter(m=>!m.dead&&Math.hypot(m.x-h.x,m.y-h.y)<=62);
   for(let j=0;j<nearMons.length;j++){
    const m=nearMons[j];
-   if(!m||m.dead||m.boss||m._frostHutId===h.id)continue;
-   m._frostHutId=h.id;
+   if(!m||m.dead||m.boss)continue;
+   if(!m._frostHutIds)m._frostHutIds={};
+   if(m._frostHutIds[h.id])continue;
+   m._frostHutIds[h.id]=1;
    h.buffsGiven++;
    const roll=Math.random();
    if(roll<0.34){
