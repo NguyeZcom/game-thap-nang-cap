@@ -2599,52 +2599,47 @@ function render(dt){
     ctx.ellipse(f.x,f.y,f.r*(0.30+0.65*pr),
      f.r*(0.30+0.65*pr)*0.62,0,0,7);ctx.stroke();
    }else if(f.kind==="spearThrust"){
-    /* Phóng Thương Xuyên Thấu (Tháp Thương): xoay đúng góc f.ang, dài đúng f.len = range */
+    /* Phóng Thương Xuyên Thấu: hỗ trợ cả mũi thẳng (Lv1-9) lẫn Zíc-Zắc 4 khúc góc rộng (Lv10) */
     const lv=f.lv||1;
-    const thrust=1-Math.pow(1-Math.min(1,pr*3.2),3);
-    const tipDist=Math.max(24,(f.len||220)*thrust);
-    const tailDist=Math.max(0,tipDist*(pr>0.35?(pr-0.35)*1.15:0));
-    const outerCol=lv>=10?"rgba(250,204,21,0.48)":lv>=5?"rgba(52,211,153,0.45)":"rgba(148,163,184,0.42)";
-    const midCol=lv>=10?"#fde047":lv>=5?"#6ee7b7":"#e2e8f0";
-    ctx.translate(f.x,f.y);
-    ctx.rotate(f.ang||0);
-    /* 1. Luồng xé gió bên ngoài */
-    ctx.globalAlpha=fade*0.85;
-    ctx.strokeStyle=outerCol;
-    ctx.lineWidth=(lv>=10?15:lv>=5?12:9)*(0.5+0.5*fade);
-    ctx.beginPath();ctx.moveTo(tailDist,0);ctx.lineTo(tipDist-8,0);ctx.stroke();
-    /* 2. Thân giáo sáng sắc nét */
-    ctx.globalAlpha=Math.min(1,fade*1.25);
-    ctx.strokeStyle=midCol;
-    ctx.lineWidth=(lv>=10?6.5:lv>=5?5.2:4.2)*(0.45+0.55*fade);
-    ctx.beginPath();ctx.moveTo(tailDist,0);ctx.lineTo(tipDist-6,0);ctx.stroke();
-    ctx.strokeStyle="#ffffff";
-    ctx.lineWidth=2.1;
-    ctx.beginPath();ctx.moveTo(tailDist+10,0);ctx.lineTo(tipDist-4,0);ctx.stroke();
-    /* 3. Mũi giáo hình thoi bén nhọn tại đầu tipDist */
-    const headLen=lv>=10?32:lv>=5?26:22;
-    const headW=lv>=10?10.5:lv>=5?8.5:7;
-    ctx.fillStyle="#ffffff";
-    ctx.strokeStyle=midCol;
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    ctx.moveTo(tipDist+10,0);
-    ctx.lineTo(tipDist-headLen*0.55,-headW);
-    ctx.lineTo(tipDist-headLen,0);
-    ctx.lineTo(tipDist-headLen*0.55,headW);
-    ctx.closePath();
-    ctx.fill();ctx.stroke();
-    /* 4. 2 vòng sóng nén không khí dọc trục đâm */
-    for(let ri=0;ri<2;ri++){
-     const rx=tipDist*(ri===0?0.36:0.72);
-     if(rx<=tailDist)continue;
-     const ringR=(lv>=10?18:14)*(0.6+0.65*pr);
-     ctx.globalAlpha=fade*(ri===0?0.55:0.75);
-     ctx.strokeStyle=ri===0?midCol:"#ffffff";
-     ctx.lineWidth=2.2*(1-pr*0.5);
+    const midCol=f.col||(lv>=10?"#fde047":lv>=5?"#6ee7b7":"#e2e8f0");
+    if(Array.isArray(f.pts)&&f.pts.length>=2){
+     const segCount=f.pts.length-1;
+     const drawProg=Math.min(1,pr*2.8)*segCount;
+     ctx.lineJoin="round";
+     const tracePath=()=>{
+      ctx.beginPath();ctx.moveTo(f.pts[0].x,f.pts[0].y);
+      for(let k=0;k<segCount;k++){
+       const u=clamp(drawProg-k,0,1);
+       if(u<=0)break;
+       ctx.lineTo(f.pts[k].x+(f.pts[k+1].x-f.pts[k].x)*u,
+                  f.pts[k].y+(f.pts[k+1].y-f.pts[k].y)*u);
+      }
+     };
+     ctx.globalAlpha=fade*0.48;ctx.strokeStyle=midCol;ctx.lineWidth=(lv>=10?12:10)*(0.5+0.5*fade);
+     tracePath();ctx.stroke();
+     ctx.globalAlpha=Math.min(1,fade*1.25);ctx.strokeStyle="#ffffff";ctx.lineWidth=2.8;
+     tracePath();ctx.stroke();
+     /* Chớp sáng tại các khớp gập Zíc-Zắc */
+     for(let k=1;k<f.pts.length-1;k++){
+      if(drawProg<k)break;
+      ctx.globalAlpha=fade*0.92;ctx.fillStyle=midCol;
+      ctx.beginPath();ctx.arc(f.pts[k].x,f.pts[k].y,5.5,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#ffffff";
+      ctx.beginPath();ctx.arc(f.pts[k].x,f.pts[k].y,2.4,0,Math.PI*2);ctx.fill();
+     }
+     /* Mũi giáo hình thoi sắc nhọn ở đầu đường tiến */
+     const ci=Math.min(segCount-1,Math.floor(Math.max(0,drawProg-0.0001)));
+     const cf=clamp(drawProg-ci,0.05,1);
+     const p0=f.pts[ci],p1=f.pts[ci+1];
+     const tipX=p0.x+(p1.x-p0.x)*cf,tipY=p0.y+(p1.y-p0.y)*cf;
+     const aTip=Math.atan2(p1.y-p0.y,p1.x-p0.x);
+     const hLen=lv>=10?26:22,hW=lv>=10?9:7;
+     ctx.globalAlpha=Math.min(1,fade*1.2);
+     ctx.translate(tipX,tipY);ctx.rotate(aTip);
+     ctx.fillStyle="#ffffff";ctx.strokeStyle=midCol;ctx.lineWidth=2;
      ctx.beginPath();
-     ctx.ellipse(rx,0,ringR*0.32,ringR,0,0,Math.PI*2);
-     ctx.stroke();
+     ctx.moveTo(10,0);ctx.lineTo(-hLen*0.5,-hW);ctx.lineTo(-hLen,0);ctx.lineTo(-hLen*0.5,hW);
+     ctx.closePath();ctx.fill();ctx.stroke();
     }
    }
    ctx.restore();

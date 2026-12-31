@@ -642,6 +642,7 @@
     <button id="btnModeHeroes" style="padding:5px 10px;border-color:#5ee38c">⚔️ Skill Tướng (10)</button>
     <button id="btnModeMenuUI" style="padding:5px 10px;border-color:#ffd966">🎨 Demo Menu UI</button>
     <button id="btnModeStory" style="padding:5px 10px;border-color:#f472b6">📖 Demo Mở Đầu (Comic + VN)</button>
+    <button id="btnModeRework" style="padding:5px 10px;border-color:#fbbf24">🔱 Thương / Lửa / Bẫy Mới</button>
     <button id="btnSfx" class="active" style="padding:5px 10px">🔊 SFX: Bật</button>
     <div class="badge" id="fpsBadge">60 FPS</div>
   </div>
@@ -1012,6 +1013,70 @@
         • <b>Bước 2:</b> Hết lời kể → ảnh <b>tự thu nhỏ &amp; cắt xéo</b> bay thẳng vào đúng ô đa giác trên trang truyện.<br>
         • <b>Bước 3:</b> Lần lượt lấp đầy <b>6 khung xéo</b> đúng mẫu đầu tiên từ <b>Phải → Trái, Trên → Dưới</b>.<br>
         • Font chữ đang dùng trực tiếp <b>Vollkorn</b> (tiêu đề) + <b>Philosopher</b> (lời kể).
+      </div>
+    </div>
+  </aside>
+  <aside id="reworkAside" style="display:none">
+    <div class="sec">
+      <h2>Chọn Hạng Mục Duyệt</h2>
+      <div class="grid2" style="grid-template-columns:1fr">
+        <button id="rwTabSpear" class="active">🔱 Tháp Thương (Lv5: 4 mũi · Lv10: 6 mũi Zíc-Zắc)</button>
+        <button id="rwTabFlame">🔥 Tháp Lửa Lv10 (Vòng Co Giãn + Đối Xứng)</button>
+        <button id="rwTabTraps">🪤 Bẫy Lv5 (2 Lớp) &amp; 3 Loại Bẫy Mới</button>
+      </div>
+    </div>
+    <div class="sec" id="rwCtrlSpear">
+      <h2>Tháp Thương (Phẩm chất Hiếm)</h2>
+      <div class="grid2">
+        <button id="rwSpearLv5">Lv5 · 4 Mũi Thông Minh</button>
+        <button id="rwSpearLv10" class="active">Lv10 · 6 Mũi Zíc-Zắc</button>
+      </div>
+      <div class="grid2" style="margin-top:7px">
+        <button id="rwSpearFire" class="skill-s2" style="grid-column:span 1">⚡ Bắn Ngay (Space)</button>
+        <button id="rwSpearAuto" class="active">🔄 Tự Bắn: Bật</button>
+      </div>
+      <div class="grid2" style="margin-top:7px">
+        <button id="rwSpearSpikes">🩸 Bẫy Chông (+50% ST): Tắt</button>
+        <button id="rwSpearReset">↺ Reset Quái &amp; Ụ</button>
+      </div>
+      <div style="margin-top:8px;font-size:12px;line-height:1.5;color:#cbd5e1">
+        <b style="color:#f87171">■ Mũi 1 (Đỏ):</b> Ưu tiên 1 trong 5 quái HP cao nhất<br>
+        <b style="color:#fbbf24">■ Mũi 2 (Vàng):</b> Ưu tiên Công trình (Ụ Băng / Ụ Cát / Rương)<br>
+        <b style="color:#34d399">■ Mũi 3 (Ngọc):</b> Đường xuyên trúng nhiều quái nhất<br>
+        <b style="color:#e2e8f0">■ Mũi 4–6:</b> Quét cụm đông tiếp theo; <b>Lv10</b> gập góc rộng <b>Zíc-Zắc 4 khúc (trái ↔ phải liên tiếp)</b>!
+      </div>
+    </div>
+    <div class="sec" id="rwCtrlFlame" style="display:none">
+      <h2>Tháp Lửa Lv10 — Vòng Co Giãn</h2>
+      <div class="grid2">
+        <button id="rwFlameSym" class="active">⚖️ Đồng Minh Đối Xứng: Bật</button>
+        <button id="rwFlamePulse" class="active">🌊 Co Giãn Vòng: Bật</button>
+      </div>
+      <div style="margin-top:8px;font-size:12px;line-height:1.5;color:#cbd5e1">
+        • Tự chọn tháp đồng minh gần <b>góc đối xứng 180°</b> qua tâm Lâu Đài.<br>
+        • Vòng lửa <b>co giãn nhịp nhàng (88px ↔ 195px)</b> giúp quét cả quái áp sát lẫn vòng ngoài, giữ tổng DPS cân bằng.
+      </div>
+    </div>
+    <div class="sec" id="rwCtrlTraps" style="display:none">
+      <h2>Hệ Thống Bẫy Lv5 &amp; 3 Bẫy Mới</h2>
+      <div class="grid2">
+        <button id="rwTrapLv1">Lv1–4 · 1 Lớp Ngoài</button>
+        <button id="rwTrapLv5" class="active">Lv5 · 2 Lớp (Gấp Đôi)</button>
+      </div>
+      <div class="grid2" style="margin-top:7px;grid-template-columns:1fr">
+        <button id="rwTrapWind" class="active">🌪️ Bẫy Gió (Đẩy nhẹ +50% ST Tháp Gió)</button>
+        <button id="rwTrapEarth">🧱 Bẫy Tường Đất (Chặn quái · ½ HP Địa Chấn · Hồi 30→20s)</button>
+        <button id="rwTrapSpikes">🩸 Bẫy Chông (Chảy Máu + Độc/Gió/STVL · +50% ST Thương)</button>
+      </div>
+      <div class="grid2" style="margin-top:7px">
+        <button id="rwTrapBreak">💥 Test Phá Tường Đất</button>
+        <button id="rwTrapReset">↺ Reset Sóng Quái</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2>Chỉ Số &amp; Cân Bằng DPS</h2>
+      <div id="rwStatsBox" style="font-family:Consolas,monospace;font-size:12px;line-height:1.55;color:#fde68a">
+        Đang chạy mô phỏng...
       </div>
     </div>
   </aside>
@@ -2366,11 +2431,22 @@ function setPreviewMode(mode){
   document.getElementById("uiDemoStage").style.display = mode === "menuui" ? "block" : "none";
   document.getElementById("storyAside").style.display = mode === "story" ? "flex" : "none";
   document.getElementById("storyDemoStage").style.display = mode === "story" ? "block" : "none";
-  document.getElementById("hudInfo").style.display = (mode === "menuui" || mode === "story") ? "none" : "block";
+  document.getElementById("reworkAside").style.display = mode === "rework" ? "flex" : "none";
+  const rwStage = document.getElementById("reworkDemoStage");
+  if(rwStage) rwStage.style.display = mode === "rework" ? "block" : "none";
+  document.getElementById("hudInfo").style.display = (mode === "menuui" || mode === "story" || mode === "rework") ? "none" : "block";
   document.getElementById("btnModeTowers").classList.toggle("active", mode === "towers");
   document.getElementById("btnModeHeroes").classList.toggle("active", mode === "heroes");
   document.getElementById("btnModeMenuUI").classList.toggle("active", mode === "menuui");
   document.getElementById("btnModeStory").classList.toggle("active", mode === "story");
+  document.getElementById("btnModeRework").classList.toggle("active", mode === "rework");
+  if(mode === "rework"){
+    document.querySelectorAll("[data-boss]").forEach(b => b.classList.remove("active"));
+    document.getElementById("hdrTitle").textContent = "DEMO DUYỆT — THÁP THƯƠNG LV5/10 (ZÍC-ZẮC) · THÁP LỬA LV10 CO GIÃN · BẪY LV5 & 3 BẪY MỚI";
+    document.getElementById("hdrSub").textContent = "Xem trực tiếp quỹ đạo 4/6 mũi thương, vòng lửa co giãn đối xứng, bẫy 2 lớp và tương tác +50% sát thương";
+    if(typeof initReworkDemo === "function") initReworkDemo();
+    return;
+  }
   if(mode === "story"){
     document.querySelectorAll("[data-boss]").forEach(b => b.classList.remove("active"));
     document.getElementById("hdrTitle").textContent = "DEMO MỞ ĐẦU — TRUYỆN TRANH KHUNG XÉO (FULL → THU Ô 1→6) & VISUAL NOVEL";
@@ -3645,6 +3721,654 @@ requestAnimationFrame(loop);
     }
   });
   if(location.hash === "#story") setPreviewMode("story");
+})();
+</script>
+
+<script>
+/* ==================== DEMO THÁP THƯƠNG LV5/10 · THÁP LỬA LV10 · BẪY LV5 & 3 BẪY MỚI ==================== */
+(function(){
+  const stageWrap = document.querySelector(".stage-wrap");
+  const rwDiv = document.createElement("div");
+  rwDiv.id = "reworkDemoStage";
+  rwDiv.style.cssText = "position:absolute;inset:0;display:none;background:#101923;overflow:hidden";
+  rwDiv.innerHTML = '<canvas id="rwCv" style="width:100%;height:100%;display:block"></canvas>';
+  stageWrap.appendChild(rwDiv);
+
+  const rcv = document.getElementById("rwCv");
+  const rc = rcv.getContext("2d");
+  /* Nạp ảnh thật của game (nền cỏ, Lâu Đài, 4 Tháp thật & Quái pixel thật) */
+  const rwImg = src => { const im = new Image(); im.src = src; return im; };
+  const RW_IMG = {
+    bg:      rwImg("assets/maps/map-01.webp"),
+    castle:  rwImg("assets/towers/castle-form5.webp"),
+    spear5:  rwImg("assets/towers/tower-spear.webp"),
+    spear10: rwImg("assets/towers/tower-spear-lv10.webp"),
+    flame10: rwImg("assets/towers/tower-flame-lv10.webp"),
+    wind10:  rwImg("assets/towers/tower-wind-lv10.webp"),
+    quake10: rwImg("assets/towers/tower-quake-lv10.webp"),
+    mGoblin: rwImg("assets/chars/pg/goblin-portrait.png"),
+    mBat:    rwImg("assets/chars/pg/bat-portrait.png"),
+    mGhoul:  rwImg("assets/chars/pg/ghoul-portrait.png"),
+    mTank:   rwImg("assets/chars/pg/carnivorousplant-portrait.png"),
+    mChest:  rwImg("assets/chars/pg/chestling-portrait.png")
+  };
+  const drawSprite = (im, x, y, w, h) => {
+    if(im && im.complete && im.naturalWidth > 0){
+      rc.drawImage(im, x - w * 0.5, y - h * 0.5, w, h);
+      return true;
+    }
+    return false;
+  };
+  const RW = {
+    inited: false,
+    tab: "spear", // spear | flame | traps
+    spearLv: 10,
+    spearAuto: true,
+    spearSpikes: false,
+    flameSym: true,
+    flamePulse: true,
+    trapLv: 5,
+    trapKind: "wind", // wind | earth | spikes
+    t: 0,
+    fireCd: 0.4,
+    mobs: [],
+    structs: [],
+    beams: [],
+    texts: [],
+    wallHp: 1800,
+    wallMaxHp: 1800,
+    wallRespawnT: 0,
+    dmgAcc: 0,
+    dmgTime: 0,
+    lastShotHits: 0
+  };
+
+  function rwResize(){
+    const rect = rwDiv.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    rcv.width = Math.max(600, Math.round(rect.width * dpr));
+    rcv.height = Math.max(420, Math.round(rect.height * dpr));
+    rc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w: rcv.width / dpr, h: rcv.height / dpr };
+  }
+
+  function rwSpawnEntities(){
+    const { w, h } = rwResize();
+    const cx = w * 0.5, cy = h * 0.52;
+    RW.mobs = [];
+    RW.structs = [
+      { id:"ice", name:"Ụ Băng", x: cx + 195, y: cy - 110, hp: 2200, maxHp: 2200, col:"#67e8f9", icon:"🧊" },
+      { id:"sand", name:"Ụ Cát", x: cx - 210, y: cy + 95, hp: 2000, maxHp: 2000, col:"#fbbf24", icon:"🏜️" },
+      { id:"chest", name:"Rương", x: cx + 150, y: cy + 145, hp: 1200, maxHp: 1200, col:"#fde047", icon:"🎁" }
+    ];
+    for(let i = 0; i < 24; i++){
+      const ang = (i / 24) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+      const rad = 165 + Math.random() * 145;
+      const tank = i < 5;
+      const maxHp = tank ? (1800 + i * 240) : (320 + Math.random() * 260);
+      RW.mobs.push({
+        x: cx + Math.cos(ang) * rad,
+        y: cy + Math.sin(ang) * rad * 0.82,
+        ang, rad,
+        spd: tank ? 26 : (38 + Math.random() * 18),
+        hp: maxHp, maxHp,
+        armor: tank ? 350 : 90, maxArmor: tank ? 350 : 90,
+        r: tank ? 16 : 11,
+        tank,
+        trapMarkT: 0, trapMarkKind: "",
+        bleedT: 0, burnT: 0, flash: 0
+      });
+    }
+    RW.wallHp = RW.wallMaxHp;
+    RW.wallRespawnT = 0;
+    RW.dmgAcc = 0; RW.dmgTime = 0;
+  }
+
+  function addRwText(x, y, txt, col){
+    RW.texts.push({ x, y, txt, col, t: 0, dur: 0.9 });
+  }
+
+  function distSegPt(ax, ay, bx, by, px, py){
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2));
+    return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
+  }
+
+  function fireSpearVolley(){
+    const { w, h } = rwResize();
+    const cx = w * 0.5, cy = h * 0.52;
+    const tx = cx, ty = cy - 10;
+    const range = 340;
+    const isLv10 = RW.spearLv >= 10;
+    const count = isLv10 ? 6 : 4;
+    const baseDmg = isLv10 ? 420 : 195; // Đã cân bằng Lv5 (72%/mũi) & Lv10 (68%/mũi + zíc-zắc)
+    const alive = RW.mobs.filter(m => m.hp > 0);
+    const liveStructs = RW.structs.filter(s => s.hp > 0);
+    const usedAngles = [];
+    let totalHits = 0;
+
+    function pickBestLineAngle(exclude){
+      let bestA = Math.random() * Math.PI * 2, bestScore = -1;
+      for(let i = 0; i < alive.length; i++){
+        const a = Math.atan2(alive[i].y - ty, alive[i].x - tx);
+        if(exclude.some(ea => Math.abs(Math.atan2(Math.sin(a - ea), Math.cos(a - ea))) < 0.22)) continue;
+        const bx = tx + Math.cos(a) * range, by = ty + Math.sin(a) * range;
+        let sc = 0;
+        for(const m of alive) if(distSegPt(tx, ty, bx, by, m.x, m.y) <= 28 + m.r) sc++;
+        if(sc > bestScore){ bestScore = sc; bestA = a; }
+      }
+      return bestA;
+    }
+
+    const top5Hp = alive.slice().sort((a, b) => b.hp - a.hp).slice(0, 5);
+    const shots = [];
+    for(let si = 0; si < count; si++){
+      let ang, role, col;
+      if(si === 0 && top5Hp.length){
+        const pickM = top5Hp[Math.floor(Math.random() * top5Hp.length)];
+        ang = Math.atan2(pickM.y - ty, pickM.x - tx);
+        role = "Top5 HP"; col = "#f87171";
+      } else if(si === 1 && liveStructs.length){
+        const st = liveStructs[Math.floor(Math.random() * liveStructs.length)];
+        ang = Math.atan2(st.y - ty, st.x - tx);
+        role = "Công trình"; col = "#fbbf24";
+      } else if(si === 2){
+        ang = pickBestLineAngle(usedAngles);
+        role = "Đông nhất"; col = "#34d399";
+      } else {
+        ang = pickBestLineAngle(usedAngles);
+        role = isLv10 ? "Zíc-Zắc" : "Quét phụ"; col = isLv10 ? "#fde047" : "#e2e8f0";
+      }
+      usedAngles.push(ang);
+
+      /* Tạo đường bay 1 khúc (Lv5) hoặc Zíc-Zắc góc rộng 4 khúc gập liên tiếp (Lv10) */
+      const pts = [{ x: tx, y: ty }];
+      if(!isLv10){
+        pts.push({ x: tx + Math.cos(ang) * range, y: ty + Math.sin(ang) * range });
+      } else {
+        /* Zíc-Zắc thật: 4 đoạn gấp khúc luân phiên trái <-> phải ở góc rộng (50°..75°), mỗi khúc ~95px */
+        const segs = 4;
+        const segLen = 96;
+        let cxP = tx, cyP = ty;
+        let sgn = (si % 2 === 0 ? 1 : -1);
+        for(let sg = 0; sg < segs; sg++){
+          /* Khúc đầu hơi lệch theo sgn, các khúc sau đảo chiều sgn liên tục để gập thành hình răng cưa Zíc-Zắc rõ rệt */
+          let bestA = ang + sgn * (sg === 0 ? 0.45 : 0.98);
+          let bestSc = -1;
+          const degs = sg === 0 ? [22, 34, 46] : [52, 64, 76];
+          for(const deg of degs){
+            const candA = ang + sgn * (deg * Math.PI / 180);
+            const nx = cxP + Math.cos(candA) * segLen;
+            const ny = cyP + Math.sin(candA) * segLen;
+            let sc = 0;
+            for(const m of alive) if(distSegPt(cxP, cyP, nx, ny, m.x, m.y) <= 30 + m.r) sc++;
+            if(sc > bestSc){ bestSc = sc; bestA = candA; }
+          }
+          cxP += Math.cos(bestA) * segLen;
+          cyP += Math.sin(bestA) * segLen;
+          pts.push({ x: cxP, y: cyP });
+          sgn = -sgn; // Đảo chiều gập trái <-> phải mỗi khúc!
+        }
+      }
+
+      /* Nếu bật Bẫy Chông ở vòng cung quanh tháp: mũi thương bay qua tự động +50% ST! */
+      const spikeBoost = RW.spearSpikes ? 1.5 : 1.0;
+      const hitSet = new Set();
+      let pierceIdx = 0;
+      for(let k = 0; k < pts.length - 1; k++){
+        const A = pts[k], B = pts[k + 1];
+        for(const m of alive){
+          if(hitSet.has(m)) continue;
+          if(distSegPt(A.x, A.y, B.x, B.y, m.x, m.y) <= 28 + m.r){
+            hitSet.add(m);
+            const mult = (1 + Math.min(isLv10 ? 1.1 : 0.75, pierceIdx * (isLv10 ? 0.18 : 0.15))) * spikeBoost;
+            const d = Math.round(baseDmg * mult);
+            m.hp -= d; m.flash = 0.18;
+            RW.dmgAcc += d; pierceIdx++; totalHits++;
+            if(m.hp <= 0) m.hp = m.maxHp; // Hồi sinh dummy để test liên tục
+          }
+        }
+        for(const st of liveStructs){
+          if(distSegPt(A.x, A.y, B.x, B.y, st.x, st.y) <= 32){
+            const d = Math.round(baseDmg * 1.25 * spikeBoost);
+            st.hp -= d; RW.dmgAcc += d; totalHits++;
+            addRwText(st.x, st.y - 24, "-" + d + (RW.spearSpikes ? " (Chông +50%!)" : ""), "#fbbf24");
+            if(st.hp <= 0) st.hp = st.maxHp;
+          }
+        }
+      }
+      shots.push({ pts, col: RW.spearSpikes ? "#fb7185" : col, role, lv: RW.spearLv, boosted: RW.spearSpikes, t: 0, dur: 0.55 });
+    }
+    RW.beams.push(...shots);
+    RW.lastShotHits = totalHits;
+  }
+
+  function getFlameRings(cx, cy){
+    const f1 = { x: cx - 130, y: cy - 22 }, f2 = { x: cx + 130, y: cy + 22 };
+    /* 2 vòng co giãn CHẬM, khác tốc độ (0.55 vs 0.42) và lệch pha (0 vs 2.15 rad) để không trùng nhịp */
+    const p1 = RW.flamePulse ? (0.5 + 0.5 * Math.sin(RW.t * 0.55)) : 0.65;
+    const p2 = RW.flamePulse ? (0.5 + 0.5 * Math.sin(RW.t * 0.42 + 2.15)) : 0.65;
+    const r1 = 88 + p1 * 107;
+    const r2 = (88 + p2 * 107) * 0.85;
+    const list = [{ x: f1.x, y: f1.y, r: r1, dps: 360, im: RW_IMG.flame10, label: "Tháp Lửa Lv10" }];
+    if(RW.flameSym) list.push({ x: f2.x, y: f2.y, r: r2, dps: 288, im: RW_IMG.quake10, label: "Đồng Minh Đối Xứng (180°)" });
+    return { f1, f2, r1, r2, list };
+  }
+
+  function updateRework(dt){
+    if(PREVIEW_MODE !== "rework") return;
+    const { w, h } = rwResize();
+    const cx = w * 0.5, cy = h * 0.52;
+    RW.t += dt;
+    RW.dmgTime += dt;
+
+    /* Di chuyển quái xoay/tiến về tâm */
+    const wallR = RW.trapLv >= 5 ? 128 : 168;
+    for(const m of RW.mobs){
+      if(m.flash > 0) m.flash -= dt;
+      if(m.trapMarkT > 0) m.trapMarkT -= dt;
+      if(m.bleedT > 0){
+        m.bleedT -= dt;
+        const bDmg = (RW.trapKind === "spikes" ? 55 : 25) * dt;
+        m.hp -= bDmg; RW.dmgAcc += bDmg;
+        if(m.hp <= 0) m.hp = m.maxHp;
+      }
+      const dx = cx - m.x, dy = cy - m.y, d = Math.hypot(dx, dy) || 1;
+      if(RW.tab === "traps"){
+        /* Kiểm tra va chạm vùng Bẫy (Lv1-4: 145..195px, Lv5: 95..195px gấp đôi vào trong!) */
+        const minR = RW.trapLv >= 5 ? 95 : 145, maxR = 195;
+        const inBand = d >= minR && d <= maxR;
+        if(RW.trapKind === "earth" && RW.wallHp > 0 && d <= wallR + 14 && d >= wallR - 14){
+          /* Tường đất chặn đứng quái & phá giáp cao */
+          m.armor = Math.max(0, m.armor - 90 * dt);
+          m.hp -= 18 * dt; RW.dmgAcc += 18 * dt;
+          RW.wallHp = Math.max(0, RW.wallHp - 16 * dt);
+          if(RW.wallHp <= 0){ RW.wallRespawnT = 22; addRwText(cx, cy - wallR, "Tường Đất vỡ! Hồi sau 22s", "#fb923c"); }
+        } else {
+          m.x += (dx / d) * m.spd * dt;
+          m.y += (dy / d) * m.spd * dt;
+          if(inBand){
+            m.trapMarkT = 5.0; m.trapMarkKind = RW.trapKind;
+            if(RW.trapKind === "wind"){
+              /* Đẩy lùi nhẹ */
+              m.x -= (dx / d) * 26 * dt;
+              m.y -= (dy / d) * 26 * dt;
+              m.hp -= 45 * dt; RW.dmgAcc += 45 * dt;
+            } else if(RW.trapKind === "spikes"){
+              m.bleedT = 5.0;
+            }
+          }
+        }
+        if(d < 56 || m.hp <= 0){
+          const a = Math.random() * Math.PI * 2;
+          m.x = cx + Math.cos(a) * 295; m.y = cy + Math.sin(a) * 235;
+          m.hp = m.maxHp; m.armor = m.maxArmor;
+        }
+      } else {
+        /* Quái đi tuần theo quỹ đạo + áp sát nhẹ cho demo Thương & Lửa */
+        m.ang += (m.tank ? 0.16 : 0.28) * dt;
+        m.x = cx + Math.cos(m.ang) * m.rad;
+        m.y = cy + Math.sin(m.ang) * m.rad * 0.78;
+      }
+    }
+
+    if(RW.tab === "spear" && RW.spearAuto){
+      RW.fireCd -= dt;
+      if(RW.fireCd <= 0){ RW.fireCd = 1.25; fireSpearVolley(); }
+    }
+    if(RW.tab === "flame"){
+      /* Tháp Lửa Lv10: gây sát thương thiêu đốt thật khi quái chạm biên 2 vòng lửa co giãn chậm lệch nhịp */
+      const { list: rings } = getFlameRings(cx, cy);
+      RW.flameTickT = (RW.flameTickT || 0) - dt;
+      const doPop = RW.flameTickT <= 0;
+      if(doPop) RW.flameTickT = 0.35;
+      for(const m of RW.mobs){
+        let hitRing = false;
+        for(const rg of rings){
+          const dm = Math.hypot(m.x - rg.x, m.y - rg.y);
+          if(Math.abs(dm - rg.r) <= 28 + m.r){
+            const dAmt = rg.dps * dt;
+            m.hp -= dAmt; RW.dmgAcc += dAmt; m.burnT = 2.4; m.flash = 0.1; hitRing = true;
+            if(doPop) addRwText(m.x, m.y - 18, "-" + Math.round(rg.dps * 0.35), "#fb923c");
+          }
+        }
+        if(m.burnT > 0){
+          m.burnT -= dt;
+          const bAmt = 95 * dt;
+          m.hp -= bAmt; RW.dmgAcc += bAmt;
+        }
+        if(m.hp <= 0){ m.hp = m.maxHp; if(hitRing) addRwText(m.x, m.y - 28, "🔥 CHÁY!", "#fde047"); }
+      }
+    }
+    if(RW.tab === "traps" && RW.wallHp <= 0 && RW.wallRespawnT > 0){
+      RW.wallRespawnT -= dt;
+      if(RW.wallRespawnT <= 0){ RW.wallHp = RW.wallMaxHp; addRwText(cx, cy - wallR, "🧱 Tường Đất Đã Khôi Phục!", "#86efac"); }
+    }
+
+    RW.beams.forEach(b => b.t += dt);
+    RW.beams = RW.beams.filter(b => b.t < b.dur);
+    RW.texts.forEach(tx => { tx.t += dt; tx.y -= 24 * dt; });
+    RW.texts = RW.texts.filter(tx => tx.t < tx.dur);
+
+    drawRework(w, h, cx, cy);
+  }
+
+  function drawRework(w, h, cx, cy){
+    rc.clearRect(0, 0, w, h);
+    /* 1. Nền bản đồ thật của game (grass-1.webp) + lớp tối nhẹ để VFX nổi rõ */
+    if(RW_IMG.bg.complete && RW_IMG.bg.naturalWidth > 0){
+      const sc = Math.max(w / RW_IMG.bg.naturalWidth, h / RW_IMG.bg.naturalHeight);
+      const dw = RW_IMG.bg.naturalWidth * sc, dh = RW_IMG.bg.naturalHeight * sc;
+      rc.drawImage(RW_IMG.bg, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+      rc.fillStyle = "rgba(10,16,22,0.38)";
+      rc.fillRect(0, 0, w, h);
+    } else {
+      rc.fillStyle = "#111a24"; rc.fillRect(0, 0, w, h);
+    }
+
+    /* 2. Lâu đài / Tháp trung tâm bằng ảnh thật */
+    if(RW.tab === "spear"){
+      const spIm = RW.spearLv >= 10 ? RW_IMG.spear10 : RW_IMG.spear5;
+      if(!drawSprite(spIm, cx, cy - 12, 86, 102)){
+        rc.fillStyle = "#1e293b"; rc.beginPath(); rc.arc(cx, cy, 34, 0, Math.PI * 2); rc.fill();
+      }
+    } else {
+      if(!drawSprite(RW_IMG.castle, cx, cy - 14, 104, 114)){
+        rc.fillStyle = "#1e293b"; rc.beginPath(); rc.arc(cx, cy, 38, 0, Math.PI * 2); rc.fill();
+      }
+    }
+
+    if(RW.tab === "spear"){
+      /* Vòng tầm Tháp Thương */
+      rc.strokeStyle = "rgba(251,191,36,0.32)"; rc.setLineDash([7, 7]); rc.lineWidth = 1.6;
+      rc.beginPath(); rc.arc(cx, cy - 10, 340, 0, Math.PI * 2); rc.stroke(); rc.setLineDash([]);
+      /* Nếu bật Bẫy Chông: vẽ vòng cung bẫy chông quanh tháp */
+      if(RW.spearSpikes){
+        rc.strokeStyle = "rgba(244,63,94,0.40)"; rc.lineWidth = 34;
+        rc.beginPath(); rc.arc(cx, cy, 130, 0, Math.PI * 2); rc.stroke();
+        rc.font = "800 12px sans-serif"; rc.textAlign = "center"; rc.fillStyle = "#fecdd3";
+        rc.fillText("🩸 VÙNG BẪY CHÔNG (Thương bay qua +50% ST)", cx, cy + 162);
+      }
+      /* Vẽ 3 Công trình (Ụ Băng / Ụ Cát / Rương thật) */
+      for(const st of RW.structs){
+        rc.save();
+        if(st.id === "chest" && drawSprite(RW_IMG.mChest, st.x, st.y - 4, 48, 48)){
+          rc.strokeStyle = "#fde047"; rc.lineWidth = 2;
+          rc.beginPath(); rc.arc(st.x, st.y, 26, 0, Math.PI * 2); rc.stroke();
+        } else {
+          rc.fillStyle = st.id === "ice" ? "rgba(14,116,144,0.85)" : "rgba(180,83,9,0.85)";
+          rc.strokeStyle = st.col; rc.lineWidth = 2.5;
+          rc.beginPath();
+          rc.moveTo(st.x, st.y - 26); rc.lineTo(st.x + 22, st.y - 4);
+          rc.lineTo(st.x + 16, st.y + 22); rc.lineTo(st.x - 16, st.y + 22);
+          rc.lineTo(st.x - 22, st.y - 4); rc.closePath();
+          rc.fill(); rc.stroke();
+        }
+        rc.font = "800 11.5px sans-serif"; rc.textAlign = "center"; rc.fillStyle = st.col;
+        rc.fillText(st.name, st.x, st.y + 36);
+        rc.restore();
+      }
+    } else if(RW.tab === "flame"){
+      /* Tháp Lửa Lv10 thật (trái) + Đồng minh đối xứng 180° (phải) — 2 vòng co giãn chậm, khác tốc độ & lệch pha */
+      const { f1, f2, list: rings } = getFlameRings(cx, cy);
+      if(RW.flameSym){
+        rc.strokeStyle = "rgba(253,186,116,0.35)"; rc.setLineDash([5, 6]); rc.lineWidth = 1.6;
+        rc.beginPath(); rc.moveTo(f1.x, f1.y); rc.lineTo(f2.x, f2.y); rc.stroke(); rc.setLineDash([]);
+      }
+      for(const rg of rings){
+        rc.save();
+        rc.strokeStyle = "rgba(255,95,30,0.32)"; rc.lineWidth = 22;
+        rc.beginPath(); rc.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); rc.stroke();
+        rc.strokeStyle = "#fb923c"; rc.lineWidth = 4; rc.setLineDash([14, 8]); rc.lineDashOffset = -RW.t * 45;
+        rc.beginPath(); rc.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); rc.stroke();
+        rc.setLineDash([]);
+        drawSprite(rg.im, rg.x, rg.y - 10, 74, 88);
+        rc.font = "800 12px sans-serif"; rc.textAlign = "center"; rc.fillStyle = "#fed7aa";
+        rc.fillText(rg.label + " (R=" + Math.round(rg.r) + "px)", rg.x, rg.y + 44);
+        rc.restore();
+      }
+    } else if(RW.tab === "traps"){
+      /* Hiển thị Tháp tương ứng ngay cạnh Lâu Đài để thấy rõ tương tác */
+      const tIm = RW.trapKind === "wind" ? RW_IMG.wind10 : RW.trapKind === "earth" ? RW_IMG.quake10 : RW_IMG.spear10;
+      drawSprite(tIm, cx - 72, cy - 8, 66, 78);
+      /* Vẽ Bẫy lớp ngoài (145..195px) + lớp trong Lv5 (95..145px) */
+      const colFill = RW.trapKind === "wind" ? "rgba(56,189,248,0.22)" : RW.trapKind === "earth" ? "rgba(217,119,6,0.24)" : "rgba(244,63,94,0.24)";
+      const colEdge = RW.trapKind === "wind" ? "#38bdf8" : RW.trapKind === "earth" ? "#f59e0b" : "#fb7185";
+      rc.strokeStyle = colFill; rc.lineWidth = 50;
+      rc.beginPath(); rc.arc(cx, cy, 170, 0, Math.PI * 2); rc.stroke();
+      rc.strokeStyle = colEdge; rc.lineWidth = 2.2;
+      rc.beginPath(); rc.arc(cx, cy, 195, 0, Math.PI * 2); rc.stroke();
+      rc.beginPath(); rc.arc(cx, cy, 145, 0, Math.PI * 2); rc.stroke();
+      if(RW.trapLv >= 5){
+        rc.strokeStyle = colFill; rc.lineWidth = 50;
+        rc.beginPath(); rc.arc(cx, cy, 120, 0, Math.PI * 2); rc.stroke();
+        rc.strokeStyle = colEdge; rc.setLineDash([8, 6]); rc.lineWidth = 2.4;
+        rc.beginPath(); rc.arc(cx, cy, 95, 0, Math.PI * 2); rc.stroke(); rc.setLineDash([]);
+      }
+      if(RW.trapKind === "earth"){
+        const wR = RW.trapLv >= 5 ? 128 : 168;
+        if(RW.wallHp > 0){
+          rc.strokeStyle = "#92400e"; rc.lineWidth = 14;
+          rc.beginPath(); rc.arc(cx, cy, wR, 0, Math.PI * 2); rc.stroke();
+          rc.strokeStyle = "#fcd34d"; rc.lineWidth = 3; rc.setLineDash([12, 6]);
+          rc.beginPath(); rc.arc(cx, cy, wR, 0, Math.PI * 2); rc.stroke(); rc.setLineDash([]);
+          rc.font = "800 12.5px sans-serif"; rc.textAlign = "center"; rc.fillStyle = "#fde68a";
+          rc.fillText("🧱 TƯỜNG ĐẤT HP: " + Math.ceil(RW.wallHp) + "/" + RW.wallMaxHp + " (½ Địa Chấn)", cx, cy - wR - 14);
+        } else {
+          rc.font = "800 13px sans-serif"; rc.textAlign = "center"; rc.fillStyle = "#fb923c";
+          rc.fillText("⏳ Tường Đất đang tái tạo: " + Math.ceil(RW.wallRespawnT) + "s (30s→20s theo Lv Địa Chấn)", cx, cy - wR - 14);
+        }
+      }
+    }
+
+    /* 3. Vẽ Quái bằng sprite Pixel Grove thật */
+    for(let mi = 0; mi < RW.mobs.length; mi++){
+      const m = RW.mobs[mi];
+      const sp = m.tank ? RW_IMG.mTank : (mi % 3 === 0 ? RW_IMG.mGoblin : mi % 3 === 1 ? RW_IMG.mBat : RW_IMG.mGhoul);
+      const sz = m.tank ? 46 : 34;
+      rc.save();
+      if(m.flash > 0) rc.globalAlpha = 0.65;
+      rc.imageSmoothingEnabled = false;
+      if(!drawSprite(sp, m.x, m.y, sz, sz)){
+        rc.fillStyle = m.tank ? "#a855f7" : "#4ade80";
+        rc.beginPath(); rc.arc(m.x, m.y, m.r, 0, Math.PI * 2); rc.fill();
+      }
+      rc.restore();
+      if(m.tank){
+        rc.strokeStyle = "#f87171"; rc.lineWidth = 2;
+        rc.beginPath(); rc.arc(m.x, m.y, m.r + 3, 0, Math.PI * 2); rc.stroke();
+      }
+      if(m.trapMarkT > 0){
+        rc.strokeStyle = "#38bdf8"; rc.lineWidth = 2.2;
+        rc.beginPath(); rc.arc(m.x, m.y, m.r + 6, 0, Math.PI * 2); rc.stroke();
+      }
+      if(m.bleedT > 0){
+        rc.font = "12px sans-serif"; rc.fillText("🩸", m.x + 12, m.y - 12);
+      }
+      const bw = m.r * 2.4;
+      rc.fillStyle = "rgba(0,0,0,0.7)"; rc.fillRect(m.x - bw / 2, m.y - sz * 0.56, bw, 4.5);
+      rc.fillStyle = m.tank ? "#f87171" : "#22c55e"; rc.fillRect(m.x - bw / 2, m.y - sz * 0.56, bw * Math.max(0, m.hp / m.maxHp), 4.5);
+    }
+
+    /* Vẽ Mũi Thương Lv5 (thẳng) & Lv10 (Zíc-Zắc 4 khúc gập góc rộng + tia sáng tại từng khớp gập) */
+    for(const b of RW.beams){
+      const pr = Math.min(1, b.t / b.dur), fade = 1 - pr;
+      const segCount = b.pts.length - 1;
+      const drawProg = Math.min(1, pr * 2.8) * segCount; // Chạy vút lần lượt qua từng khúc gập!
+      rc.save(); rc.lineCap = "round"; rc.lineJoin = "round";
+      const tracePath = () => {
+        rc.beginPath(); rc.moveTo(b.pts[0].x, b.pts[0].y);
+        for(let i = 0; i < segCount; i++){
+          const f = Math.max(0, Math.min(1, drawProg - i));
+          if(f <= 0) break;
+          const nx = b.pts[i].x + (b.pts[i + 1].x - b.pts[i].x) * f;
+          const ny = b.pts[i].y + (b.pts[i + 1].y - b.pts[i].y) * f;
+          rc.lineTo(nx, ny);
+        }
+      };
+      rc.globalAlpha = fade * 0.48; rc.strokeStyle = b.col; rc.lineWidth = b.lv >= 10 ? 11 : 9;
+      tracePath(); rc.stroke();
+      rc.globalAlpha = Math.min(1, fade * 1.25); rc.strokeStyle = "#ffffff"; rc.lineWidth = 3;
+      tracePath(); rc.stroke();
+      /* Chớp sáng tại các khớp gập Zíc-Zắc */
+      for(let i = 1; i < b.pts.length - 1; i++){
+        if(drawProg < i) break;
+        rc.globalAlpha = fade * 0.9; rc.fillStyle = b.col;
+        rc.beginPath(); rc.arc(b.pts[i].x, b.pts[i].y, 5.5, 0, Math.PI * 2); rc.fill();
+        rc.fillStyle = "#ffffff";
+        rc.beginPath(); rc.arc(b.pts[i].x, b.pts[i].y, 2.5, 0, Math.PI * 2); rc.fill();
+      }
+      /* Mũi giáo ở đầu đường tiến hiện tại */
+      const curIdx = Math.min(segCount - 1, Math.floor(Math.max(0, drawProg - 0.0001)));
+      const curF = Math.max(0.05, Math.min(1, drawProg - curIdx));
+      const pPrev = b.pts[curIdx], pNext = b.pts[curIdx + 1];
+      const tipX = pPrev.x + (pNext.x - pPrev.x) * curF;
+      const tipY = pPrev.y + (pNext.y - pPrev.y) * curF;
+      const ang = Math.atan2(pNext.y - pPrev.y, pNext.x - pPrev.x);
+      rc.globalAlpha = Math.min(1, fade * 1.2);
+      rc.translate(tipX, tipY); rc.rotate(ang);
+      rc.fillStyle = "#ffffff"; rc.strokeStyle = b.col; rc.lineWidth = 2;
+      rc.beginPath(); rc.moveTo(13, 0); rc.lineTo(-9, -7); rc.lineTo(-15, 0); rc.lineTo(-9, 7); rc.closePath();
+      rc.fill(); rc.stroke();
+      rc.restore();
+    }
+
+    /* Chữ bay */
+    for(const tx of RW.texts){
+      rc.save(); rc.globalAlpha = 1 - tx.t / tx.dur;
+      rc.font = "800 13px sans-serif"; rc.fillStyle = tx.col; rc.textAlign = "center";
+      rc.fillText(tx.txt, tx.x, tx.y); rc.restore();
+    }
+
+    /* Cập nhật bảng thống kê */
+    const sb = document.getElementById("rwStatsBox");
+    if(sb){
+      const dps = Math.round(RW.dmgAcc / Math.max(0.5, RW.dmgTime));
+      if(RW.tab === "spear"){
+        sb.innerHTML =
+          "• Cấp Tháp Thương: <b>Lv" + RW.spearLv + "</b> (" + (RW.spearLv >= 10 ? "6 mũi Zíc-Zắc" : "4 mũi thông minh") + ")<br>" +
+          "• Bẫy Chông (+50% ST): <b>" + (RW.spearSpikes ? "ĐANG BẬT" : "Tắt") + "</b><br>" +
+          "• Lượt bắn vừa rồi trúng: <b>" + RW.lastShotHits + "</b> mục tiêu<br>" +
+          "• DPS thực tế mô phỏng: <b>" + dps.toLocaleString("vi-VN") + "/s</b><br>" +
+          "• So chuẩn: Vượt Tháp Thường ~35–45%, xứng Hiếm.";
+      } else if(RW.tab === "flame"){
+        const { r1, r2 } = getFlameRings(cx, cy);
+        sb.innerHTML =
+          "• Vòng chính: <b>R=" + Math.round(r1) + "px</b> (tốc độ 0,55 · chậm rãi)<br>" +
+          "• Vòng đối xứng: <b>" + (RW.flameSym ? ("R=" + Math.round(r2) + "px (tốc độ 0,42 · lệch pha)") : "Tắt") + "</b><br>" +
+          "• DPS vòng lửa + cháy: <b>" + dps.toLocaleString("vi-VN") + "/s</b><br>" +
+          "• 2 vòng co giãn độc lập, không trùng tốc độ &amp; không trùng thời điểm.";
+      } else {
+        sb.innerHTML =
+          "• Cấp Bẫy: <b>Lv" + RW.trapLv + "</b> (" + (RW.trapLv >= 5 ? "2 lớp cung = gấp đôi diện tích" : "1 lớp ngoài") + ")<br>" +
+          "• Dấu bẫy (≥5s): <b>+50% ST trụ cùng loại</b> (độc lập)<br>" +
+          "• Bẫy đang xem: <b>" + (RW.trapKind === "wind" ? "Bẫy Gió" : RW.trapKind === "earth" ? "Bẫy Tường Đất" : "Bẫy Chông") + "</b><br>" +
+          "• DPS Bẫy mô phỏng: <b>" + dps.toLocaleString("vi-VN") + "/s</b>";
+      }
+    }
+  }
+
+  function setRwTab(tab){
+    RW.tab = tab;
+    document.getElementById("rwTabSpear").classList.toggle("active", tab === "spear");
+    document.getElementById("rwTabFlame").classList.toggle("active", tab === "flame");
+    document.getElementById("rwTabTraps").classList.toggle("active", tab === "traps");
+    document.getElementById("rwCtrlSpear").style.display = tab === "spear" ? "block" : "none";
+    document.getElementById("rwCtrlFlame").style.display = tab === "flame" ? "block" : "none";
+    document.getElementById("rwCtrlTraps").style.display = tab === "traps" ? "block" : "none";
+    rwSpawnEntities();
+    if(tab === "spear") fireSpearVolley();
+  }
+
+  let rwLast = performance.now();
+  function rwLoop(now){
+    requestAnimationFrame(rwLoop);
+    const dt = Math.min(0.05, Math.max(0, (now - rwLast) / 1000));
+    rwLast = now;
+    if(PREVIEW_MODE === "rework") updateRework(dt);
+  }
+
+  window.initReworkDemo = function(){
+    if(!RW.inited){
+      RW.inited = true;
+      rwSpawnEntities();
+      requestAnimationFrame(rwLoop);
+    }
+    setRwTab(RW.tab);
+  };
+
+  document.getElementById("btnModeRework").onclick = () => setPreviewMode("rework");
+  document.getElementById("rwTabSpear").onclick = () => setRwTab("spear");
+  document.getElementById("rwTabFlame").onclick = () => setRwTab("flame");
+  document.getElementById("rwTabTraps").onclick = () => setRwTab("traps");
+  document.getElementById("rwSpearLv5").onclick = () => {
+    RW.spearLv = 5;
+    document.getElementById("rwSpearLv5").classList.add("active");
+    document.getElementById("rwSpearLv10").classList.remove("active");
+    RW.dmgAcc = 0; RW.dmgTime = 0; fireSpearVolley();
+  };
+  document.getElementById("rwSpearLv10").onclick = () => {
+    RW.spearLv = 10;
+    document.getElementById("rwSpearLv10").classList.add("active");
+    document.getElementById("rwSpearLv5").classList.remove("active");
+    RW.dmgAcc = 0; RW.dmgTime = 0; fireSpearVolley();
+  };
+  document.getElementById("rwSpearFire").onclick = () => fireSpearVolley();
+  document.getElementById("rwSpearAuto").onclick = () => {
+    RW.spearAuto = !RW.spearAuto;
+    const b = document.getElementById("rwSpearAuto");
+    b.classList.toggle("active", RW.spearAuto);
+    b.textContent = "🔄 Tự Bắn: " + (RW.spearAuto ? "Bật" : "Tắt");
+  };
+  document.getElementById("rwSpearSpikes").onclick = () => {
+    RW.spearSpikes = !RW.spearSpikes;
+    const b = document.getElementById("rwSpearSpikes");
+    b.classList.toggle("active", RW.spearSpikes);
+    b.textContent = "🩸 Bẫy Chông (+50% ST): " + (RW.spearSpikes ? "Bật" : "Tắt");
+    fireSpearVolley();
+  };
+  document.getElementById("rwSpearReset").onclick = () => rwSpawnEntities();
+  document.getElementById("rwFlameSym").onclick = () => {
+    RW.flameSym = !RW.flameSym;
+    const b = document.getElementById("rwFlameSym");
+    b.classList.toggle("active", RW.flameSym);
+    b.textContent = "⚖️ Đồng Minh Đối Xứng: " + (RW.flameSym ? "Bật" : "Tắt");
+  };
+  document.getElementById("rwFlamePulse").onclick = () => {
+    RW.flamePulse = !RW.flamePulse;
+    const b = document.getElementById("rwFlamePulse");
+    b.classList.toggle("active", RW.flamePulse);
+    b.textContent = "🌊 Co Giãn Vòng: " + (RW.flamePulse ? "Bật" : "Tắt");
+  };
+  document.getElementById("rwTrapLv1").onclick = () => {
+    RW.trapLv = 4;
+    document.getElementById("rwTrapLv1").classList.add("active");
+    document.getElementById("rwTrapLv5").classList.remove("active");
+  };
+  document.getElementById("rwTrapLv5").onclick = () => {
+    RW.trapLv = 5;
+    document.getElementById("rwTrapLv5").classList.add("active");
+    document.getElementById("rwTrapLv1").classList.remove("active");
+  };
+  const setTrapKind = k => {
+    RW.trapKind = k; RW.dmgAcc = 0; RW.dmgTime = 0; RW.wallHp = RW.wallMaxHp; RW.wallRespawnT = 0;
+    document.getElementById("rwTrapWind").classList.toggle("active", k === "wind");
+    document.getElementById("rwTrapEarth").classList.toggle("active", k === "earth");
+    document.getElementById("rwTrapSpikes").classList.toggle("active", k === "spikes");
+  };
+  document.getElementById("rwTrapWind").onclick = () => setTrapKind("wind");
+  document.getElementById("rwTrapEarth").onclick = () => setTrapKind("earth");
+  document.getElementById("rwTrapSpikes").onclick = () => setTrapKind("spikes");
+  document.getElementById("rwTrapBreak").onclick = () => {
+    RW.trapKind = "earth"; setTrapKind("earth"); RW.wallHp = 0; RW.wallRespawnT = 22;
+  };
+  document.getElementById("rwTrapReset").onclick = () => rwSpawnEntities();
+  window.addEventListener("keydown", e => {
+    if(PREVIEW_MODE === "rework" && RW.tab === "spear" && e.code === "Space"){
+      e.preventDefault(); fireSpearVolley();
+    }
+  });
+  if(location.hash === "#rework") setPreviewMode("rework");
 })();
 </script>
 </body>

@@ -439,6 +439,22 @@ function damageMonster(m,amount,el,opts){
   }else dmg=percentOfInt(dmg,critMul);
  }
  if(dmgType==="mixed")dmg=physAmt+magicAmt;
+ /* Dấu Bẫy độc lập (>=5s): tăng +50% sát thương của Trụ cùng loại vào quái dính bẫy */
+ if(m.trapMarks&&isTowerSrc){
+  const s=String(opts.source||"");
+  const tKey=s.includes("Băng")?"ice":s.includes("Lửa")?"fire":s.includes("Độc")?"poison":
+   s.includes("Sét")?"lightning":s.includes("Ánh Sáng")?"light":s.includes("Gió")?"wind":
+   s.includes("Địa Chấn")?"earth":s.includes("Thương")?"spikes":null;
+  if(tKey&&m.trapMarks[tKey]>0){
+   if(dmgType==="mixed"){physAmt=percentOfInt(physAmt,150);magicAmt=percentOfInt(magicAmt,150);dmg=physAmt+magicAmt;}
+   else dmg=percentOfInt(dmg,150);
+  }
+ }
+ /* Chảy Máu (Bẫy Chông): khuếch đại +35% khi trúng Độc, Gió hoặc STVL (Băng/Lửa/Phép thuần không ảnh hưởng) */
+ if(m.bleedT>0&&el!=="ice"&&el!=="fire"&&(el==="wind"||el==="nature"||dmgType==="physical"||opts.poison)){
+  if(dmgType==="mixed"){physAmt=percentOfInt(physAmt,135);dmg=physAmt+magicAmt;}
+  else dmg=percentOfInt(dmg,135);
+ }
  /* Nút 023 Thợ Săn Ụ Cát & Tinh Anh: +10..50% ST lên Rương & Quái Tinh Anh */
  if((m.elite||m.isChest)&&typeof treeFx==="function"&&treeFx().gateEliteDmgPct>0){
   const gePct=100+treeFx().gateEliteDmgPct;

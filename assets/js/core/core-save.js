@@ -481,6 +481,7 @@ const VERSION_CHANGELOG=[
   "Ra mắt 4 Tháp mới (Tháp Gió, Tháp Thương, Tháp Doanh Trại, Tháp Công Nghệ) và 5 Tướng mới (Thợ Săn, Nhà Giả Kim, Thi Sĩ, Kỹ Sư, Tử Linh Sư) với đầy đủ hình thái Lv1/Lv5/Lv10, đòn đánh thường & kỹ năng riêng biệt",
   "Hoàn thiện hệ thống Cộng Hưởng đội hình (mở từ Map 3, tách sạch khỏi Synergy cũ, áp dụng đầy đủ +15% cho sát thương, tốc đánh, máu, tầm đánh và hồi phục) cùng sửa lỗi Lính Doanh Trại bất tử do NaN HP và tích tụ vô hạn lính xương",
   "Sửa triệt để các lỗi báo cáo tester: vá nút ảnh 3-Slice (assetURL), vá nút Cấm Thẻ trên Rương Thưởng, đồng bộ giá Cây Kỹ Năng đơn điệu, tăng vàng đầu màn 1-1, sửa lỗi đạn bay mất mục tiêu / bẫy giật CD / tốc độ phá băng Map 3 / cổng cát Map 2 / Bầu Cua đổi tiền tệ",
+  "Nâng cấp Tháp Thương (Lv5 bắn 4 mũi thông minh khóa Top-5 HP / Công trình / cụm đông; Lv10 bắn 6 mũi Zíc-Zắc góc rộng 4 khúc), Tháp Lửa Lv10 (2 vòng lửa co giãn chậm lệch nhịp, ưu tiên đồng minh đối xứng) và Hệ thống Bẫy (Lv5 mở lớp trong gấp đôi phạm vi, dấu bẫy ≥5s tăng +50% ST trụ cùng loại, thêm Bẫy Gió / Bẫy Tường Đất / Bẫy Chông Chảy Máu)",
   "Nâng cấp hiệu năng & đồ họa: sửa Cannon tràn cache glow, bật làm mịn HD cho Tướng & ảnh nền, mở rộng thanh máu/giáp Lâu Đài không đè chữ, tải trước 12 ảnh cốt truyện và đổi tên Cài Đặt thành Chỉnh Gì Đó"
  ]},
  {version:"0.2.89",time:"29/12/2026 19:33",items:[

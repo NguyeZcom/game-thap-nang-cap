@@ -469,6 +469,8 @@ function powerCardEligible(c){
  }else if(c.key==="magnet"&&!magnetCardEligible())return false;
  if(c.key==="castleBow"&&!(typeof castleBowUnlocked==="function"&&castleBowUnlocked()))return false;
  if(c.key==="skillDmg"&&thanThongUnlockedCount()<1)return false;
+ /* Bẫy Tường Đất chỉ xuất hiện trong bộ thẻ khi đã xây Tháp Địa Chấn */
+ if(c.key==="trap"&&c.val==="earth"&&!(G&&G.towers&&G.towers.quake&&G.towers.quake.hp>0))return false;
  return true;
 }
 function powerCardOptions(){

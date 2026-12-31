@@ -111,21 +111,37 @@ function updateTowerHidden(t,dt){
  /* vòng lửa biên tròn ruột rỗng: duy trì zone quanh tháp,
     Lv10 thêm 1 tháp ngẫu nhiên cũng có vòng lửa */
  if(def.id==="flame"){
-  const ringR=112+13*(lv-5);
-  const mkRing=(host,scale)=>{
+  const baseRingR=112+13*(lv-5);
+  const mkRing=(host,scale,rOverride)=>{
    let z=G.zones.find(z=>z.kind==="flameRing"&&z.host===host);
    if(!z){z={kind:"flameRing",host:host,x:host.x,y:host.y,fxT:0,
      el:"fire",source:src,dmgType:"magic"};G.zones.push(z)}
-   z.x=host.x;z.y=host.y;z.r=ringR;z.dps=dmg*0.55*scale;
+   z.x=host.x;z.y=host.y;z.r=rOverride!=null?rOverride:baseRingR;z.dps=dmg*0.55*scale;
    z.until=G.time+0.35;
   };
-  mkRing(t,1);
   if(lv>=10){
-   if(!t.ringPartner||!G.towers[t.ringPartner.def.id]||t.ringPartner===t){
-    const others=Object.values(G.towers).filter(o=>o!==t);
-    t.ringPartner=others.length?pick(others):null;
+   /* Lv10: vòng lửa co giãn chậm rãi (tốc độ 0.55 rad/s, 88..195px) + đồng minh ưu tiên góc đối xứng 180° (0.42 rad/s, lệch pha 2.15 rad) */
+   const rMain=88+(0.5+0.5*Math.sin(G.time*0.55))*107;
+   mkRing(t,1,rMain);
+   if(!t.ringPartner||!G.towers[t.ringPartner.def.id]||t.ringPartner.hp<=0||t.ringPartner===t){
+    const others=Object.values(G.towers).filter(o=>o&&o.hp>0&&o!==t);
+    if(others.length){
+     const vx=t.x-CX,vy=t.y-CY,vl=distFast(vx,vy)||1;
+     const ux=vx/vl,uy=vy/vl;
+     others.sort((a,b)=>{
+      const dax=a.x-CX,day=a.y-CY,dal=distFast(dax,day)||1;
+      const dbx=b.x-CX,dby=b.y-CY,dbl=distFast(dbx,dby)||1;
+      return ((dax/dal)*ux+(day/dal)*uy)-((dbx/dbl)*ux+(dby/dbl)*uy);
+     });
+     t.ringPartner=others[0];
+    }else t.ringPartner=null;
    }
-   if(t.ringPartner)mkRing(t.ringPartner,0.8);
+   if(t.ringPartner){
+    const rPartner=(88+(0.5+0.5*Math.sin(G.time*0.42+2.15))*107)*0.85;
+    mkRing(t.ringPartner,0.8,rPartner);
+   }
+  }else{
+   mkRing(t,1,baseRingR);
   }
   return;
  }
@@ -571,57 +587,123 @@ function updateTowers(dt){
   }
   if(def.behavior==="spear"){
    const cands=gridQueryRadius(t.x,t.y,range);
-   const chestInRange=(G.mapChest&&!G.mapChest.dead&&dist2(G.mapChest.x,G.mapChest.y,t.x,t.y)<=range*range)?G.mapChest:null;
-   if(!cands.length&&!chestInRange){t.timer=0.14;continue}
-   /* chọn hướng đâm xuyên qua nhiều quái nhất (mẫu tối đa 10 ứng viên để giữ 60 FPS) */
-   let target=cands[0]||chestInRange,bestScore=-1;
-   const halfW=t.level>=5?38:28;
-   const sampleMax=Math.min(10,cands.length);
-   for(let ci=0;ci<sampleMax;ci++){
-    const cand=cands[ci];
-    const ang=Math.atan2(cand.y-t.y,cand.x-t.x);
-    const ux=Math.cos(ang),uy=Math.sin(ang);
-    let score=cand.boss?2.5:1;
-    for(let cj=0;cj<cands.length;cj++){
-     if(cj===ci)continue;
-     const rx=cands[cj].x-t.x,ry=cands[cj].y-t.y;
-     const proj=rx*ux+ry*uy;
-     if(proj>=0&&proj<=range&&Math.abs(rx*(-uy)+ry*ux)<=halfW+18)score++;
-    }
-    if(score>bestScore){bestScore=score;target=cand}
+   /* Gom các công trình cần phá hủy trong tầm (+80px): Rương bản đồ, Ụ Cát Map 2, Chòi Băng / Trụ Rãnh Băng Map 3 */
+   const structs=[];
+   const sRange2=(range+80)*(range+80);
+   if(G.mapChest&&!G.mapChest.dead&&dist2(G.mapChest.x,G.mapChest.y,t.x,t.y)<=sRange2)
+    structs.push({kind:"chest",ref:G.mapChest,x:G.mapChest.x,y:G.mapChest.y});
+   if(Array.isArray(G.desertSandGates))for(const g of G.desertSandGates)
+    if(g&&g.hp>0&&dist2(g.x,g.y,t.x,t.y)<=sRange2)structs.push({kind:"gate",ref:g,x:g.x,y:g.y});
+   if(Array.isArray(G.frostHuts))for(const h of G.frostHuts)
+    if(h&&h.hp>0&&dist2(h.x,h.y,t.x,t.y)<=sRange2)structs.push({kind:"hut",ref:h,x:h.x,y:h.y});
+   if(G.frostRift){
+    for(const pt of [G.frostRift.a,G.frostRift.b])
+     if(pt&&pt.alive&&pt.hp>0&&dist2(pt.x,pt.y,t.x,t.y)<=sRange2)structs.push({kind:"rift",ref:pt,x:pt.x,y:pt.y});
    }
-   t.timer=def.rate;towerAttackAnim(t,0.4,target);
-   const spears=t.level>=10?2:1;
-   const stepBonus=t.level>=10?0.20:t.level>=5?0.15:0.12;
-   const capBonus=t.level>=10?1.40:t.level>=5?0.90:0.60;
-   const baseAng=Math.atan2(target.y-t.y,target.x-t.x);
+   if(!cands.length&&!structs.length){t.timer=0.14;continue}
+   const lv=t.level||1;
+   const isLv10=lv>=10,isLv5=lv>=5;
+   const spears=isLv10?6:isLv5?4:1;
+   const perArrowMul=isLv10?0.68:isLv5?0.72:1.0;
+   const stepBonus=isLv10?0.18:isLv5?0.15:0.12;
+   const capBonus=isLv10?1.10:isLv5?0.75:0.60;
+   const halfW=isLv5?34:28;
+   const distSeg=(ax,ay,bx,by,px,py)=>{
+    const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1;
+    const u=clamp(((px-ax)*dx+(py-ay)*dy)/l2,0,1);
+    return distFast(px-(ax+dx*u),py-(ay+dy*u));
+   };
+   const usedAngles=[];
+   const pickDenseAngle=()=>{
+    let bestA=cands.length?Math.atan2(cands[0].y-t.y,cands[0].x-t.x):Math.atan2(structs[0].y-t.y,structs[0].x-t.x);
+    let bestSc=-1;
+    const sMax=Math.min(12,cands.length);
+    for(let ci=0;ci<sMax;ci++){
+     const c=cands[ci],a=Math.atan2(c.y-t.y,c.x-t.x);
+     if(usedAngles.some(ea=>Math.abs(Math.atan2(Math.sin(a-ea),Math.cos(a-ea)))<0.20))continue;
+     const bx=t.x+Math.cos(a)*range,by=t.y+Math.sin(a)*range;
+     let sc=c.boss?2.5:1;
+     for(let cj=0;cj<cands.length;cj++)
+      if(cj!==ci&&distSeg(t.x,t.y,bx,by,cands[cj].x,cands[cj].y)<=halfW+18)sc++;
+     if(sc>bestSc){bestSc=sc;bestA=a}
+    }
+    return bestA;
+   };
+   const top5Hp=cands.slice().sort((a,b)=>b.hp-a.hp).slice(0,5);
+   t.timer=def.rate;
+   towerAttackAnim(t,0.4,cands[0]||structs[0]);
+   if(!G.slashFx)G.slashFx=[];
+   const src="Tháp · "+def.name;
    for(let si=0;si<spears;si++){
-    const ang=baseAng+(spears>1?(si===0?-0.14:0.14):0);
-    const ux=Math.cos(ang),uy=Math.sin(ang);
-    const lineLen=range;
-    const lineHits=[];
-    for(let mi=0;mi<cands.length;mi++){
-     const m=cands[mi];if(m.dead)continue;
-     const rx=m.x-t.x,ry=m.y-t.y;
-     const proj=rx*ux+ry*uy;
-     if(proj<0||proj>lineLen)continue;
-     const perp=Math.abs(rx*(-uy)+ry*ux);
-     if(perp<=halfW+(m.r||18))lineHits.push({m,proj});
+    let ang,col=isLv10?"#fde047":isLv5?"#6ee7b7":"#e2e8f0";
+    if(isLv5&&si===0&&top5Hp.length){
+     const m=top5Hp[irand(0,top5Hp.length-1)];
+     ang=Math.atan2(m.y-t.y,m.x-t.x);col="#f87171";
+    }else if(isLv5&&si===1&&structs.length){
+     const st=structs[irand(0,structs.length-1)];
+     ang=Math.atan2(st.y-t.y,st.x-t.x);col="#fbbf24";
+    }else{
+     ang=pickDenseAngle();
+     if(isLv5&&si===2)col="#34d399";
     }
-    lineHits.sort((a,b)=>a.proj-b.proj);
-    for(let hi=0;hi<lineHits.length;hi++){
-     const mult=1+Math.min(capBonus,hi*stepBonus);
-     const hm=lineHits[hi].m;
-     damageMonster(hm,Math.ceil(dmg*mult),"nature",{pierce:true,quietFx:hi>=5&&!hm.boss,source:"Tháp · "+def.name,dmgType:def.dmgType});
-     if(hi<4)fx("impacts/hit-spark",hm.x,hm.y-16,{scale:0.75,layer:2});
+    usedAngles.push(ang);
+    /* Lv1-9: 1 đoạn thẳng dài range; Lv10: Zíc-Zắc góc rộng 4 khúc gập trái <-> phải liên tiếp */
+    const pts=[{x:t.x,y:t.y-30}];
+    if(!isLv10){
+     pts.push({x:t.x+Math.cos(ang)*range,y:(t.y-30)+Math.sin(ang)*range});
+    }else{
+     let cxP=t.x,cyP=t.y-30,sgn=(si%2===0?1:-1);
+     const segLen=96;
+     for(let sg=0;sg<4;sg++){
+      let bestA=ang+sgn*(sg===0?0.45:0.98),bestSc=-1;
+      const degs=sg===0?[22,34,46]:[52,64,76];
+      for(let di=0;di<degs.length;di++){
+       const ca=ang+sgn*(degs[di]*Math.PI/180);
+       const nx=cxP+Math.cos(ca)*segLen,ny=cyP+Math.sin(ca)*segLen;
+       let sc=0;
+       for(let ci=0;ci<cands.length;ci++)
+        if(!cands[ci].dead&&distSeg(cxP,cyP,nx,ny,cands[ci].x,cands[ci].y)<=halfW+16)sc++;
+       if(sc>bestSc){bestSc=sc;bestA=ca}
+      }
+      cxP+=Math.cos(bestA)*segLen;cyP+=Math.sin(bestA)*segLen;
+      pts.push({x:cxP,y:cyP});
+      sgn=-sgn;
+     }
     }
-    if(chestInRange&&!chestInRange.dead){
-     const rx=chestInRange.x-t.x,ry=chestInRange.y-t.y,proj=rx*ux+ry*uy;
-     if(proj>=0&&proj<=lineLen&&Math.abs(rx*(-uy)+ry*ux)<=halfW+32)
-      damageMonster(chestInRange,dmg,"nature",{pierce:true,source:"Tháp · "+def.name,dmgType:def.dmgType});
+    /* Tương tác Bẫy Chông: mũi thương bay cắt qua vùng có Bẫy Chông -> +50% sát thương! */
+    const spikeBoost=(typeof trapPathCrossesType==="function"&&trapPathCrossesType(pts,"spikes"))?1.5:1.0;
+    if(spikeBoost>1)col="#fb7185";
+    const arrowDmg=Math.max(1,Math.round(dmg*perArrowMul*spikeBoost));
+    const hitSet=new Set();
+    let pierceIdx=0;
+    for(let k=0;k<pts.length-1;k++){
+     const A=pts[k],B=pts[k+1];
+     const midX=(A.x+B.x)*0.5,midY=(A.y+B.y)*0.5,segR=distFast(B.x-A.x,B.y-A.y)*0.5+halfW+28;
+     const segNear=gridQueryRadius(midX,midY,segR);
+     for(let mi=0;mi<segNear.length;mi++){
+      const m=segNear[mi];if(m.dead||hitSet.has(m))continue;
+      if(distSeg(A.x,A.y,B.x,B.y,m.x,m.y)<=halfW+(m.r||18)){
+       hitSet.add(m);
+       const mult=1+Math.min(capBonus,pierceIdx*stepBonus);
+       damageMonster(m,Math.ceil(arrowDmg*mult),"nature",{pierce:true,quietFx:pierceIdx>=4&&!m.boss,source:src,dmgType:def.dmgType});
+       if(pierceIdx<3)fx("impacts/hit-spark",m.x,m.y-16,{scale:0.72,layer:2});
+       pierceIdx++;
+      }
+     }
+     for(let sti=0;sti<structs.length;sti++){
+      const st=structs[sti];if(hitSet.has(st))continue;
+      if(distSeg(A.x,A.y,B.x,B.y,st.x,st.y)<=halfW+32){
+       hitSet.add(st);
+       if(st.kind==="chest"&&!st.ref.dead){
+        damageMonster(st.ref,arrowDmg,"nature",{pierce:true,source:src,dmgType:def.dmgType});
+       }else if(st.ref&&st.ref.hp>0){
+        st.ref.hp=Math.max(0,st.ref.hp-Math.ceil(arrowDmg*1.25));
+        fx("impacts/hit-spark",st.x,st.y-12,{scale:0.85,layer:2});
+       }
+      }
+     }
     }
-    if(!G.slashFx)G.slashFx=[];
-    G.slashFx.push({kind:"spearThrust",x:t.x,y:t.y-34,ang,len:lineLen,lv:t.level||1,t:0,dur:0.32});
+    G.slashFx.push({kind:"spearThrust",pts,x:t.x,y:t.y-30,ang,len:range,lv,col,t:0,dur:isLv10?0.44:0.32});
    }
    sfx("arrow");
    continue;

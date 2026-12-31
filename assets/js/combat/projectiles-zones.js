@@ -377,11 +377,10 @@ function updateZonesTraps(dt){
    chơi chọn thẻ bẫy: 4 hướng 12h–3h, 3h–6h, 6h–9h, 9h–12h,
    người chơi bấm hướng muốn đặt như đặt tháp. Tối đa 4 bẫy một
    trận; thẻ bẫy sau đó chỉ nâng cấp/thay thế. */
-/* Độ dày dải bẫy theo cấp (0.1.30): cấp 1 dày 15px, mỗi cấp
-   dày thêm khoảng 4px, cấp 5 dày 32px: nâng cấp nhìn rõ
-   bẫy to/dày hơn hẳn, hiệu ứng cũng mạnh/dày theo. */
+/* Độ dày dải bẫy theo cấp: cấp 1-4 dày 15/19/23/27px,
+   cấp 5 mở thêm 1 lớp bẫy vào trong -> gấp đôi phạm vi (64px)! */
 function trapBandFor(level){
- return [15,19,23,27,32][clamp(Math.floor(level||1),1,5)-1];
+ return [15,19,23,27,64][clamp(Math.floor(level||1),1,5)-1];
 }
 /* khoảng trống chừa thêm ngoài mép đường, tính px: đầu đoạn bẫy
    dừng cách mép đường đúng khoảng này, nhìn rõ khe hở */
@@ -448,7 +447,22 @@ function trapAt(x,y){
  diff=Math.atan2(Math.sin(diff),Math.cos(diff));
  if(Math.abs(diff)>span.half)return null;
  return{sector:sector,type:placed.type,level:placed.level,
-  def:trapTypeDef(placed.type)};
+  def:trapTypeDef(placed.type),placed:placed};
+}
+/* Kiểm tra đường bay (mảng điểm pts của mũi thương) có cắt qua vùng bẫy loại `type` không */
+function trapPathCrossesType(pts,type){
+ if(!G||!G.trapSectors||!Array.isArray(pts)||pts.length<2)return false;
+ if(!G.trapSectors.some(p=>p&&p.type===type))return false;
+ for(let k=0;k<pts.length-1;k++){
+  const A=pts[k],B=pts[k+1];
+  const steps=Math.max(4,Math.ceil(distFast(B.x-A.x,B.y-A.y)/28));
+  for(let s=0;s<=steps;s++){
+   const u=s/steps;
+   const tr=trapAt(A.x+(B.x-A.x)*u,A.y+(B.y-A.y)*u);
+   if(tr&&tr.type===type)return true;
+  }
+ }
+ return false;
 }
 /* góc người chơi đang rê/bấm khi đặt bẫy: chỉ cần đúng góc
    ngoài vùng lâu đài, không bắt bấm trúng dải hẹp (dễ bấm mobile) */
@@ -514,7 +528,8 @@ function placeTrap(type,sector,gain){
  const px=CX+Math.cos(a)*rr,py=CY+Math.sin(a)*rr;
  const trapFx={ice:"ice/frost-nova",fire:"fire/ground-flames",
   poison:"nature/poison-cloud",lightning:"lightning/chain-lightning",
-  light:"holy/divine-beam"}[type];
+  light:"holy/divine-beam",wind:"wind/air-burst",
+  earth:"impacts/ground-slam",spikes:"impacts/hit-spark"}[type];
  if(trapFx)fx(trapFx,px,py-8,{scale:1.15,layer:1,life:1});
  fxPool("build",px,py-16,{scale:1.05,layer:2});
  const def=trapTypeDef(type);
@@ -537,24 +552,90 @@ function updateTraps(dt){
   const rr=g.rx-trapBandFor(seg.level)/2;
   const trapFx={ice:"ice/frost-nova",fire:"fire/ground-flames",
    poison:"nature/poison-cloud",lightning:"lightning/chain-lightning",
-   light:"holy/divine-beam"}[seg.type];
+   light:"holy/divine-beam",wind:"wind/air-burst",
+   earth:"impacts/ground-slam",spikes:"impacts/hit-spark"}[seg.type];
   /* hạt hiệu ứng to dần theo cấp bẫy */
   if(trapFx)fx(trapFx,CX+Math.cos(a)*rr,CY+Math.sin(a)*rr-8,
    {scale:0.42+seg.level*0.14,layer:0,alpha:0.9,life:0.9});
  }
+ /* Cập nhật hồi máu / tái tạo cho Bẫy Tường Đất (30s -> 20s theo cấp Tháp Địa Chấn) */
+ const quakeT=G.towers&&G.towers.quake;
+ const wallMax=(quakeT&&quakeT.maxHp)?Math.max(200,Math.ceil(quakeT.maxHp*0.5)):430;
+ const quakeLv=quakeT?(quakeT.level||1):1;
+ const wallCycle=clamp(30-(quakeLv-1)*(10/9),20,30);
+ for(let si=0;si<G.trapSectors.length;si++){
+  const p=G.trapSectors[si];
+  if(!p||p.type!=="earth")continue;
+  p.wallMaxHp=wallMax;
+  if(p.wallHp==null)p.wallHp=wallMax;
+  if(p.wallHp<=0){
+   p.wallRespawnT=(p.wallRespawnT==null?wallCycle:p.wallRespawnT)-dt;
+   if(p.wallRespawnT<=0){p.wallHp=wallMax;p.wallRespawnT=0;}
+  }else if(p.wallHp<wallMax){
+   p.wallRegenT=(p.wallRegenT||wallCycle)-dt;
+   if(p.wallRegenT<=0){p.wallHp=wallMax;p.wallRegenT=wallCycle;}
+  }
+ }
  for(const m of G.monsters){
   if(m.dead)continue;
+  /* Giảm dần dấu Bẫy độc lập (+50% ST trụ cùng loại, >=5s) và Chảy Máu (Bẫy Chông) */
+  if(m.trapMarks){
+   for(const tk in m.trapMarks){
+    m.trapMarks[tk]-=dt;
+    if(m.trapMarks[tk]<=0)delete m.trapMarks[tk];
+   }
+  }
+  if(m.bleedT>0){
+   m.bleedT-=dt;
+   if(m.bleedDps>0)damageMonster(m,m.bleedDps*dt,"nature",{continuous:true,source:m.bleedSource||"Bẫy Chông",dmgType:"physical"});
+   if(m.dead)continue;
+  }
   const trap=trapAt(m.x,m.y);
   /* giáp bị bẫy Độc đốt hồi dần khi quái đã ra khỏi đoạn Độc */
   if(m.armorCut>0&&(!trap||trap.type!=="poison"))
    m.armorCut=Math.max(0,m.armorCut-dt*1.5);
   if(!trap){m.trapT=Math.max(0,(m.trapT||0)-dt);continue}
+  /* Bẫy Tường Đất đang đứng vững: chặn đường quái ở mép ngoài tường */
+  if(trap.type==="earth"&&trap.placed&&trap.placed.wallHp>0){
+   const g=trapGeom();
+   const blockR=g.rx+2;
+   const dx=m.x-CX,dy=m.y-CY,d=distFast(dx,dy)||1;
+   if(d<blockR){
+    m.x=CX+(dx/d)*blockR;m.y=CY+(dy/d)*blockR;
+   }
+  }
   m.trapT=(m.trapT||0)-dt;
   if(m.trapT>0)continue;
   m.trapT=TRAP_TICK;
   const mul=trapMul(trap.level),dmg=trapDmg(trap.def,trap.level);
   const src="Bẫy "+trap.def.name;
-  if(trap.type==="ice"){
+  /* Gắn dấu Bẫy độc lập >= 5s -> trụ cùng loại gây +50% sát thương */
+  if(!m.trapMarks)m.trapMarks={};
+  m.trapMarks[trap.type]=Math.max(m.trapMarks[trap.type]||0,Math.max(5,trapEffectDuration(trap.level)));
+  if(trap.type==="wind"){
+   const dx=m.x-CX,dy=m.y-CY,d=distFast(dx,dy)||1;
+   const push=(m.boss?0.5:1)*(9+trap.level*2);
+   damageMonster(m,dmg,"wind",{knock:push,knockX:(dx/d)*push,knockY:(dy/d)*push,source:src,dmgType:"magic"});
+  }else if(trap.type==="earth"){
+   /* Tường Đất: sát thương nhẹ, phá giáp cao; chịu đòn quái cho tới khi vỡ rồi tự hồi 30->20s */
+   if(m.armor>0){
+    const shred=Math.ceil((m.maxArmor||m.armor)*0.10+14*mul);
+    m.armor=Math.max(0,m.armor-shred);
+   }
+   damageMonster(m,dmg,"nature",{source:src,dmgType:"physical"});
+   if(trap.placed&&trap.placed.wallHp>0){
+    trap.placed.wallHp=Math.max(0,trap.placed.wallHp-Math.max(5,(m.dmg||8)*0.65));
+    if(trap.placed.wallHp<=0)trap.placed.wallRespawnT=wallCycle;
+   }
+  }else if(trap.type==="spikes"){
+   /* Bẫy Chông: gây sát thương + Chảy Máu >=5s (chảy máu khuếch đại khi dính Độc/Gió/STVL) */
+   damageMonster(m,dmg,"nature",{source:src,dmgType:"physical"});
+   if(!m.dead){
+    m.bleedT=Math.max(m.bleedT||0,Math.max(5,trapEffectDuration(trap.level)));
+    m.bleedDps=Math.max(m.bleedDps||0,trapDotDps(trap.def,trap.level,m));
+    m.bleedSource=src;
+   }
+  }else if(trap.type==="ice"){
    /* Bẫy Băng (0.1.78, Ngài chốt lại thiết kế bẫy): bẫy gây
       sát thương lâu dài khi quái ĐI QUA, tuyệt đối không giữ
       quái kẹt tại bẫy. Chỉ chậm nhẹ 20% (+2%/cấp, tối đa
