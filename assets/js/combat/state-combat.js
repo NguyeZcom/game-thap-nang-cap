@@ -628,11 +628,14 @@ function killMonster(m){
  const goldDrops=Math.random()<goldChance;
  const stCfg=typeof worldStageConfig==="function"?worldStageConfig():null;
  const stageGoldMul=stCfg&&stCfg.goldMul?stCfg.goldMul:1;
+ /* v0.3.1 (STT 23): tăng vàng phút đầu màn 1-1 lên 1.75x (giảm mượt về 1.0x từ giây 75->110) */
+ const isStage11=!stCfg||stCfg.id==="1-1";
+ const early11Mul=isStage11?(G.time<75?1.75:G.time<110?(1.75-0.75*(G.time-75)/35):1):1;
  const bonusGoldMul=(m.def&&m.def.bonusGoldMul)||1;
  const achGoldMul=typeof achievementGoldMul==="function"?achievementGoldMul():1;
  const goldVal=goldDrops?Math.max(1,Math.ceil(
   m.gold*sizeGoldMul*Number(G.goldPercent)/100*
-  goldTimeValueMul()*lv10Gold*GLOBAL_GOLD_MUL*stageGoldMul*bonusGoldMul*achGoldMul)):0;
+  goldTimeValueMul()*lv10Gold*GLOBAL_GOLD_MUL*stageGoldMul*early11Mul*bonusGoldMul*achGoldMul)):0;
  if(typeof desertOnMonsterDeath==="function")desertOnMonsterDeath(m);
  if(typeof triggerFireSynergyExplosion==="function")triggerFireSynergyExplosion(m);
  if(typeof onMonsterKilledAlliedHooks==="function")onMonsterKilledAlliedHooks(m);

@@ -472,7 +472,7 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.2.94";
+const GAME_VERSION="0.3.1";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
@@ -681,11 +681,10 @@ function renderChangelog(){
 function assetURL(path){
  const d=window.__ASSET_DATA__;
  if(d&&d[path])return d[path];
- /* 0.1.94 chống cache: ảnh tháp/Tướng từng bị trình duyệt giữ
-    bản cũ cùng tên file nên tháp cũ vẫn hiện dù file đã thay;
-    gắn phiên bản game vào URL để luôn nạp đúng bộ ảnh mới.
-    Bản một file đi qua __ASSET_DATA__ ở trên, không dính query. */
- if(/^assets\/(towers|chars\/(hero|evo))\//.test(path))
+ /* v0.3.1 chống cache toàn diện (STT 23): gắn phiên bản game vào TẤT CẢ
+    asset ảnh/video/audio trong assets/ để trình duyệt luôn nạp bộ ảnh mới
+    tự động mà KHÔNG buộc người chơi xóa cache và KHÔNG mất save. */
+ if(/^assets\//.test(path))
   return path+(path.indexOf("?")>=0?"&":"?")+"v="+GAME_VERSION;
  return path;
 }

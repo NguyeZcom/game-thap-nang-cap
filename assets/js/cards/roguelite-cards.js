@@ -919,10 +919,11 @@ function makeCardOptions(context,chestRank){
   G.magnetCardOffers=magnetCardOffers()+1;
  return chosen.sort(()=>Math.random()-0.5);
 }
-/* máu gốc theo phân cấp: Thường 420-520 · Hiếm 500-570 ·
-   Sử thi 650-820, cộng dồn chuỗi cấp + cây kỹ năng + thẻ */
-const SUB_TOWER_HP={archer:420,cannon:520,frost:540,tesla:520,venom:500,
- flame:570,quake:820,void:650,light:650,heal:820};
+/* máu gốc theo phân cấp (v0.3.1): Thường 520-620 · Hiếm 560-740 ·
+   Sử thi 720-880, bổ sung đầy đủ 4 tháp mới (wind/spear/barracks/tech) */
+const SUB_TOWER_HP={archer:520,cannon:620,frost:600,tesla:580,venom:560,
+ flame:620,quake:860,void:720,light:720,heal:860,
+ wind:560,spear:620,barracks:740,tech:840};
 /* Máu tháp nguyên thật: gốc x chuỗi nâng cấp biến hình cấp 10
    (tổng +1000% trên gốc rồi x2) rồi nhân phần trăm máu tháp
    cộng dồn từ Chơi Thua Vào Đây + thẻ trong trận (thẻ chọn khi
@@ -1118,16 +1119,17 @@ function buildTower(def,slotIdx,gain,opts){
   G.vanguardTowersBoosted=(G.vanguardTowersBoosted||0)+1;
   addText(pos.x,pos.y-88,"Trụ Tiên Phong +1 cấp","#ffe27a",16);
  }
- const invulnSec=(tfx&&tfx.towerBuildInvulnSec)||0;
+ const invulnSec=Math.max(2.5,(tfx&&tfx.towerBuildInvulnSec)||0);
+ const maxHpNew=subTowerMaxHp(def,startLv);
  const t={def,slot,x:pos.x,y:pos.y,level:startLv,timer:rand(0.1,0.4),beamTarget:null,beamT:0,flash:0,
   invulnT:invulnSec,
-  maxHp:subTowerMaxHp(def,startLv),hp:subTowerMaxHp(def,startLv),
+  maxHp:maxHpNew,hp:maxHpNew,
   maxArmor:subTowerMaxArmor(def,startLv),
   armor:subTowerMaxArmor(def,startLv),
   /* tháp xây sau khi đã chọn Khiên Năng Lượng vẫn có khiên
      đúng % máu tối đa tích lũy trong trận (4008, 0.2.4) */
-  shield:percentOfInt(subTowerMaxHp(def,startLv),G.towerShieldPercent||0),
-  maxShield:percentOfInt(subTowerMaxHp(def,startLv),G.towerShieldPercent||0)};
+  shield:percentOfInt(maxHpNew,G.towerShieldPercent||0),
+  maxShield:percentOfInt(maxHpNew,G.towerShieldPercent||0)};
  G.towers[def.id]=t;
  /* dựng lại bằng bất kỳ đường nào cũng dọn trạng thái khôi
     phục của tháp này ngay (0.1.93), không để thẻ/cờ cũ sót */
@@ -1164,14 +1166,15 @@ function restoreTower(broken){
     cũng theo cấp xây lại này, không lách giảm cấp */
  const rebuildLv=restoreRebuildLevel(broken);
  const tfx=typeof treeFx==="function"?treeFx():null;
- const invulnSec=(tfx&&tfx.towerBuildInvulnSec)||0;
+ const invulnSec=Math.max(3.0,(tfx&&tfx.towerBuildInvulnSec)||0);
+ const maxHpRes=subTowerMaxHp(def,rebuildLv);
  const t={def,slot,x:pos.x,y:pos.y,level:rebuildLv,timer:rand(0.1,0.4),
   beamTarget:null,beamT:0,flash:0,invulnT:invulnSec,
-  maxHp:subTowerMaxHp(def,rebuildLv),hp:subTowerMaxHp(def,rebuildLv),
+  maxHp:maxHpRes,hp:maxHpRes,
   maxArmor:subTowerMaxArmor(def,rebuildLv),
   armor:subTowerMaxArmor(def,rebuildLv),
-  shield:percentOfInt(subTowerMaxHp(def,rebuildLv),G.towerShieldPercent||0),
-  maxShield:percentOfInt(subTowerMaxHp(def,rebuildLv),G.towerShieldPercent||0)};
+  shield:percentOfInt(maxHpRes,G.towerShieldPercent||0),
+  maxShield:percentOfInt(maxHpRes,G.towerShieldPercent||0)};
  G.towers[def.id]=t;
  /* khôi phục xong dọn ngay danh sách vỡ/cờ chờ/gắn kết của
     tháp này (0.1.93): không còn cảnh khôi phục xong vẫn

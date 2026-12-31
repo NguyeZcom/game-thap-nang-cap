@@ -114,7 +114,7 @@ const TRANSLATION_ROWS=[
  ["HUD_MINIONS_VALUE","Tướng hiện có: {n}","Heroes owned: {n}"],
  ["HUD_TOWERS","Số tháp phụ hiện có / tối đa","Towers owned / max"],
  ["HUD_TOWERS_VALUE","Tháp phụ hiện có: {n}","Towers owned: {n}"],
- ["HUD_LUCK","Chỉ số May Mắn","Luck stat"],
+ ["HUD_LUCK","Chỉ số Nhân Phẩm","Luck stat"],
  ["HUD_LUCK_VALUE","Nhân Phẩm {n}","Luck {n}"],
  ["HUD_SPEED","Tăng tốc game","Game speed"],
  ["HUD_REWARD_CHEST","Mở rương phần thưởng lên cấp","Open level-up reward chest"],

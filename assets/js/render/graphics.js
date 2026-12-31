@@ -304,15 +304,20 @@ function shadowEllipse(cx,cy,rx,ry,alpha,targetCtx){
    gradient radial tạo mới mỗi khung cho đồ rơi/portal/rương/
    hào quang tiến hoá/hiệu ứng đỉnh tháp. */
 const glowSpriteCache={};
+let glowSpriteCount=0;
 function glowSprite(stops){
  const key=stops.join("|");
  if(glowSpriteCache[key])return glowSpriteCache[key];
+ if(glowSpriteCount>=96){
+  for(const k in glowSpriteCache)delete glowSpriteCache[k];
+  glowSpriteCount=0;
+ }
  const c=document.createElement("canvas");c.width=c.height=128;
  const x=c.getContext("2d");
  const g=x.createRadialGradient(64,64,2,64,64,64);
  stops.forEach((col,i)=>g.addColorStop(i/(stops.length-1),col));
  x.fillStyle=g;x.fillRect(0,0,128,128);
- glowSpriteCache[key]=c;return c;
+ glowSpriteCache[key]=c;glowSpriteCount++;return c;
 }
 function drawGlow(x,y,rx,ry,stops,alpha){
  if(rx<=0||ry<=0)return;
@@ -1097,7 +1102,11 @@ const TOWER_BUILDING={
  quake:["tower-quake","tower-quake-lv10",0.202,0.046],
  void:["tower-void","tower-void-lv10",0.126,0.093],
  light:["tower-light","tower-light-lv10",0.065,0.012],
- heal:["tower-heal","tower-heal-lv10",0.212,0.081]};
+ heal:["tower-heal","tower-heal-lv10",0.212,0.081],
+ wind:["tower-wind","tower-wind-lv10",0.230,0.031],
+ spear:["tower-spear","tower-spear-lv10",0.238,0.039],
+ barracks:["tower-barracks","tower-barracks-lv10",0.254,0.031],
+ tech:["tower-tech","tower-tech-lv10",0.305,0.154]};
 /* CHUẨN HOÁ KÍCH THƯỚC/ĐẾ THÁP (giữ nguyên ảnh
    Ngài duyệt, chỉ đổi tỉ lệ vẽ + điểm neo): trước đây mọi tháp
    vẽ cùng bề rộng khung nên tháp thân thấp (Pháo/Địa Chấn)
@@ -1120,6 +1129,10 @@ const TOWER_METRICS={
  "tower-tesla":[375,227,497],"tower-tesla-lv10":[466,277,496],
  "tower-venom":[382,224,497],"tower-venom-lv10":[488,277,496],
  "tower-void":[379,245,497],"tower-void-lv10":[478,277,496],
+ "tower-wind":[379,224,496],"tower-wind-lv10":[480,276,495],
+ "tower-spear":[375,225,496],"tower-spear-lv10":[476,276,495],
+ "tower-barracks":[367,191,496],"tower-barracks-lv10":[480,239,495],
+ "tower-tech":[341,224,496],"tower-tech-lv10":[417,275,495],
  /* 5 hình thái Lâu Đài (0.1.99): [cao thân, rộng đế, hàng
     cuối đế] đo từ alpha ảnh Ngài vẽ, cùng chuẩn neo đế tháp */
  "castle-form1":[313,310,327],"castle-form2":[377,330,391],
@@ -1611,8 +1624,8 @@ function drawTowerAttackFx(t,x,baseY,w,h,stage,pr,e,tsec,color){
    const off=(i-(3+extra)/2)*w*0.09;
    const fh=h*(0.16+0.15*e)*(1-Math.abs(off)/(w*0.5));
    drawGlow(ox+off+Math.sin(tsec*9+i*2)*3,oy-fh*0.45,
-    w*0.085,fh*0.62,["rgba(255,230,150,"+(0.9*e)+")",
-    "rgba(255,130,40,"+(0.75*e)+")","rgba(255,70,20,0)"]);
+    w*0.085,fh*0.62,["rgba(255,230,150,0.9)",
+    "rgba(255,130,40,0.75)","rgba(255,70,20,0)"],e);
   }
  }else if(id==="quake"){
   /* vòng chấn động mặt đất + đá vụn văng lên khi nện xuống */

@@ -35,7 +35,9 @@ function drawAuraRing(x,y,rx,color,tsec,strong){
 const MINION_BODY={swordsman:[221,98],shieldbearer:[209,98],
  archer:[196,92],pyromancer:[207,94],cryomancer:[196,94],
  assassin:[196,92],knight:[181,100],priest:[203,94],
- golem:[196,104],dragon:[190,96]};
+ golem:[196,104],dragon:[190,96],
+ hunter:[202,96],alchemist:[201,94],bard:[201,94],
+ engineer:[204,96],necromancer:[211,98]};
 function minionGrowth(level){
  const lv=Math.max(1,level||1);
  const maxLv=typeof minionMaxLevel==="function"
@@ -44,11 +46,11 @@ function minionGrowth(level){
  return 1+0.05*Math.min(lv-1,8);
 }
 function minionBodyH(id,level){
- const b=MINION_BODY[id]||[196,136];
+ const b=MINION_BODY[id]||[196,96];
  return b[1]*minionGrowth(level);
 }
 function minionScale(id,level){
- const b=MINION_BODY[id]||[196,136];
+ const b=MINION_BODY[id]||[196,96];
  return b[1]/b[0]*minionGrowth(level);
 }
 function drawCorpse(c,now){

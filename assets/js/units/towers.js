@@ -71,7 +71,7 @@ function towerRangeFor(def,level){
  const per=def.id==="quake"?16:def.tier==="epic"?12:10;
  const rangeMul=(100+(typeof treeFx==="function"?(treeFx().towerRangePct||0):0))/100;
  return Math.ceil((def.range+per*Math.max(0,(level||1)-1)+
-  ((level||1)>=towerMaxLevel(def)?50:0))*1.2*rangeMul);
+  ((level||1)>=towerMaxLevel(def)?50:0))*1.5*rangeMul);
 }
 function towerRange(t){
  const mul=typeof desertTowerRangeMul==="function"?desertTowerRangeMul(t.def):1;
@@ -103,7 +103,7 @@ function grantShield(obj,amount,cap){
 }
 function updateTowerHidden(t,dt){
  const lv=t.level,def=t.def;
- t.invulnT=Math.max(0,(t.invulnT||0)-dt);
+ /* v0.3.1: xóa trừ trùng t.invulnT (đã trừ 1 lần duy nhất tại updateTowers) */
  if(lv<5)return;
  const dmg=towerDmg(t),range=towerRange(t);
  const src="Tháp · "+def.name;
@@ -233,8 +233,8 @@ function updateTowerHidden(t,dt){
   sfx("zap");
  }else if(def.id==="heal"){
   t.hiddenT=cd;towerAttackAnim(t,0.45,null);
-  /* 25s hồi đầy máu tháp thấp máu nhất */
-  const towers=Object.values(G.towers).filter(o=>o.hp<o.maxHp)
+  /* 25s hồi đầy máu tháp thấp máu nhất (chỉ xét tháp còn sống hp > 0) */
+  const towers=Object.values(G.towers).filter(o=>o&&o.hp>0&&o.hp<o.maxHp)
    .sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);
   if(towers.length){
    towers[0].hp=towers[0].maxHp;
@@ -362,7 +362,8 @@ function towerAttackAnim(t,dur,target){
 function updateTowers(dt){
  updateFxWaves(dt);
  for(const id in G.towers){
-  const t=G.towers[id],def=t.def;
+  const t=G.towers[id],def=t&&t.def;
+  if(!t||!def||!Number.isFinite(t.hp)||t.hp<=0)continue;
   t.hitT=Math.max(0,(t.hitT||0)-dt); /* rung êm khi bị đánh, không chớp */
   t.atkT=Math.max(0,(t.atkT||0)-dt); /* nhịp animation đánh của tháp */
   t.invulnT=Math.max(0,(t.invulnT||0)-dt); /* bất tử khi đặt/tái tạo (nút 219) */
@@ -500,6 +501,18 @@ function updateTowers(dt){
       slow:0.88,slowDur:0.65,quietFx:ci>=3&&!m.boss,
       source:"Tháp · "+def.name,dmgType:def.dmgType});
     }
+   }
+   /* v0.3.1: xóa vùng mù sát chân Tháp Gió — quái áp sát <= 74px cũng bị gió đẩy nhẹ & nhận sát thương */
+   const closeHits=gridQueryRadius(t.x,t.y,74);
+   for(let ci=0;ci<closeHits.length;ci++){
+    const m=closeHits[ci];if(m.dead)continue;
+    if(!firstTarget)firstTarget=m;
+    hitAny=true;
+    const dx=m.x-t.x,dy=m.y-t.y,dl=Math.hypot(dx,dy)||1;
+    damageMonster(m,Math.max(1,Math.round(tickDmg*0.75)),"wind",{
+     knock:pushDist*0.8,knockX:(dx/dl)*pushDist*0.8,knockY:(dy/dl)*pushDist*0.8,
+     slow:0.9,slowDur:0.5,quietFx:true,
+     source:"Tháp · "+def.name,dmgType:def.dmgType});
    }
    if(hitAny&&firstTarget){
     towerAttackAnim(t,0.25,firstTarget);

@@ -243,9 +243,13 @@
   font-weight:900;color:#ffe69e;text-shadow:0 2px 6px #000;filter:drop-shadow(0 10px 24px rgba(0,0,0,.85));
 }
 #siComicFull{position:absolute;inset:0;z-index:10;display:none;background:#080b10;overflow:hidden}
-#siComicFullImg{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat}
+#siComicFullImg{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;will-change:transform,background-position}
 #siComicFullImg.kenburns{animation:siKenBurns 11s ease-out forwards}
+#siComicFullImg.pan-rl{animation:siPanRL 9.5s ease-in-out forwards}
+#siComicFullImg.pan-lr{animation:siPanLR 9.5s ease-in-out forwards}
 @keyframes siKenBurns{0%{transform:scale(1.02)}100%{transform:scale(1.11)}}
+@keyframes siPanRL{0%{background-position:88% 48%}100%{background-position:14% 48%}}
+@keyframes siPanLR{0%{background-position:14% 48%}100%{background-position:86% 48%}}
 #siFlyClone{
   position:absolute;z-index:24;display:none;pointer-events:none;
   background-size:cover;background-repeat:no-repeat;box-shadow:0 16px 48px rgba(0,0,0,.78);
@@ -427,17 +431,19 @@
 @keyframes siPopIn{0%{opacity:0;transform:translateY(-14px) scale(.9)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes siDeltaPop{0%{opacity:0;transform:translateY(10px) scale(.6)}65%{opacity:1;transform:translateY(-4px) scale(1.12)}100%{opacity:1;transform:translateY(0) scale(1)}}
 
-/* RESPONSIVE MOBILE (Dọc & Ngang nhỏ) */
+/* RESPONSIVE MOBILE (Dọc & Ngang nhỏ — tối ưu mượt máy yếu, bỏ blur/shadow nặng, nút bấm lớn dễ chạm) */
 @media (max-width:768px){
-  .si-top-pills{top:8px;right:8px;gap:5px}
-  .si-pill{padding:5px 10px;font-size:12px}
+  #siBackdrop{filter:brightness(.48)!important;transform:none!important}
+  .si-top-pills{top:10px;right:10px;gap:6px}
+  .si-pill{padding:8px 13px;font-size:13px;min-height:36px;backdrop-filter:none!important}
   .si-sub-box,.si-vn-box{
     width:96vw;bottom:max(10px,env(safe-area-inset-bottom));
     border-width:22px 20px 20px 20px;border-image-width:28px 30px 26px 30px;padding:6px 8px 2px;
+    filter:none!important;
   }
   .si-sub-tag,.si-vn-name{
     top:-48px;left:10px;border-width:8px 14px;border-image-width:14px 18px;
-    padding:1px 8px;font-size:clamp(16px,4.2vw,21px);
+    padding:1px 8px;font-size:clamp(16px,4.2vw,21px);filter:none!important;
   }
   .si-sub-text,.si-vn-text{font-size:clamp(15px,3.9vw,20px);line-height:1.38;min-height:60px}
   .si-sub-text .demon-name-wrap{font-size:clamp(12px,3.2vw,15.5px)}
@@ -742,8 +748,10 @@
     const plain = Array.from(stripPlain(fullHtml));
     ST.typedLen = 0;
     el.innerHTML = "";
+    const isMobile = window.innerWidth <= 768;
+    const stepSize = isMobile ? 2 : 1;
     function step(){
-      ST.typedLen += 1;
+      ST.typedLen = Math.min(plain.length, ST.typedLen + stepSize);
       if(ST.typedLen >= plain.length){
         el.innerHTML = ST.fullText;
         ST.typingTimer = null;
@@ -752,10 +760,10 @@
       }
       const ch = plain[ST.typedLen - 1];
       el.innerHTML = buildRichSlice(ST.fullText, ST.typedLen);
-      let delay = 64;
-      if(ch === "\n") delay = 300;
-      else if(ch === "." || ch === "!" || ch === "?") delay = 170;
-      else if(ch === ",") delay = 100;
+      let delay = isMobile ? 76 : 64;
+      if(ch === "\n") delay = 260;
+      else if(ch === "." || ch === "!" || ch === "?") delay = 150;
+      else if(ch === ",") delay = 90;
       ST.typingTimer = setTimeout(step, delay);
     }
     ST.typingTimer = setTimeout(step, 180);
@@ -799,7 +807,7 @@
     const vL = document.getElementById("siVidLoop");
     const hint = document.getElementById("siComicHint");
     if(hint) hint.classList.remove("show");
-    img.classList.remove("kenburns");
+    img.classList.remove("kenburns","pan-rl","pan-lr");
     img.style.backgroundImage = `url('${u(p.img)}')`;
     img.style.backgroundPosition = p.focus || "50% 50%";
     v1.onended = null;
@@ -830,7 +838,15 @@
     }
     ov.style.display = "block";
     void img.offsetWidth;
-    if(!p.video) img.classList.add("kenburns");
+    if(!p.video){
+      /* v0.3.1 (STT 23 mục 6): trên mobile dọc, cho ảnh cắt cảnh pan ngang mượt
+         (đặc biệt Ô 5: bắt đầu ở Quốc Vương chỉ tay bên phải -> trượt dần sang trái chỗ lính canh dán bảng!) */
+      if(window.innerWidth <= 768 && (i === 2 || i === 4)){
+        img.classList.add(i === 4 ? "pan-rl" : "pan-lr");
+      } else {
+        img.classList.add("kenburns");
+      }
+    }
     document.getElementById("siComicSpeaker").textContent = p.speaker;
     typeText(document.getElementById("siComicText"), p.text, () => {
       if(hint && !hint.classList.contains("show")){
@@ -1121,17 +1137,22 @@
       if(ST.open) return;
       openStoryIntro("comic");
     };
-    if(!loader || loader.classList.contains("bl-hide") || loader.style.display === "none"){
-      setTimeout(launch, 180);
+    if(!loader || loader.classList.contains("done") || loader.classList.contains("bl-hide") || loader.style.display === "none"){
+      setTimeout(launch, 120);
     } else {
+      const onBootDone = () => {
+        window.removeEventListener("ttt-boot-done", onBootDone);
+        obs.disconnect();
+        setTimeout(launch, 120);
+      };
+      window.addEventListener("ttt-boot-done", onBootDone);
       const obs = new MutationObserver(() => {
-        if(loader.classList.contains("bl-hide") || loader.style.display === "none"){
-          obs.disconnect();
-          setTimeout(launch, 220);
+        if(loader.classList.contains("done") || loader.classList.contains("bl-hide") || loader.style.display === "none"){
+          onBootDone();
         }
       });
       obs.observe(loader, { attributes:true, attributeFilter:["class","style"] });
-      setTimeout(() => { obs.disconnect(); launch(); }, 6500);
+      setTimeout(() => { onBootDone(); }, 6500);
     }
   }
 

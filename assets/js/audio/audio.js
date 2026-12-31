@@ -51,7 +51,7 @@ function audioInit(){
    không bụp tiếng. Bật/tắt riêng vẫn giữ như cũ. */
 function musicVolLevel(){
  const v=Math.round(Number(save&&save.settings&&save.settings.musicVol));
- return Number.isFinite(v)?clamp(v,0,10):3;
+ return Number.isFinite(v)?clamp(v,0,10):5;
 }
 function sfxVolLevel(){
  const v=Math.round(Number(save&&save.settings&&save.settings.sfxVol));

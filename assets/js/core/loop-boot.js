@@ -276,9 +276,24 @@ requestAnimationFrame(loop);
   "assets/towers/castle-form1.webp",
   "assets/towers/castle-form2.webp",
   "assets/towers/castle-form3.webp",
+  "assets/ui/menu-parchment-dark.webp",
+  "assets/ui/dialogue-frame-wood.webp",
   "assets/ui/buttons_demo/grunge_btn_01.webp",
   "assets/ui/buttons_demo/wear_01.webp",
-  "assets/ui/buttons_demo/wear_02.webp"
+  "assets/ui/buttons_demo/wear_02.webp",
+  /* v0.3.1 (STT 23): preload sẵn toàn bộ ảnh cắt cảnh & VN ngay trong màn hình loading */
+  "assets/story/1-1-2-end.webp",
+  "assets/story/1-2-demon-wake.webp",
+  "assets/story/1-3-chill-town.webp",
+  "assets/story/1-4-king-jojo.webp",
+  "assets/story/1-5-hero-poster.webp",
+  "assets/story/1-6-demon-throne.webp",
+  "assets/story/vn-palace-hall.webp",
+  "assets/story/vn-king-jojo.webp",
+  "assets/story/vn-player-base.webp",
+  "assets/story/vn-mascot-ghost.webp",
+  "assets/story/vn-mascot-ghost-head.webp",
+  "assets/story/vn-mascot-ghost-body.webp"
  ];
  sliceBases.forEach(b=>{
   urls.push("assets/ui/buttons_pixel3/"+b+"_L.webp");
@@ -303,6 +318,7 @@ requestAnimationFrame(loop);
   setTimeout(()=>{
    if(typeof window.__refreshPixelUiSkin==="function")window.__refreshPixelUiSkin();
    el.classList.add("done");
+   try{window.dispatchEvent(new Event("ttt-boot-done"));}catch(_){}
    setTimeout(()=>{if(el.parentNode)el.parentNode.removeChild(el);},450);
   },waitMore);
  };

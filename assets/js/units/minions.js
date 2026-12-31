@@ -839,7 +839,7 @@ function updateMinions(dt){
      ?chosen.target:nearestMonster(mn.x,mn.y,minionRange(mn)+70);
     if(target){
      mn.timer=def.rate;
-     mn.face=target.x>=mn.x?1:-1;
+     setMinionFace(mn,target.x-mn.x);
      castDragonMeteor(target,dmg,
       {burn:heroSkillTier(mn)>=1,
        source:"Tướng · "+def.name});
@@ -933,7 +933,7 @@ function updateMinions(dt){
     /* bám phía sau mục tiêu trong lúc chờ đòn kế */
     const dx=CX-target.x,dy=CY-target.y,d=distFast(dx,dy)||1;
     moveMinion(mn,target.x-dx/d*44,target.y-dy/d*44+6,dt,1.25);
-    mn.face=target.x>=mn.x?1:-1;
+    setMinionFace(mn,target.x-mn.x);
     if(mn.timer>0)return;
     mn.timer=def.rate;
     fx(def.fx,target.x,target.y-20,{scale:1.15,layer:2});
@@ -1092,7 +1092,7 @@ function updateMinions(dt){
    const chosen=chooseMinionTarget(mn,guard,minionRange(mn),list);
    const target=chosen.target;mn.aiTarget=target;
    if(!target){moveMinion(mn,guard.x,guard.y,dt);return}
-   const d=distFast(target.x-mn.x,target.y-mn.y);mn.face=target.x>=mn.x?1:-1;
+   const d=distFast(target.x-mn.x,target.y-mn.y);setMinionFace(mn,target.x-mn.x);
    if(d>minionRange(mn)){const dest=minionApproachPoint(mn,target,idx);moveMinion(mn,dest.x,dest.y,dt);return}
    if(mn.timer<=0){
     mn.timer=def.rate;
@@ -1124,7 +1124,7 @@ function updateMinions(dt){
   mn.aiTarget=target;
   if(!target){moveMinion(mn,guard.x,guard.y,dt);return}
   const d=distFast(target.x-mn.x,target.y-mn.y);
-  mn.face=target.x>=mn.x?1:-1;
+  setMinionFace(mn,target.x-mn.x);
   /* Tướng bắn xa: chủ động thả diều (kite) khi có quái áp sát
      (<105px), lượn né cụm quái thay vì đứng im 1 chỗ ăn đòn */
   if(def.range>100){
@@ -1249,17 +1249,44 @@ function minionEvadeVector(mn,nearR){
  const len=distFast(ex,ey)||1;
  return{x:count?ex/len:0,y:count?ey/len:0,count};
 }
+function setMinionFace(mn,dx){
+ if(!mn)return;
+ if(Math.abs(dx)<14)return;
+ const want=dx>0?1:-1;
+ if(mn.face===want)return;
+ const now=G?G.time:0;
+ if(mn.faceLockUntil&&now<mn.faceLockUntil)return;
+ mn.face=want;
+ mn.faceLockUntil=now+0.24;
+}
 function moveMinion(mn,tx,ty,dt,speedMul){
  tx=clamp(tx,44,Math.max(80,W-44));
  ty=clamp(ty,68,Math.max(100,H-44));
  const dx=tx-mn.x,dy=ty-mn.y,d=distFast(dx,dy);
- if(d<6)return;
+ if(d<8)return;
  const sp=mn.def.speed*(speedMul||1)*(typeof desertHeroSpeedMul==="function"?desertHeroSpeedMul(mn):1);
  mn.x+=dx/d*Math.min(d,sp*dt);mn.y+=dy/d*Math.min(d,sp*dt);
- /* không để Tướng bị kẹt trong tâm Lâu Đài */
+ /* không để Tướng bị kẹt trong tâm Lâu Đài (kể cả khi dc === 0) */
  const dc=distFast(mn.x-CX,mn.y-CY);
- if(dc<72&&dc>0.1){mn.x=CX+(mn.x-CX)/dc*72;mn.y=CY+(mn.y-CY)/dc*72}
- mn.face=dx>=0?1:-1;mn.wob=(mn.wob||0)+dt*9;
+ if(dc<72){
+  const ang=dc>0.1?Math.atan2(mn.y-CY,mn.x-CX):(mn.guardAngle||0);
+  mn.x=CX+Math.cos(ang)*72;mn.y=CY+Math.sin(ang)*72;
+ }
+ /* tách nhẹ 2 Tướng trùng điểm để không dính cứng vào nhau */
+ if(G&&G.minions){
+  for(const k in G.minions){
+   const o=G.minions[k];
+   if(!o||o===mn||!o.alive)continue;
+   const sx=mn.x-o.x,sy=mn.y-o.y,sd=distFast(sx,sy);
+   if(sd<22){
+    const sa=sd>0.2?Math.atan2(sy,sx):((mn.guardAngle||0)+0.7);
+    const push=(22-sd)*0.35;
+    mn.x=clamp(mn.x+Math.cos(sa)*push,44,Math.max(80,W-44));
+    mn.y=clamp(mn.y+Math.sin(sa)*push,68,Math.max(100,H-44));
+   }
+  }
+ }
+ setMinionFace(mn,dx);mn.wob=(mn.wob||0)+dt*9;
  mn.stepT-=dt;
  if(mn.stepT<=0){mn.stepT=0.42;
   if(Math.random()<0.6)fx("movement/footstep-puff",mn.x,mn.y,{scale:0.5,layer:0,alpha:0.7})}

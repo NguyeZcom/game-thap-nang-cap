@@ -677,17 +677,21 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
    "306":{from:6,vals:[1,1,2,2]},
    "309":{from:6,vals:[1,1,2,2]}
   };
-  const SKIP_GEMS=new Set(["003","010","011","013","020","021","024","101","107","214","221","312","314"]);
+  const SKIP_GEMS=new Set(["003","010","011","013","020","021","024","101","107","214","221","311","312","314"]);
   const HEAVY_NODES=new Set(["001","003","004","009","202","203","213","216","217"]);
+  const KEEP_EXACT_COSTS=new Set(["311"]); /* v0.3.1: giữ nguyên giá chốt nút 311 (149/499/2999/9999/36963) */
   SKILL_NODES.forEach(n=>{
    if(!Array.isArray(n.costs)||!n.costs.length)return;
    const code=String(n.code||"");
+   if(KEEP_EXACT_COSTS.has(code))return;
    const branch=n.branch||"";
    const maxLv=n.max||n.costs.length;
    const gemFrom=maxLv<=5?2:3;
    const sTab=SHARD_TABLES[code];
+   let prevCoins=0;
    n.costs=n.costs.map((c,idx)=>{
     const out=Object.assign({},c);
+    const hadOrigGems=(c.gems||0)>0;
     if(out.coins>0){
      if(HEAVY_NODES.has(code)){
       out.coins=softCapGold(out.coins);
@@ -696,9 +700,15 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
       const t=(idx-2)/Math.max(1,maxLv-3);
       const boost=1+t*1.15;
       out.coins=softCapGold(roundNice(out.coins*boost));
-     }else if(out.coins>250000){
+     }else{
+      /* v0.3.1: áp softCapGold liên tục cho mọi mức > 25k, bỏ ngưỡng nhảy bậc >250k từng làm Lv10 < Lv9! */
       out.coins=softCapGold(out.coins);
      }
+     /* Chốt đơn điệu tăng tuyệt đối: cấp sau LUÔN đắt hơn cấp trước */
+     if(prevCoins>0&&out.coins<=prevCoins){
+      out.coins=Math.max(prevCoins+50,roundNice(prevCoins*1.25));
+     }
+     prevCoins=out.coins;
     }
     /* Cân lại đá đỏ toàn cây (~500-600) khớp tổng thu Boss + Tinh Anh + Nhiệm vụ phụ */
     if(HEAVY_NODES.has(code)&&out.shards>0){
@@ -708,8 +718,8 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
     }else if(out.shards>10){
      out.shards=Math.max(1,Math.round(Math.pow(out.shards,0.62)));
     }
-    /* Tính lại Linh Thạch đồng nhất theo giá Vàng sau cân bằng (~1/15) */
-    if(!SKIP_GEMS.has(code)&&idx>=gemFrom&&out.coins>0){
+    /* Chỉ gán/cập nhật Linh Thạch cho nút có dùng Linh Thạch, không tự thêm Linh Thạch vào nút thuần vàng */
+    if(!SKIP_GEMS.has(code)&&idx>=gemFrom&&out.coins>0&&(hadOrigGems||HEAVY_NODES.has(code)||idx>=4)){
      out.gems=roundNice(out.coins/15);
     }else if(out.gems>0&&HEAVY_NODES.has(code)){
      out.gems=roundNice(out.coins/15);

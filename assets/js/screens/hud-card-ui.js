@@ -930,7 +930,15 @@ function banSelectedCard(card,context){
  const fresh=makeCardOptions(context||lastCardContext||"normal",chestTier);
  const usedKeys=new Set(curOpts.filter(c=>c&&c!==card&&c.def).map(c=>c.kind+":"+c.def.id));
  usedKeys.add(key);
- const replacement=fresh.find(c=>c&&c.def&&!usedKeys.has(c.kind+":"+c.def.id))||fresh[0]||null;
+ /* v0.3.1: nếu vừa cấm lá đúng rank duy nhất của rương, ưu tiên thay bằng lá mới có đúng rank đó */
+ const otherHasChestTier=chestTier&&curOpts.some(c=>c&&c!==card&&c.tier===chestTier);
+ let replacement=null;
+ if(chestTier&&!otherHasChestTier){
+  replacement=fresh.find(c=>c&&c.def&&c.tier===chestTier&&!usedKeys.has(c.kind+":"+c.def.id))||null;
+ }
+ if(!replacement){
+  replacement=fresh.find(c=>c&&c.def&&!usedKeys.has(c.kind+":"+c.def.id))||fresh[0]||null;
+ }
  if(idx>=0){
   if(replacement)curOpts[idx]=replacement;
   else curOpts.splice(idx,1);
@@ -940,7 +948,7 @@ function banSelectedCard(card,context){
  renderCardOptions(curOpts,context||lastCardContext||"normal");
  const hint=$("lvHint");
  if(hint){
-  hint.textContent="🚫 Đã cấm \""+cardName+"\" — thẻ này sẽ KHÔNG xuất hiện lại trong trận này! Chọn 1 thẻ để tiếp tục.";
+  hint.textContent="🚫 Đã cấm \""+cardName+"\" (thẻ này sẽ KHÔNG xuất hiện lại trong trận này). Chọn 1 thẻ để tiếp tục.";
   hint.classList.remove("hidden");
  }
  return true;

@@ -19,7 +19,9 @@ function updateProjectiles(dt){
     fx("explosions/fire-nova",tx,ty+16,
      {scale:1.25*(p.hitVisualMul||1),layer:1,hue:95});
     G.zones.push({kind:"poisonPool",x:tx,y:ty+20,
-     r:p.poisonPoolR||72,dps:0,until:G.time+2.6,el:"nature",
+     r:p.poisonPoolR||72,dps:Math.max(4,Math.round((p.dmg||20)*0.35)),
+     poison:p.poison||true,poisonDur:p.poisonDur||3.5,poisonPct:p.poisonPct||0.015,
+     poisonPierce:!!p.poisonPierce,until:G.time+2.6,el:"nature",
      fxT:0.3,source:p.source,dmgType:p.dmgType});
    }
    if(p.splash){
@@ -267,6 +269,10 @@ function updateZonesTraps(dt){
     const inZone=z.kind==="flameRing"?Math.abs(d-z.r)<=28:d<=z.r;
     if(inZone)damageMonster(m,z.dps*dt,z.el,{continuous:true,
      burn:z.kind==="fire"||z.kind==="flameRing",
+     poison:z.kind==="poisonPool"?(z.poison||true):false,
+     poisonDur:z.kind==="poisonPool"?(z.poisonDur||3.5):0,
+     poisonPct:z.kind==="poisonPool"?(z.poisonPct||0.015):0,
+     poisonPierce:z.kind==="poisonPool"?!!z.poisonPierce:false,
      source:z.source||"Vùng hiệu ứng",dmgType:z.dmgType});
    }
    /* vùng mưa tên/cháy/hố đen cũng rút máu rương bản đồ trong vùng */
@@ -295,8 +301,9 @@ function updateZonesTraps(dt){
     }
     for(const c of aoe.clones){
      c.bossHazardAcc=(c.bossHazardAcc||0)+dps*dt;
-     if(c.bossHazardAcc>=1){c.bossHazardAcc=0;
-      damageAssassinClone(c,Math.ceil(dps),G.boss)}
+     const whole=Math.floor(c.bossHazardAcc);
+     if(whole>0){c.bossHazardAcc-=whole;
+      damageAssassinClone(c,whole,G.boss)}
     }
     if(aoe.castle)
      damageTower(dps*dt,z.x,z.y,{continuous:true,dmgType:"magic"});
