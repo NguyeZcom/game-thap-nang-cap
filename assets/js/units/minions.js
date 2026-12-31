@@ -77,7 +77,8 @@ function minionRangeFor(def,level){
 function minionRange(mn){
  const base=minionRangeFor(mn.def,mn.level);
  const mul=(typeof desertHeroRangeMul==="function"?desertHeroRangeMul(mn.def):1)*
-  (typeof resonanceStatMul==="function"?resonanceStatMul("hero",mn.def.id):1);
+  (typeof resonanceStatMul==="function"?resonanceStatMul("hero",mn.def.id):1)*
+  (mn&&mn.divineGoldT>0?2.0:1);
  return mul===1?base:Math.max(24,Math.round(base*mul));
 }
 /* 0.1.100 (Ngài chốt): Tướng đạt Lv10 chắc chắn Tiến hoá
@@ -109,6 +110,7 @@ function minionDmg(mn){
   (typeof resonanceStatMul==="function"?resonanceStatMul("hero",mn.def.id):1);
  if(mn.bardBuffT>0)mul*=(mn.bardDmgMul||1.15);
  if(G&&G.ttFrenzyT>0)mul*=1.20;
+ if(mn&&mn.divineGoldT>0)mul*=2.0;
  return mul===1?base:Math.max(1,Math.round(base*mul));
 }
 /* hồi máu thường của Tướng theo cùng chuỗi nâng cấp, nhân 2
@@ -508,14 +510,14 @@ function updateHeroSkillState(dt,list){
   G.assassinClones=G.assassinClones.filter(c=>c.alive);
  }
  /* Khiên Binh Tiến hoá: khiên lớn che Tướng đứng sau (gần lâu đài
-    hơn Khiên Binh, trong 155px) suốt thời gian dựng khiên */
+    hơn Khiên Binh, trong 185px) suốt thời gian dựng khiên */
  const shield=list.find(o=>o.def.id==="shieldbearer"&&o.alive&&
   o.shieldT>0&&heroSkillTier(o)>=2);
  if(shield){
   const dShield=distFast(shield.x-CX,shield.y-CY);
   list.forEach(o=>{
    if(o===shield||!o.alive)return;
-   if(((o.x-shield.x)*(o.x-shield.x)+(o.y-shield.y)*(o.y-shield.y))<=155*155&&
+   if(((o.x-shield.x)*(o.x-shield.x)+(o.y-shield.y)*(o.y-shield.y))<=185*185&&
       ((o.x-CX)*(o.x-CX)+(o.y-CY)*(o.y-CY))<(dShield+30)*(dShield+30)){
     o.coverT=0.25;o.reflectPercent=shield.reflectPercent;
     o.shieldStun=shield.shieldStun;
@@ -853,7 +855,8 @@ function updateMinions(dt){
    (typeof desertHeroRateMul==="function"?desertHeroRateMul(mn.def):1)*
    (typeof frostHeroRateMul==="function"?frostHeroRateMul(mn.def):1)*
    (typeof resonanceStatMul==="function"?resonanceStatMul("hero",mn.def.id):1)*
-   (G&&G.ttFrenzyT>0?1.30:1);
+   (G&&G.ttFrenzyT>0?1.30:1)*
+   (mn.divineGoldT>0?2.0:1);
   mn.flash=Math.max(0,mn.flash-dt);mn.timer-=dt*mRateMul;
   /* bị Boss dậm đẩy lùi (0.1.38): văng ra xa rồi tắt dần,
      AI vẫn kéo Tướng quay lại vị trí sau khi hết lực đẩy */
@@ -871,12 +874,48 @@ function updateMinions(dt){
   mn.bannerT=Math.max(0,(mn.bannerT||0)-dt);
   mn.hasteT=Math.max(0,(mn.hasteT||0)-dt);
   mn.bardBuffT=Math.max(0,(mn.bardBuffT||0)-dt);
+  mn.divineGoldT=Math.max(0,(mn.divineGoldT||0)-dt);
   if(mn.hasteT>0)mn.timer-=dt*0.35; /* cờ trận Kỵ Sĩ Lv10 / Thi Sĩ: +35% tốc đánh */
   mn.stealthT=Math.max(0,(mn.stealthT||0)-dt);
   mn.buffT-=dt;
   if(mn.buffT<=0){mn.buffT=rand(5,9);
    if(monstersNear(mn.x,mn.y,260).length)
     fx("status/power-up-aura",mn.x,mn.y-26,{scale:0.7,layer:2,alpha:0.9,life:1.1})}
+  /* Mục Sư Sử Thi (Ngài chốt):
+     1. Hồi sinh Tướng tức thì mỗi 15s -> 5s (Lv1->Lv10)
+     2. Thần Thánh Hóa: mỗi 20s -> 10s buff 1 Tướng Hoá Vàng x2 mọi chỉ số trong 5s -> 15s */
+  if(mn.def.id==="priest"){
+   const lv=mn.level||1;
+   const revCd=clamp(15-(lv-1)*(10/9),5,15);
+   mn.reviveCdT=(mn.reviveCdT==null?3:mn.reviveCdT)-dt;
+   if(mn.reviveCdT<=0){
+    const deadHero=list.find(o=>o&&!o.alive&&o!==mn);
+    if(deadHero){
+     deadHero.alive=true;deadHero.hp=deadHero.maxHp;deadHero.armor=deadHero.maxArmor||0;
+     deadHero.shield=Math.max(deadHero.shield||0,Math.ceil(deadHero.maxHp*0.30));
+     deadHero.retreat=false;deadHero.respawn=0;
+     mn.reviveCdT=revCd;
+     fx("holy/revive-pillar",deadHero.x,deadHero.y,{scale:1.35,layer:3});
+     addText(deadHero.x,deadHero.y-58,"✨ Hồi Sinh Tức Thì!","#86efac",15);
+     sfx("summon");
+    }else mn.reviveCdT=1;
+   }
+   const divCd=clamp(20-(lv-1)*(10/9),10,20);
+   const divDur=clamp(5+(lv-1)*(10/9),5,15);
+   mn.divineCdT=(mn.divineCdT==null?4:mn.divineCdT)-dt;
+   if(mn.divineCdT<=0){
+    const cands=list.filter(o=>o&&o.alive&&o!==mn&&o.def&&o.def.dmg>0);
+    if(cands.length){
+     const unbuffed=cands.filter(o=>!(o.divineGoldT>0));
+     const pickH=pick(unbuffed.length?unbuffed:cands);
+     pickH.divineGoldT=Math.max(pickH.divineGoldT||0,divDur);
+     mn.divineCdT=divCd;
+     fx("holy/radiant-burst",pickH.x,pickH.y-24,{scale:1.35,layer:3});
+     addText(pickH.x,pickH.y-64,"✨ HOÁ VÀNG x2 ("+Math.round(divDur)+"s)!","#ffe066",15);
+     sfx("heal");
+    }else mn.divineCdT=2;
+   }
+  }
   /* Đại Giáo Chủ: hào quang hồi máu cho mọi Tướng mỗi 2 giây */
   if(mn.def.id==="priest"&&heroSkillTier(mn)>=2){
    mn.auraT=(mn.auraT||0)-dt;
@@ -1264,12 +1303,16 @@ function updateMinions(dt){
     if(target.isChest)damageMonster(target,dmg,"nature",{source:"Tướng · "+def.name,dmgType:def.dmgType});
     G.shake=Math.max(G.shake,save.settings.shake?3:0);sfx("boom");
    }else{
-    const cleaveR=def.behavior==="melee"?(heroSkillTier(mn)>=2?120:82):(heroSkillTier(mn)>=2?96:58);
-    const cleavePct=def.behavior==="melee"?80:60;
+    /* Khiên Binh: cận chiến AOE vòng rộng + đẩy nhẹ giữ tuyến cover đồng đội */
+    const isTank=def.behavior==="tank";
+    const cleaveR=isTank?(heroSkillTier(mn)>=2?128:88):(heroSkillTier(mn)>=2?120:82);
+    const cleavePct=80;
+    const hitOpts={critBonusPercent:heroSkillTier(mn)>=2?25:0,meleeMinion:mn,
+     source:"Tướng · "+def.name,dmgType:def.dmgType};
+    if(isTank)hitOpts.knock=12;
     G.monsters.slice().forEach(m=>{
      if(!m.dead&&((m.x-target.x)*(m.x-target.x)+(m.y-target.y)*(m.y-target.y))<=cleaveR*cleaveR)
-      damageMonster(m,m===target?dmg:percentOfInt(dmg,cleavePct),def.el,
-       {critBonusPercent:heroSkillTier(mn)>=2?25:0,meleeMinion:mn,source:"Tướng · "+def.name,dmgType:def.dmgType});
+      damageMonster(m,m===target?dmg:percentOfInt(dmg,cleavePct),def.el,hitOpts);
     });
     if(target.isChest)damageMonster(target,dmg,def.el,{source:"Tướng · "+def.name,dmgType:def.dmgType});
     sfx("hit");
@@ -1380,7 +1423,7 @@ function moveMinion(mn,tx,ty,dt,speedMul){
  ty=clamp(ty,68,Math.max(100,H-44));
  const dx=tx-mn.x,dy=ty-mn.y,d=distFast(dx,dy);
  if(d<8)return;
- const sp=mn.def.speed*(speedMul||1)*(typeof desertHeroSpeedMul==="function"?desertHeroSpeedMul(mn):1);
+ const sp=mn.def.speed*(speedMul||1)*(mn.divineGoldT>0?1.6:1)*(typeof desertHeroSpeedMul==="function"?desertHeroSpeedMul(mn):1);
  mn.x+=dx/d*Math.min(d,sp*dt);mn.y+=dy/d*Math.min(d,sp*dt);
  /* không để Tướng bị kẹt trong tâm Lâu Đài (kể cả khi dc === 0) */
  const dc=distFast(mn.x-CX,mn.y-CY);

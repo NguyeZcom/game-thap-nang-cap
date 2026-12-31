@@ -445,7 +445,7 @@ function updateGame(dt){
   ((G.mapChest.x-mouse.x)*(G.mapChest.x-mouse.x)+(G.mapChest.y-mouse.y)*(G.mapChest.y-mouse.y))<=(G.mouseRadius+34)*(G.mouseRadius+34)
   ?G.mapChest:null;
  G.mouseCd=Math.max(0,G.mouseCd-dt);
- if(mouseTargets.length||chestInMouse){
+ if(!G.dpsLabMuteCastle&&(mouseTargets.length||chestInMouse)){
   if(G.mouseCd<=0){
    G.mouseCd=G.mouseRate;
    const targets=mouseTargets;

@@ -358,6 +358,219 @@ function initDebugPanel(){
  $("dbgResetSave").onclick=debugResetSave;
  debugSyncPanel();
  setInterval(debugSyncPanel,300);
+ initDpsLabPanel();
+}
+
+/* ==================== PHÒNG TEST CÂN BẰNG DPS LAB (?debug=1) ==================== */
+const DPS_LAB={
+ open:false,tab:"towers",level:10,solo:true,muteCastle:true,
+ startTime:0,stopAt:0,timerId:null
+};
+function dpsLabResetMeter(){
+ if(!G)return;
+ G.dmgStats={};G.dmgEvents=[];G.unitKills={};
+ DPS_LAB.startTime=G.time||0;
+ DPS_LAB.stopAt=0;
+ dpsLabRenderTable();
+}
+function dpsLabClearUnits(){
+ if(!G)return;
+ G.towers={};G.minions={};
+ G.trapSectors=Array.from({length:typeof TRAP_SECTORS!=="undefined"?TRAP_SECTORS:4},()=>null);
+ G.projectiles=[];G.eProjectiles=[];G.zones=[];G.slashFx=[];
+ G.barracksSoldiers=[];G.alliedPets=[];G.alliedTurrets=[];G.techMines=[];G.resFx=[];
+ if(typeof refreshResonances==="function")refreshResonances();
+ dpsLabResetMeter();
+}
+function dpsLabEnterStage(){
+ if(!_dbgGuard())return;
+ const stId=($("labStageSel")&&$("labStageSel").value)||"1-1";
+ const wave=Number(($("labWaveSel")&&$("labWaveSel").value)||5);
+ audioInit();
+ if(typeof startWorldStage==="function")startWorldStage(stId);
+ else startRun(1);
+ if(!G)return;
+ /* Tắt popup chọn thẻ khởi đầu & mở toàn bộ slot để test tự do */
+ G.pendingPicks=0;G.rewardChests=[];G.openChest=null;
+ show("levelup",false);show("pause",false);
+ G.pausedFlag=false;G.state="playing";
+ G.slots=8;G.minionCap=16;
+ G.debugInvincible=true;
+ G.dpsLabNoPopup=true;
+ G.dpsLabMuteCastle=DPS_LAB.muteCastle;
+ dpsLabClearUnits();
+ G.monsters=[];
+ if(wave>=10){
+  G.wave=10;G.waveTime=0;G.bossIntroDone=true;
+  if(typeof spawnBoss==="function")spawnBoss();
+ }else{
+  G.wave=wave;G.waveTime=0;G.bossIntroDone=false;
+  for(let i=0;i<14;i++)if(typeof spawnMonster==="function")spawnMonster();
+ }
+ G.debugFrozen=false;
+ dpsLabResetMeter();
+ debugStatus("DPS Lab: Màn "+stId+" · Wave "+(wave>=10?"Boss":wave)+" (bất tử Lâu Đài, tắt popup thẻ).");
+ debugSyncPanel();
+}
+function dpsLabSpawnUnit(kind,id){
+ if(!_dbgGuard())return;
+ if(!G||screen!=="game")dpsLabEnterStage();
+ if(!G)return;
+ if(G.state!=="playing"){
+  G.pendingPicks=0;show("levelup",false);show("pause",false);
+  G.pausedFlag=false;G.state="playing";
+ }
+ G.debugInvincible=true;
+ G.dpsLabNoPopup=true;
+ G.dpsLabMuteCastle=DPS_LAB.muteCastle;
+ if(DPS_LAB.solo&&kind!=="trap")dpsLabClearUnits();
+ const lv=DPS_LAB.level;
+ if(kind==="tower"){
+  const def=(typeof TOWERS!=="undefined")&&TOWERS.find(t=>t.id===id);
+  if(!def)return;
+  if(G.towers[id]){
+   G.towers[id].level=lv;
+   G.towers[id].maxHp=subTowerMaxHp(def,lv);G.towers[id].hp=G.towers[id].maxHp;
+   G.towers[id].maxArmor=subTowerMaxArmor(def,lv);G.towers[id].armor=G.towers[id].maxArmor;
+  }else{
+   const free=typeof freeSlots==="function"?freeSlots():[0];
+   const slot=free.length?free[0]:0;
+   const t=buildTower(def,slot,lv);
+   if(t){t.level=lv;t.maxHp=subTowerMaxHp(def,lv);t.hp=t.maxHp;}
+  }
+  if(typeof refreshResonances==="function")refreshResonances();
+  if(DPS_LAB.solo)dpsLabResetMeter();
+  debugStatus("Lab: đặt Tháp "+def.name+" Lv"+lv);
+ }else if(kind==="hero"){
+  const def=(typeof MINIONS!=="undefined")&&MINIONS.find(m=>m.id===id);
+  if(!def)return;
+  const mn=G.minions[id]||summonMinion(def,lv);
+  if(mn){
+   mn.level=lv;mn.alive=true;
+   mn.maxHp=minionMaxHp(def,lv);mn.hp=mn.maxHp;
+   mn.maxArmor=minionMaxArmor(def,lv);mn.armor=mn.maxArmor;
+  }
+  if(typeof refreshResonances==="function")refreshResonances();
+  if(DPS_LAB.solo)dpsLabResetMeter();
+  debugStatus("Lab: gọi Tướng "+def.name+" Lv"+lv);
+ }else if(kind==="trap"){
+  const tLv=Math.min(5,lv>=5?5:1);
+  for(let s=0;s<4;s++)placeTrap(id,s,tLv);
+  debugStatus("Lab: đặt 4 góc Bẫy "+id+" Lv"+tLv);
+ }
+ if(G.monsters.length<8&&!(G.boss&&!G.boss.dead)){
+  for(let i=0;i<10;i++)if(typeof spawnMonster==="function")spawnMonster();
+ }
+ G.debugFrozen=false;
+ dpsLabRenderTable();
+}
+function dpsLabRenderUnits(){
+ const grid=$("labUnitGrid");if(!grid)return;
+ grid.innerHTML="";
+ const items=DPS_LAB.tab==="towers"?(typeof TOWERS!=="undefined"?TOWERS:[])
+  :DPS_LAB.tab==="heroes"?(typeof MINIONS!=="undefined"?MINIONS:[])
+  :(typeof TRAP_TYPES!=="undefined"?TRAP_TYPES:[]);
+ const kind=DPS_LAB.tab==="towers"?"tower":DPS_LAB.tab==="heroes"?"hero":"trap";
+ items.forEach(it=>{
+  const b=document.createElement("button");
+  b.type="button";
+  const tierCol=it.tier==="epic"?"#c084fc":it.tier==="rare"?"#4ade80":"#cbd5e1";
+  b.style.cssText="text-align:left;padding:5px 7px;border-radius:6px;background:#1a2533;color:#f1f5f9;border:1px solid "+tierCol+";font-size:11.5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+  b.textContent=it.name;
+  b.onclick=()=>dpsLabSpawnUnit(kind,it.id);
+  grid.appendChild(b);
+ });
+}
+function dpsLabRenderTable(){
+ const box=$("labDpsTable"),tm=$("labTimerBadge");
+ if(!box)return;
+ if(!G){if(tm)tm.textContent="T = 0,0s";box.textContent="Chưa vào trận.";return;}
+ const elapsed=Math.max(0,(G.time||0)-(DPS_LAB.startTime||0));
+ if(DPS_LAB.stopAt>0&&elapsed>=DPS_LAB.stopAt&&!G.debugFrozen){
+  G.debugFrozen=true;G.debugStepSeconds=0;
+  DPS_LAB.stopAt=0;
+  debugStatus("⏱️ Đã hoàn tất đo chuẩn 30,0s (đã đóng băng sân để đọc số).");
+ }
+ if(tm){
+  tm.textContent="T = "+elapsed.toFixed(1).replace(".",",")+"s"+(DPS_LAB.stopAt>0?" / 30s":G.debugFrozen?" (ĐÓNG BĂNG)":"");
+ }
+ const rows=typeof dpsRows==="function"?dpsRows():[];
+ if(!rows.length){
+  box.textContent="Đang chờ sát thương...\n(Chọn Tháp / Tướng ở trên để bắt đầu đo)";
+  return;
+ }
+ const totalAll=rows.reduce((s,r)=>s+(r.total||0),0)||1;
+ const lines=["Đơn vị | Tổng ST | DPS TB | DPS 10s | Kill | %"];
+ lines.push("------------------------------------------------");
+ rows.forEach(r=>{
+  const avg=Math.round((r.total||0)/Math.max(0.5,elapsed));
+  const kills=(G.unitKills&&G.unitKills[r.source])||0;
+  const pct=Math.round(((r.total||0)/totalAll)*100);
+  lines.push(r.source+" | "+fmtN(r.total)+" | "+fmtN(avg)+"/s | "+fmtN(r.dps)+"/s | "+kills+" | "+pct+"%");
+ });
+ box.textContent=lines.join("\n");
+}
+function initDpsLabPanel(){
+ const openBtn=$("dbgOpenDpsLab"),panel=$("dpsLabPanel");
+ if(!openBtn||!panel)return;
+ openBtn.onclick=()=>{
+  DPS_LAB.open=!DPS_LAB.open;
+  panel.classList.toggle("hidden",!DPS_LAB.open);
+  if(DPS_LAB.open){
+   dpsLabRenderUnits();
+   dpsLabRenderTable();
+   if(!DPS_LAB.timerId)DPS_LAB.timerId=setInterval(()=>{if(DPS_LAB.open)dpsLabRenderTable();},250);
+  }
+ };
+ if($("dpsLabClose"))$("dpsLabClose").onclick=()=>{DPS_LAB.open=false;panel.classList.add("hidden")};
+ if($("labStartBtn"))$("labStartBtn").onclick=dpsLabEnterStage;
+ if($("labClearField"))$("labClearField").onclick=dpsLabClearUnits;
+ if($("labResetMeter"))$("labResetMeter").onclick=dpsLabResetMeter;
+ if($("labRun30s"))$("labRun30s").onclick=()=>{
+  if(!G||screen!=="game")dpsLabEnterStage();
+  dpsLabResetMeter();
+  DPS_LAB.stopAt=30;
+  G.debugFrozen=false;
+  debugStatus("⏱️ Đang đo chuẩn 30,0s... (có thể bật x5/x10 ở bảng Debug để đo nhanh)");
+ };
+ if($("labCopyCsv"))$("labCopyCsv").onclick=()=>{
+  const txt=($("labDpsTable")&&$("labDpsTable").textContent)||"";
+  if(navigator.clipboard&&txt)navigator.clipboard.writeText(txt).then(()=>debugStatus("Đã copy bảng DPS vào Clipboard!"));
+ };
+ if($("labSoloToggle"))$("labSoloToggle").onclick=()=>{
+  DPS_LAB.solo=!DPS_LAB.solo;
+  $("labSoloToggle").textContent="Chế độ Solo: "+(DPS_LAB.solo?"BẬT":"TẮT");
+  $("labSoloToggle").style.background=DPS_LAB.solo?"#1d4ed8":"#334155";
+ };
+ if($("labMuteToggle"))$("labMuteToggle").onclick=()=>{
+  DPS_LAB.muteCastle=!DPS_LAB.muteCastle;
+  if(G)G.dpsLabMuteCastle=DPS_LAB.muteCastle;
+  $("labMuteToggle").textContent="Tắt Chuột/Cung LĐ: "+(DPS_LAB.muteCastle?"BẬT":"TẮT");
+  $("labMuteToggle").style.background=DPS_LAB.muteCastle?"#1d4ed8":"#334155";
+ };
+ document.querySelectorAll("[data-lab-lv]").forEach(btn=>{
+  btn.onclick=()=>{
+   DPS_LAB.level=Number(btn.dataset.labLv)||10;
+   document.querySelectorAll("[data-lab-lv]").forEach(x=>{
+    const on=Number(x.dataset.labLv)===DPS_LAB.level;
+    x.style.background=on?"#b45309":"#243447";
+    x.style.borderColor=on?"#fbbf24":"#64748b";
+   });
+  };
+ });
+ const setTab=t=>{
+  DPS_LAB.tab=t;
+  [["labTabTowers","towers"],["labTabHeroes","heroes"],["labTabTraps","traps"]].forEach(([id,k])=>{
+   const el=$(id);if(!el)return;
+   el.style.background=k===t?"#0e7490":"#1e293b";
+   el.style.borderColor=k===t?"#38bdf8":"#475569";
+   el.style.color=k===t?"#fff":"#cbd5e1";
+  });
+  dpsLabRenderUnits();
+ };
+ if($("labTabTowers"))$("labTabTowers").onclick=()=>setTab("towers");
+ if($("labTabHeroes"))$("labTabHeroes").onclick=()=>setTab("heroes");
+ if($("labTabTraps"))$("labTabTraps").onclick=()=>setTab("traps");
 }
 
 initDebugPanel();

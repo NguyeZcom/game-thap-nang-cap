@@ -754,7 +754,7 @@ function syncChestLockUI(){
  updateRerollBtn();
 }
 function maybeAutoOpenChest(){
- if(!G||G.over||G.pausedFlag||G.state!=="playing"||G.pendingPicks>0||
+ if(!G||G.over||G.pausedFlag||G.dpsLabNoPopup||G.state!=="playing"||G.pendingPicks>0||
   G.chestOpening||G.openChest)return false;
  if(!save.settings.chestAuto)return false;
  syncRewardQueue();

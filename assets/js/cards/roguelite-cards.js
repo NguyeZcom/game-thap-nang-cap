@@ -928,74 +928,65 @@ function makeCardOptions(context,chestRank){
   G.magnetCardOffers=magnetCardOffers()+1;
  return chosen.sort(()=>Math.random()-0.5);
 }
-/* máu gốc theo phân cấp (v0.3.1): Thường 520-620 · Hiếm 560-740 ·
-   Sử thi 720-880, bổ sung đầy đủ 4 tháp mới (wind/spear/barracks/tech) */
-const SUB_TOWER_HP={archer:520,cannon:620,frost:600,tesla:580,venom:560,
- flame:620,quake:860,void:720,light:720,heal:860,
- wind:560,spear:620,barracks:740,tech:840};
+/* Máu & Giáp gốc RIÊNG BIỆT cho toàn bộ 14 Tháp (v0.3.1, Ngài chốt):
+   mỗi tháp mang 1 thông số HP + Giáp khác nhau rõ rệt theo chất liệu & vai trò.
+   Tháp Hồi Phục = x2 Máu & x2 Giáp so với tháp công dày nhất (Địa Chấn). */
+const SUB_TOWER_HP={
+ archer:460,wind:510,cannon:680,
+ venom:540,tesla:575,flame:630,spear:655,frost:695,barracks:820,
+ light:710,void:760,tech:870,quake:960,heal:1920
+};
+const SUB_TOWER_ARMOR={
+ archer:40,wind:55,cannon:120,
+ venom:65,tesla:85,flame:105,spear:115,frost:145,barracks:180,
+ light:130,void:155,tech:215,quake:250,heal:500
+};
 /* Máu tháp nguyên thật: gốc x chuỗi nâng cấp biến hình cấp 10
    (tổng +1000% trên gốc rồi x2) rồi nhân phần trăm máu tháp
-   cộng dồn từ Chơi Thua Vào Đây + thẻ trong trận (thẻ chọn khi
-   chưa có tháp vẫn nằm trong phần trăm này, đặt tháp sau vẫn
-   cộng vào, tồn tại đến hết trận), làm tròn lên từng bước. */
+   cộng dồn từ Chơi Thua Vào Đây + thẻ trong trận, làm tròn lên từng bước. */
 function subTowerMaxHp(def,level){
- const v=percentOfInt(SUB_TOWER_HP[def.id]||320,
+ const v=percentOfInt(SUB_TOWER_HP[def.id]||460,
   towerChainPercent(level,def));
  const base=percentOfInt(v,typeof towerHpPctFor==="function"
   ?towerHpPctFor(def):100);
  const resMul=(def&&typeof resonanceStatMul==="function")?resonanceStatMul("tower",def.id):1;
  return resMul===1?base:Math.ceil(base*resMul);
 }
-/* Giáp tháp là lớp riêng trước Máu (0.1.52), KHÔNG có Giáp
-   gốc (0.1.75, Ngài chốt): mặc định tháp không có lớp Giáp,
-   chỉ cộng thẳng số Giáp cố định từ nút 201 + nút phân cấp
-   204/207/210 đúng số ghi trong tooltip khi đã nâng cây.
-   ST Phép phá Giáp nhanh, ST Vật Lý phá Máu nhanh. */
+/* Giáp tháp là lớp riêng trước Máu: mỗi tháp có Giáp gốc riêng theo vai trò
+   (SUB_TOWER_ARMOR), tăng theo chuỗi cấp + cộng thẳng Giáp từ cây kỹ năng. */
 function subTowerMaxArmor(def,level){
- const base=typeof TOWER_BASE_ARMOR!=="undefined"
-  ?TOWER_BASE_ARMOR:0;
- return percentOfInt(base,towerChainPercent(level))
-  +(typeof towerArmorFlatFor==="function"
-   ?towerArmorFlatFor(def):0);
+ const base=(def&&SUB_TOWER_ARMOR[def.id]!=null)?SUB_TOWER_ARMOR[def.id]:60;
+ const flat=typeof towerArmorFlatFor==="function"?towerArmorFlatFor(def):0;
+ const raw=percentOfInt(base,towerChainPercent(level,def))+((def&&def.id==="heal")?flat*2:flat);
+ const resMul=(def&&typeof resonanceStatMul==="function")?resonanceStatMul("tower",def.id):1;
+ return resMul===1?raw:Math.ceil(raw*resMul);
 }
-/* SÀN MÁU TƯỚNG = 75% MÁU THÁP (0.1.103, Ngài chốt Tướng
-   khoảng 75% tháp): máu tối đa của MỌI Tướng ít nhất bằng
-   75% máu tháp phụ dày nhất (Địa Chấn 820 gốc -> sàn gốc
-   615), scale theo chuỗi cấp Tướng (75% mức tăng tháp).
-   Phần trăm nhân vào sàn là phần
-   trăm lớn hơn trong hai phần trăm máu tháp / máu Tướng.
-   Tướng máu dày sẵn (Khiên Binh, Kỵ Sĩ, Golem, Rồng Con)
-   giữ nguyên số cao hơn sàn. */
-const MINION_HP_FLOOR_BASE=Math.ceil(
- Math.max(...Object.values(SUB_TOWER_HP))*0.75); /* 615 */
+/* Sàn an toàn thấp (220) để không cào bằng máu các Tướng mỏng như Cung Thủ/Pháp Sư,
+   bảo toàn sự khác biệt hoàn toàn về HP của tất cả 15 Tướng theo vai trò. */
+const MINION_HP_FLOOR_BASE=220;
 function minionHpFloor(level){
- const pct=G?Math.max(
-  typeof towerHpPctFor==="function"
-   ?towerHpPctFor({tier:"epic"}):100,
-  G.minionHpPercent||100):100;
+ const pct=G?(G.minionHpPercent||100):100;
  return percentOfInt(percentOfInt(MINION_HP_FLOOR_BASE,
   minionChainPercent(level||1)),pct);
 }
 function minionMaxHp(def,level){
  const v=percentOfInt(def.hp,minionChainPercent(level,def));
- /* máu Tướng x2 theo buff sức mạnh 0.1.43 (MINION_POWER_MUL),
-    rồi nâng lên sàn 75% máu tháp nếu còn thấp hơn (0.1.103) */
- const hp=percentOfInt(v,G?G.minionHpPercent:100)*MINION_POWER_MUL;
+ const hp=Math.ceil(percentOfInt(v,G?G.minionHpPercent:100)*MINION_POWER_MUL);
  const base=Math.max(hp,minionHpFloor(level));
  const resMul=(def&&typeof resonanceStatMul==="function")?resonanceStatMul("hero",def.id):1;
  return resMul===1?base:Math.ceil(base*resMul);
 }
-/* Giáp Tướng là lớp riêng trước Máu: Giáp gốc chung 150 cho
-   MỌI Tướng (0.1.103, 75% mốc cũ 200), tăng theo chuỗi cấp
-   của Tướng, cộng
-   thẳng số Giáp cố định từ các nút Tướng 301-310 đúng số ghi
-   trong tooltip. Không còn Giáp = 2/3 Máu riêng từng Tướng. */
+/* Giáp Tướng riêng biệt cho từng Tướng (def.armor trong MINIONS):
+   Cung Thủ 45 -> Khiên Binh 260 -> Golem 390 (x1,5 Khiên Binh),
+   tăng theo chuỗi cấp + cộng thẳng Giáp từ cây kỹ năng. */
 function minionMaxArmor(def,level){
- const base=typeof MINION_BASE_ARMOR!=="undefined"
-  ?MINION_BASE_ARMOR:150;
+ const base=(def&&def.armor!=null)?def.armor:
+  (typeof MINION_BASE_ARMOR!=="undefined"?MINION_BASE_ARMOR:100);
  const flat=typeof treeFx==="function"
   ?treeFx().minionArmorFlat:0;
- return percentOfInt(base,minionChainPercent(level))+flat;
+ const raw=percentOfInt(base,minionChainPercent(level,def))+flat;
+ const resMul=(def&&typeof resonanceStatMul==="function")?resonanceStatMul("hero",def.id):1;
+ return resMul===1?raw:Math.ceil(raw*resMul);
 }
 function refreshTowerHp(){
  for(const id in G.towers){const t=G.towers[id];
@@ -1132,7 +1123,8 @@ function buildTower(def,slotIdx,gain,opts){
   G.vanguardTowersBoosted=(G.vanguardTowersBoosted||0)+1;
   addText(pos.x,pos.y-88,"Trụ Tiên Phong +1 cấp","#ffe27a",16);
  }
- const invulnSec=Math.max(2.5,(tfx&&tfx.towerBuildInvulnSec)||0);
+ const hasHealTower=!!(G&&G.towers&&G.towers.heal&&G.towers.heal.hp>0);
+ const invulnSec=Math.max(hasHealTower?5.0:2.5,(tfx&&tfx.towerBuildInvulnSec)||0);
  const maxHpNew=subTowerMaxHp(def,startLv);
  const t={def,slot,x:pos.x,y:pos.y,level:startLv,timer:rand(0.1,0.4),beamTarget:null,beamT:0,flash:0,
   invulnT:invulnSec,
@@ -1179,7 +1171,8 @@ function restoreTower(broken){
     cũng theo cấp xây lại này, không lách giảm cấp */
  const rebuildLv=restoreRebuildLevel(broken);
  const tfx=typeof treeFx==="function"?treeFx():null;
- const invulnSec=Math.max(3.0,(tfx&&tfx.towerBuildInvulnSec)||0);
+ const hasHealTower=!!(G&&G.towers&&G.towers.heal&&G.towers.heal.hp>0);
+ const invulnSec=Math.max(hasHealTower?5.0:3.0,(tfx&&tfx.towerBuildInvulnSec)||0);
  const maxHpRes=subTowerMaxHp(def,rebuildLv);
  const t={def,slot,x:pos.x,y:pos.y,level:rebuildLv,timer:rand(0.1,0.4),
   beamTarget:null,beamT:0,flash:0,invulnT:invulnSec,

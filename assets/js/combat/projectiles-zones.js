@@ -97,6 +97,23 @@ function updateProjectiles(dt){
        source:p.source,dmgType:p.dmgType});
     });
    }
+   /* Mũi tên nảy (Tháp Cung): khi trúng đích có tỉ lệ nảy sang mục tiêu kế cận chưa trúng */
+   if(p.bounceLeft>0&&(!p.bounceChance||Math.random()<p.bounceChance)&&typeof gridFindNearest==="function"){
+    const hitSet=p.bounceHit||new Set();
+    if(p.target)hitSet.add(p.target);
+    const next=gridFindNearest(tx,ty+20,p.bounceRange||165,m=>!m.dead&&!hitSet.has(m));
+    if(next){
+     hitSet.add(next);
+     fireProjectile(tx,ty,next,{
+      dmg:Math.max(1,percentOfInt(p.dmg,p.bounceMul||72)),
+      el:p.el,speed:Math.max(520,p.speed||520),ballistic:false,
+      projFx:p.projFx,hitFx:p.hitFx,projScale:0.9,
+      projKind:p.projKind,projLevel:p.projLevel,source:p.source,dmgType:p.dmgType,
+      bounceLeft:p.bounceLeft-1,bounceChance:p.bounceChance,bounceMul:p.bounceMul,
+      bounceRange:p.bounceRange,bounceHit:hitSet
+     });
+    }
+   }
   }else{
    p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt;
    if(p.fxInst){

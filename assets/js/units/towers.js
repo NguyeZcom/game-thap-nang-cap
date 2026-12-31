@@ -58,6 +58,7 @@ function towerDmg(t){
   (typeof frostTowerDmgMul==="function"?frostTowerDmgMul(t.def):1)*
   (typeof resonanceStatMul==="function"?resonanceStatMul("tower",t.def.id):1);
  if(G&&G.ttFrenzyT>0)mul*=1.20;
+ if(t&&t.divineGoldT>0)mul*=2.0;
  return mul===1?base:Math.max(1,Math.round(base*mul));
 }
 function towerRangeFor(def,level){
@@ -74,7 +75,8 @@ function towerRangeFor(def,level){
 }
 function towerRange(t){
  const mul=(typeof desertTowerRangeMul==="function"?desertTowerRangeMul(t.def):1)*
-  (typeof resonanceStatMul==="function"?resonanceStatMul("tower",t.def.id):1);
+  (typeof resonanceStatMul==="function"?resonanceStatMul("tower",t.def.id):1)*
+  (t&&t.divineGoldT>0?2.0:1);
  return Math.ceil(towerRangeFor(t.def,t.level)*mul);
 }
 /* lượng hồi máu nguyên theo cấp: cùng chuỗi biến hình, nhân 2
@@ -404,37 +406,56 @@ function updateTowers(dt){
     t.armor=Math.min(t.maxArmor,(t.armor||0)+amt);
   }
   /* đóng băng: chặn cả tính năng ẩn (updateTowerHidden) lẫn tấn công */
+  if(t.divineGoldT>0)t.divineGoldT=Math.max(0,t.divineGoldT-dt);
   if(t.frozenT>0)continue;
   updateTowerHidden(t,dt);
-  /* tốc độ bắn tháp: nút 203 + nút tốc độ theo phân cấp + Cộng Hưởng */
+  /* tốc độ bắn tháp: nút 203 + nút tốc độ theo phân cấp + Cộng Hưởng + Thần Thánh Hóa (x2) */
   const rateMul=(typeof towerRateMulFor==="function"
    ?towerRateMulFor(def):1)*
    (typeof desertTowerRateMul==="function"?desertTowerRateMul(def):1)*
    (typeof frostTowerRateMul==="function"?frostTowerRateMul(def):1)*
    (typeof resonanceStatMul==="function"?resonanceStatMul("tower",def.id):1)*
-   (G&&G.ttFrenzyT>0?1.30:1);
+   (G&&G.ttFrenzyT>0?1.30:1)*
+   (t.divineGoldT>0?2.0:1);
   t.timer-=dt*rateMul;
   const range=towerRange(t),dmg=towerDmg(t);
   if(def.behavior==="beam"){
    const evo=isEvolvedTower(t);
    const maxBeam=lightBeamTargets(t.level);
    const pool=typeof gridQueryRadius==="function"?gridQueryRadius(t.x,t.y,range):G.monsters.filter(m=>!m.dead&&((m.x-t.x)*(m.x-t.x)+(m.y-t.y)*(m.y-t.y))<=range*range);
-   const targets=pool.slice().sort((a,b)=>dist2(a.x,a.y,t.x,t.y)-dist2(b.x,b.y,t.x,t.y)).slice(0,maxBeam);
+   /* Chuỗi Tia Laze Nảy (Ricochet Chain Beam): bắt đầu từ quái gần tháp nhất,
+      nảy liên hoàn sang quái gần điểm nảy nhất (<=220px), giảm dần sát thương mỗi lượt nảy */
+   let first=null,bestD2=1e18;
+   for(let pi=0;pi<pool.length;pi++){
+    const m=pool[pi];if(m.dead)continue;
+    const d2=dist2(m.x,m.y,t.x,t.y);
+    if(d2<bestD2){bestD2=d2;first=m}
+   }
+   const targets=[];
+   if(first){
+    const seen=new Set([first]);
+    targets.push(first);
+    let cur=first;
+    while(targets.length<maxBeam){
+     const nxt=typeof gridFindNearest==="function"
+      ?gridFindNearest(cur.x,cur.y,220,m=>!m.dead&&!seen.has(m))
+      :null;
+     if(!nxt)break;
+     seen.add(nxt);targets.push(nxt);cur=nxt;
+    }
+   }
    const target=targets[0]||null;
    if(target){
     if(t.beamTarget===target)t.beamT+=dt;else{t.beamTarget=target;t.beamT=0}
     const ramp=1+Math.min(evo?4.0:2.2,t.beamT*(evo?0.9:0.55));
-    /* đánh lan giảm dần theo số mục tiêu, hỗ trợ đủ tới 20 tia ở Lv10 */
+    /* Tia laze nảy giảm dần sát thương theo từng lượt nảy (100% -> 75% -> 58% -> ...) */
     targets.forEach((m,i)=>damageMonster(m,
      dmg*ramp*dt*rateMul*2.2*lightBeamFalloff(i)/100,"holy",
      {continuous:true,source:"Tháp · "+def.name,dmgType:def.dmgType}));
     t.beamTargets=targets;
     t.beamX=target.x;t.beamY=target.y-20;
-    /* tia liên tục: chỉ ghi hướng, drawTower nghiêng êm theo */
     {const dx=target.x-t.x,dy=(target.y-20)-(t.y-44),d=distFast(dx,dy)||1;
      t.atkDx=dx/d;t.atkDy=dy/d}
-    /* laser-beam kéo dài đúng tới mục tiêu vẽ liên tục trong
-       drawTower (graphics.js), không phát hiệu ứng rời tại đích */
    }else{t.beamTarget=null;t.beamTargets=null}
    continue;
   }
@@ -544,28 +565,51 @@ function updateTowers(dt){
   }
   if(t.timer>0)continue;
   if(def.behavior==="heal"){
-   /* Hồi Phục Sử thi: hồi máu theo % + phẳng & phục hồi Giáp
-      cho lâu đài, mọi tháp phụ (kể cả chính mình) và Tướng */
+   /* Tháp Hồi Phục Sử Thi (Ngài chốt):
+      - Hồi máu + Giáp + tạo Khiên cho Lâu Đài, mọi Tháp phụ và mọi Tướng toàn bản đồ
+      - Thần Thánh Hóa: mỗi 20s->10s buff 1 Tháp tấn công Hoá Vàng x2 mọi chỉ số trong 5s->15s */
    t.timer=def.rate;towerAttackAnim(t,0.42,null);
-   const pctHeal=0.015+0.0025*t.level;
-   healTower(healAmountFor(32,t.level,def.id)+Math.ceil(G.maxHp*pctHeal));
-   if(castleShieldUnlocked()){
-    G.shield=Math.min(castleShieldMax(),
-     (G.shield||0)+healAmountFor(28,t.level,def.id)+Math.ceil(castleShieldMax()*0.02));
-   }
+   const lv=t.level||1;
+   const pctHeal=0.018+0.003*lv;
+   const shPct=0.06+0.012*lv;
+   healTower(healAmountFor(36,lv,def.id)+Math.ceil(G.maxHp*pctHeal));
+   const cShCap=Math.max(castleShieldMax(),Math.ceil(G.maxHp*0.35));
+   G.shield=Math.min(cShCap,(G.shield||0)+healAmountFor(32,lv,def.id)+Math.ceil(G.maxHp*0.03));
    for(const tid in G.towers){const st=G.towers[tid];
-    const hAmt=healAmountFor(60,t.level,def.id)+Math.ceil(st.maxHp*pctHeal);
+    if(!st||st.hp<=0)continue;
+    const hAmt=healAmountFor(64,lv,def.id)+Math.ceil(st.maxHp*pctHeal);
     st.hp=Math.min(st.maxHp,st.hp+hAmt);
     st.armor=Math.min(st.maxArmor||0,
-     (st.armor||0)+healAmountFor(40,t.level,def.id)+Math.ceil((st.maxArmor||0)*pctHeal));
+     (st.armor||0)+healAmountFor(44,lv,def.id)+Math.ceil((st.maxArmor||0)*pctHeal));
+    /* Tạo Khiên toàn bản đồ cho mọi Tháp phụ */
+    const sCap=Math.max(st.maxShield||0,Math.ceil(st.maxHp*0.38));
+    st.maxShield=sCap;
+    st.shield=Math.min(sCap,(st.shield||0)+Math.ceil(st.maxHp*shPct));
     if(Math.random()<0.3)fx("holy/regen-aura",st.x,st.y-34,{scale:0.7,layer:2})}
    for(const mid in G.minions){const mn=G.minions[mid];
-    if(!mn.alive)continue;
-    const hAmt=healAmountFor(65,t.level,def.id)+Math.ceil(mn.maxHp*pctHeal);
+    if(!mn||!mn.alive)continue;
+    const hAmt=healAmountFor(68,lv,def.id)+Math.ceil(mn.maxHp*pctHeal);
     mn.hp=Math.min(mn.maxHp,mn.hp+hAmt);
     mn.armor=Math.min(mn.maxArmor||0,
-     (mn.armor||0)+healAmountFor(45,t.level,def.id)+Math.ceil((mn.maxArmor||0)*pctHeal));
+     (mn.armor||0)+healAmountFor(48,lv,def.id)+Math.ceil((mn.maxArmor||0)*pctHeal));
+    const mShCap=Math.ceil(mn.maxHp*0.40);
+    mn.shield=Math.min(mShCap,(mn.shield||0)+Math.ceil(mn.maxHp*shPct));
     if(Math.random()<0.4)fx("holy/regen-aura",mn.x,mn.y-30,{scale:0.75,layer:2})}
+   /* Thần Thánh Hóa Tháp: CD 20s -> 10s, thời lượng Hoá Vàng 5s -> 15s (x2 ST/Tốc/Tầm) */
+   const divCd=clamp(20-(lv-1)*(10/9),10,20);
+   const divDur=clamp(5+(lv-1)*(10/9),5,15);
+   t.divineCdT=(t.divineCdT==null?4:t.divineCdT)-def.rate;
+   if(t.divineCdT<=0){
+    const cands=Object.values(G.towers).filter(o=>o&&o!==t&&o.hp>0&&o.def&&o.def.dmg>0);
+    if(cands.length){
+     const unbuffed=cands.filter(o=>!(o.divineGoldT>0));
+     const pickT=pick(unbuffed.length?unbuffed:cands);
+     pickT.divineGoldT=Math.max(pickT.divineGoldT||0,divDur);
+     t.divineCdT=divCd;
+     fx("holy/radiant-burst",pickT.x,pickT.y-26,{scale:1.45,layer:3});
+     addText(pickT.x,pickT.y-78,"✨ HOÁ VÀNG x2 ("+Math.round(divDur)+"s)!","#ffe066",15);
+    }else t.divineCdT=2;
+   }
    fx("holy/healing-circle",CX,CY,{scale:1.7,layer:0,alpha:0.8});
    fx("holy/consecrated-ground",t.x,t.y,{scale:1.6,layer:0,alpha:0.9});
    /* Hỗ trợ Tháp Doanh Trại: hồi máu & bơm giáp ảo cho lính */
@@ -604,9 +648,9 @@ function updateTowers(dt){
    const lv=t.level||1;
    const isLv10=lv>=10,isLv5=lv>=5;
    const spears=isLv10?6:isLv5?4:1;
-   const perArrowMul=isLv10?0.68:isLv5?0.72:1.0;
-   const stepBonus=isLv10?0.18:isLv5?0.15:0.12;
-   const capBonus=isLv10?1.10:isLv5?0.75:0.60;
+   const perArrowMul=isLv10?0.52:isLv5?0.62:1.0;
+   const stepBonus=isLv10?0.14:isLv5?0.12:0.12;
+   const capBonus=isLv10?0.75:isLv5?0.55:0.60;
    const halfW=isLv5?34:28;
    const distSeg=(ax,ay,bx,by,px,py)=>{
     const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1;
@@ -876,8 +920,12 @@ function updateTowers(dt){
     poisonSpread:t.level>=5?(t.level>=10?150:95):0,
     poisonPierce:t.level>=10,
     projFx:def.proj,hitFx:def.hit,projKind:"tower",projLevel:t.level,source:"Tháp · "+def.name,dmgType:def.dmgType});
-  }else{ /* single: Cung: Lv5 bắn 3 mũi phụ 30%, Lv10 5 mũi phụ 50% */
-   fireProjectile(t.x,t.y-44,target,{dmg,el:def.el,projFx:def.proj,hitFx:def.hit,ballistic:true,projScale:1.15,projKind:"tower",projLevel:t.level,source:"Tháp · "+def.name,dmgType:def.dmgType});
+  }else{ /* single: Cung: Lv5 bắn 3 mũi (phụ 35%) + 65% nảy 2 mục tiêu; Lv10 5 mũi (phụ 50%) + 85% nảy 3 mục tiêu */
+   const bLeft=t.level>=10?3:t.level>=5?2:1;
+   const bCh=t.level>=10?0.85:t.level>=5?0.65:0.45;
+   fireProjectile(t.x,t.y-44,target,{dmg,el:def.el,projFx:def.proj,hitFx:def.hit,ballistic:true,projScale:1.15,
+    bounceLeft:bLeft,bounceChance:bCh,bounceMul:72,bounceRange:165,
+    projKind:"tower",projLevel:t.level,source:"Tháp · "+def.name,dmgType:def.dmgType});
    const arrows=t.level>=10?5:t.level>=5?3:1;
    if(arrows>1){
     const pool=G.monsters.filter(m=>!m.dead&&m!==target&&
@@ -886,8 +934,9 @@ function updateTowers(dt){
     for(let i=1;i<arrows;i++){
      const tgt=pool[i-1]||target;
      fireProjectile(t.x+(i-(arrows-1)/2)*10,t.y-52,tgt,
-      {dmg:percentOfInt(dmg,t.level>=10?40:30),
+      {dmg:percentOfInt(dmg,t.level>=10?50:35),
        el:def.el,projFx:def.proj,hitFx:def.hit,ballistic:true,
+       bounceLeft:bLeft,bounceChance:bCh,bounceMul:72,bounceRange:165,
        projKind:"tower",projLevel:t.level,
        source:"Tháp · "+def.name,dmgType:def.dmgType});
     }
@@ -935,7 +984,7 @@ function castleBowUnlocked(){
  return typeof treeFx==="function"&&!!treeFx().centerOpen;
 }
 function updateCastleBow(dt){
- if(!G||G.over)return;
+ if(!G||G.over||G.dpsLabMuteCastle)return;
  /* 0.1.102 (Ngài chốt): lần chơi đầu Lâu Đài KHÔNG bắn;
     mở nhánh Lâu Đài (nút 107) lần đầu mới bắn tên từ đó */
  if(!castleBowUnlocked())return;

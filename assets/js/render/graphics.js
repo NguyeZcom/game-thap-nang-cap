@@ -1896,21 +1896,44 @@ function drawTower(t,x,y,tsec){
   t.hp/t.maxHp<0.3?"#e33f2e":"#57b52e");
  if(t.invulnT>0){ctx.strokeStyle="rgba(255,210,90,.95)";ctx.lineWidth=3.5;
   ctx.beginPath();ctx.ellipse(x,baseY-4,bw*0.58,bw*0.58*0.22,0,0,7);ctx.stroke()}
+ if(t.divineGoldT>0){
+  /* Hào quang Hoá Vàng Thần Thánh Hóa (x2 mọi chỉ số) từ Tháp Hồi Phục */
+  const gp=1+Math.sin(tsec*7)*0.07;
+  drawGlow(x,baseY-h*0.42,bw*0.72*gp,h*0.62*gp,["rgba(255,244,150,0.62)","rgba(250,204,21,0.28)","rgba(250,204,21,0)"]);
+  ctx.save();
+  ctx.strokeStyle="#fde047";ctx.lineWidth=3.2;
+  ctx.setLineDash([10,6]);ctx.lineDashOffset=-tsec*42;
+  ctx.beginPath();ctx.ellipse(x,baseY-4,bw*0.66*gp,bw*0.24*gp,0,0,Math.PI*2);ctx.stroke();
+  ctx.setLineDash([]);ctx.restore();
+ }
  if(t.def.behavior==="beam"&&t.beamTarget){
-  /* Tháp Ánh Sáng (Ngài chốt 25/12/2026): laser-beam kéo dài
-     đúng từ tinh thể đỉnh tháp tới từng mục tiêu, dùng chung
-     trong trận và màn hình chờ (tháp chờ cũng qua drawTower) */
+  /* Tháp Ánh Sáng: tia laze NẢY CHUỖI liên hoàn (Đỉnh Tháp -> Quái 1 -> Quái 2 -> ... -> Quái K),
+     độ dày & độ sáng giảm dần theo từng lượt nảy kèm điểm chớp sáng tại từng khớp nảy */
   const oy=topY+h*0.20;
   const targets=t.beamTargets&&t.beamTargets.length?t.beamTargets:[t.beamTarget];
   const beamMul=typeof projectileVisualMultiplier==="function"
    ?projectileVisualMultiplier("tower",t.level):1;
-  targets.forEach((m,i)=>{
-   if(!m||m.dead)return;
-   const a=Math.atan2(m.y-20-oy,m.x-x);
-   const ox=x+Math.cos(a)*bw*0.23,oyy=oy+Math.sin(a)*bw*0.23;
-   drawFxBeam(ctx,ox,oyy,m.x,m.y-20,performance.now()/1000,
-    Math.max(0.55,1.55-i*0.12)*beamMul,Math.max(0.38,0.98-i*0.06));
-  });
+  const nowSec=performance.now()/1000;
+  let prevX=x,prevY=oy;
+  for(let i=0;i<targets.length;i++){
+   const m=targets[i];
+   if(!m||m.dead)continue;
+   const mx=m.x,my=m.y-20;
+   let sx=prevX,sy=prevY;
+   if(i===0){
+    const a=Math.atan2(my-oy,mx-x);
+    sx=x+Math.cos(a)*bw*0.23;sy=oy+Math.sin(a)*bw*0.23;
+   }
+   const fallK=Math.max(0.32,1-i*0.045);
+   drawFxBeam(ctx,sx,sy,mx,my,nowSec,
+    Math.max(0.45,1.55*fallK)*beamMul,Math.max(0.36,0.98*fallK));
+   /* Chớp sáng khớp nảy trên từng quái bị laze nảy qua */
+   ctx.save();
+   ctx.fillStyle="rgba(255,244,180,"+(0.75*fallK).toFixed(2)+")";
+   ctx.beginPath();ctx.arc(mx,my,Math.max(3.5,8*fallK),0,Math.PI*2);ctx.fill();
+   ctx.restore();
+   prevX=mx;prevY=my;
+  }
  }
 }
 /* ----- CẤP + 5 HÌNH THÁI LÂU ĐÀI (0.1.98, Ngài chốt) -----

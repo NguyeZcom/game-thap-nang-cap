@@ -65,11 +65,11 @@ function createBarracksSoldier(t,kind,idx,total){
  const hDef=(typeof MINIONS!=="undefined"&&MINIONS.find(m=>m.id===heroId))||{hp:150,dmg:15,rate:0.8,speed:100,range:60};
  const lv=t.level||1;
  const baseHp=typeof minionMaxHp==="function"
-  ?Math.max(18,Math.ceil(minionMaxHp(hDef,lv)/10))
-  :Math.max(18,Math.ceil(hDef.hp*0.1*(1+lv*0.6)));
+  ?Math.max(24,Math.ceil(minionMaxHp(hDef,lv)/7))
+  :Math.max(24,Math.ceil(hDef.hp*0.14*(1+lv*0.65)));
  const baseDmg=typeof minionDamageFor==="function"
-  ?Math.max(4,Math.ceil(minionDamageFor(hDef,lv)/10))
-  :Math.max(4,Math.ceil(hDef.dmg*0.1*(1+lv*0.6)));
+  ?Math.max(12,Math.ceil(minionDamageFor(hDef,lv)/2.1))
+  :Math.max(12,Math.ceil(hDef.dmg*0.48*(1+lv*0.65)));
  const hasLv10Hero=!!(G&&G.minions&&G.minions[heroId]&&(G.minions[heroId].level||1)>=10);
  const resMul=(typeof resonanceStatMul==="function")?resonanceStatMul("tower","barracks"):1;
  const mul=(hasLv10Hero?1.15:1)*resMul;
@@ -97,21 +97,29 @@ function spawnBarracksWave(t){
  const lv=t.level||1;
  const types=["shield","archer","sword"];
  t._barracksCycle=((t._barracksCycle||0)+1)%3;
+ t._barracksWaveSeq=(t._barracksWaveSeq||0)+1;
+ const waveId=t._barracksWaveSeq;
  const mainKind=types[t._barracksCycle];
- /* Tái tạo toàn bộ lính của Doanh Trại này mỗi đợt (giữ tổng lính sạch & không tràn RAM) */
- G.barracksSoldiers=G.barracksSoldiers.filter(s=>s.tower!==t||s.undead);
+ /* Cơ chế Stack đạo quân (Ngài chốt):
+    Lv1-4 tối đa 1 đạo, Lv5-9 tối đa 2 đạo, Lv10 tối đa 3 đạo sống song song.
+    Tới cooldown mà lính cũ chưa ngã thì sinh đạo mới stack vào; chỉ thay thế đạo cũ nhất khi vượt trần! */
+ const maxWaves=lv>=10?3:lv>=5?2:1;
+ const aliveWaves=[];
+ for(let i=0;i<G.barracksSoldiers.length;i++){
+  const s=G.barracksSoldiers[i];
+  if(s.tower===t&&!s.undead&&!s.dead&&s.hp>0&&!aliveWaves.includes(s.waveId))
+   aliveWaves.push(s.waveId);
+ }
+ aliveWaves.sort((a,b)=>a-b);
+ while(aliveWaves.length>=maxWaves){
+  const dropId=aliveWaves.shift();
+  G.barracksSoldiers=G.barracksSoldiers.filter(s=>!(s.tower===t&&!s.undead&&s.waveId===dropId));
+ }
  const count=barracksCountForLevel(lv);
  for(let i=0;i<count;i++){
-  G.barracksSoldiers.push(createBarracksSoldier(t,mainKind,i,count));
- }
- /* Lv10: 50% xác suất gọi thêm 50% số lính thuộc 1 binh chủng khác */
- if(lv>=10&&Math.random()<0.5){
-  const altKind=types[(t._barracksCycle+1+(Math.random()<0.5?0:1))%3];
-  const bonus=Math.max(1,Math.round(count*0.5));
-  for(let i=0;i<bonus;i++){
-   G.barracksSoldiers.push(createBarracksSoldier(t,altKind,i,bonus));
-  }
-  addText(t.x,t.y-72,"⚔️ Viện binh +"+bonus+" lính!","#ffd966",14);
+  const s=createBarracksSoldier(t,mainKind,i,count);
+  s.waveId=waveId;
+  G.barracksSoldiers.push(s);
  }
  fx("holy/paladin-aura",t.x,t.y-10,{scale:1.15,layer:2});
 }

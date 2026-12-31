@@ -4297,7 +4297,7 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
 
 <!-- DEBUG (?debug=1): người chơi thường không thấy -->
 <aside id="debugPanel" class="hidden" aria-label="Bảng debug">
-  <div class="dbghead"><h3>DEBUG · Test Nhanh</h3><button id="dbgCollapse" type="button">Thu gọn</button></div>
+  <div class="dbghead"><h3>DEBUG · Test Nhanh</h3><div style="display:flex;gap:5px"><button id="dbgOpenDpsLab" type="button" style="border-color:#5ee38c;color:#86efac">🧪 DPS Lab</button><button id="dbgCollapse" type="button">Thu gọn</button></div></div>
   <div id="dbgBody">
     <div class="dbgsec"><b>Trận / tốc độ</b><div class="dbgrow">
       <button id="dbgStart" type="button">Vào trận</button>
@@ -4338,6 +4338,62 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
     </div></div>
     <div class="dbgsec"><b>Số liệu trực tiếp</b><pre id="debugStats">Chưa vào trận.</pre>
     <div id="debugStatus" role="status" aria-live="polite"></div></div>
+  </div>
+</aside>
+<aside id="dpsLabPanel" class="hidden" aria-label="Phòng Test Cân Bằng DPS" style="position:fixed;top:12px;right:12px;bottom:12px;width:360px;max-width:calc(100vw - 24px);z-index:960;background:rgba(13,19,28,.95);border:2px solid #5ee38c;border-radius:12px;color:#eef4fa;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,.65);font-family:'Philosopher',sans-serif">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#13212e;border-bottom:1.5px solid rgba(94,227,140,.4)">
+    <b style="color:#86efac;font-size:14px">🧪 PHÒNG TEST CÂN BẰNG (DPS LAB)</b>
+    <button id="dpsLabClose" type="button" style="padding:3px 9px;font-size:12px;border-radius:6px;background:#243447;color:#fff;border:1px solid rgba(255,255,255,.25);cursor:pointer">Đóng</button>
+  </div>
+  <div style="padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;font-size:12px;flex:1">
+    <div style="background:rgba(255,255,255,.04);padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.1)">
+      <div style="font-weight:800;color:#ffd966;margin-bottom:6px">1. Màn chơi &amp; Sóng quái thật</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <select id="labStageSel" style="background:#1c2938;color:#fff;border:1px solid #475569;border-radius:6px;padding:4px 6px;font-size:12px">
+          <option value="1-1">1-1 · Rừng Cổ</option><option value="1-2">1-2 · Chiến Tướng</option><option value="1-3">1-3 · Quỷ Vương</option>
+          <option value="2-1">2-1 · Bọ Cạp</option><option value="2-2">2-2 · Pharaoh</option><option value="2-3">2-3 · Leviathan</option>
+          <option value="3-1">3-1 · Băng Kiếm</option><option value="3-2">3-2 · Phù Thủy Băng</option><option value="3-3">3-3 · Băng Long</option>
+        </select>
+        <select id="labWaveSel" style="background:#1c2938;color:#fff;border:1px solid #475569;border-radius:6px;padding:4px 6px;font-size:12px">
+          <option value="1">Wave 1</option><option value="3">Wave 3</option><option value="5" selected>Wave 5</option>
+          <option value="7">Wave 7</option><option value="9">Wave 9</option><option value="10">Boss (W10)</option>
+        </select>
+        <button id="labStartBtn" type="button" style="background:#15803d;color:#fff;border:1px solid #4ade80;border-radius:6px;padding:4px 10px;font-weight:700;cursor:pointer">🚀 Vào Lab</button>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
+        <button id="labSoloToggle" type="button" style="background:#1d4ed8;color:#fff;border:1px solid #60a5fa;border-radius:6px;padding:4px 8px;cursor:pointer">Chế độ Solo: BẬT</button>
+        <button id="labMuteToggle" type="button" style="background:#1d4ed8;color:#fff;border:1px solid #60a5fa;border-radius:6px;padding:4px 8px;cursor:pointer">Tắt Chuột/Cung LĐ: BẬT</button>
+        <button id="labClearField" type="button" style="background:#7f1d1d;color:#fff;border:1px solid #f87171;border-radius:6px;padding:4px 8px;cursor:pointer">🧹 Dọn Sân</button>
+      </div>
+    </div>
+    <div style="background:rgba(255,255,255,.04);padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.1)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b style="color:#ffd966">2. Chọn Cấp Gọi Trụ / Tướng / Bẫy</b>
+        <div style="display:flex;gap:4px">
+          <button type="button" data-lab-lv="1" style="padding:3px 8px;border-radius:5px;background:#243447;color:#fff;border:1px solid #64748b;cursor:pointer">Lv1</button>
+          <button type="button" data-lab-lv="5" style="padding:3px 8px;border-radius:5px;background:#243447;color:#fff;border:1px solid #64748b;cursor:pointer">Lv5</button>
+          <button type="button" data-lab-lv="10" style="padding:3px 8px;border-radius:5px;background:#b45309;color:#fff;border:1px solid #fbbf24;font-weight:800;cursor:pointer">Lv10</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:5px;margin-bottom:6px">
+        <button id="labTabTowers" type="button" style="flex:1;padding:4px;border-radius:6px;background:#0e7490;color:#fff;border:1px solid #38bdf8;font-weight:700;cursor:pointer">🗼 14 Tháp</button>
+        <button id="labTabHeroes" type="button" style="flex:1;padding:4px;border-radius:6px;background:#1e293b;color:#cbd5e1;border:1px solid #475569;cursor:pointer">⚔️ 15 Tướng</button>
+        <button id="labTabTraps" type="button" style="flex:1;padding:4px;border-radius:6px;background:#1e293b;color:#cbd5e1;border:1px solid #475569;cursor:pointer">🪤 8 Bẫy</button>
+      </div>
+      <div id="labUnitGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:170px;overflow-y:auto"></div>
+    </div>
+    <div style="background:rgba(255,255,255,.04);padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.1);flex:1;display:flex;flex-direction:column;min-height:160px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b style="color:#ffd966">3. Thước Đo DPS Riêng Lẻ</b>
+        <span id="labTimerBadge" style="font-family:Consolas,monospace;color:#86efac;font-weight:800">T = 0,0s</span>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">
+        <button id="labResetMeter" type="button" style="background:#334155;color:#fff;border:1px solid #94a3b8;border-radius:6px;padding:4px 8px;cursor:pointer">↺ Reset Đo</button>
+        <button id="labRun30s" type="button" style="background:#7c2d12;color:#fff;border:1px solid #fb923c;border-radius:6px;padding:4px 8px;font-weight:700;cursor:pointer">⏱️ Đo Chuẩn 30s</button>
+        <button id="labCopyCsv" type="button" style="background:#1e3a5f;color:#fff;border:1px solid #60a5fa;border-radius:6px;padding:4px 8px;cursor:pointer">📋 Copy Bảng</button>
+      </div>
+      <div id="labDpsTable" style="font-family:Consolas,monospace;font-size:11.5px;line-height:1.45;background:#0a0f17;border-radius:7px;padding:7px;border:1px solid rgba(255,255,255,.08);overflow-y:auto;flex:1;white-space:pre-wrap;color:#e2e8f0">Bấm "🚀 Vào Lab" rồi chọn 1 Tháp hoặc Tướng để đo DPS thật.</div>
+    </div>
   </div>
 </aside>
 

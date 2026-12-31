@@ -2152,9 +2152,20 @@ function render(dt){
    drawAuraRing(m.x,m.y+4,bodyH*0.42,aura,tsec,
     m.def.tier==="epic"||m.def.tier==="legend"||m.def.tier==="mythic");
    drawChar(m.def.id,m.x,m.y+bob,Object.assign(a,
-    {scale:s,flash:m.flash,t:tsec,outline:"#ffffff",level:m.level}));
+    {scale:s,flash:m.flash,t:tsec,outline:m.divineGoldT>0?"#fde047":"#ffffff",level:m.level}));
    if(evolved&&typeof drawMinionEvoOverlay==="function")
     drawMinionEvoOverlay(m,m.x,m.y+bob,bodyH,tsec);
+   if(m.divineGoldT>0){
+    /* Hào quang Hoá Vàng Thần Thánh Hóa (x2 mọi chỉ số) từ Mục Sư */
+    const gp=1+Math.sin(tsec*7.5)*0.08;
+    drawGlow(m.x,m.y+bob-bodyH*0.48,bodyH*0.56*gp,bodyH*0.58*gp,
+     ["rgba(255,244,150,0.68)","rgba(250,204,21,0.32)","rgba(250,204,21,0)"]);
+    ctx.save();
+    ctx.strokeStyle="#fde047";ctx.lineWidth=3;
+    ctx.setLineDash([8,5]);ctx.lineDashOffset=-tsec*44;
+    ctx.beginPath();ctx.ellipse(m.x,m.y+4,bodyH*0.52*gp,bodyH*0.20*gp,0,0,Math.PI*2);ctx.stroke();
+    ctx.setLineDash([]);ctx.restore();
+   }
    const barY=m.y+bob-bodyH-16;
    const barW=Math.max(48,bodyH*0.42);
    if(m.maxArmor&&m.armor<m.maxArmor)
