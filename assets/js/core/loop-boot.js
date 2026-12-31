@@ -149,7 +149,7 @@ function loop(now){labTick();
  requestAnimationFrame(loop);
  const workStart=performance.now();
  const rawGapMs=now-lastT;
- let dt=Math.min(0.05,rawGapMs/1000);lastT=now;
+ let dt=Math.max(0,Math.min(0.05,rawGapMs/1000));lastT=now;
  if(save&&save.settings&&save.settings.showFps){
   fpsHudFrames++;fpsHudAcc+=Math.min(250,Math.max(0,rawGapMs));
   if(fpsHudAcc>=400){
@@ -166,7 +166,7 @@ function loop(now){labTick();
  }
  let updateMs=0,fxMs=0,renderMs=0;
  updateMusic(dt);
- if(G&&G.hitStop>0){G.hitStop-=dt;RENDER_ALPHA=1}
+ if(screen==="game"&&G&&G.state==="playing"&&G.hitStop>0){G.hitStop=Math.max(0,G.hitStop-dt);RENDER_ALPHA=1}
  else if(screen==="game"&&G&&G.state==="playing"){
   const tU=performance.now();
   if(G.bot)botStep();
@@ -346,15 +346,16 @@ requestAnimationFrame(loop);
  /* 3. Timeout an toàn tuyệt đối (tối đa 5,5s không bao giờ treo màn hình) */
  setTimeout(finish,5500);
 })();
-/* móc kiểm chứng kỹ thuật (không hiện trong giao diện) */
+/* móc kiểm chứng kỹ thuật (chỉ mở mutator/cheat khi DEBUG_MODE=true) */
+const _IS_DBG=(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE);
 window.__game={
- get G(){return G},get save(){return save},PV,FX_POOLS,FX_POOL_USE,
- start:startRun,cast:castSkill,menu:toMenu,openWorldMap:typeof openWorldMap==="function"?openWorldMap:null,worldMapProgress:typeof worldMapProgress==="function"?worldMapProgress:null,worldStageAvailable:typeof worldStageAvailable==="function"?worldStageAvailable:null,worldMapStages:typeof WORLD_MAP_STAGES!=="undefined"?WORLD_MAP_STAGES:null,
+ get G(){return _IS_DBG?G:null},get save(){return _IS_DBG?save:null},PV,FX_POOLS,FX_POOL_USE,
+ start:_IS_DBG?startRun:null,cast:_IS_DBG?castSkill:null,menu:_IS_DBG?toMenu:null,openWorldMap:typeof openWorldMap==="function"?openWorldMap:null,worldMapProgress:typeof worldMapProgress==="function"?worldMapProgress:null,worldStageAvailable:typeof worldStageAvailable==="function"?worldStageAvailable:null,worldMapStages:typeof WORLD_MAP_STAGES!=="undefined"?WORLD_MAP_STAGES:null,
  mapBg:()=>({index:mapBgIndex,path:mapBgIndex>=0?MAP_BG_PATHS[mapBgIndex]:null,
   loaded:!!(mapBgImg&&mapBgImg.complete&&mapBgImg.naturalWidth)}),
- resetPlaythrough:resetPlaythrough,
- spawnMonster:spawnMonster,spawnBoss:spawnBoss,
- spawnEncircleWave:spawnEncircleWave,spawnGiantMonster:spawnGiantMonster,
+ resetPlaythrough:_IS_DBG?resetPlaythrough:null,
+ spawnMonster:_IS_DBG?spawnMonster:null,spawnBoss:_IS_DBG?spawnBoss:null,
+ spawnEncircleWave:_IS_DBG?spawnEncircleWave:null,spawnGiantMonster:_IS_DBG?spawnGiantMonster:null,
  swarmCountFor:swarmCountFor,aliveMonsters:aliveMonsters,
  monsters:()=>MONSTERS,minions:()=>MINIONS,towers:()=>TOWERS,
  bossEffWave:bossEffWave,bossPhaseScale:bossPhaseScale,
@@ -365,22 +366,22 @@ window.__game={
  skillCost:typeof skillCost==="function"?skillCost:null,
  skillShardCost:typeof skillShardCost==="function"?skillShardCost:null,
  skillCostText:typeof skillCostText==="function"?skillCostText:null,
- buySkillNode:typeof buySkillNode==="function"?buySkillNode:null,
+ buySkillNode:_IS_DBG&&(typeof buySkillNode==="function")?buySkillNode:null,
  magnetSpeed:magnetSpeed,magnetMaxDist:magnetMaxDist,
  trapSpan:typeof trapSpan==="function"?trapSpan:null,
  trapAt:typeof trapAt==="function"?trapAt:null,
- damageMonster:damageMonster,pauseGame:pauseGame,
+ damageMonster:_IS_DBG?damageMonster:null,pauseGame:pauseGame,
  castleShieldStats:castleShieldStats,castleShieldMax:castleShieldMax,
  castleShieldUnlocked:castleShieldUnlocked,dpsRows:dpsRows,
- pauseTipDataAt:pauseTipDataAt,applyPowerCard:applyPowerCard,
- placeTrap:placeTrap,buildTower:buildTower,summonMinion:summonMinion,
+ pauseTipDataAt:pauseTipDataAt,applyPowerCard:_IS_DBG?applyPowerCard:null,
+ placeTrap:_IS_DBG?placeTrap:null,buildTower:_IS_DBG?buildTower:null,summonMinion:_IS_DBG?summonMinion:null,
  bossAoeTargets:typeof bossAoeTargets==="function"?bossAoeTargets:null,
  bossAoeAmount:typeof bossAoeAmount==="function"?bossAoeAmount:null,
  goldTimeValueMul:typeof goldTimeValueMul==="function"?goldTimeValueMul:null,
  hiddenGoldChanceMul:typeof hiddenGoldChanceMul==="function"?hiddenGoldChanceMul:null,
  lv10GoldMul:typeof lv10GoldMul==="function"?lv10GoldMul:null,
- queueUnitIntro:typeof queueUnitIntro==="function"?queueUnitIntro:null,
- setBot:(on,speed)=>{if(G){G.bot=!!on;G.speedMul=speed||1}},
+ queueUnitIntro:_IS_DBG&&(typeof queueUnitIntro==="function")?queueUnitIntro:null,
+ setBot:_IS_DBG?((on,speed)=>{if(G){G.bot=!!on;G.speedMul=speed||1}}):null,
  viewInfo:()=>({view:VIEW,w:W,h:H,cx:CX,cy:CY,
   mobile:isMobileLayout(),key:mobileViewKey(),
   factor:MOBILE_VIEW_FACTOR[mobileViewKey()]}),
@@ -391,10 +392,10 @@ window.__game={
   lightSince:dprLightSince,cooldownUntil:dprCooldownUntil}),
  bgm:typeof bgmState==="function"?bgmState:null,
  buildBalanceReportJson:buildBalanceReportJson,
- updateGame:typeof updateGame==="function"?updateGame:null,
- damageSubTower:typeof damageSubTower==="function"?damageSubTower:null,
+ updateGame:_IS_DBG&&(typeof updateGame==="function")?updateGame:null,
+ damageSubTower:_IS_DBG&&(typeof damageSubTower==="function")?damageSubTower:null,
  targetStats:typeof debugTargetStats==="function"?debugTargetStats:null,
- debug:(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE&&typeof debugApi!=="undefined")?debugApi:null,
+ debug:(_IS_DBG&&typeof debugApi!=="undefined")?debugApi:null,
  balanceReportJsonText:balanceReportJsonText,
  exportBalanceLog:exportBalanceLog,
  graphics:()=>({key:graphicsKey(),dpr:DPR,fxMax:graphicsLevel().fxMax}),

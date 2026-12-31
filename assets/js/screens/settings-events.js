@@ -164,6 +164,7 @@ function wipePlayerProgress(){
  const settings=save.settings;
  Object.assign(save,{version:SAVE_VERSION,coins:49,starterGold49:true,starterGold50:true,lifetimeGoldEarned:0,gems:0,
   shards:0,recordWave:0,recordStage:0,runs:0,
+  swarmEnabled:false,swarmLevel:0,relics:{},bannedCards:[],stageMissions:{},
   stats:typeof defaultPlayerStats==="function"?defaultPlayerStats():null,
   meta:{},tree:{},
   workshop:{},labs:{done:{},queue:null},
@@ -178,7 +179,7 @@ function wipePlayerProgress(){
  if(typeof treeBonusCache!=="undefined")treeBonusCache=null;
  /* cây về ban đầu, chỉ hiện nút 107, mở nút mới lộ nút con */
  if(typeof resetTreeRevealState==="function")resetTreeRevealState();
- try{localStorage.removeItem(RUN_LOG_KEY)}catch(e){}
+ try{localStorage.removeItem(typeof runLogKey==="function"?runLogKey():"thap-nang-cap-run-logs")}catch(e){}
  persist();
 }
 function resetPlaythrough(){
@@ -956,7 +957,8 @@ if(typeof initBaucua==="function")initBaucua();
     chơi tiếp; rương vẫn nằm trong hàng chờ, bấm nút rương mở lại */
  $("levelup").addEventListener("pointerdown",e=>{
   if(e.target.closest(".card")||e.target.closest("#btnDeferChest")||
-   e.target.closest("#btnReroll"))return;
+   e.target.closest("#btnReroll")||e.target.closest("#btnBanCard")||
+   e.target.closest("#banConfirmBar"))return;
   if(typeof deferRewardChest==="function")deferRewardChest();
  });
  $("btnDeferChest").onclick=()=>{
@@ -985,8 +987,8 @@ if(typeof initBaucua==="function")initBaucua();
  document.querySelectorAll("[data-close]").forEach(b=>{
   b.onclick=()=>{show(b.dataset.close,false);sfx("click")};
  });
- /* Bấm ra vùng nền ngoài để đóng Chiến Tích & Cài Đặt */
- ["help","settings","credits"].forEach(mid=>{
+ /* Bấm ra vùng nền ngoài để đóng Chiến Tích, Cài Đặt & Credits */
+ ["help","settings","creditsScreen"].forEach(mid=>{
   const ov=$(mid);
   if(ov)ov.addEventListener("click",e=>{if(e.target===ov){show(mid,false);sfx("click")}});
  });

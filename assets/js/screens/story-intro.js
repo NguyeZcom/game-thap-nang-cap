@@ -1092,6 +1092,9 @@
   function openStoryIntro(startMode){
     mountDOM();
     ST.open = true;
+    if(typeof updateBgmContext === "function"){
+      try{ updateBgmContext(true); }catch(_){}
+    }
     /* Tạm đóng modal Chiến Tích nếu đang mở từ tab Cốt Truyện */
     const helpEl = document.getElementById("help");
     if(helpEl) helpEl.classList.add("hidden");
@@ -1109,17 +1112,20 @@
     try{ localStorage.setItem(SEEN_KEY, "1"); }catch(_){}
     const v1 = document.getElementById("siVid1");
     const vL = document.getElementById("siVidLoop");
+    const fly = document.getElementById("siFlyClone");
+    if(fly) fly.style.display = "none";
     if(v1){ v1.onended = null; v1.pause(); }
     if(vL) vL.pause();
     if(bgmAudio) bgmAudio.pause();
     const root = document.getElementById("storyIntroOverlay");
     if(root) root.classList.remove("open");
     /* Chuyển mượt về nhạc menu game nếu người dùng đã bật nhạc */
-    if(typeof setMusic === "function"){
-      try{ setMusic("menu"); }catch(_){}
+    if(typeof updateBgmContext === "function"){
+      try{ updateBgmContext(true); }catch(_){}
     }
   }
 
+  window.isStoryIntroOpen = () => !!ST.open;
   window.openStoryIntro = openStoryIntro;
   window.closeStoryIntro = closeStoryIntro;
 

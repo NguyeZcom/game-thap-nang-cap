@@ -10,8 +10,17 @@
    patch-gg/pixelfx xuất sprite sheet. Icon tu ve cho Thap Thap Thap (assets/icons/).
    Hạt bổ sung: Kenney particle pack CC0 (assets/particles/). */
 const IMG={};
-function loadImg(src){const im=new Image();im.decoding="async";
- im.src=assetURL(src);return im}
+function loadImg(src){
+ const im=new Image();im.decoding="async";
+ let tries=0;
+ im.onerror=()=>{
+  if(tries>=3)return;
+  tries++;
+  const u=assetURL(src);
+  setTimeout(()=>{im.src=u+(u.includes("?")?"&":"?")+"r="+tries;},400*tries);
+ };
+ im.src=assetURL(src);return im;
+}
 /* giải mã trước sprite theo đợt lúc rảnh (0.1.94): quái/tháp/
    Tướng xuất hiện lần đầu không còn khựng khung hình vì trình
    duyệt giải mã ảnh ngay lúc vẽ; rải 6 ảnh/đợt qua idle
@@ -443,15 +452,17 @@ function drawChar(id,x,y,o){
  if(PG_MONSTERS[id]){
   const cfg=PG_MONSTERS[id];
   const img=IMG["pg_"+id+(o.variant?"_"+o.variant:"")];
-  if(img.complete&&img.naturalWidth){
+  if(img&&img.complete&&img.naturalWidth){
    const fps=anim==="attack"?18:12;
    const f=Math.floor(t*fps+(o.phase||0)*3)%cfg.frames;
    const sx=(f%cfg.cols)*cfg.fw,sy=Math.floor(f/cfg.cols)*cfg.fh;
    const pulse=anim==="attack"?1+Math.sin((o.prog||0)*Math.PI)*0.07:1;
    const dw=cfg.fw*s*pulse,dh=cfg.fh*s*pulse;
+   const prevSmooth=c.imageSmoothingEnabled;
    c.imageSmoothingEnabled=false;
    c.translate(x,y);if(o.flip)c.scale(-1,1);
    c.drawImage(img,sx,sy,cfg.fw,cfg.fh,-cfg.ax*s*pulse,-cfg.ay*s*pulse,dw,dh);
+   c.imageSmoothingEnabled=prevSmooth;
   }
  }else if(NEW_CHARS[id]){
   const evoLv=typeof minionMaxLevel==="function"
@@ -1192,45 +1203,77 @@ function drawTowerFx(t,x,baseY,w,h,tsec){
  const cx=x,seedBase=x*0.37+baseY*0.11;
  ctx.save();
  if(id==="wind"){
-  /* 1 / 2 / 4 cơn lốc xoáy đi chậm rãi vòng quanh Tháp Gió (khớp 100% quỹ đạo hitbox) */
+  /* 1 / 2 / 4 cơn lốc xoáy hình phễu 3D đi chậm rãi vòng quanh Tháp Gió (khớp 100% quỹ đạo hitbox, dùng drawGlow cached 60 FPS) */
   const lv=t.level||1;
   const vCount=lv>=10?4:lv>=5?2:1;
   const baseAng=t.windOrbit!=null?t.windOrbit:(tsec*0.65);
   const tr=typeof towerRange==="function"?towerRange(t):265;
   const orbitR=Math.min(125,Math.max(76,tr*0.44));
-  const vR=lv>=10?26:lv>=5?23:20;
-  /* Vòng quỹ đạo gió mảnh mờ quanh tháp */
-  ctx.strokeStyle="rgba(186,230,253,0.22)";
-  ctx.lineWidth=1.4;
-  ctx.setLineDash([7,7]);
-  ctx.beginPath();ctx.arc(cx,baseY-18,orbitR,0,Math.PI*2);ctx.stroke();
+  const funnelBaseR=lv>=10?10:lv>=5?9:8;
+  const funnelTopR=lv>=10?29:lv>=5?25:21;
+  const funnelH=lv>=10?54:lv>=5?46:38;
+  const cyOrb=baseY-16;
+  /* Vòng gió nhẹ chỉ dẫn quỹ đạo */
+  ctx.strokeStyle=lv>=10?"rgba(125,211,252,0.22)":"rgba(186,230,253,0.16)";
+  ctx.lineWidth=1.2;
+  ctx.setLineDash([6,10]);
+  ctx.lineDashOffset=-tsec*22;
+  ctx.beginPath();ctx.arc(cx,cyOrb,orbitR,0,Math.PI*2);ctx.stroke();
   ctx.setLineDash([]);
   for(let vi=0;vi<vCount;vi++){
    const ang=baseAng+(Math.PI*2*vi)/vCount;
    const vx=cx+Math.cos(ang)*orbitR;
-   const vy=(baseY-18)+Math.sin(ang)*orbitR;
-   /* Vệt đuôi gió cong mờ đi sau cơn lốc */
-   ctx.strokeStyle="rgba(125,211,252,0.34)";
-   ctx.lineWidth=3.2;
-   ctx.beginPath();ctx.arc(cx,baseY-18,orbitR,ang-0.42,ang-0.06);ctx.stroke();
-   /* Vùng gió tròn chân lốc */
-   const grad=ctx.createRadialGradient(vx,vy,2,vx,vy,vR*1.25);
-   grad.addColorStop(0,"rgba(224,242,254,0.68)");
-   grad.addColorStop(0.55,"rgba(56,189,248,0.32)");
-   grad.addColorStop(1,"rgba(56,189,248,0)");
-   ctx.fillStyle=grad;
-   ctx.beginPath();ctx.arc(vx,vy,vR*1.25,0,Math.PI*2);ctx.fill();
-   /* 3 vòng xoáy lốc cao dần lên trên */
-   const spin=tsec*8+vi*1.7;
-   for(let ring=0;ring<3;ring++){
-    const ry=vy-ring*9;
-    const rx=vR*(0.52+ring*0.24);
-    const ryH=rx*0.42;
-    ctx.strokeStyle=ring===2?"rgba(240,249,255,0.88)":"rgba(125,211,252,0.75)";
-    ctx.lineWidth=2.1-ring*0.25;
+   const vy=cyOrb+Math.sin(ang)*orbitR;
+   const spin=tsec*10.5+vi*1.9;
+   /* 1. Vệt đuôi gió lướt cong sắc nét phía sau cơn lốc */
+   ctx.strokeStyle=lv>=10?"rgba(56,189,248,0.42)":"rgba(125,211,252,0.34)";
+   ctx.lineWidth=2.6;
+   ctx.beginPath();ctx.arc(cx,cyOrb,orbitR,ang-0.46,ang-0.05);ctx.stroke();
+   ctx.strokeStyle="rgba(240,249,255,0.48)";
+   ctx.lineWidth=1.2;
+   ctx.beginPath();ctx.arc(cx,cyOrb,orbitR-5,ang-0.34,ang-0.04);ctx.stroke();
+   /* 2. Bóng gió & hào quang chân lốc (dùng cached drawGlow, không tạo gradient mỗi frame) */
+   drawGlow(vx,vy+2,funnelTopR*1.15,funnelTopR*0.52,
+    lv>=10?["rgba(186,230,253,0.55)","rgba(14,165,233,0.22)","rgba(14,165,233,0)"]
+          :["rgba(224,242,254,0.48)","rgba(56,189,248,0.18)","rgba(56,189,248,0)"]);
+   /* 3. Thân phễu lốc bán trong suốt mềm (từ chân hẹp loe dần lên đỉnh) */
+   const swayTop=Math.sin(spin*0.45)*4.5;
+   ctx.fillStyle=lv>=10?"rgba(125,211,252,0.22)":"rgba(186,230,253,0.19)";
+   ctx.beginPath();
+   ctx.moveTo(vx-funnelBaseR*0.7,vy);
+   ctx.quadraticCurveTo(vx-funnelTopR*0.55+swayTop*0.35,vy-funnelH*0.5,vx-funnelTopR+swayTop,vy-funnelH);
+   ctx.lineTo(vx+funnelTopR+swayTop,vy-funnelH);
+   ctx.quadraticCurveTo(vx+funnelTopR*0.55+swayTop*0.35,vy-funnelH*0.5,vx+funnelBaseR*0.7,vy);
+   ctx.closePath();ctx.fill();
+   /* 4. 5 tầng vòng xoáy hình phễu lắc lư từ dưới lên trên */
+   for(let ring=0;ring<5;ring++){
+    const f=ring/4;
+    const ry=vy-f*funnelH;
+    const rx=funnelBaseR+(funnelTopR-funnelBaseR)*Math.pow(f,0.85);
+    const ryH=rx*0.34;
+    const sx=vx+Math.sin(spin*0.55+ring*1.1)*3.2*f;
+    const a0=spin*(ring%2?1:-0.85)+ring*1.4;
+    ctx.strokeStyle=ring>=3?"rgba(240,249,255,0.92)":ring>=1?"rgba(125,211,252,0.82)":"rgba(56,189,248,0.72)";
+    ctx.lineWidth=1.5+f*1.1;
     ctx.beginPath();
-    ctx.ellipse(vx+Math.sin(spin+ring*1.4)*2.5,ry,rx,ryH,0,spin+ring*2,spin+ring*2+Math.PI*1.35);
+    ctx.ellipse(sx,ry,rx,ryH,0,a0,a0+Math.PI*1.32);
     ctx.stroke();
+    /* Lớp vệt sáng đối diện tạo cảm giác xoáy 3D */
+    ctx.strokeStyle="rgba(255,255,255,0.55)";
+    ctx.lineWidth=1.1;
+    ctx.beginPath();
+    ctx.ellipse(sx,ry,rx*0.86,ryH*0.86,0,a0+Math.PI,a0+Math.PI*1.75);
+    ctx.stroke();
+   }
+   /* 5. 3 mảnh lá / hạt gió xoáy bay quanh phễu */
+   for(let li=0;li<3;li++){
+    const lf=((tsec*1.3+li*0.33+vi*0.2)%1);
+    const la=spin*0.9+li*2.1;
+    const lr=funnelBaseR+(funnelTopR-funnelBaseR)*lf+4;
+    const lx=vx+Math.cos(la)*lr;
+    const ly=vy-lf*funnelH+Math.sin(la)*lr*0.32;
+    ctx.fillStyle=li===0?"#bbf7d0":"#e0f2fe";
+    ctx.beginPath();ctx.ellipse(lx,ly,3.2,1.6,la,0,Math.PI*2);ctx.fill();
    }
   }
  }else if(id==="flame"){
@@ -1568,8 +1611,7 @@ function drawTowerAttackFx(t,x,baseY,w,h,stage,pr,e,tsec,color){
   for(let i=0;i<4+extra;i++){
    const f=i/(3+extra);
    drawGlow(ox+adx*(8+f*34*pr),oy+ady*(8+f*34*pr)-f*10*pr,
-    9+f*15,9+f*15,["rgba(255,170,80,"+(0.55*e*(1-f))+")",
-    "rgba(120,110,100,0)"]);
+    9+f*15,9+f*15,["rgba(255,170,80,1)","rgba(120,110,100,0)"],0.55*e*(1-f));
   }
   ctx.strokeStyle="rgba(255,150,60,"+(0.8*e)+")";ctx.lineWidth=3.4;
   ctx.beginPath();ctx.ellipse(ox+adx*16*pr,oy+ady*16*pr,
@@ -1852,7 +1894,6 @@ function drawTower(t,x,y,tsec){
   hpBar(x,baseY+11,56,t.armor/t.maxArmor,"#7fb8d8");
  if(t.maxHp&&t.hp<t.maxHp)hpBar(x,baseY+18,56,t.hp/t.maxHp,
   t.hp/t.maxHp<0.3?"#e33f2e":"#57b52e");
- if(t.shield>0)hpBar(x,baseY+25,56,Math.min(1,t.shield/(t.maxHp*0.3)),"#7dd3fc");
  if(t.invulnT>0){ctx.strokeStyle="rgba(255,210,90,.95)";ctx.lineWidth=3.5;
   ctx.beginPath();ctx.ellipse(x,baseY-4,bw*0.58,bw*0.58*0.22,0,0,7);ctx.stroke()}
  if(t.def.behavior==="beam"&&t.beamTarget){

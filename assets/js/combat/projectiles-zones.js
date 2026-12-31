@@ -5,8 +5,12 @@ function updateProjectiles(dt){
   if(p.dead)continue;
   p.age=(p.age||0)+dt;
   if(p.age>4){p.dead=true;if(p.fxInst)p.fxInst.dead=true;continue}
-  if(!p.target||p.target.dead){p.dead=true;if(p.fxInst)p.fxInst.dead=true;continue}
-  const tx=p.target.x,ty=p.target.y-20;
+  if(p.target&&!p.target.dead){
+   p.lastTx=p.target.x;p.lastTy=p.target.y-20;
+  }else if(p.lastTx==null||(!p.splash&&!p.poisonPool&&!(p.pierceLeft>0))){
+   p.dead=true;if(p.fxInst)p.fxInst.dead=true;continue;
+  }
+  const tx=p.lastTx,ty=p.lastTy;
   const dx=tx-p.x,dy=ty-p.y,d=distFast(dx,dy)||1;
   if(d<20){
    p.dead=true;if(p.fxInst)p.fxInst.dead=true;
@@ -42,13 +46,16 @@ function updateProjectiles(dt){
     if(p.splash>60)sfx("boom");
    }else{
     const hitTarget=p.target;
-    damageMonster(p.target,p.dmg,p.el,{slow:p.slow,slowDur:1.8,burn:p.burn,
-     poison:p.poison,poisonDur:p.poisonDur,poisonPct:p.poisonPct,
-     poisonPierce:p.poisonPierce,source:p.source,dmgType:p.dmgType});
-    /* Độc Lv5+: lan sang quái kề bên */
-    if(p.poisonSpread&&p.target&&!p.target.dead&&typeof gridForEachInRadius==="function"){
-     gridForEachInRadius(p.target.x,p.target.y,p.poisonSpread,m=>{
-      if(m===p.target)return;
+    if(hitTarget&&!hitTarget.dead){
+     damageMonster(hitTarget,p.dmg,p.el,{slow:p.slow,slowDur:1.8,burn:p.burn,
+      poison:p.poison,poisonDur:p.poisonDur,poisonPct:p.poisonPct,
+      poisonPierce:p.poisonPierce,source:p.source,dmgType:p.dmgType});
+    }
+    /* Độc Lv5+: lan sang quái kề bên kể cả khi đòn đánh vừa kết liễu mục tiêu */
+    if(p.poisonSpread&&typeof gridForEachInRadius==="function"){
+     const sx=hitTarget?hitTarget.x:tx,sy=hitTarget?hitTarget.y:(ty+20);
+     gridForEachInRadius(sx,sy,p.poisonSpread,m=>{
+      if(m===hitTarget||m.dead)return;
       m.poisonT=Math.max(m.poisonT,p.poisonDur||5);
       m.poisonDps=Math.max(m.poisonDps,
        Math.ceil(m.maxHp*(p.poisonPct||0.015)*0.6));
@@ -186,7 +193,7 @@ function updateProjectiles(dt){
    else if(p.targetKind==="tower"&&p.targetRef&&G.towers[p.targetRef.def.id]===p.targetRef)
     damageSubTower(p.targetRef,pctDmg(p.targetRef.maxHp,true),{dmgType:"magic"});
    else if((p.targetKind==="castle"||!p.targetKind)&&!p.noCastle){
-    const towers=Object.values(G.towers).filter(t=>t.hp>0)
+    const towers=Object.values(G.towers).filter(t=>t.hp>0&&dist2(t.x,t.y,p.x,p.y)<=60*60)
      .sort((a,b)=>dist2(a.x,a.y,p.x,p.y)-dist2(b.x,b.y,p.x,p.y));
     if(towers.length)damageSubTower(towers[0],pctDmg(towers[0].maxHp,true),{dmgType:"magic"});
     else damageTower(pctDmg(G.maxHp),p.x,p.y,{dmgType:"magic"});
@@ -308,7 +315,7 @@ function updateZonesTraps(dt){
     if(aoe.castle)
      damageTower(dps*dt,z.x,z.y,{continuous:true,dmgType:"magic"});
    }else if(((CX-z.x)*(CX-z.x)+(CY-z.y)*(CY-z.y))<=(z.r+40)*(z.r+40)){
-    const towers=Object.values(G.towers).filter(t=>t.hp>0)
+    const towers=Object.values(G.towers).filter(t=>t.hp>0&&dist2(t.x,t.y,z.x,z.y)<=(z.r+40)*(z.r+40))
      .sort((a,b)=>dist2(a.x,a.y,z.x,z.y)-dist2(b.x,b.y,z.x,z.y));
     if(towers.length){
      const t=towers[0];
@@ -541,7 +548,7 @@ function updateTraps(dt){
   /* giáp bị bẫy Độc đốt hồi dần khi quái đã ra khỏi đoạn Độc */
   if(m.armorCut>0&&(!trap||trap.type!=="poison"))
    m.armorCut=Math.max(0,m.armorCut-dt*1.5);
-  if(!trap){m.trapT=0;continue}
+  if(!trap){m.trapT=Math.max(0,(m.trapT||0)-dt);continue}
   m.trapT=(m.trapT||0)-dt;
   if(m.trapT>0)continue;
   m.trapT=TRAP_TICK;

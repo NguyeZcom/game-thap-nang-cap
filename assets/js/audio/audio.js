@@ -51,7 +51,7 @@ function audioInit(){
    không bụp tiếng. Bật/tắt riêng vẫn giữ như cũ. */
 function musicVolLevel(){
  const v=Math.round(Number(save&&save.settings&&save.settings.musicVol));
- return Number.isFinite(v)?clamp(v,0,10):5;
+ return Number.isFinite(v)?clamp(v,0,10):3;
 }
 function sfxVolLevel(){
  const v=Math.round(Number(save&&save.settings&&save.settings.sfxVol));
@@ -465,6 +465,7 @@ function bgmDuckFactor(){
  return (typeof G!=="undefined"&&G&&G.state==="paused")?0.45:1;
 }
 function desiredBgmContext(){
+ if(typeof isStoryIntroOpen==="function"&&isStoryIntroOpen())return null;
  const upEl=typeof $==="function"?$("upgrades"):null;
  const inUpgrades=!!(upEl&&!upEl.classList.contains("hidden"));
  if(typeof screen==="undefined"||screen!=="game"||

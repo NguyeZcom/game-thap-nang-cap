@@ -2440,6 +2440,10 @@ function treeNodeLines(n){
   return[row(tr("TREE_REROLLS_PER_RUN"),fmtN(Math.min(12,2+lv)),
    fmtN(Math.min(12,3+lv)))];
  }
+ if(n.kind==="cardBan"){
+  return[row(trSource("Lượt cấm thẻ / màn"),fmtN(Math.min(3,lv)),
+   fmtN(Math.min(3,lv+1)))];
+ }
  if(n.center){
   return[{text:kwHTML(tr("TREE_UNLOCK_TREE"))}];
  }

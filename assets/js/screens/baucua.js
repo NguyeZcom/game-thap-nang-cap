@@ -202,6 +202,7 @@ function bcBuildBoard(){
 
 function bcClearHits(){
  document.querySelectorAll("#bcBoard .bc-cell").forEach(c=>c.classList.remove("hit"));
+ for(let i=0;i<6;i++){const el=$("bcMult"+i);if(el)el.textContent="";}
 }
 
 function bcChipStep(){
@@ -225,7 +226,7 @@ function bcAddBet(idx,dir){
   sfx("click");
  }else{
   if(BC.bets[idx]<=0)return;
-  const dec=Math.min(BC.bets[idx],Math.max(1,step));
+  const dec=BC.chipMul==="all"?BC.bets[idx]:Math.min(BC.bets[idx],Math.max(1,step));
   BC.bets[idx]-=dec;
   bcSetBal(bcBal()+dec);
   sfx("click");
@@ -251,7 +252,11 @@ function bcContinueSameBet(){
  if(BC.rolling||BC.awaitingOpen)return;
  audioInit();
  const prevSum=bcLastBetSum();
- if(prevSum<=0)return;
+ if(prevSum<=0||prevSum<bcMinBet()){
+  const b=$("bcResultBanner");
+  if(b){b.textContent="Mức cược ván trước ("+fmtN(prevSum)+") thấp hơn cược tối thiểu hiện tại ("+fmtN(bcMinBet())+" "+bcUnit()+")!";b.className="bc-res show neutral"}
+  return;
+ }
  // Hoàn cược đang đặt tạm trên bàn (nếu có) trước khi nạp lại cược ván trước
  const curSum=bcTotalBet();
  if(curSum>0){bcSetBal(bcBal()+curSum);BC.bets.fill(0)}
@@ -457,7 +462,8 @@ function bcResolveRound(results){
  if(net>0)BC.wins++;
  else if(net<0)BC.losses++;
 
- BC.history.unshift({round:BC.rounds,results:results.slice(),net,unit:bcUnit()});
+ BC.histSeq=(BC.histSeq||0)+1;
+ BC.history.unshift({round:BC.histSeq,results:results.slice(),net,unit:bcUnit()});
  if(BC.history.length>25)BC.history.pop();
 
  bcSyncGameCurrencies();
@@ -591,7 +597,7 @@ function bcRender(){
     }).join("");
     const cls=h.net>0?"win":h.net<0?"lose":"";
     return '<div class="bc-hist-row"><b>#'+h.round+'</b><span class="bc-hdice">'+imgs+
-     '</span><span class="bc-hnet '+cls+'">'+(h.net>0?"+":"")+fmtBig(h.net)+'</span></div>';
+     '</span><span class="bc-hnet '+cls+'">'+(h.net>0?"+":"")+fmtBig(h.net)+' '+(h.unit||"")+'</span></div>';
    }).join("");
   }
  }
@@ -601,7 +607,7 @@ function bcRender(){
  const prevSum=bcLastBetSum();
  if(rollBtn)rollBtn.disabled=BC.rolling||BC.awaitingOpen;
  if(contBtn){
-  const canCont=!BC.rolling&&!BC.awaitingOpen&&prevSum>0&&bcTotalBet()===0;
+  const canCont=!BC.rolling&&!BC.awaitingOpen&&prevSum>=bcMinBet()&&bcTotalBet()===0;
   contBtn.classList.toggle("hidden",!canCont);
   if(canCont)contBtn.textContent="Lắc tiếp ("+fmtBig(prevSum)+" "+unit+")";
  }
@@ -624,11 +630,11 @@ function initBaucua(){
 
  if($("bcCurrGold"))$("bcCurrGold").onclick=()=>{
   if(BC.rolling||BC.awaitingOpen)return;
-  bcClearBets();BC.currency="gold";bcRefreshMinBet();sfx("click");bcRender();
+  bcClearBets();BC.lastBets.fill(0);BC.currency="gold";bcRefreshMinBet();sfx("click");bcRender();
  };
  if($("bcCurrGem"))$("bcCurrGem").onclick=()=>{
   if(BC.rolling||BC.awaitingOpen)return;
-  bcClearBets();BC.currency="gem";bcRefreshMinBet();sfx("click");bcRender();
+  bcClearBets();BC.lastBets.fill(0);BC.currency="gem";bcRefreshMinBet();sfx("click");bcRender();
  };
  if($("bcModeOpen"))$("bcModeOpen").onclick=()=>{
   if(BC.rolling||BC.awaitingOpen)return;

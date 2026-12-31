@@ -265,15 +265,10 @@ function updateGame(dt){
  if(typeof updateDesertEnvironment==="function")updateDesertEnvironment(dt);
  if(typeof updateFrostEnvironment==="function")updateFrostEnvironment(dt);
  if(typeof updateThanThongHudBar==="function")updateThanThongHudBar(dt);
- if(typeof updateSynergyTicks==="function"){
-  if(G.synRefreshT==null||G.synRefreshT<=0){
-   G.synRefreshT=1;
-   if(typeof refreshSynergiesUI==="function")refreshSynergiesUI();
-   if(typeof refreshResonances==="function")refreshResonances();
-  }
-  else G.synRefreshT-=dt;
-  updateSynergyTicks(dt);
- }
+ if(G.synRefreshT==null||G.synRefreshT<=0){
+  G.synRefreshT=1;
+  if(typeof refreshResonances==="function")refreshResonances();
+ }else G.synRefreshT-=dt;
  if(typeof updateAlliedUnits==="function")updateAlliedUnits(dt);
  if(typeof updateResonances==="function")updateResonances(dt);
  if(typeof maybeOfferMeoPact==="function")maybeOfferMeoPact(G.wave);
@@ -284,7 +279,7 @@ function updateGame(dt){
   G.mouseVfx=G.mouseVfx.filter(v=>v.t<v.dur);
  }
  if(typeof updateUltimates==="function")updateUltimates(dt);
- if(G.regen>0){G.regenAcc=(G.regenAcc||0)+G.regen*dt;
+ if(G.regen>0&&!G.pactNoCastleRegen){G.regenAcc=(G.regenAcc||0)+G.regen*dt;
   const whole=Math.floor(G.regenAcc);
   if(whole>0){G.regenAcc-=whole;G.hp=Math.min(G.maxHp,G.hp+whole)}}
  /* ----- rương tự động mỗi 30 giây (0.1.46: 25 -> 30 giây,
@@ -1409,7 +1404,10 @@ function updateBoss(m,dt){
   /* gọi một đàn quái vòng tròn xung quanh boss tràn vào
      (0.1.79: số lượng giảm 20%, làm tròn) */
   const ringN=Math.round((10+m.phase*2)*0.8);
-  for(let i=0;i<ringN;i++){
+  const _cap=(typeof swarmAliveCap==="function")?swarmAliveCap():160;
+  let _curAlive=(typeof aliveMonsters==="function")?aliveMonsters():G.monsters.length;
+  for(let i=0;i<ringN&&_curAlive<_cap;i++){
+   _curAlive++;
    const a=i/ringN*Math.PI*2,rr=rand(150,195);
    const mon=spawnMonster(null,
     clamp(nx+Math.cos(a)*rr,26,W-26),

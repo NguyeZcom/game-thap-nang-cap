@@ -41,8 +41,12 @@ function initBalanceState(g){
 /* ----- LOG NGẦM MỌI TRẬN (TINH GỌN ~15-22KB/TRẬN, TRẦN 5MB / 250 TRẬN) -----
    Mỗi trận kết thúc (thắng, thua, thoát giữa trận) ghi ngầm toàn
    bộ chỉ số cân bằng + lỗi + lag vào kho riêng. Giữ tối đa 250 trận hoặc 5MB. */
-const RUN_LOG_KEY=(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE)
+const RUN_LOG_KEY_BASE=(typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE)
  ?"thap-nang-cap-run-logs-debug":"thap-nang-cap-run-logs";
+function runLogKey(){
+ const slot=(typeof activeSaveSlot!=="undefined"&&activeSaveSlot)?activeSaveSlot:3;
+ return slot===3?RUN_LOG_KEY_BASE:(RUN_LOG_KEY_BASE+"-slot-"+slot);
+}
 const RUN_LOG_MAX_RUNS=250,RUN_LOG_MAX_BYTES=5*1024*1024;
 function compactChestSummary(chests){
  if(!Array.isArray(chests))return chests&&typeof chests==="object"?chests:{total:0,byTier:{}};
@@ -81,7 +85,7 @@ function compactRunLogEntry(e){
  return out;
 }
 function loadRunLogs(){
- try{const raw=localStorage.getItem(RUN_LOG_KEY);
+ try{const raw=localStorage.getItem(runLogKey());
   const arr=raw?JSON.parse(raw):[];
   return Array.isArray(arr)?arr.map(compactRunLogEntry):[]}catch(e){return[]}
 }
@@ -100,12 +104,16 @@ function appendRunLog(){
  entry.slots=G.slots;entry.minionCap=G.minionCap;
  const logs=loadRunLogs();
  logs.push(entry);
- while(logs.length>RUN_LOG_MAX_RUNS||runLogsBytes(logs)>RUN_LOG_MAX_BYTES)
+ while(logs.length>1&&(logs.length>RUN_LOG_MAX_RUNS||runLogsBytes(logs)>RUN_LOG_MAX_BYTES))
   logs.shift();
- try{localStorage.setItem(RUN_LOG_KEY,JSON.stringify(logs))}catch(e){
+ if(logs.length===1&&runLogsBytes(logs)>RUN_LOG_MAX_BYTES){
+  logs[0].events=(logs[0].events||[]).slice(-40);
+  logs[0].perfSpikes=(logs[0].perfSpikes||[]).slice(0,10);
+ }
+ try{localStorage.setItem(runLogKey(),JSON.stringify(logs))}catch(e){
   /* kho đầy: bỏ dần trận cũ nhất tới khi ghi được */
   while(logs.length>1){logs.shift();
-   try{localStorage.setItem(RUN_LOG_KEY,JSON.stringify(logs));break}catch(e2){}}
+   try{localStorage.setItem(runLogKey(),JSON.stringify(logs));break}catch(e2){}}
  }
  /* Khi test trên máy (localhost/127.0.0.1), tự gửi ngầm JSON báo cáo
     về dev_server.py để lưu thẳng ra reports/local-latest-report.json */
@@ -975,15 +983,15 @@ async function uploadBalanceLogOneClick(source,btnEl){
  try{
   const doc=buildBalanceReportJson(source);
   if(Array.isArray(doc.runHistory)&&doc.runHistory.length>5){
-   doc.runHistory=doc.runHistory.slice(0,5);
+   doc.runHistory=doc.runHistory.slice(-5);
   }
-  const cur=doc.currentRun||(doc.runHistory&&doc.runHistory[0])||null;
+  const cur=doc.currentRun||(doc.runHistory&&doc.runHistory[doc.runHistory.length-1])||null;
   const payload={
    key:PLAYER_LOG_PUBLIC_KEY,
    logId,
    meta:{
     version:typeof GAME_VERSION!=="undefined"?GAME_VERSION:"",
-    stage:(G&&G.worldStageId)||(cur&&cur.stage)||"",
+    stage:(G&&G.worldStageId)||(cur&&cur.progress&&cur.progress.worldStageId)||(cur&&cur.stage)||"",
     result:(G&&G.victory?"Thắng":G&&G.over?"Thua":source)||"",
     timeSec:Math.round((G&&G.time)||0),
     wave:(G&&G.wave)||0,
@@ -1008,7 +1016,7 @@ async function uploadBalanceLogOneClick(source,btnEl){
   });
   lastLogUploadAt=Date.now();
   if(btnEl){
-   btnEl.textContent="✅ Đã gửi ("+logId+")";
+   btnEl.textContent="✅ Đã gửi yêu cầu ("+logId+")";
    setTimeout(()=>{if(btnEl){btnEl.disabled=false;btnEl.textContent=origLabel}},4000);
   }
   return {ok:true,logId};

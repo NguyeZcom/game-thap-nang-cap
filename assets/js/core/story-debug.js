@@ -96,8 +96,9 @@ function debugNeedRun(){
  debugStatus("Chưa vào trận: bấm Vào trận trước.");
  return false;
 }
+function _dbgGuard(){return typeof DEBUG_MODE!=="undefined"&&DEBUG_MODE;}
 function debugSetSpeed(n){
- if(!debugNeedRun())return;
+ if(!_dbgGuard()||!debugNeedRun())return;
  G.gameSpeed=[1,2,5,10].includes(n)?n:1;
  const btn=$("btnSpeed");
  if(btn){btn.classList.remove("hidden");
@@ -106,7 +107,7 @@ function debugSetSpeed(n){
  debugSyncPanel();
 }
 function debugJumpWave(n){
- if(!debugNeedRun())return;
+ if(!_dbgGuard()||!debugNeedRun())return;
  n=clamp(Math.floor(n)||1,1,9);
  if(G.boss&&!G.boss.dead){
   G.boss.dead=true;G.boss=null;
@@ -123,7 +124,7 @@ function debugJumpWave(n){
  debugSyncPanel();
 }
 function debugCallBoss(){
- if(!debugNeedRun())return;
+ if(!_dbgGuard()||!debugNeedRun())return;
  if(G.boss&&!G.boss.dead){debugStatus("Boss đang ở trong trận.");return}
  G.wave=10;G.waveTime=0;G.pendingPicks=0;G.bossIntroDone=true;
  show("levelup",false);show("pause",false);
@@ -134,6 +135,7 @@ function debugCallBoss(){
  debugSyncPanel();
 }
 function debugGrant(kind){
+ if(!_dbgGuard())return;
  if(kind==="xp"){
   if(!debugNeedRun())return;
   addXp(50);updateHud();
@@ -153,6 +155,7 @@ function debugGrant(kind){
  debugSyncPanel();
 }
 function debugUnlockNodes(mode){
+ if(!_dbgGuard())return;
  if(!save.skilltree)save.skilltree={};
  if(mode==="107"){
   save.skilltree.n107=Math.max(1,save.skilltree.n107||0);
@@ -175,6 +178,7 @@ function debugUnlockNodes(mode){
 }
 let debugResetArmed=false;
 function debugResetSave(){
+ if(!_dbgGuard())return;
  const btn=$("dbgResetSave");
  if(!debugResetArmed){
   debugResetArmed=true;
@@ -206,6 +210,7 @@ function debugOnRunEnd(victory){
 }
 let debugCurrentTierPct=0;
 function debugApplySkillTier(pct){
+ if(!_dbgGuard())return;
  pct=clamp(Math.round(Number(pct)||0),0,100);
  debugCurrentTierPct=pct;
  if(!save.skilltree)save.skilltree={};
@@ -243,6 +248,7 @@ function debugApplySkillTier(pct){
  debugSyncPanel();
 }
 function debugUnlockAllStages(){
+ if(!_dbgGuard())return;
  const wm=typeof worldMapProgress==="function"
   ?worldMapProgress()
   :(save.worldMap=save.worldMap||{unlocked:true,seeded:true,desertRevealPending:false,stages:{}});

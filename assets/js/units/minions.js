@@ -72,11 +72,12 @@ function minionRangeFor(def,level){
  const ups=Math.max(0,Math.min(9,(level||1)-1));
  const rangeMul=(100+(typeof treeFx==="function"?(treeFx().minionRangePct||0):0))/100;
  return Math.round((def.range+per*ups+
-  ((level||1)>=minionMaxLevel()?(melee?25:37.5):0))*rangeMul);
+  ((level||1)>=minionMaxLevel(def)?(melee?25:37.5):0))*rangeMul);
 }
 function minionRange(mn){
  const base=minionRangeFor(mn.def,mn.level);
- const mul=typeof desertHeroRangeMul==="function"?desertHeroRangeMul(mn.def):1;
+ const mul=(typeof desertHeroRangeMul==="function"?desertHeroRangeMul(mn.def):1)*
+  (typeof resonanceStatMul==="function"?resonanceStatMul("hero",mn.def.id):1);
  return mul===1?base:Math.max(24,Math.round(base*mul));
 }
 /* 0.1.100 (Ngài chốt): Tướng đạt Lv10 chắc chắn Tiến hoá
@@ -107,14 +108,14 @@ function minionDmg(mn){
   (typeof frostHeroDmgMul==="function"?frostHeroDmgMul(mn.def):1)*
   (typeof resonanceStatMul==="function"?resonanceStatMul("hero",mn.def.id):1);
  if(mn.bardBuffT>0)mul*=(mn.bardDmgMul||1.15);
- if(G&&G.ttFrenzyT>0)mul*=1.35;
+ if(G&&G.ttFrenzyT>0)mul*=1.20;
  return mul===1?base:Math.max(1,Math.round(base*mul));
 }
 /* hồi máu thường của Tướng theo cùng chuỗi nâng cấp, nhân 2
    hồi phục rồi nhân tiếp buff sức mạnh x2 (0.1.43) */
-function minionHealAmount(base,level){
- return percentOfInt(base,minionChainPercent(level))*2
-  *MINION_POWER_MUL;
+function minionHealAmount(base,level,heroId){
+ const resMul=(heroId&&typeof resonanceStatMul==="function")?resonanceStatMul("hero",heroId):1;
+ return Math.round(percentOfInt(base,minionChainPercent(level))*2*MINION_POWER_MUL*resMul);
 }
 function minionRespawnTime(){
  /* nút 311 (0.1.105, Ngài chốt "12s" + "2s tối thiểu"):
@@ -718,7 +719,90 @@ function castMinionSkill(mn,list,guard){
     percentOfInt(dmg,tier>=2?200:160),
     {delay:i*0.26,r:tier>=2?56:52,burn:true,
      scale:tier>=2?1.3:1.2,source:"Tướng · "+def.name});
-  return done();
+  sfx("boom");return done();
+ }
+ /* 5 Tướng mới (v0.3.1): kỹ năng chủ động Lv5/Lv10 riêng biệt */
+ if(id==="hunter"){
+  const cands=monstersNear(mn.x,mn.y,minionRange(mn)+80);
+  if(!cands.length)return false;
+  const count=tier>=2?5:3;
+  const targets=cands.slice(0,count);
+  targets.forEach(m=>{
+   fireProjectile(mn.x,mn.y-30,m,{dmg:percentOfInt(dmg,tier>=2?190:155),el:"nature",
+    slow:0.65,slowDur:2.2,pierceLeft:tier>=2?2:1,
+    projFx:"projectiles/arrow-flight",hitFx:"projectiles/arrow-impact",
+    projKind:"hero",projLevel:mn.level,source:"Tướng · "+def.name,dmgType:def.dmgType});
+  });
+  if(typeof spawnAlliedPet==="function")
+   spawnAlliedPet("wolf",mn,mn.x+rand(-28,28),mn.y+rand(-20,20),{cap:tier>=2?3:2,aoe:tier>=2,giant:tier>=2});
+  sfx("arrow");return done();
+ }
+ if(id==="alchemist"){
+  const cands=monstersNear(mn.x,mn.y,minionRange(mn)+60);
+  if(cands.length<2)return false;
+  const tgt=cands[0];
+  const r=tier>=2?135:105;
+  fx("explosions/toxic-explosion",tgt.x,tgt.y-10,{scale:tier>=2?1.6:1.25,layer:2});
+  monstersNear(tgt.x,tgt.y,r,false).forEach(m=>{
+   if(m.armor>0)m.armor=Math.max(0,m.armor-Math.ceil((m.maxArmor||m.armor)*(tier>=2?0.35:0.22)));
+   damageMonster(m,percentOfInt(dmg,tier>=2?230:180),"nature",{
+    burn:true,poison:true,poisonDur:4.5,slow:0.68,slowDur:2.5,
+    source:"Tướng · "+def.name,dmgType:def.dmgType});
+  });
+  G.zones.push({kind:"poisonPool",x:tgt.x,y:tgt.y,r:r*0.85,
+   dps:percentOfInt(minionDmg(mn),tier>=2?55:38),poison:true,poisonDur:4,poisonPct:0.018,
+   until:G.time+(tier>=2?5:3.5),el:"nature",fxT:0.2,source:"Tướng · "+def.name,dmgType:"magic"});
+  sfx("boom");return done();
+ }
+ if(id==="bard"){
+  const rad=tier>=2?360:280;
+  const dur=tier>=2?5.5:4.0;
+  const dmgMul=tier>=2?1.30:1.20;
+  list.forEach(o=>{
+   if(!o.alive||dist2(o.x,o.y,mn.x,mn.y)>rad*rad)return;
+   o.hasteT=Math.max(o.hasteT||0,dur);
+   o.bardBuffT=Math.max(o.bardBuffT||0,dur);
+   o.bardDmgMul=Math.max(o.bardDmgMul||1,dmgMul);
+   if(tier>=2&&o.maxHp)o.shield=Math.min(Math.ceil(o.maxHp*0.4),(o.shield||0)+Math.ceil(o.maxHp*0.18));
+  });
+  monstersNear(mn.x,mn.y,rad*0.75,false).slice(0,12).forEach(m=>{
+   damageMonster(m,percentOfInt(dmg,tier>=2?160:120),"holy",{
+    slow:0.72,slowDur:2.4,stun:tier>=2?0.7:0,source:"Tướng · "+def.name,dmgType:"magic"});
+  });
+  fx("holy/sacred-bell-ring",mn.x,mn.y-22,{scale:tier>=2?1.6:1.25,layer:2});
+  sfx("heal");return done();
+ }
+ if(id==="engineer"){
+  if(typeof spawnEngineerTurret==="function"){
+   spawnEngineerTurret(mn,mn.x+rand(-36,36),mn.y+rand(-26,26));
+   if(tier>=2)spawnEngineerTurret(mn,mn.x+rand(-42,42),mn.y+rand(-30,30));
+  }
+  Object.values(G.towers||{}).forEach(t=>{
+   if(!t||t.hp<=0)return;
+   if(dist2(t.x,t.y,mn.x,mn.y)<=260*260){
+    t.hp=Math.min(t.maxHp,t.hp+Math.ceil(t.maxHp*(tier>=2?0.18:0.10)));
+    if(t.maxArmor>0)t.armor=Math.min(t.maxArmor,(t.armor||0)+Math.ceil(t.maxArmor*0.15));
+    fx("crafting/forge-sparks",t.x,t.y-24,{scale:0.9,layer:2});
+   }
+  });
+  sfx("build");return done();
+ }
+ if(id==="necromancer"){
+  const cands=monstersNear(mn.x,mn.y,minionRange(mn)+60);
+  if(!cands.length)return false;
+  const tgt=cands[0];
+  const r=tier>=2?140:105;
+  fx("shadow/void-rift",tgt.x,tgt.y-14,{scale:tier>=2?1.5:1.15,layer:2});
+  monstersNear(tgt.x,tgt.y,r,false).forEach(m=>{
+   damageMonster(m,percentOfInt(dmg,tier>=2?220:170),"shadow",{
+    slow:0.7,slowDur:2.4,vulnAmp:tier>=2?25:15,vulnDur:3.5,
+    source:"Tướng · "+def.name,dmgType:"magic"});
+  });
+  if(typeof spawnAlliedPet==="function"){
+   const skCap=tier>=2?5:3;
+   spawnAlliedPet("skeleton",mn,tgt.x+rand(-24,24),tgt.y+rand(-18,18),{cap:skCap,aoe:false,giant:tier>=2});
+  }
+  sfx("zap");return done();
  }
  return false;
 }
@@ -768,7 +852,8 @@ function updateMinions(dt){
   const mRateMul=(typeof minionRateMul==="function"?minionRateMul():1)*
    (typeof desertHeroRateMul==="function"?desertHeroRateMul(mn.def):1)*
    (typeof frostHeroRateMul==="function"?frostHeroRateMul(mn.def):1)*
-   (G&&G.ttFrenzyT>0?1.45:1);
+   (typeof resonanceStatMul==="function"?resonanceStatMul("hero",mn.def.id):1)*
+   (G&&G.ttFrenzyT>0?1.30:1);
   mn.flash=Math.max(0,mn.flash-dt);mn.timer-=dt*mRateMul;
   /* bị Boss dậm đẩy lùi (0.1.38): văng ra xa rồi tắt dần,
      AI vẫn kéo Tướng quay lại vị trí sau khi hết lực đẩy */
@@ -1107,7 +1192,8 @@ function updateMinions(dt){
       const m=near[j];if(m.dead)continue;
       if(fk==="acid"&&m.armor>0)m.armor=Math.max(0,m.armor-Math.ceil((m.maxArmor||m.armor)*0.22));
       damageMonster(m,Math.ceil(dmg*(k===0?1:0.75)),fk==="fire"?"fire":fk==="ice"?"ice":"nature",{
-       burn:fk==="fire"?2.2:0,slow:fk==="ice"?0.62:0,slowDur:fk==="ice"?2:0,poison:fk==="poison"||fk==="acid"?4:0,
+       burn:fk==="fire",slow:fk==="ice"?0.62:0,slowDur:fk==="ice"?2:0,
+       poison:fk==="poison"||fk==="acid",poisonDur:fk==="poison"||fk==="acid"?4:0,
        quietFx:j>=4&&!m.boss,source:"Tướng · "+def.name,dmgType:def.dmgType});
      }
      fx(fk==="fire"?"explosions/fire-nova":fk==="ice"?"ice/ice-shatter":"explosions/toxic-explosion",tgt.x,tgt.y-10,{scale:0.95,layer:2});
@@ -1173,7 +1259,7 @@ function updateMinions(dt){
     fx("impacts/rock-shatter",target.x,target.y,{scale:1.2,layer:1});
     G.monsters.slice().forEach(m=>{
      if(!m.dead&&distFast(m.x-mn.x,m.y-mn.y)<=minionRange(mn)+(heroSkillTier(mn)>=2?72:26))
-      damageMonster(m,dmg,"nature",{knock:30,stun:0.7,source:"Tướng · "+def.name,dmgType:def.dmgType});
+      damageMonster(m,dmg,"nature",{knock:30,stun:0.7,meleeMinion:mn,source:"Tướng · "+def.name,dmgType:def.dmgType});
     });
     if(target.isChest)damageMonster(target,dmg,"nature",{source:"Tướng · "+def.name,dmgType:def.dmgType});
     G.shake=Math.max(G.shake,save.settings.shake?3:0);sfx("boom");
@@ -1183,11 +1269,41 @@ function updateMinions(dt){
     G.monsters.slice().forEach(m=>{
      if(!m.dead&&((m.x-target.x)*(m.x-target.x)+(m.y-target.y)*(m.y-target.y))<=cleaveR*cleaveR)
       damageMonster(m,m===target?dmg:percentOfInt(dmg,cleavePct),def.el,
-       {critBonusPercent:heroSkillTier(mn)>=2?25:0,source:"Tướng · "+def.name,dmgType:def.dmgType});
+       {critBonusPercent:heroSkillTier(mn)>=2?25:0,meleeMinion:mn,source:"Tướng · "+def.name,dmgType:def.dmgType});
     });
     if(target.isChest)damageMonster(target,dmg,def.el,{source:"Tướng · "+def.name,dmgType:def.dmgType});
     sfx("hit");
    }
+  }else if(def.behavior==="hunter"){
+   /* Thợ Săn: bắn 1 mũi tên chính (Lv10 thêm 1 mũi phụ 75%) chuẩn tầm bắn, không rơi vào nhánh Cung Thủ */
+   fireProjectile(mn.x,mn.y-30,target,{dmg,el:"nature",pierceLeft:heroSkillTier(mn)>=1?1:0,
+    projFx:"projectiles/arrow-flight",hitFx:"projectiles/arrow-impact",
+    projKind:"hero",projLevel:mn.level,source:"Tướng · "+def.name,dmgType:def.dmgType});
+   if(heroSkillTier(mn)>=2){
+    const sub=nearestMonster(target.x,target.y,130,target);
+    if(sub)fireProjectile(mn.x,mn.y-30,sub,{dmg:percentOfInt(dmg,75),el:"nature",
+     projFx:"projectiles/arrow-flight",hitFx:"projectiles/arrow-impact",
+     projKind:"hero",projLevel:mn.level,source:"Tướng · "+def.name,dmgType:def.dmgType});
+   }
+   sfx("arrow");
+  }else if(def.behavior==="bard"){
+   /* Thi Sĩ: bắn sóng âm thanh đơn mục tiêu + làm chậm nhẹ */
+   fireProjectile(mn.x,mn.y-32,target,{dmg,el:"holy",slow:0.82,slowDur:1.6,
+    projFx:"holy/sacred-bell-ring",hitFx:"impacts/hit-spark",projScale:0.58,
+    projKind:"hero",projLevel:mn.level,source:"Tướng · "+def.name,dmgType:"magic"});
+   sfx("hit");
+  }else if(def.behavior==="engineer"){
+   /* Kỹ Sư: bắn tia cờ-lê điện / bu-lông vào mục tiêu */
+   fireProjectile(mn.x,mn.y-30,target,{dmg,el:"lightning",
+    projFx:"lightning/arc-discharge",hitFx:"crafting/forge-sparks",projScale:0.65,
+    projKind:"hero",projLevel:mn.level,source:"Tướng · "+def.name,dmgType:def.dmgType});
+   sfx("zap");
+  }else if(def.behavior==="necromancer"){
+   /* Tử Linh Sư: bắn cầu hắc ám gây suy yếu, triệu hồi xương khi hạ gục */
+   fireProjectile(mn.x,mn.y-34,target,{dmg,el:"shadow",splash:heroSkillTier(mn)>=2?65:0,
+    projFx:"shadow/curse",hitFx:"shadow/void-rift",projScale:0.7,
+    projKind:"hero",projLevel:mn.level,source:"Tướng · "+def.name,dmgType:"magic"});
+   sfx("zap");
   }else if(def.behavior==="aoe"){
    fx("fire/fire-cast",mn.x,mn.y-36,{scale:0.9,layer:2});
    fireProjectile(mn.x,mn.y-36,target,{dmg,el:"fire",splash:def.splash+(heroSkillTier(mn)>=2?42:0),

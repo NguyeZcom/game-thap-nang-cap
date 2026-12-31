@@ -81,7 +81,8 @@ function resize(){
  const pixelsChanged=canvas.width!==pw||canvas.height!==ph;
  if(pixelsChanged){canvas.width=pw;canvas.height=ph}
  ctx.setTransform(DPR*VIEW,0,0,DPR*VIEW,0,0);
- ctx.imageSmoothingEnabled=false;
+ ctx.imageSmoothingEnabled=true;
+ ctx.imageSmoothingQuality="high";
  /* đổi tầm nhìn/xoay màn giữa trận: tâm thế giới dời đi, mọi
     thực thể dời theo đúng độ lệch tâm để giữ nguyên vị trí
     tương đối với lâu đài; tháp phụ neo lại đúng ô xây mới */
@@ -438,14 +439,6 @@ function damageMonster(m,amount,el,opts){
   }else dmg=percentOfInt(dmg,critMul);
  }
  if(dmgType==="mixed")dmg=physAmt+magicAmt;
- /* Synergy Băng Sét: quái bị chậm/đóng băng nhận thêm +30%/+55% ST Sét (hỗ trợ cả mixed của Tháp Sét) */
- if(G&&G.synergies&&G.synergies.frost_bolt>0&&(m.slowT>0||m.freezeT>0)&&
-    (el==="lightning"||String(opts.source||"").indexOf("Sét")>=0)){
-  const fbPct=G.synergies.frost_bolt>=2?155:130;
-  if(dmgType==="mixed"){
-   physAmt=percentOfInt(physAmt,fbPct);magicAmt=percentOfInt(magicAmt,fbPct);dmg=physAmt+magicAmt;
-  }else dmg=percentOfInt(dmg,fbPct);
- }
  /* Nút 023 Thợ Săn Ụ Cát & Tinh Anh: +10..50% ST lên Rương & Quái Tinh Anh */
  if((m.elite||m.isChest)&&typeof treeFx==="function"&&treeFx().gateEliteDmgPct>0){
   const gePct=100+treeFx().gateEliteDmgPct;
@@ -637,7 +630,6 @@ function killMonster(m){
   m.gold*sizeGoldMul*Number(G.goldPercent)/100*
   goldTimeValueMul()*lv10Gold*GLOBAL_GOLD_MUL*stageGoldMul*early11Mul*bonusGoldMul*achGoldMul)):0;
  if(typeof desertOnMonsterDeath==="function")desertOnMonsterDeath(m);
- if(typeof triggerFireSynergyExplosion==="function")triggerFireSynergyExplosion(m);
  if(typeof onMonsterKilledAlliedHooks==="function")onMonsterKilledAlliedHooks(m);
  if(m.giant){
   /* khổng lồ chết: vàng + EXP tung thành nhiều hạt quanh
@@ -793,7 +785,7 @@ function updateArmorRegen(dt){
  }
 }
 function healTower(amount){
- if(!G||!Number.isFinite(amount))return;
+ if(!G||!Number.isFinite(amount)||G.pactNoCastleRegen)return;
  amount=Math.ceil(amount);
  if(G.hp>=G.maxHp||amount<=0)return;
  G.hp=Math.min(G.maxHp,G.hp+amount);

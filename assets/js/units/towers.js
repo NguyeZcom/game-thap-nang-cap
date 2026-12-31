@@ -35,8 +35,7 @@ const isEvolvedTower=t=>!!t&&(t.level||1)>=towerMaxLevel(t.def);
 const LIGHT_BEAM_TARGETS=[3,4,6,8,10,12,14,16,18,20];
 function lightBeamTargets(level){
  const idx=clamp(Math.floor(level||1),1,LIGHT_BEAM_TARGETS.length)-1;
- const syn=(typeof G!=="undefined"&&G&&G.synergies&&G.synergies.holy)||0;
- return LIGHT_BEAM_TARGETS[idx]+syn;
+ return LIGHT_BEAM_TARGETS[idx];
 }
 const LIGHT_BEAM_FALL=[100,75,58,45,36];
 function lightBeamFalloff(index){
@@ -74,13 +73,15 @@ function towerRangeFor(def,level){
   ((level||1)>=towerMaxLevel(def)?50:0))*1.5*rangeMul);
 }
 function towerRange(t){
- const mul=typeof desertTowerRangeMul==="function"?desertTowerRangeMul(t.def):1;
+ const mul=(typeof desertTowerRangeMul==="function"?desertTowerRangeMul(t.def):1)*
+  (typeof resonanceStatMul==="function"?resonanceStatMul("tower",t.def.id):1);
  return Math.ceil(towerRangeFor(t.def,t.level)*mul);
 }
 /* lượng hồi máu nguyên theo cấp: cùng chuỗi biến hình, nhân 2
-   toàn bộ yếu tố hồi phục */
-function healAmountFor(base,level){
- return percentOfInt(base,towerChainPercent(level))*2;
+   toàn bộ yếu tố hồi phục + Cộng Hưởng */
+function healAmountFor(base,level,towerId){
+ const resMul=(towerId&&typeof resonanceStatMul==="function")?resonanceStatMul("tower",towerId):1;
+ return Math.round(percentOfInt(base,towerChainPercent(level))*2*resMul);
 }
 
 /* ----- TÍNH NĂNG ẨN LV5 / BIẾN HÌNH LV10 (0.1.22) -----
@@ -386,22 +387,23 @@ function updateTowers(dt){
    else if(t.maxArmor>0&&(t.armor||0)<t.maxArmor)
     t.armor=Math.min(t.maxArmor,(t.armor||0)+amt);
   }
-  updateTowerHidden(t,dt);
-  /* tốc độ bắn tháp: nút 203 + nút tốc độ theo phân cấp */
+  /* đóng băng: chặn cả tính năng ẩn (updateTowerHidden) lẫn tấn công */
   if(t.frozenT>0)continue;
+  updateTowerHidden(t,dt);
+  /* tốc độ bắn tháp: nút 203 + nút tốc độ theo phân cấp + Cộng Hưởng */
   const rateMul=(typeof towerRateMulFor==="function"
    ?towerRateMulFor(def):1)*
    (typeof desertTowerRateMul==="function"?desertTowerRateMul(def):1)*
    (typeof frostTowerRateMul==="function"?frostTowerRateMul(def):1)*
-   (G&&G.ttFrenzyT>0?1.45:1);
+   (typeof resonanceStatMul==="function"?resonanceStatMul("tower",def.id):1)*
+   (G&&G.ttFrenzyT>0?1.30:1);
   t.timer-=dt*rateMul;
   const range=towerRange(t),dmg=towerDmg(t);
   if(def.behavior==="beam"){
    const evo=isEvolvedTower(t);
    const maxBeam=lightBeamTargets(t.level);
-   const targets=G.monsters.filter(m=>!m.dead&&
-     ((m.x-t.x)*(m.x-t.x)+(m.y-t.y)*(m.y-t.y))<=range*range)
-    .sort((a,b)=>dist2(a.x,a.y,t.x,t.y)-dist2(b.x,b.y,t.x,t.y)).slice(0,maxBeam);
+   const pool=typeof gridQueryRadius==="function"?gridQueryRadius(t.x,t.y,range):G.monsters.filter(m=>!m.dead&&((m.x-t.x)*(m.x-t.x)+(m.y-t.y)*(m.y-t.y))<=range*range);
+   const targets=pool.slice().sort((a,b)=>dist2(a.x,a.y,t.x,t.y)-dist2(b.x,b.y,t.x,t.y)).slice(0,maxBeam);
    const target=targets[0]||null;
    if(target){
     if(t.beamTarget===target)t.beamT+=dt;else{t.beamTarget=target;t.beamT=0}
@@ -424,8 +426,8 @@ function updateTowers(dt){
    /* THÁP CÔNG NGHỆ (Sử thi): 3 vũ khí chạy song song độc lập (Súng + Bom + Mìn) */
    const lv=t.level||1;
    const src="Tháp · "+def.name;
-   /* 1. Bãi Mìn quanh tháp (mỗi 7.5s, Lv10 mỗi 6.0s; rải 2/3/4 quả, trần 8 quả trên sân) */
-   t.mineT=(t.mineT==null?1.2:t.mineT)-dt;
+   /* 1. Bãi Mìn quanh tháp (mỗi 7.5s, Lv10 mỗi 6.0s; chịu ảnh hưởng rateMul) */
+   t.mineT=(t.mineT==null?1.2:t.mineT)-dt*rateMul;
    if(t.mineT<=0){
     t.mineT=lv>=10?6.0:7.5;
     const mCount=lv>=10?4:lv>=5?3:2;
@@ -435,7 +437,7 @@ function updateTowers(dt){
     }
    }
    /* 2. Bom Hạng Nặng (chậm 4.2s nhưng tầm xa 355+ & nổ siêu rộng 135/165) */
-   t.bombT=(t.bombT==null?1.6:t.bombT)-dt;
+   t.bombT=(t.bombT==null?1.6:t.bombT)-dt*rateMul;
    if(t.bombT<=0){
     const bombRange=Math.round(range*1.34);
     const bTgt=nearestMonster(t.x,t.y,bombRange);
@@ -453,11 +455,12 @@ function updateTowers(dt){
      sfx("boom");
     }else t.bombT=0.25;
    }
-   /* 3. Súng Liên Thanh (0.35s, yếu hơn Cung 30% dmgBase = 6 gốc, bắn 2/3/4 mục tiêu cùng lúc) */
+   /* 3. Súng Liên Thanh (0.35s, ưu tiên Boss / gần Lâu Đài nhất, bắn 2/3/4 mục tiêu cùng lúc) */
    if(t.timer<=0){
-    const gunTargets=gridQueryRadius(t.x,t.y,range);
-    if(gunTargets.length){
+    const gunRaw=gridQueryRadius(t.x,t.y,range);
+    if(gunRaw.length){
      t.timer=def.rate;
+     const gunTargets=gunRaw.slice().sort((a,b)=>(b.boss?1:0)-(a.boss?1:0)||dist2(a.x,a.y,CX,CY)-dist2(b.x,b.y,CX,CY));
      const gCount=lv>=10?4:lv>=5?3:2;
      const gDmg=Math.max(3,Math.ceil(dmg*0.30));
      for(let gi=0;gi<Math.min(gCount,gunTargets.length);gi++){
@@ -485,6 +488,7 @@ function updateTowers(dt){
    const pushDist=t.level>=10?18:t.level>=5?15:12; /* lực đẩy nhẹ, không hất văng quá đà */
    const tickDmg=Math.max(1,Math.round(dmg*0.45));
    let hitAny=false,firstTarget=null;
+   const hitSet=new Set();
    for(let vi=0;vi<vCount;vi++){
     const ang=t.windOrbit+(Math.PI*2*vi)/vCount;
     const vx=t.x+Math.cos(ang)*orbitR;
@@ -493,7 +497,8 @@ function updateTowers(dt){
     /* hướng đẩy nhẹ theo chiều xoáy tiếp tuyến + hơi đẩy ra ngoài tâm tháp */
     const dirX=Math.cos(ang+0.55),dirY=Math.sin(ang+0.55);
     for(let ci=0;ci<victims.length;ci++){
-     const m=victims[ci];if(m.dead)continue;
+     const m=victims[ci];if(m.dead||hitSet.has(m))continue;
+     hitSet.add(m);
      if(!firstTarget)firstTarget=m;
      hitAny=true;
      damageMonster(m,tickDmg,"wind",{
@@ -502,13 +507,14 @@ function updateTowers(dt){
       source:"Tháp · "+def.name,dmgType:def.dmgType});
     }
    }
-   /* v0.3.1: xóa vùng mù sát chân Tháp Gió — quái áp sát <= 74px cũng bị gió đẩy nhẹ & nhận sát thương */
+   /* v0.3.1: xóa vùng mù sát chân Tháp Gió — tránh đánh trùng quái đã dính lốc trong cùng nhịp */
    const closeHits=gridQueryRadius(t.x,t.y,74);
    for(let ci=0;ci<closeHits.length;ci++){
-    const m=closeHits[ci];if(m.dead)continue;
+    const m=closeHits[ci];if(m.dead||hitSet.has(m))continue;
+    hitSet.add(m);
     if(!firstTarget)firstTarget=m;
     hitAny=true;
-    const dx=m.x-t.x,dy=m.y-t.y,dl=Math.hypot(dx,dy)||1;
+    const dx=m.x-t.x,dy=m.y-t.y,dl=distFast(dx,dy)||1;
     damageMonster(m,Math.max(1,Math.round(tickDmg*0.75)),"wind",{
      knock:pushDist*0.8,knockX:(dx/dl)*pushDist*0.8,knockY:(dy/dl)*pushDist*0.8,
      slow:0.9,slowDur:0.5,quietFx:true,
@@ -526,23 +532,23 @@ function updateTowers(dt){
       cho lâu đài, mọi tháp phụ (kể cả chính mình) và Tướng */
    t.timer=def.rate;towerAttackAnim(t,0.42,null);
    const pctHeal=0.015+0.0025*t.level;
-   healTower(healAmountFor(32,t.level)+Math.ceil(G.maxHp*pctHeal));
+   healTower(healAmountFor(32,t.level,def.id)+Math.ceil(G.maxHp*pctHeal));
    if(castleShieldUnlocked()){
     G.shield=Math.min(castleShieldMax(),
-     (G.shield||0)+healAmountFor(28,t.level)+Math.ceil(castleShieldMax()*0.02));
+     (G.shield||0)+healAmountFor(28,t.level,def.id)+Math.ceil(castleShieldMax()*0.02));
    }
    for(const tid in G.towers){const st=G.towers[tid];
-    const hAmt=healAmountFor(60,t.level)+Math.ceil(st.maxHp*pctHeal);
+    const hAmt=healAmountFor(60,t.level,def.id)+Math.ceil(st.maxHp*pctHeal);
     st.hp=Math.min(st.maxHp,st.hp+hAmt);
     st.armor=Math.min(st.maxArmor||0,
-     (st.armor||0)+healAmountFor(40,t.level)+Math.ceil((st.maxArmor||0)*pctHeal));
+     (st.armor||0)+healAmountFor(40,t.level,def.id)+Math.ceil((st.maxArmor||0)*pctHeal));
     if(Math.random()<0.3)fx("holy/regen-aura",st.x,st.y-34,{scale:0.7,layer:2})}
    for(const mid in G.minions){const mn=G.minions[mid];
     if(!mn.alive)continue;
-    const hAmt=healAmountFor(65,t.level)+Math.ceil(mn.maxHp*pctHeal);
+    const hAmt=healAmountFor(65,t.level,def.id)+Math.ceil(mn.maxHp*pctHeal);
     mn.hp=Math.min(mn.maxHp,mn.hp+hAmt);
     mn.armor=Math.min(mn.maxArmor||0,
-     (mn.armor||0)+healAmountFor(45,t.level)+Math.ceil((mn.maxArmor||0)*pctHeal));
+     (mn.armor||0)+healAmountFor(45,t.level,def.id)+Math.ceil((mn.maxArmor||0)*pctHeal));
     if(Math.random()<0.4)fx("holy/regen-aura",mn.x,mn.y-30,{scale:0.75,layer:2})}
    fx("holy/healing-circle",CX,CY,{scale:1.7,layer:0,alpha:0.8});
    fx("holy/consecrated-ground",t.x,t.y,{scale:1.6,layer:0,alpha:0.9});
@@ -564,8 +570,26 @@ function updateTowers(dt){
    continue;
   }
   if(def.behavior==="spear"){
-   const target=nearestMonster(t.x,t.y,range);
-   if(!target){t.timer=0.14;continue}
+   const cands=gridQueryRadius(t.x,t.y,range);
+   const chestInRange=(G.mapChest&&!G.mapChest.dead&&dist2(G.mapChest.x,G.mapChest.y,t.x,t.y)<=range*range)?G.mapChest:null;
+   if(!cands.length&&!chestInRange){t.timer=0.14;continue}
+   /* chọn hướng đâm xuyên qua nhiều quái nhất (mẫu tối đa 10 ứng viên để giữ 60 FPS) */
+   let target=cands[0]||chestInRange,bestScore=-1;
+   const halfW=t.level>=5?38:28;
+   const sampleMax=Math.min(10,cands.length);
+   for(let ci=0;ci<sampleMax;ci++){
+    const cand=cands[ci];
+    const ang=Math.atan2(cand.y-t.y,cand.x-t.x);
+    const ux=Math.cos(ang),uy=Math.sin(ang);
+    let score=cand.boss?2.5:1;
+    for(let cj=0;cj<cands.length;cj++){
+     if(cj===ci)continue;
+     const rx=cands[cj].x-t.x,ry=cands[cj].y-t.y;
+     const proj=rx*ux+ry*uy;
+     if(proj>=0&&proj<=range&&Math.abs(rx*(-uy)+ry*ux)<=halfW+18)score++;
+    }
+    if(score>bestScore){bestScore=score;target=cand}
+   }
    t.timer=def.rate;towerAttackAnim(t,0.4,target);
    const spears=t.level>=10?2:1;
    const stepBonus=t.level>=10?0.20:t.level>=5?0.15:0.12;
@@ -574,10 +598,10 @@ function updateTowers(dt){
    for(let si=0;si<spears;si++){
     const ang=baseAng+(spears>1?(si===0?-0.14:0.14):0);
     const ux=Math.cos(ang),uy=Math.sin(ang);
-    const lineLen=range+90,halfW=t.level>=5?38:28;
+    const lineLen=range;
     const lineHits=[];
-    for(let mi=0;mi<G.monsters.length;mi++){
-     const m=G.monsters[mi];if(m.dead)continue;
+    for(let mi=0;mi<cands.length;mi++){
+     const m=cands[mi];if(m.dead)continue;
      const rx=m.x-t.x,ry=m.y-t.y;
      const proj=rx*ux+ry*uy;
      if(proj<0||proj>lineLen)continue;
@@ -587,9 +611,17 @@ function updateTowers(dt){
     lineHits.sort((a,b)=>a.proj-b.proj);
     for(let hi=0;hi<lineHits.length;hi++){
      const mult=1+Math.min(capBonus,hi*stepBonus);
-     damageMonster(lineHits[hi].m,Math.ceil(dmg*mult),"nature",{pierce:true,quietFx:hi>=5&&!lineHits[hi].m.boss,source:"Tháp · "+def.name,dmgType:def.dmgType});
+     const hm=lineHits[hi].m;
+     damageMonster(hm,Math.ceil(dmg*mult),"nature",{pierce:true,quietFx:hi>=5&&!hm.boss,source:"Tháp · "+def.name,dmgType:def.dmgType});
+     if(hi<4)fx("impacts/hit-spark",hm.x,hm.y-16,{scale:0.75,layer:2});
     }
-    fx("melee/lance-charge-cone",t.x+ux*65,t.y-28+uy*65,{scale:1.25*projectileVisualMultiplier("tower",t.level),layer:2});
+    if(chestInRange&&!chestInRange.dead){
+     const rx=chestInRange.x-t.x,ry=chestInRange.y-t.y,proj=rx*ux+ry*uy;
+     if(proj>=0&&proj<=lineLen&&Math.abs(rx*(-uy)+ry*ux)<=halfW+32)
+      damageMonster(chestInRange,dmg,"nature",{pierce:true,source:"Tháp · "+def.name,dmgType:def.dmgType});
+    }
+    if(!G.slashFx)G.slashFx=[];
+    G.slashFx.push({kind:"spearThrust",x:t.x,y:t.y-34,ang,len:lineLen,lv:t.level||1,t:0,dur:0.32});
    }
    sfx("arrow");
    continue;

@@ -65,7 +65,7 @@ function createBarracksSoldier(t,kind,idx,total){
  const hDef=(typeof MINIONS!=="undefined"&&MINIONS.find(m=>m.id===heroId))||{hp:150,dmg:15,rate:0.8,speed:100,range:60};
  const lv=t.level||1;
  const baseHp=typeof minionMaxHp==="function"
-  ?Math.max(18,Math.ceil(minionMaxHp({def:hDef,level:lv})/10))
+  ?Math.max(18,Math.ceil(minionMaxHp(hDef,lv)/10))
   :Math.max(18,Math.ceil(hDef.hp*0.1*(1+lv*0.6)));
  const baseDmg=typeof minionDamageFor==="function"
   ?Math.max(4,Math.ceil(minionDamageFor(hDef,lv)/10))
@@ -198,10 +198,19 @@ function updateAlliedUnits(dt){
  /* 1. Lính Tháp Doanh Trại (chỉ hoạt động trong tầm Tháp Doanh Trại) */
  for(let i=G.barracksSoldiers.length-1;i>=0;i--){
   const s=G.barracksSoldiers[i];
+  if(s.undead){
+   s.life=(s.life==null?18:s.life)-dt;
+   if(s.life<=0)s.dead=true;
+  }
+  if(s.tower&&s.tower.hp<=0){
+   G.barracksSoldiers.splice(i,1);
+   continue;
+  }
   if(s.dead||s.hp<=0){
-   /* Cộng Hưởng Quân Đoàn Bất Tử: lính doanh trại chết có 50% hồi sinh thành lính xương cùng binh chủng */
-   if(!s.undead&&hasResonance("undead_legion")&&Math.random()<0.5){
-    s.undead=true;s.dead=false;s.hp=Math.ceil(s.maxHp*0.95);s.shield=0;
+   /* Cộng Hưởng Quân Đoàn Bất Tử: lính doanh trại chết có 50% hồi sinh thành lính xương (trần 6/tháp, tồn tại 18s) */
+   const curUndead=G.barracksSoldiers.filter(u=>u.undead&&!u.dead&&u.tower===s.tower).length;
+   if(!s.undead&&curUndead<6&&hasResonance("undead_legion")&&Math.random()<0.5){
+    s.undead=true;s.dead=false;s.life=18;s.hp=Math.ceil(s.maxHp*0.95);s.shield=0;
     s.dmg=Math.ceil(s.dmg*1.25);
     fx("shadow/grave-rise",s.x,s.y,{scale:0.85,layer:2});
     continue;
@@ -226,10 +235,12 @@ function updateAlliedUnits(dt){
      fireProjectile(s.x,s.y-12,tgt,{dmg:s.dmg,el:"nature",projFx:"projectiles/arrow-flight",hitFx:"impacts/hit-spark",projScale:0.65,source:src,dmgType:"physical"});
     }else{
      damageMonster(tgt,s.dmg,s.undead?"shadow":"holy",{source:src,dmgType:"physical",quietFx:true});
-     /* Quái đánh trả nhẹ vào lính cận chiến */
-     const ret=Math.max(1,Math.ceil((tgt.dmg||6)*0.45));
-     if(s.shield>0){const ab=Math.min(s.shield,ret);s.shield-=ab;s.hp-=(ret-ab);}
-     else s.hp-=ret;
+     /* Quái đánh trả nhẹ vào lính cận chiến (không đánh trả khi đang bị choáng/đóng băng) */
+     if(!tgt.dead&&!(tgt.stunT>0)&&!(tgt.freezeT>0)){
+      const ret=Math.max(1,Math.ceil((tgt.dmg||6)*0.45));
+      if(s.shield>0){const ab=Math.min(s.shield,ret);s.shield-=ab;s.hp-=(ret-ab);}
+      else s.hp-=ret;
+     }
     }
    }
   }else{
@@ -434,7 +445,8 @@ const RESONANCE_DEFS=[
 function isResonanceUnlocked(){
  if(!G)return false;
  if(typeof isFrostRun==="function"&&isFrostRun())return true;
- return (G.stage||1)>=3;
+ if(G.worldStageId)return G.worldStageId.indexOf("3-")===0||(G.mapNum||1)>=3;
+ return (G.mapNum||1)>=3;
 }
 
 function hasResonance(id){
@@ -506,8 +518,15 @@ function refreshResonances(){
    }
   }
  });
+ const prevBoosted=G.resBoosted||new Set();
  G.resonances=next;
  G.resBoosted=boosted;
+ let boostChanged=prevBoosted.size!==boosted.size;
+ if(!boostChanged){for(const k of boosted){if(!prevBoosted.has(k)){boostChanged=true;break}}}
+ if(boostChanged){
+  if(typeof refreshTowerHp==="function")refreshTowerHp();
+  if(typeof refreshMinionHp==="function")refreshMinionHp();
+ }
  newlyActivated.forEach(def=>{
   if(typeof banner==="function")banner("✨ CỘNG HƯỞNG KÍCH HOẠT: "+def.icon+" "+def.name+" (+15% chỉ số)!");
   fx("holy/radiant-burst",CX,CY-20,{scale:2.2,layer:3});

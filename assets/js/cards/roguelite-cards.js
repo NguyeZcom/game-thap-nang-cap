@@ -314,6 +314,7 @@ function sanitizeStaleRestoreOptions(options,context,chestTier){
   .map(b=>[b.def.id,b]));
  const freeCount=freeSlots().length;
  const stale=c=>{
+  if(c&&c.def&&typeof isCardBanned==="function"&&isCardBanned(c.kind,c.def.id))return true;
   if(c.kind==="restore"){
    const cur=brokenById.get(c.def.id);
    return !chestTier||cardTierIndex(c)!==chestTier||!cur||
@@ -334,10 +335,16 @@ function sanitizeStaleRestoreOptions(options,context,chestTier){
   }
   if(c.kind==="tower"){
    if(brokenById.has(c.def.id))return true;
-   const owned=!!G.towers[c.def.id];
-   if(c.level>0&&!owned)return true;
+   const owned=G.towers[c.def.id];
+   if(c.level>0&&(!owned||owned.level>=towerMaxLevel(c.def)))return true;
    if(!c.level&&owned)return true;
    if(!c.level&&!owned&&freeCount<1)return true;
+  }
+  if(c.kind==="minion"){
+   const owned=G.minions&&G.minions[c.def.id];
+   if(c.level>0&&(!owned||owned.level>=minionMaxLevel(c.def)))return true;
+   if(!c.level&&owned)return true;
+   if(!c.level&&!owned&&Object.keys(G.minions||{}).length>=(G.minionCap||1))return true;
   }
   return false;
  };
@@ -647,7 +654,7 @@ function chestLuckLevel(){
   ?clamp(skillLv("n003"),0,10):0;
 }
 function chestTierRates(luck){
- const t=clamp(luck==null?chestLuckLevel():luck,0,10)/10;
+ const t=clamp(luck==null?chestLuckLevel():luck,0,13)/13;
  return CHEST_TIER_RATES_START.map((v,i)=>
   v+(CHEST_TIER_RATES_MAX[i]-v)*t);
 }
@@ -931,9 +938,11 @@ const SUB_TOWER_HP={archer:520,cannon:620,frost:600,tesla:580,venom:560,
    cộng vào, tồn tại đến hết trận), làm tròn lên từng bước. */
 function subTowerMaxHp(def,level){
  const v=percentOfInt(SUB_TOWER_HP[def.id]||320,
-  towerChainPercent(level));
- return percentOfInt(v,typeof towerHpPctFor==="function"
+  towerChainPercent(level,def));
+ const base=percentOfInt(v,typeof towerHpPctFor==="function"
   ?towerHpPctFor(def):100);
+ const resMul=(def&&typeof resonanceStatMul==="function")?resonanceStatMul("tower",def.id):1;
+ return resMul===1?base:Math.ceil(base*resMul);
 }
 /* Giáp tháp là lớp riêng trước Máu (0.1.52), KHÔNG có Giáp
    gốc (0.1.75, Ngài chốt): mặc định tháp không có lớp Giáp,
@@ -966,11 +975,13 @@ function minionHpFloor(level){
   minionChainPercent(level||1)),pct);
 }
 function minionMaxHp(def,level){
- const v=percentOfInt(def.hp,minionChainPercent(level));
+ const v=percentOfInt(def.hp,minionChainPercent(level,def));
  /* máu Tướng x2 theo buff sức mạnh 0.1.43 (MINION_POWER_MUL),
     rồi nâng lên sàn 75% máu tháp nếu còn thấp hơn (0.1.103) */
  const hp=percentOfInt(v,G?G.minionHpPercent:100)*MINION_POWER_MUL;
- return Math.max(hp,minionHpFloor(level));
+ const base=Math.max(hp,minionHpFloor(level));
+ const resMul=(def&&typeof resonanceStatMul==="function")?resonanceStatMul("hero",def.id):1;
+ return resMul===1?base:Math.ceil(base*resMul);
 }
 /* Giáp Tướng là lớp riêng trước Máu: Giáp gốc chung 150 cho
    MỌI Tướng (0.1.103, 75% mốc cũ 200), tăng theo chuỗi cấp

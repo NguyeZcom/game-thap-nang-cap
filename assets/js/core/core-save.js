@@ -476,6 +476,13 @@ const GAME_VERSION="0.3.1";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.3.1",time:"31/12/2026 11:30",items:[
+  "Ra mắt Cốt Truyện Mở Đầu (Chương 0) gồm 6 khung truyện tranh xéo kèm video 1080p hành tinh → lâu đài (vòng lặp mượt 0 rung), cảnh Visual Novel yết kiến Nhà Vua Ngèo Cực Ngèo (+49 Vàng / đếm số tài sản), linh vật Lizg Zật Zô Zụng và 12 hiệu ứng âm thanh mới (xem lại trong Chiến Tích → Cốt Truyện)",
+  "Ra mắt 4 Tháp mới (Tháp Gió, Tháp Thương, Tháp Doanh Trại, Tháp Công Nghệ) và 5 Tướng mới (Thợ Săn, Nhà Giả Kim, Thi Sĩ, Kỹ Sư, Tử Linh Sư) với đầy đủ hình thái Lv1/Lv5/Lv10, đòn đánh thường & kỹ năng riêng biệt",
+  "Hoàn thiện hệ thống Cộng Hưởng đội hình (mở từ Map 3, tách sạch khỏi Synergy cũ, áp dụng đầy đủ +15% cho sát thương, tốc đánh, máu, tầm đánh và hồi phục) cùng sửa lỗi Lính Doanh Trại bất tử do NaN HP và tích tụ vô hạn lính xương",
+  "Sửa triệt để các lỗi báo cáo tester: vá nút ảnh 3-Slice (assetURL), vá nút Cấm Thẻ trên Rương Thưởng, đồng bộ giá Cây Kỹ Năng đơn điệu, tăng vàng đầu màn 1-1, sửa lỗi đạn bay mất mục tiêu / bẫy giật CD / tốc độ phá băng Map 3 / cổng cát Map 2 / Bầu Cua đổi tiền tệ",
+  "Nâng cấp hiệu năng & đồ họa: sửa Cannon tràn cache glow, bật làm mịn HD cho Tướng & ảnh nền, mở rộng thanh máu/giáp Lâu Đài không đè chữ, tải trước 12 ảnh cốt truyện và đổi tên Cài Đặt thành Chỉnh Gì Đó"
+ ]},
  {version:"0.2.89",time:"29/12/2026 19:33",items:[
   "Ra mắt Boss 2-1: Bọ Cạp Chúa Cát Độc theo phong cách Anime Cel-Shaded Chibi độ phân giải cao 256px (32 khung hoạt ảnh: Đứng / Đi bộ / Kẹp Càng Độc / Quất Đuôi Tia Độc, bật làm mịn nét anime sắc nét)",
   "Áp dụng bộ giao diện nút & banner True 3-Slice Pixel Art (hệ Teal) đồng bộ cho 100% nút bấm và 19 tiêu đề modal trên toàn game (Cài Đặt, HUD, Cây Kỹ Năng, Bầu Cua, Sách Chiến Tích, Cổ Vật, Nhiệm Vụ, Lên Cấp, Tổng Kết...)",
@@ -818,14 +825,12 @@ try{
    const prevRaw=localStorage.getItem(saveSlotKey(curSlot))||localStorage.getItem(SAVE_KEY);
    if(prevRaw){const ps=JSON.parse(prevRaw);if(ps&&ps.settings)keptSettings=ps.settings;}
   }catch(e0){}
-  [1,2,3].forEach(id=>{try{localStorage.removeItem(saveSlotKey(id))}catch(e1){}});
-  try{localStorage.removeItem(SAVE_KEY)}catch(e1){}
-  try{localStorage.removeItem(SAVE_SLOTS_META_KEY)}catch(e1){}
-  try{localStorage.removeItem(DEBUG_MODE?"thap-nang-cap-run-logs-debug":"thap-nang-cap-run-logs")}catch(e1){}
   const fresh=freshSaveTemplate(keptSettings);
   const str=JSON.stringify(fresh);
   localStorage.setItem(saveSlotKey(3),str);
   localStorage.setItem(SAVE_KEY,str);
+  [1,2].forEach(id=>{try{localStorage.removeItem(saveSlotKey(id))}catch(e1){}});
+  try{localStorage.removeItem(DEBUG_MODE?"thap-nang-cap-run-logs-debug":"thap-nang-cap-run-logs")}catch(e1){}
   saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:Date.now()}};
   persistSlotsMeta();
   localStorage.setItem(WIPE_0290_KEY,"1");
@@ -852,8 +857,34 @@ try{
  }
 }catch(e){}
 let activeSaveSlot=saveSlotsMeta.active||3;
-let save=freshSaveTemplate();save.coins=0;
+let save=freshSaveTemplate();
 let saveMigrated=false,moneyJustReset=false;
+function sanitizeSaveNumbers(obj){
+ const cleanNum=v=>Math.max(0,Math.ceil(Number(v)||0));
+ obj.coins=cleanNum(obj.coins);
+ obj.gems=cleanNum(obj.gems);
+ obj.shards=Math.max(0,Math.round((Number(obj.shards)||0)*10)/10);
+ obj.lifetimeGoldEarned=cleanNum(obj.lifetimeGoldEarned);
+ obj.recordWave=cleanNum(obj.recordWave);
+ obj.recordStage=cleanNum(obj.recordStage);
+ obj.runs=cleanNum(obj.runs);
+ obj.tier=Math.max(1,cleanNum(obj.tier));
+ obj.maxTier=Math.max(obj.tier,cleanNum(obj.maxTier));
+ obj.swarmEnabled=!!obj.swarmEnabled;
+ obj.swarmLevel=cleanNum(obj.swarmLevel);
+ obj.relics=(obj.relics&&typeof obj.relics==="object"&&!Array.isArray(obj.relics))?obj.relics:{};
+ obj.bannedCards=Array.isArray(obj.bannedCards)?obj.bannedCards:[];
+ obj.stageMissions=(obj.stageMissions&&typeof obj.stageMissions==="object"&&!Array.isArray(obj.stageMissions))?obj.stageMissions:{};
+ if(!["vi","en"].includes(obj.settings.language))obj.settings.language="vi";
+ if(!["near","balanced","far"].includes(obj.settings.mobileView))obj.settings.mobileView="balanced";
+ if(!["potato","ram8","nasa"].includes(obj.settings.graphics))obj.settings.graphics="ram8";
+ ["musicVol","sfxVol"].forEach(k=>{
+  const v=Math.round(Number(obj.settings[k]));
+  obj.settings[k]=Number.isFinite(v)?clamp(v,0,10):(k==="musicVol"?3:5);
+ });
+ if(!["small","s125","default","s175","large"].includes(obj.settings.uiScale))obj.settings.uiScale="default";
+ return obj;
+}
 try{
  const raw=localStorage.getItem(saveSlotKey(activeSaveSlot))||
   (activeSaveSlot===3?localStorage.getItem(SAVE_KEY):null);
@@ -1019,7 +1050,8 @@ function persist(){
   saveSlotsMeta.active=activeSaveSlot;
   saveSlotsMeta.updatedAt[activeSaveSlot]=Date.now();
   persistSlotsMeta();
- }catch(e){}
+  return true;
+ }catch(e){return false;}
 }
 function readSaveSlotInfo(slotId){
  let data=null;
@@ -1049,7 +1081,9 @@ function applyLoadedSaveObject(s){
  merged.cards=merged.cards||{owned:{},equipped:[]};
  merged.uw=merged.uw||{unlocked:{},levels:{}};
  merged.skilltree=merged.skilltree||{};
- merged.giftCodes=merged.giftCodes||{};
+ merged.giftCodes=(merged.giftCodes&&typeof merged.giftCodes==="object"&&!Array.isArray(merged.giftCodes))?merged.giftCodes:{};
+ merged.version=SAVE_VERSION;
+ sanitizeSaveNumbers(merged);
  save=merged;
  if(typeof ensurePlayerStats==="function")ensurePlayerStats(false);
  if(typeof treeBonusCache!=="undefined")treeBonusCache=null;
@@ -1105,7 +1139,7 @@ function saveCurrentIntoSlot(slotId,customName){
   if(customName!=null)saveSlotsMeta.names[slotId]=String(customName).trim();
   saveSlotsMeta.updatedAt[slotId]=Date.now();
   persistSlotsMeta();
- }catch(e){}
+ }catch(e){return false;}
  if(typeof renderSaveSlots==="function")renderSaveSlots();
  return true;
 }
@@ -1126,7 +1160,7 @@ function clearSaveSlot(slotId){
   saveSlotsMeta.names[slotId]="";
   saveSlotsMeta.updatedAt[slotId]=null;
   persistSlotsMeta();
- }catch(e){}
+ }catch(e){return false;}
  if(activeSaveSlot===slotId){
   const fresh=makeCleanFreshSlotSave();
   applyLoadedSaveObject(fresh);

@@ -148,10 +148,10 @@ function updateDesertEnvironment(dt){
     fx("impacts/hit-spark",gate.x+rand(-14,14),gate.y-10+rand(-10,10),{scale:0.7,layer:2});
     addText(gate.x+rand(-8,8),gate.y-42,fmtN(hitAmt),"#ffd94d",14);
    }
-   // Tháp phụ & Tướng gần Ụ Cát cũng phụ bắn phá nếu trong tầm
+   // Tháp phụ & Tướng gần Ụ Cát cũng phụ bắn phá nếu trong tầm (bỏ qua tháp hồi máu / đang đóng băng)
    if(gate.hp>0&&gate.pulseT===0){
     for(const t of Object.values(G.towers||{})){
-     if(t&&t.hp>0&&Math.hypot(t.x-gate.x,t.y-gate.y)<=towerRange(t)){
+     if(t&&t.hp>0&&!(t.frozenT>0)&&t.def&&t.def.dmg>0&&distFast(t.x-gate.x,t.y-gate.y)<=towerRange(t)){
       gate.hp-=Math.max(10,Math.ceil(towerDmg(t)*0.35));
      }
     }

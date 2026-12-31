@@ -5,15 +5,15 @@
    ============================================================ */
 "use strict";
 
-const COMMON_TOWER_IDS=new Set(["archer","cannon"]);
-const RARE_TOWER_IDS=new Set(["frost","venom","flame","tesla"]);
+const COMMON_TOWER_IDS=new Set(["archer","cannon","wind"]);
+const RARE_TOWER_IDS=new Set(["frost","venom","flame","tesla","spear","barracks"]);
 
 /* Phân bổ 30 nhiệm vụ phụ cho 9 màn (mỗi màn 3-4 nhiệm vụ, phủ đủ 10 loại):
    Thưởng được cân bằng theo mức thu nhập từng màn để bù kinh tế, giảm cày lặp
    nhưng chỉ nhận 1 lần/nhiệm vụ để không phá vỡ cân bằng tài nguyên. */
 const STAGE_MISSIONS={
  "1-1":[
-  {id:"m11_common",type:"only_common_towers",title:"Thuần Cổ Điển",desc:"Thắng 1-1 chỉ dùng Tháp Thường (Cung, Pháo)",reward:{coins:4500,gems:300,shards:1}},
+  {id:"m11_common",type:"only_common_towers",title:"Thuần Cổ Điển",desc:"Thắng 1-1 chỉ dùng Tháp Thường (Cung, Pháo, Gió)",reward:{coins:4500,gems:300,shards:1}},
   {id:"m11_nolost",type:"no_tower_lost",title:"Vững Như Bàn Thạch",desc:"Thắng 1-1 không để vỡ bất kỳ Tháp nào",reward:{coins:3500,gems:250,shards:1}},
   {id:"m11_fast",type:"boss_kill_fast",param:40,title:"Trảm Hộ Vệ Thần Tốc",desc:"Hạ Boss 1-1 trong vòng 40 giây kể từ lúc Boss xuất hiện",reward:{coins:5500,gems:380,shards:2}}
  ],
@@ -24,7 +24,7 @@ const STAGE_MISSIONS={
   {id:"m12_fast",type:"boss_kill_fast",param:45,title:"Phá Giáp Chiến Tướng",desc:"Hạ Boss 1-2 trong vòng 45 giây",reward:{coins:12500,gems:850,shards:3}}
  ],
  "1-3":[
-  {id:"m13_rare",type:"only_rare_towers",title:"Tinh Hoa Hiếm Có",desc:"Thắng 1-3 chỉ dùng Tháp Hiếm (Băng, Độc, Lửa, Sét)",reward:{coins:22000,gems:1500,shards:3}},
+  {id:"m13_rare",type:"only_rare_towers",title:"Tinh Hoa Hiếm Có",desc:"Thắng 1-3 chỉ dùng Tháp Hiếm (Băng, Độc, Lửa, Sét, Thương, Doanh Trại)",reward:{coins:22000,gems:1500,shards:3}},
   {id:"m13_3t10",type:"three_towers_lv10",param:3,title:"Tam Trụ Đỉnh Phong",desc:"Thắng 1-3 với ít nhất 3 Tháp đạt Lv10",reward:{coins:24000,gems:1600,shards:3}},
   {id:"m13_1t2m",type:"max_1t_2m",title:"Đội Hình Tinh Gọn",desc:"Thắng 1-3 chỉ xây tối đa 1 Tháp và 2 Tướng",reward:{coins:28000,gems:1900,shards:4}},
   {id:"m13_fast",type:"boss_kill_fast",param:55,title:"Dập Tắt Quỷ Vương",desc:"Hạ Boss 1-3 trong vòng 55 giây",reward:{coins:26000,gems:1750,shards:4}}
@@ -51,7 +51,7 @@ const STAGE_MISSIONS={
   {id:"m31_nolost",type:"no_tower_lost",title:"Chống Băng Tuyệt Đối",desc:"Thắng 3-1 không để vỡ bất kỳ Tháp nào",reward:{coins:260000,gems:17000,shards:8}},
   {id:"m31_nolv10",type:"no_tower_lv10",title:"Chưa Cần Đỉnh Phong",desc:"Thắng 3-1 không có Tháp nào lên Lv10",reward:{coins:290000,gems:19000,shards:9}},
   {id:"m31_rare",type:"only_rare_towers",title:"Hàn Băng Lôi Điện",desc:"Thắng 3-1 chỉ dùng Tháp Hiếm",reward:{coins:280000,gems:18500,shards:9}},
-  {id:"m31_fast",type:"boss_kill_fast",param:65,title:"Hạ Yeti Chớp Nhoáng",desc:"Hạ Boss 3-1 trong vòng 65 giây",reward:{coins:310000,gems:20500,shards:10}}
+  {id:"m31_fast",type:"boss_kill_fast",param:65,title:"Hạ Băng Kiếm Tiên Chớp Nhoáng",desc:"Hạ Boss 3-1 trong vòng 65 giây",reward:{coins:310000,gems:20500,shards:10}}
  ],
  "3-2":[
   {id:"m32_nomn",type:"no_minions",title:"Phòng Tuyến Băng Giá",desc:"Thắng 3-2 chỉ dùng Tháp, không dùng Tướng",reward:{coins:420000,gems:28000,shards:10}},
@@ -246,7 +246,19 @@ function evaluateStageMissionsOnEnd(){
  return {newlyCompleted,results,rewardTotal};
 }
 
+function isStageMissionVisible(stageId){
+ if(stageId==="1-1")return true;
+ if(typeof G!=="undefined"&&G&&G.worldStageId===stageId)return true;
+ if(typeof worldStageCompleted==="function"&&worldStageCompleted(stageId))return true;
+ if(typeof WORLD_MAP_STAGES!=="undefined"&&typeof worldStageAvailable==="function"){
+  const def=WORLD_MAP_STAGES.find(s=>s.id===stageId);
+  if(def&&worldStageAvailable(def))return true;
+ }
+ return false;
+}
+
 function stageMissionsTooltipHTML(stageId){
+ if(!isStageMissionVisible(stageId))return "";
  const list=getStageMissions(stageId);
  if(!list.length)return "";
  const pg=stageMissionProgressCount(stageId);
@@ -285,22 +297,29 @@ function renderMissionsModal(filterMap){
  if(filterMap!=null)currentMissionsFilter=String(filterMap);
  const listEl=$("missionsModalList"),metaEl=$("missionsSummaryMeta");
  if(!listEl)return;
- const allStages=Object.keys(STAGE_MISSIONS);
+ const visibleStages=Object.keys(STAGE_MISSIONS).filter(isStageMissionVisible);
+ const unlockedMaps=new Set(visibleStages.map(sid=>sid.split("-")[0]));
+ if(currentMissionsFilter!=="all"&&!unlockedMaps.has(currentMissionsFilter)){
+  currentMissionsFilter="all";
+ }
  let totalDone=0,totalAll=0;
- allStages.forEach(sid=>{
+ visibleStages.forEach(sid=>{
   const pg=stageMissionProgressCount(sid);
   totalDone+=pg.done;totalAll+=pg.total;
  });
  if(metaEl){
-  metaEl.textContent="Đã hoàn thành "+totalDone+"/"+totalAll+" nhiệm vụ phụ trên 9 màn. Mỗi nhiệm vụ thưởng 1 lần để bù kinh tế và kiểm chứng trực tiếp bằng log trận.";
+  metaEl.textContent="Đã hoàn thành "+totalDone+"/"+totalAll+" nhiệm vụ phụ ("+visibleStages.length+" màn đã mở). Mở thêm màn mới trên Bản Đồ để hé lộ nhiệm vụ tiếp theo.";
  }
  document.querySelectorAll("#missionsTabs [data-m-filter]").forEach(btn=>{
-  const on=btn.dataset.mFilter===currentMissionsFilter;
+  const f=btn.dataset.mFilter;
+  const showTab=(f==="all")?(unlockedMaps.size>1):unlockedMaps.has(f);
+  btn.classList.toggle("hidden",!showTab);
+  const on=f===currentMissionsFilter;
   btn.classList.toggle("primary",on);
-  btn.onclick=()=>{if(typeof sfx==="function")sfx("click");renderMissionsModal(btn.dataset.mFilter)};
+  btn.onclick=()=>{if(typeof sfx==="function")sfx("click");renderMissionsModal(f)};
  });
  listEl.innerHTML="";
- const filtered=allStages.filter(sid=>currentMissionsFilter==="all"||sid.indexOf(currentMissionsFilter+"-")===0);
+ const filtered=visibleStages.filter(sid=>currentMissionsFilter==="all"||sid.indexOf(currentMissionsFilter+"-")===0);
  filtered.forEach(sid=>{
   const items=getStageMissions(sid);
   const pg=stageMissionProgressCount(sid);

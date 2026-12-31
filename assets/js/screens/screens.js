@@ -126,9 +126,13 @@ function continueStage(){
  if(nextDef){
   G.worldStageId=nextDef.id;
   G.stage=nextDef.id.indexOf("1-")===0?1:nextDef.stage;
+  G.mapNum=nextDef.id.indexOf("3-")===0?3:nextDef.id.indexOf("2-")===0?2:1;
  }else{
   G.stage++;G.worldStageId=null;
+  G.mapNum=G.stage>=7?3:G.stage>=4?2:1;
  }
+ G.isDesert=(G.mapNum===2);
+ G.isFrost=(G.mapNum===3);
  G.stageIntroPending=true;G.wave=1;G.waveTime=0;
  G.waveDur=(typeof WORLD_STAGE_CONFIG!=="undefined"&&G.worldStageId&&WORLD_STAGE_CONFIG[G.worldStageId])
   ?WORLD_STAGE_CONFIG[G.worldStageId].bossTime/9:(G.stage===1?180/9:15);
@@ -142,7 +146,14 @@ function continueStage(){
  G.hp=Math.min(G.maxHp,G.hp+percentOfInt(G.maxHp,110));
  G.kills=0;G.bossKills=0;G.over=false;G.victory=false;G.awarded=false;
  G.monsters=[];G.projectiles=[];G.eProjectiles=[];G.zones=[];G.corpses=[];
+ G.barracksSoldiers=[];G.alliedPets=[];G.alliedTurrets=[];G.techMines=[];G.resFx=[];
+ G.bannedInRun={};G.banMode=false;G.bansUsed=0;
+ G.bansLeft=(typeof cardBanMaxSlots==="function"?cardBanMaxSlots():0);
  G.pendingPicks++;G.pickContext="start";G.pausedFlag=false;
+ if(typeof initStageMissionsRun==="function")initStageMissionsRun();
+ if(typeof refreshResonances==="function")refreshResonances();
+ if(typeof pickRunMapBg==="function")pickRunMapBg();
+ if(typeof rebuildFields==="function")rebuildFields();
  initBalanceState(G);G.levelTimes=[]; /* log riêng cho màn tiếp theo */
  logEvent("stage_continue",{detail:"đánh tiếp "+(G.worldStageId||("màn "+G.stage))});
  screen="game";

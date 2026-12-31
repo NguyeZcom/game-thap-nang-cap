@@ -540,7 +540,7 @@ TRANSLATION_ROWS.push(
  ["Độc Cung Vạn Cổ","Độc Cung Vạn Cổ","Eternal Venom Palace"],
  ["Độc lan diện rộng xuyên giáp, rút 2,5% máu tối đa/giây trong 8 giây","Độc lan diện rộng xuyên giáp, rút 2,5% máu tối đa/giây trong 8 giây","Wide armor-piercing poison spread, drains 2.5% max health/sec for 8 sec"],
  ["Tháp Lửa","Tháp Lửa","Flame Tower"],
- ["Vùng cháy rút máu quái qua","Vùng cháy rút máu quái qua","Burning zone drains passing monsters"],
+ ["Vùng cháy rút máu quái đi qua","Vùng cháy rút máu quái đi qua","Burning zone drains passing monsters"],
  ["vòng lửa biên tròn quanh tháp, thiêu đốt mạnh dần theo cấp","vòng lửa biên tròn quanh tháp, thiêu đốt mạnh dần theo cấp","ring of fire around the tower, burn grows with level"],
  ["Lv10: thêm 1 tháp ngẫu nhiên có vòng lửa, vùng cháy rộng 130","Lv10: thêm 1 tháp ngẫu nhiên có vòng lửa, vùng cháy rộng 130","Lv10: 1 extra random tower gains a fire ring, burn zone radius 130"],
  ["Hỏa Diệm Tháp","Hỏa Diệm Tháp","Blaze Tower"],

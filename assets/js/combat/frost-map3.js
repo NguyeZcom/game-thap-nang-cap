@@ -53,8 +53,7 @@ function frostBreakHitsForStage(){
  return 5;
 }
 function frostMouseHitInterval(){
- const rate=Math.max(1.5,Number((G&&G.mouseRate)||1.5));
- return clamp(1/rate,0.22,0.66);
+ return clamp(Number((G&&G.mouseRate)||0.8),0.22,0.66);
 }
 function countFrozenAllies(){
  if(!G)return 0;
@@ -396,6 +395,9 @@ function updateFrostEnvironment(dt){
  updateFrostHuts(dt);
  updateFrostGeyser(dt);
  updateFrostPlantedSwords(dt);
+ if(G.screenRifts&&G.screenRifts.length){
+  G.screenRifts=G.screenRifts.filter(rf=>{rf.t-=dt;return rf.t>0;});
+ }
 }
 
 /* ==================== CỰ KIẾM BĂNG CẮM ĐẤT (BOSS 3-1 ULTI — PHÁ 10 HIT CHUỘT) ==================== */
@@ -712,10 +714,9 @@ function drawFrostOverlays(c,tsec){
 
  // 7. Vết Chém Rách Màn Hình của Boss 3-1 Băng Kiếm Tiên (Mực tàu + Tia băng trắng xanh)
  if(G.screenRifts&&G.screenRifts.length){
-  const dtRift=0.016;
-  G.screenRifts=G.screenRifts.filter(rf=>{
-   rf.t-=dtRift;
-   if(rf.t<=0)return false;
+  for(let ri=0;ri<G.screenRifts.length;ri++){
+   const rf=G.screenRifts[ri];
+   if(!rf||rf.t<=0)continue;
    const prog=clamp(rf.t/Math.max(0.05,rf.maxT||0.36),0,1);
    const halfL=(rf.len||180)*(0.72+(1-prog)*0.38)*0.5;
    const wCore=(rf.heavy?11:7)*prog;
@@ -745,8 +746,7 @@ function drawFrostOverlays(c,tsec){
    c.quadraticCurveTo(0,wCore*0.48,-halfL*0.86,0);
    c.closePath();c.fill();
    c.restore();
-   return true;
-  });
+  }
  }
 
  // Tuyết rơi nhẹ (tăng mạnh khi Bão Tuyết)

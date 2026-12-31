@@ -937,7 +937,7 @@ function banSelectedCard(card,context){
   replacement=fresh.find(c=>c&&c.def&&c.tier===chestTier&&!usedKeys.has(c.kind+":"+c.def.id))||null;
  }
  if(!replacement){
-  replacement=fresh.find(c=>c&&c.def&&!usedKeys.has(c.kind+":"+c.def.id))||fresh[0]||null;
+  replacement=fresh.find(c=>c&&c.def&&!usedKeys.has(c.kind+":"+c.def.id))||null;
  }
  if(idx>=0){
   if(replacement)curOpts[idx]=replacement;
@@ -973,6 +973,7 @@ function rerollCardOptions(){
   options=sanitizeStaleRestoreOptions(options,context,null);
   options=offerRestoreIfPending(options,null,"immediate");
  }
+ if(!options||!options.length)return false;
  G.rerollsLeft--;G.rerollsUsed=(G.rerollsUsed||0)+1;
  logEvent("reroll",{detail:"Thay Lòng Đổi Dạ: chọn lại phần "+
   "thưởng, còn "+G.rerollsLeft+" lượt trong trận"});
@@ -1294,7 +1295,9 @@ function renderCardOptions(options,context){
   const cardImg=b.querySelector("img");
   if(card.kind==="minion"){
    cardImg.className="evo-img";
-   cardImg.src=assetURL(minionEvoAsset(card.def.id,(card.level||0)+1));
+   const mMax=typeof minionMaxLevel==="function"?minionMaxLevel(card.def):10;
+   const targetLv=Math.min(mMax,(card.level||0)+Math.max(1,card.gain||1));
+   cardImg.src=assetURL(minionEvoAsset(card.def.id,targetLv));
   }else if(card.kind==="tower"||card.kind==="restore"||
    card.kind==="restoreAll"){
    /* thẻ tháp/khôi phục hiện đúng ảnh tháp mới theo cấp đích,

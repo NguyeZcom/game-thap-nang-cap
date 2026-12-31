@@ -185,7 +185,7 @@ function updateThanThongEffects(dt){
   }else if(e.id==="tt_aegis"){
    if(e.tickT<=0){
     e.tickT=0.9;
-    G.hp=Math.min(G.maxHp,G.hp+percentOfInt(G.maxHp,2.5));
+    if(!G.pactNoCastleRegen)G.hp=Math.min(G.maxHp,G.hp+percentOfInt(G.maxHp,2.5));
     Object.values(G.towers||{}).forEach(t=>{if(t&&t.hp>0)t.hp=Math.min(t.maxHp,t.hp+percentOfInt(t.maxHp,2.5))});
     Object.values(G.minions||{}).forEach(mn=>{if(mn&&mn.alive)mn.hp=Math.min(mn.maxHp,mn.hp+percentOfInt(mn.maxHp,2.5))});
    }
@@ -353,61 +353,16 @@ const SYNERGY_DEFS=[
 ];
 
 function computeActiveSynergies(){
- const res={fire:0,frost_bolt:0,fortress:0,holy:0};
- if(!G)return res;
- const tIds=new Set(Object.values(G.towers||{}).filter(t=>t&&t.hp>0&&t.def).map(t=>t.def.id));
- const hIds=new Set(Object.values(G.minions||{}).filter(m=>m&&m.def).map(m=>m.def.id));
- SYNERGY_DEFS.forEach(s=>{
-  let cnt=0;
-  s.towers.forEach(id=>{if(tIds.has(id))cnt++});
-  s.heroes.forEach(id=>{if(hIds.has(id))cnt++});
-  if(cnt>=3)res[s.id]=2;
-  else if(cnt>=2)res[s.id]=1;
- });
- return res;
+ /* v0.3.1: Đã thay thế hoàn toàn bằng Hệ Cộng Hưởng Map 3+ (skills/resonance.js) */
+ return {fire:0,frost_bolt:0,fortress:0,holy:0};
 }
 function refreshSynergiesUI(){
- if(!G)return;
- G.synergies=computeActiveSynergies();
- const bar=$("synergyBar");if(!bar)return;
- const active=SYNERGY_DEFS.filter(s=>G.synergies[s.id]>0);
- bar.classList.toggle("hidden",!active.length);
- bar.innerHTML=active.map(s=>{
-  const lv=G.synergies[s.id];
-  const tip=lv>=2?s.desc2:s.desc1;
-  return '<span class="syn-pill lv'+lv+'" title="'+escHTML(s.name+' (Bậc '+lv+'): '+tip)+'">'+s.icon+' '+escHTML(s.name)+' '+lv+'</span>';
- }).join("");
+ if(G)G.synergies={fire:0,frost_bolt:0,fortress:0,holy:0};
+ const bar=$("synergyBar");
+ if(bar){bar.classList.add("hidden");bar.innerHTML="";}
 }
-function updateSynergyTicks(dt){
- if(!G||!G.synergies)return;
- G.synTickT=(G.synTickT||0)+dt;
- if(G.synTickT<1)return;
- G.synTickT=0;
- // Tường Đồng Vách Sắt: hồi giáp Lâu Đài + Tháp + Tướng
- if(G.synergies.fortress>0){
-  const pct=G.synergies.fortress>=2?3:1.5;
-  if(G.maxArmor>0)G.armor=Math.min(G.maxArmor,(G.armor||0)+Math.ceil(G.maxArmor*pct/100));
-  Object.values(G.towers||{}).forEach(t=>{if(t&&t.hp>0&&t.maxArmor>0)t.armor=Math.min(t.maxArmor,(t.armor||0)+Math.ceil(t.maxArmor*pct/100))});
-  Object.values(G.minions||{}).forEach(mn=>{if(mn&&mn.alive&&mn.maxArmor>0)mn.armor=Math.min(mn.maxArmor,(mn.armor||0)+Math.ceil(mn.maxArmor*pct/100))});
- }
- // Thần Quang: hồi máu nhẹ Tướng mỗi giây
- if(G.synergies.holy>0){
-  const hpPct=G.synergies.holy>=2?3:1.5;
-  Object.values(G.minions||{}).forEach(mn=>{if(mn&&mn.alive&&mn.hp<mn.maxHp)mn.hp=Math.min(mn.maxHp,mn.hp+Math.ceil(mn.maxHp*hpPct/100))});
- }
-}
-function triggerFireSynergyExplosion(m){
- if(!G||!G.synergies||!(G.synergies.fire>0)||!(m&&m.burnT>0))return;
- const mul=G.synergies.fire>=2?0.9:0.5;
- const dmg=Math.max(25,Math.ceil((m.burnDps||40)*mul*2));
- fx("explosions/fire-nova",m.x,m.y,{scale:1.05,layer:2});
- for(const o of G.monsters){
-  if(o===m||o.dead||o.isChest)continue;
-  if(Math.hypot(o.x-m.x,o.y-m.y)<=88){
-   damageMonster(o,dmg,"fire",{source:"Cộng hưởng Hỏa Ngục",dmgType:"magic",burn:0.6});
-  }
- }
-}
+function updateSynergyTicks(){/* đã gộp về resonance.js */}
+function triggerFireSynergyExplosion(){/* đã gộp về resonance.js */}
 
 /* ==================== 3. KHẾ ƯỚC MÈO NGUYEZ (WAVE 4 & 8) ==================== */
 const MEO_PACTS=[
