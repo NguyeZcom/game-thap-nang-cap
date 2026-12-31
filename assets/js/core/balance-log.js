@@ -977,12 +977,22 @@ const PLAYER_LOG_UPLOAD_URL="https://script.google.com/macros/s/AKfycbxOp9M-b14D
 const PLAYER_LOG_PUBLIC_KEY="TTT_PLAYER_LOG_2026_PUBLIC";
 let lastLogUploadAt=0;
 
-function makeShortLogId(){
- const d=new Date();
- const p=n=>String(n).padStart(2,"0");
- const rnd=Math.floor(100+Math.random()*900);
- return "TTT-"+String(d.getFullYear()).slice(-2)+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+"-"+rnd;
+const DEVICE_LOG_ID_KEY="ttt_device_log_id_v1";
+function getDeviceLogId(){
+ try{
+  let id=localStorage.getItem(DEVICE_LOG_ID_KEY);
+  if(id&&/^TTT-DEV-[A-Z0-9]{6,10}$/.test(id))return id;
+  const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code="";
+  for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+  id="TTT-DEV-"+code;
+  localStorage.setItem(DEVICE_LOG_ID_KEY,id);
+  return id;
+ }catch(_){
+  return "TTT-DEV-"+Math.floor(100000+Math.random()*900000);
+ }
 }
+function makeShortLogId(){return getDeviceLogId();}
 
 async function uploadBalanceLogOneClick(source,btnEl){
  const now=Date.now();
@@ -1060,16 +1070,20 @@ async function uploadBalanceLogOneClick(source,btnEl){
 }
 
 /* TỰ ĐỘNG GỬI LOG NGẦM MỖI 10 PHÚT (600s, Ngài chốt 31/12/2026):
-   Chỉ gửi khi người chơi thực sự có dữ liệu chơi (đang trong trận >= 30s hoặc đã có runHistory),
-   tránh spam log rỗng; không hiện popup làm phiền. */
+   - Mỗi thiết bị dùng đúng 1 mã định danh duy nhất (TTT-DEV-XXXXXX).
+   - Yêu cầu tối thiểu 5 ván/màn chơi (histLen >= 5) mới tự gửi.
+   - Chỉ gửi khi có tiến triển mới (tránh tab treo gửi trùng). */
 if(typeof window!=="undefined"&&!window.__tttAutoLog10mInit){
  window.__tttAutoLog10mInit=true;
+ let lastAutoSig="";
  setInterval(()=>{
   try{
-   const hasActiveRun=!!(typeof G!=="undefined"&&G&&(G.time||0)>=30);
-   const hasHistory=(typeof loadRunLogs==="function"&&loadRunLogs().length>0);
-   if(!hasActiveRun&&!hasHistory)return;
+   const histLen=(typeof loadRunLogs==="function")?loadRunLogs().length:0;
+   if(histLen<5)return;
+   const sig=Math.floor((G&&G.time)||0)+"|"+((G&&G.kills)||0)+"|"+histLen;
+   if(sig===lastAutoSig)return;
    if(Date.now()-lastLogUploadAt<540000)return;
+   lastAutoSig=sig;
    uploadBalanceLogOneClick("auto_10m",null).catch(()=>{});
   }catch(_){}
  },600000);

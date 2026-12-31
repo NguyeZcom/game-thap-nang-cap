@@ -2138,7 +2138,7 @@ function render(dt){
    if(m.flash>0&&a.anim==="idle"){
     a.anim="hurt";a.prog=1-Math.min(1,m.flash/0.09);}
    const fly=m.def.behavior==="dragon";
-   const bob=fly?Math.sin(tsec*3.2)*5-16:0;
+   const bob=(fly?Math.sin(tsec*3.2)*5-16:0)-(m.leapZ||0);
    const s=minionScale(m.def.id,m.level);
    const bodyH=minionBodyH(m.def.id,m.level);
    const evolved=isEvolvedMinion(m);

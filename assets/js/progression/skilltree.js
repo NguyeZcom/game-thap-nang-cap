@@ -679,6 +679,12 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
   };
   const SKIP_GEMS=new Set(["003","010","011","013","020","021","024","101","107","214","221","311","312","314"]);
   const HEAVY_NODES=new Set(["001","003","004","009","202","203","213","216","217"]);
+  /* v0.3.1 (Ngài chốt): tăng giá nút "Toàn Bộ" ở Tháp & Tướng, đồng thời làm nhánh Tháp đắt hơn
+     để người chơi không phụ thuộc quá nhiều vào Tháp mà ưu tiên phát triển đội hình Tướng */
+  const ALL_TOWER_NODES=new Set(["201","202","203","216","217","218"]);
+  const TIER_TOWER_NODES=new Set(["204","205","206","207","208","209","210","211","212"]);
+  const ALL_HERO_NODES=new Set(["301","302","303","306","309"]);
+  const SPECIAL_HERO_NODES=new Set(["304","305","307","308","310","314"]);
   const KEEP_EXACT_COSTS=new Set(["311"]); /* v0.3.1: giữ nguyên giá chốt nút 311 (149/499/2999/9999/36963) */
   SKILL_NODES.forEach(n=>{
    if(!Array.isArray(n.costs)||!n.costs.length)return;
@@ -696,14 +702,17 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
      if(HEAVY_NODES.has(code)){
       out.coins=softCapGold(out.coins);
      }else if((branch==="castle"||branch==="minions")&&code!=="107"&&code!=="214"&&code!=="314"&&idx>=3){
-      /* Nâng đất đầu tư nhánh Lâu Đài & Tướng từ Lv4+ cho Map 2-3, giữ Lv1-3 rẻ cho Map 1 */
       const t=(idx-2)/Math.max(1,maxLv-3);
       const boost=1+t*1.15;
       out.coins=softCapGold(roundNice(out.coins*boost));
      }else{
-      /* v0.3.1: áp softCapGold liên tục cho mọi mức > 25k, bỏ ngưỡng nhảy bậc >250k từng làm Lv10 < Lv9! */
       out.coins=softCapGold(out.coins);
      }
+     /* Hệ số định hướng kinh tế: Toàn Bộ Tháp x1,75 · Tháp bậc x1,40 · Toàn Bộ Tướng x1,25 · Tướng chuyên biệt x0,80 */
+     if(ALL_TOWER_NODES.has(code))out.coins=roundNice(out.coins*1.75);
+     else if(TIER_TOWER_NODES.has(code))out.coins=roundNice(out.coins*1.40);
+     else if(ALL_HERO_NODES.has(code))out.coins=roundNice(out.coins*1.25);
+     else if(SPECIAL_HERO_NODES.has(code))out.coins=roundNice(out.coins*0.80);
      /* Chốt đơn điệu tăng tuyệt đối: cấp sau LUÔN đắt hơn cấp trước */
      if(prevCoins>0&&out.coins<=prevCoins){
       out.coins=Math.max(prevCoins+50,roundNice(prevCoins*1.25));

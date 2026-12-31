@@ -2488,10 +2488,11 @@ button,input,select,label,.pill,.pill .lab,.statseg,.toggle,
  box-shadow:inset 0 0 0 999px rgba(147,51,234,.15),0 0 26px rgba(147,51,234,.55),0 12px 28px rgba(0,0,0,.45)}
 .card.r-legend{outline-color:#e8a400;
  box-shadow:inset 0 0 0 999px rgba(255,180,0,.16),0 0 26px rgba(255,180,0,.55),0 12px 28px rgba(0,0,0,.45)}
-.card.r-mythic{outline:none;position:relative;
- box-shadow:inset 0 0 0 999px rgba(255,240,255,.10),0 0 28px rgba(255,107,107,.35),0 0 38px rgba(77,184,255,.35),0 12px 28px rgba(0,0,0,.45)}
-.card.r-mythic::after{content:"";position:absolute;inset:-23px;border-radius:10px;padding:6px;pointer-events:none;z-index:4;
- background:linear-gradient(125deg,#ff3b30,#ff9500,#ffcc00,#34c759,#0a84ff,#5e5ce6,#bf5af2,#ff3b30);
+.card.r-mythic{outline:none;position:relative;overflow:visible!important;
+ box-shadow:inset 0 0 0 999px rgba(255,240,255,.10),0 0 28px rgba(255,107,107,.42),0 0 38px rgba(77,184,255,.42),0 12px 28px rgba(0,0,0,.45)}
+.card.r-mythic::after{content:"";position:absolute;inset:-21px;border-radius:12px;padding:6px;pointer-events:none;z-index:6;
+ background:conic-gradient(from var(--mythic-angle),#ff3b30,#ff9500,#ffcc00,#34c759,#0a84ff,#5e5ce6,#bf5af2,#ff3b30);
+ animation:mythicSpin 3.2s linear infinite;
  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
  -webkit-mask-composite:xor;mask-composite:exclude}
 /* nhãn phẩm chất góc thẻ (0.1.103, Ngài chốt): chỉ chữ đơn
@@ -2898,6 +2899,8 @@ body.paused #permBar .perm{width:44px;height:44px;min-height:44px;opacity:.95}
  #baseStats .bsrow b{white-space:normal;overflow-wrap:anywhere;text-align:left;font-size:12px}
  #cards{display:flex;flex-direction:column;gap:7px;flex:none;min-height:0}
  .card{flex:none;width:100%;min-height:0;display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:10px;row-gap:1px;align-items:center;text-align:left;padding:8px 11px;overflow:hidden}
+ .card.r-mythic{overflow:visible!important}
+ .card.r-mythic::after{inset:-19px;padding:5px}
  .card-icon{grid-row:1/4;width:56px;height:56px;max-height:56px;align-self:center}
  .card img,.card img.tower-img{width:56px;height:56px}
  .card h3{font-size:18px;line-height:1.2}

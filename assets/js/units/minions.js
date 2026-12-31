@@ -871,7 +871,36 @@ function updateMinions(dt){
   mn.hasteT=Math.max(0,(mn.hasteT||0)-dt);
   mn.bardBuffT=Math.max(0,(mn.bardBuffT||0)-dt);
   mn.divineGoldT=Math.max(0,(mn.divineGoldT||0)-dt);
+  mn.leapCdT=Math.max(0,(mn.leapCdT||0)-dt);
   if(mn.hasteT>0)mn.timer-=dt*mRateMul*0.35; /* cờ trận Kỵ Sĩ Lv10 / Thi Sĩ: nhân tốc đánh +35% */
+  /* Chiêu Nhảy (Leap Slam — CD 10s) cho Tướng cận chiến đi chậm (Kiếm Sĩ, Khiên Binh, Golem):
+     nhảy vòng cung tới mục tiêu, đáp đất gây sát thương vùng nhỏ & dạt quái ra xung quanh */
+  if(mn.leapT>0){
+   mn.leapT=Math.max(0,mn.leapT-dt);
+   const dur=mn.leapDur||0.40;
+   const pr=clamp(1-mn.leapT/dur,0,1);
+   mn.x=mn.leapSx+(mn.leapTx-mn.leapSx)*pr;
+   mn.y=mn.leapSy+(mn.leapTy-mn.leapSy)*pr;
+   mn.leapZ=Math.sin(pr*Math.PI)*(mn.def.id==="golem"?68:54);
+   if(mn.leapT<=0){
+    mn.leapZ=0;
+    const slamR=mn.def.id==="golem"?96:78;
+    const slamDmg=percentOfInt(minionDmg(mn),95);
+    fx("impacts/ground-slam",mn.x,mn.y,{scale:mn.def.id==="golem"?1.35:1.05,layer:2});
+    fx("impacts/shockwave-ring",mn.x,mn.y,{scale:mn.def.id==="golem"?1.3:1.0,layer:1});
+    const hits=gridQueryRadius(mn.x,mn.y,slamR);
+    for(let hi=0;hi<hits.length;hi++){
+     const m=hits[hi];if(!m||m.dead)continue;
+     const dx=m.x-mn.x,dy=m.y-mn.y,dl=distFast(dx,dy)||1;
+     const push=mn.def.id==="golem"?40:32;
+     damageMonster(m,slamDmg,mn.def.el,{knock:push,knockX:(dx/dl)*push,knockY:(dy/dl)*push,
+      meleeMinion:mn,source:"Tướng · "+mn.def.name,dmgType:mn.def.dmgType,quietFx:hi>3});
+    }
+    sfx("boom");
+    mn.timer=Math.min(mn.timer||0,0.12);
+   }
+   return;
+  }
   mn.stealthT=Math.max(0,(mn.stealthT||0)-dt);
   mn.buffT-=dt;
   if(mn.buffT<=0){mn.buffT=rand(5,9);
@@ -1267,6 +1296,17 @@ function updateMinions(dt){
     return;
    }
   }else if(d>minionRange(mn)){
+   /* Tướng cận chiến chậm (Kiếm Sĩ, Khiên Binh, Golem): kích hoạt Chiêu Nhảy (CD 10s) khi mục tiêu cách 95..340px */
+   if((def.behavior==="melee"||def.behavior==="tank"||def.behavior==="golem")&&
+      mn.leapCdT<=0&&d>=95&&d<=340){
+    mn.leapCdT=10;mn.leapDur=0.40;mn.leapT=0.40;
+    mn.leapSx=mn.x;mn.leapSy=mn.y;
+    mn.leapTx=clamp(target.x,48,Math.max(80,W-48));
+    mn.leapTy=clamp(target.y,68,Math.max(100,H-48));
+    setMinionFace(mn,mn.leapTx-mn.x);
+    fx("movement/footstep-puff",mn.x,mn.y,{scale:0.9,layer:1});
+    return;
+   }
    const dest=minionApproachPoint(mn,target,idx);
    moveMinion(mn,dest.x,dest.y,dt,chosen.priority?1.08:1);
    return;
@@ -1353,10 +1393,11 @@ function updateMinions(dt){
    fireProjectile(mn.x,mn.y-36,target,{dmg,el:"ice",splash:def.splash+(heroSkillTier(mn)>=2?36:0),
     slow:heroSkillTier(mn)>=2?0.38:0.55,pierceLeft:heroPierceCount(mn),
     projFx:def.proj,hitFx:def.hit,projKind:"hero",projLevel:mn.level,source:"Tướng · "+def.name,dmgType:def.dmgType});
-  }else{ /* Cung Thủ: sẵn xuyên 1 mục tiêu từ Lv1; Lv5 bắn 3 mũi (mũi phụ 48%), Lv10 bắn 5 mũi (mũi phụ 55%) */
+  }else{ /* Cung Thủ: Lv1-4 xuyên 1 mục tiêu sẵn; Lv5 bắn 3 mũi (phụ 36%), Lv10 bắn 5 mũi (phụ 40%) */
    const tier=heroSkillTier(mn);
    const arrows=tier>=2?5:tier>=1?3:1;
-   const sidePct=tier>=2?55:48;
+   const sidePct=tier>=2?40:36;
+   const extraPierce=tier===0?1:0;
    const others=G.monsters.filter(m=>!m.dead&&m!==target&&
      distFast(m.x-mn.x,m.y-mn.y)<=minionRange(mn)+50)
     .sort((a,b)=>dist2(a.x,a.y,target.x,target.y)-
@@ -1371,7 +1412,7 @@ function updateMinions(dt){
      {dmg:main?dmg:percentOfInt(dmg,sidePct),el:def.el,
       projFx:def.proj,hitFx:def.hit,ballistic:true,
       projKind:"hero",projLevel:mn.level,
-      pierceLeft:heroPierceCount(mn)+1,
+      pierceLeft:heroPierceCount(mn)+extraPierce,
       source:"Tướng · "+def.name,dmgType:def.dmgType});
    }
   }
