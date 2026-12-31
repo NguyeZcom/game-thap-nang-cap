@@ -1439,13 +1439,13 @@ function moveMinion(mn,tx,ty,dt,speedMul){
    const sx=mn.x-o.x,sy=mn.y-o.y,sd=distFast(sx,sy);
    if(sd<22){
     const sa=sd>0.2?Math.atan2(sy,sx):((mn.guardAngle||0)+0.7);
-    const push=(22-sd)*0.35;
+    const push=Math.min(2.2,(22-sd)*0.14);
     mn.x=clamp(mn.x+Math.cos(sa)*push,44,Math.max(80,W-44));
     mn.y=clamp(mn.y+Math.sin(sa)*push,68,Math.max(100,H-44));
    }
   }
  }
- setMinionFace(mn,dx);mn.wob=(mn.wob||0)+dt*9;
+ setMinionFace(mn,dx);mn.wob=(mn.wob||0)+dt*4;
  mn.stepT-=dt;
  if(mn.stepT<=0){mn.stepT=0.42;
   if(Math.random()<0.6)fx("movement/footstep-puff",mn.x,mn.y,{scale:0.5,layer:0,alpha:0.7})}

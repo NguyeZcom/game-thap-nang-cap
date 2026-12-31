@@ -117,6 +117,44 @@ const CASTLE_FORM_SPRITES=["castle-form1","castle-form2",
  .concat(CASTLE_FORM_SPRITES.filter(Boolean))
  .forEach(n=>{TOWER_IMG[n]=loadImg("assets/towers/"+n+".webp")});
 function towerImg(name){return TOWER_IMG[name]}
+/* Strip animation 12 khung thật (256x256 x 12) từ Google Flow cho 14 Tháp (Lv1 & Lv10).
+   Tải lười theo yêu cầu; nếu tệp chưa có hoặc lỗi tải sẽ tự rơi về ảnh tĩnh TOWER_IMG. */
+const TOWER_ANIM_CACHE={};
+function getTowerAnimStrip(id,evolved,state){
+ const lvTag=evolved?"lv10":"lv1";
+ const key=id+"_"+lvTag+"_"+state;
+ let entry=TOWER_ANIM_CACHE[key];
+ if(!entry){
+  const im=new Image();
+  entry={img:im,ok:false,fail:false};
+  im.onload=()=>{entry.ok=im.naturalWidth>=256*12;};
+  im.onerror=()=>{entry.fail=true;};
+  im.src="assets/towers/anim/tower-"+id+"-"+lvTag+"-"+state+".webp";
+  TOWER_ANIM_CACHE[key]=entry;
+ }
+ return entry.ok?entry.img:null;
+}
+function drawTowerAnimStrip(stripImg,refSprite,x,baseY,w,frameIdx){
+ const fw=256,fh=256,frames=Math.max(1,Math.round(stripImg.naturalWidth/fw));
+ const fi=((Math.floor(frameIdx)%frames)+frames)%frames;
+ const m=TOWER_METRICS[refSprite];
+ const imgRef=towerImg(refSprite);
+ const refW=(imgRef&&imgRef.naturalWidth)||512;
+ const refH=(imgRef&&imgRef.naturalHeight)||512;
+ const hNat=m?m[0]*(w/refW):w*0.92;
+ /* Trong strip 620x620->256x256, thân tháp cao 480/620 = 77.4% khung, đáy đế ở 600/620 = 96.8% khung */
+ const drawH=hNat/(480/620);
+ const drawW=drawH;
+ const drawY=baseY-drawH*(600/620);
+ const baseW=m?m[1]*(w/refW):w*0.68;
+ shadow(x,baseY+1,baseW/2*0.97,0.15);
+ const prevSmooth=ctx.imageSmoothingEnabled;
+ ctx.imageSmoothingEnabled=true;
+ ctx.imageSmoothingQuality="high";
+ ctx.drawImage(stripImg,fi*fw,0,fw,fh,x-drawW/2,drawY,drawW,drawH);
+ ctx.imageSmoothingEnabled=prevSmooth;
+ return hNat;
+}
 ["light_01","flame_01","magic_01","spark_01","circle_01","smoke_01"].forEach(partImg);
 /* LPC bổ sung: khung 128, hàng walk(4 hướng)/attack(4)/hurt(1) */
 const LPC_CHARS={}; /* sói/xương đã sang Pixel Grove 0.1.55 */
@@ -471,12 +509,35 @@ function drawChar(id,x,y,o){
   const img=IMG["hero_"+id+"_lv"+stageLv],fs=256,cfg=NEW_CHARS[id];
   if(img&&img.complete&&img.naturalWidth){
    let row,f;
-   if(anim==="attack"){row=1;
-    f=Math.min(cfg.atkFrames-1,Math.floor((o.prog||0)*cfg.atkFrames))}
-   else{row=0;f=Math.floor(t*(anim==="run"?10:5)+(o.phase||0))%cfg.frames}
+   const ph=o.phase||0;
+   let offY=0,scX=1,scY=1,tilt=0;
+   if(anim==="attack"){
+    row=1;
+    const pr=clamp(o.prog||0,0,1);
+    const eased=1-(1-pr)*(1-pr);
+    f=Math.min(cfg.atkFrames-1,Math.floor(eased*cfg.atkFrames));
+    const pulse=Math.sin(pr*Math.PI);
+    scX=1+pulse*0.035;scY=1-pulse*0.025;
+   }else{
+    row=0;
+    const framePos=o.animFrame!=null
+     ?o.animFrame
+     :(t*(anim==="run"?5.0:2.8)+ph);
+    f=((Math.floor(framePos)%cfg.frames)+cfg.frames)%cfg.frames;
+    if(anim==="run"){
+     const step=Math.abs(Math.sin(t*4.6+ph));
+     offY=-step*2.2;
+     scX=1+(1-step)*0.02;scY=1-(1-step)*0.02;
+    }else{
+     const br=Math.sin(t*2.2+ph);
+     scX=1+br*0.016;scY=1-br*0.016;
+    }
+   }
+   if(anim==="hurt")tilt=-0.055*Math.sin((o.prog||0)*Math.PI);
    const w=fs*s;
-   c.translate(x,y);if(o.flip)c.scale(-1,1);
-   if(anim==="hurt")c.rotate(-0.13*Math.sin((o.prog||0)*Math.PI));
+   c.translate(x,y+offY);if(o.flip)c.scale(-1,1);
+   if(tilt)c.rotate(tilt);
+   if(scX!==1||scY!==1)c.scale(scX,scY);
    /* 0.1.98: Tướng luôn viền trắng mọi nơi vẽ (trận, màn hình
       chờ, menu, xác ngã, bóng hồi sinh, trang kiểm chứng);
       chỉ phân thân bóng Sát Thủ truyền outline:false */
@@ -600,25 +661,42 @@ function drawChar(id,x,y,o){
  }
  c.restore();
 }
-/* trạng thái hoạt ảnh từ chuyển động thật của thực thể */
+/* trạng thái hoạt ảnh mượt từ chuyển động thật của thực thể
+   (dùng EMA tốc độ + hysteresis + pha liên tục để tuyệt đối không giật khung hay lật trái/phải liên tục) */
 function entityAnim(e,dt,attacking,attackProg){
+ const safeDt=Math.max(0.001,Math.min(0.1,dt||0.016));
  const px=e._px==null?e.x:e._px,py=e._py==null?e.y:e._py;
- const vx=dt>0?(e.x-px)/dt:0,vy=dt>0?(e.y-py)/dt:0;
+ const vx=dt>0?(e.x-px)/safeDt:0,vy=dt>0?(e.y-py)/safeDt:0;
  e._px=e.x;e._py=e.y;
  const sp=Math.hypot(vx,vy);
+ e._spEma=e._spEma==null?sp:(e._spEma*0.72+sp*0.28);
+ if(e._animSeed==null)e._animSeed=Math.random()*4;
+ if(e._animPhase==null)e._animPhase=e._animSeed;
+ const moving=e._isMoving?(e._spEma>10):(e._spEma>20);
+ e._isMoving=moving;
+ const nowT=(typeof G!=="undefined"&&G)?(G.time||0):(performance.now()/1000);
  if(e.boss){
   /* Boss luôn quay mặt theo đúng chiều dịch chuyển thực tế vx (vx < 0 nhìn trái, vx > 0 nhìn phải);
      chỉ dùng e.face khi đứng yên -> tuyệt đối không bao giờ đi giật lùi */
   if(Math.abs(vx)>4)e._flip=vx<0;
   else e._flip=(e.face||1)<0;
   if(sp>14)e._angle=Math.atan2(vy,vx);
- }else if(sp>14){e._angle=Math.atan2(vy,vx);e._flip=vx<-6?true:vx>6?false:(e._flip||false)}
+ }else{
+  if(moving&&sp>14)e._angle=Math.atan2(vy,vx);
+  let wantFlip=e._flip;
+  if(Math.abs(vx)>16)wantFlip=vx<0;
+  else if(e.face!=null)wantFlip=e.face<0;
+  if(wantFlip!==e._flip&&(!e._flipLockUntil||nowT>=e._flipLockUntil)){
+   e._flip=!!wantFlip;
+   e._flipLockUntil=nowT+0.28;
+  }
+ }
  const a=e._angle==null?Math.PI/2:e._angle;
  const dir=Math.abs(Math.sin(a))>Math.abs(Math.cos(a))?(Math.sin(a)>0?2:0):(Math.cos(a)>0?3:1);
- /* Đang di chuyển thì luôn chạy animation đi: tránh kẹt một khung tấn công
-    khi mục tiêu đổi vị trí giữa đòn (quái kiếm khiên to từng bị lỗi này). */
- return{anim:attacking&&sp<=14?"attack":sp>14?"run":"idle",prog:attackProg||0,
-  flip:!!e._flip,angle:a,dir:dir,phase:(e.wob||0)*2};
+ const animState=attacking&&!moving?"attack":moving?"run":"idle";
+ if(dt>0)e._animPhase+=safeDt*(animState==="run"?5.0:2.8);
+ return{anim:animState,prog:attackProg||0,
+  flip:!!e._flip,angle:a,dir:dir,phase:e._animSeed,animFrame:e._animPhase};
 }
 
 /* ---------------- NỀN MÀN CHƠI (vẽ sẵn 1 lần) ---------------- */
@@ -1814,11 +1892,21 @@ function drawTower(t,x,y,tsec){
    squash+=0.09*e*amp;bw=bw0*(1+0.08*e*amp);
   }
  }
+ /* Kiểm tra xem Tháp này đã có strip animation 12 khung thật từ gflow chưa */
+ const isBeamAtk=t.def.behavior==="beam"&&!!t.beamTarget;
+ const animState=(isBeamAtk||atk>0)?"attack":"idle";
+ const realAnimImg=getTowerAnimStrip(t.def.id,evolved,animState)||
+  (animState==="attack"?getTowerAnimStrip(t.def.id,evolved,"idle"):null);
+ const hasRealAnim=!!realAnimImg;
+ if(hasRealAnim){
+  /* Khi đã có animation 12 khung thật: tắt lắc/co giãn giả để đế đá đứng vững 100% */
+  bw=bw0;squash=1;dx=0;dy=0;rot=0;
+ }
  /* bị quái đánh: rung ngang êm tắt dần, không chớp sáng */
  if(t.hitT>0){
   const hp2=t.hitT/0.28;
   dx+=Math.sin((1-hp2)*Math.PI*3)*3.2*hp2;
-  squash-=0.03*hp2;
+  if(!hasRealAnim)squash-=0.03*hp2;
  }
  if(evolved){
   const auraR=104+Math.sin(tsec*4+x)*8;
@@ -1852,8 +1940,16 @@ function drawTower(t,x,y,tsec){
  ctx.save();
  ctx.translate(x+dx,baseY+dy);ctx.rotate(rot);
  ctx.translate(-(x+dx),-(baseY+dy));
- const h=drawTowerSprite(sprite,x+dx,baseY+dy,bw,0,
-  img0&&img0.naturalWidth?img0.naturalHeight*bw/img0.naturalWidth*squash:undefined);
+ let h;
+ if(hasRealAnim){
+  const fIdx=animState==="attack"
+   ?(isBeamAtk?(tsec*10+(x+y)*0.03):Math.min(11,Math.floor(atkPr*12)))
+   :(tsec*8+(x+y)*0.03);
+  h=drawTowerAnimStrip(realAnimImg,sprite,x+dx,baseY+dy,bw,fIdx);
+ }else{
+  h=drawTowerSprite(sprite,x+dx,baseY+dy,bw,0,
+   img0&&img0.naturalWidth?img0.naturalHeight*bw/img0.naturalWidth*squash:undefined);
+ }
  const topY=baseY+dy-h+h*topFrac;
  drawTowerFx(t,x+dx,baseY+dy,bw,h,tsec);
  ctx.restore();

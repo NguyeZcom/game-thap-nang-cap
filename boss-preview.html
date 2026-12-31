@@ -643,6 +643,7 @@
     <button id="btnModeMenuUI" style="padding:5px 10px;border-color:#ffd966">🎨 Demo Menu UI</button>
     <button id="btnModeStory" style="padding:5px 10px;border-color:#f472b6">📖 Demo Mở Đầu (Comic + VN)</button>
     <button id="btnModeRework" style="padding:5px 10px;border-color:#fbbf24">🔱 Thương / Lửa / Bẫy Mới</button>
+    <button id="btnModePilot" style="padding:5px 10px;border-color:#38bdf8">🎬 Pilot Anim (gflow)</button>
     <button id="btnSfx" class="active" style="padding:5px 10px">🔊 SFX: Bật</button>
     <div class="badge" id="fpsBadge">60 FPS</div>
   </div>
@@ -2434,12 +2435,25 @@ function setPreviewMode(mode){
   document.getElementById("reworkAside").style.display = mode === "rework" ? "flex" : "none";
   const rwStage = document.getElementById("reworkDemoStage");
   if(rwStage) rwStage.style.display = mode === "rework" ? "block" : "none";
-  document.getElementById("hudInfo").style.display = (mode === "menuui" || mode === "story" || mode === "rework") ? "none" : "block";
+  const pAside = document.getElementById("pilotAside");
+  if(pAside) pAside.style.display = mode === "pilot" ? "flex" : "none";
+  const pStage = document.getElementById("pilotDemoStage");
+  if(pStage) pStage.style.display = mode === "pilot" ? "block" : "none";
+  document.getElementById("hudInfo").style.display = (mode === "menuui" || mode === "story" || mode === "rework" || mode === "pilot") ? "none" : "block";
   document.getElementById("btnModeTowers").classList.toggle("active", mode === "towers");
   document.getElementById("btnModeHeroes").classList.toggle("active", mode === "heroes");
   document.getElementById("btnModeMenuUI").classList.toggle("active", mode === "menuui");
   document.getElementById("btnModeStory").classList.toggle("active", mode === "story");
   document.getElementById("btnModeRework").classList.toggle("active", mode === "rework");
+  const btnPilot = document.getElementById("btnModePilot");
+  if(btnPilot) btnPilot.classList.toggle("active", mode === "pilot");
+  if(mode === "pilot"){
+    document.querySelectorAll("[data-boss]").forEach(b => b.classList.remove("active"));
+    document.getElementById("hdrTitle").textContent = "PILOT ANIMATION (GOOGLE FLOW) — SO SÁNH CŨ VS MỚI 12 KHUNG MƯỢT";
+    document.getElementById("hdrSub").textContent = "Kiếm Sĩ Lv1 (Idle / Walk / Attack) & Tháp Cung Lv1 (Idle / Attack) — tách nền chroma-key 100% giữ nguyên tạo hình gốc";
+    if(typeof initPilotDemo === "function") initPilotDemo();
+    return;
+  }
   if(mode === "rework"){
     document.querySelectorAll("[data-boss]").forEach(b => b.classList.remove("active"));
     document.getElementById("hdrTitle").textContent = "DEMO DUYỆT — THÁP THƯƠNG LV5/10 (ZÍC-ZẮC) · THÁP LỬA LV10 CO GIÃN · BẪY LV5 & 3 BẪY MỚI";
@@ -4369,6 +4383,194 @@ requestAnimationFrame(loop);
     }
   });
   if(location.hash === "#rework") setPreviewMode("rework");
+})();
+
+/* ==================== PILOT ANIMATION (GFLOW 12-FRAME) ==================== */
+(function(){
+  const wrap = document.querySelector(".wrap");
+  const stageWrap = document.querySelector(".stage-wrap");
+  if(!wrap || !stageWrap) return;
+
+  const pDiv = document.createElement("div");
+  pDiv.id = "pilotDemoStage";
+  pDiv.style.cssText = "position:absolute;inset:0;display:none;background:#0b1018;";
+  pDiv.innerHTML = '<canvas id="pilotCanvas" style="width:100%;height:100%;display:block"></canvas>';
+  stageWrap.appendChild(pDiv);
+
+  const aside = document.createElement("aside");
+  aside.id = "pilotAside";
+  aside.style.display = "none";
+  aside.innerHTML = `
+    <div class="sec">
+      <h2>🎬 Pilot Animation (gflow)</h2>
+      <div style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:8px">
+        So sánh trực tiếp <b>Bản Cũ</b> (trái: lắc nhún 4 khung / ảnh tĩnh) với <b>Bản Mới gflow</b> (phải: 12 khung mượt 256px tách nền sạch).
+      </div>
+      <div class="grid2">
+        <button id="plAuto" class="active">🔄 Auto Cycle</button>
+        <button id="plIdle">🧘 Idle (Thở/Quét)</button>
+        <button id="plWalk">🏃 Walk (Chạy)</button>
+        <button id="plAtk">⚔️ Attack (Chém/Bắn)</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2>⚙️ Tinh Chỉnh Hiển Thị</h2>
+      <div class="row"><span>Tốc độ FPS</span><input id="plFps" type="range" min="4" max="20" step="1" value="10"/><b id="plFpsVal" style="color:#ffd966;width:36px;text-align:right">10</b></div>
+      <div class="row"><span>Phóng to</span><input id="plScale" type="range" min="0.7" max="1.6" step="0.05" value="1.15"/><b id="plScaleVal" style="color:#ffd966;width:36px;text-align:right">1.15x</b></div>
+      <div class="grid2" style="margin-top:8px">
+        <button id="plFlip">↔️ Đảo Hướng</button>
+        <button id="plOutline" class="active">✨ Viền Trắng</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2>📊 Thông Số Asset Pilot</h2>
+      <div class="log" style="max-height:190px">
+        <div>• <b>Kiếm Sĩ Idle:</b> 384×256 × 12f (114 KB)</div>
+        <div>• <b>Kiếm Sĩ Walk:</b> 384×256 × 12f (96 KB)</div>
+        <div>• <b>Kiếm Sĩ Attack:</b> 384×256 × 12f (148 KB)</div>
+        <div>• <b>Tháp Cung Idle:</b> 256×256 × 12f (160 KB)</div>
+        <div>• <b>Tháp Cung Attack:</b> 256×256 × 12f (186 KB)</div>
+        <div style="color:#5ee38c;margin-top:4px">Tổng 5 strip chỉ ~704 KB WebP!</div>
+      </div>
+    </div>
+  `;
+  wrap.appendChild(aside);
+
+  const PL = { mode:"auto", fps:10, scale:1.15, flip:false, outline:true, t:0, phase:0 };
+  const imgs = {};
+  const load = (k, src) => { const im = new Image(); im.src = src + "?v=pilot2"; imgs[k] = im; };
+  load("bg", "assets/maps/map-01.webp");
+  load("old_sw", "assets/chars/hero/swordsman-lv1.webp");
+  load("old_tw", "assets/towers/tower-archer.webp");
+  load("sw_idle", "assets/chars/hero/pilot/swordsman-lv1-idle.webp");
+  load("sw_walk", "assets/chars/hero/pilot/swordsman-lv1-walk.webp");
+  load("sw_attack", "assets/chars/hero/pilot/swordsman-lv1-attack.webp");
+  load("tw_idle", "assets/towers/pilot/tower-archer-lv1-idle.webp");
+  load("tw_attack", "assets/towers/pilot/tower-archer-lv1-attack.webp");
+
+  const setMode = m => {
+    PL.mode = m;
+    ["Auto","Idle","Walk","Atk"].forEach(n => {
+      const k = n === "Atk" ? "attack" : n.toLowerCase();
+      document.getElementById("pl"+n).classList.toggle("active", m === k);
+    });
+  };
+  document.getElementById("plAuto").onclick = () => setMode("auto");
+  document.getElementById("plIdle").onclick = () => setMode("idle");
+  document.getElementById("plWalk").onclick = () => setMode("walk");
+  document.getElementById("plAtk").onclick = () => setMode("attack");
+  document.getElementById("plFps").oninput = e => { PL.fps = +e.target.value; document.getElementById("plFpsVal").textContent = PL.fps; };
+  document.getElementById("plScale").oninput = e => { PL.scale = +e.target.value; document.getElementById("plScaleVal").textContent = PL.scale.toFixed(2)+"x"; };
+  document.getElementById("plFlip").onclick = () => { PL.flip = !PL.flip; };
+  document.getElementById("plOutline").onclick = e => { PL.outline = !PL.outline; e.target.classList.toggle("active", PL.outline); };
+  document.getElementById("btnModePilot").onclick = () => setPreviewMode("pilot");
+
+  let lastTs = performance.now();
+  function drawPilot(now){
+    requestAnimationFrame(drawPilot);
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    if(PREVIEW_MODE !== "pilot") return;
+    PL.t += dt;
+    PL.phase += dt * PL.fps;
+
+    const cv = document.getElementById("pilotCanvas");
+    const rect = cv.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(300, Math.round(rect.width)), h = Math.max(200, Math.round(rect.height));
+    if(cv.width !== w * dpr || cv.height !== h * dpr){ cv.width = w * dpr; cv.height = h * dpr; }
+    const g = cv.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Draw real map-01 background darkened slightly for crisp showcase
+    g.fillStyle = "#0e151f"; g.fillRect(0, 0, w, h);
+    if(imgs.bg.complete && imgs.bg.naturalWidth){
+      const sc = Math.max(w / imgs.bg.naturalWidth, h / imgs.bg.naturalHeight);
+      const dw = imgs.bg.naturalWidth * sc, dh = imgs.bg.naturalHeight * sc;
+      g.save(); g.globalAlpha = 0.55;
+      g.drawImage(imgs.bg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      g.restore();
+    }
+
+    // Current state
+    let swSt = PL.mode, twSt = PL.mode === "walk" ? "idle" : PL.mode;
+    if(PL.mode === "auto"){
+      const cyc = PL.t % 6.0;
+      swSt = cyc < 2.0 ? "idle" : cyc < 4.0 ? "walk" : "attack";
+      twSt = cyc < 3.0 ? "idle" : "attack";
+    }
+
+    const f12 = Math.floor(PL.phase) % 12;
+    const f4 = Math.floor(PL.t * 5) % 4;
+    const sc = PL.scale;
+
+    const drawCard = (cx, cy, title, badge, badgeCol, drawFn) => {
+      const bw = Math.min(w * 0.42, 420), bh = Math.min(h * 0.42, 310);
+      g.save();
+      g.fillStyle = "rgba(12,18,28,0.72)";
+      g.strokeStyle = badgeCol;
+      g.lineWidth = 2;
+      g.beginPath(); g.roundRect(cx - bw/2, cy - bh/2, bw, bh, 14); g.fill(); g.stroke();
+      // Shadow
+      g.fillStyle = "rgba(0,0,0,0.42)";
+      g.beginPath(); g.ellipse(cx, cy + bh*0.30, 56*sc, 16*sc, 0, 0, Math.PI*2); g.fill();
+      drawFn(cx, cy + bh*0.30);
+      g.font = "700 13px 'Segoe UI',sans-serif"; g.textAlign = "left"; g.fillStyle = "#eef2f8";
+      g.fillText(title, cx - bw/2 + 14, cy - bh/2 + 24);
+      g.textAlign = "right"; g.fillStyle = badgeCol;
+      g.fillText(badge, cx + bw/2 - 14, cy - bh/2 + 24);
+      g.restore();
+    };
+
+    const y1 = h * 0.27, y2 = h * 0.74, xL = w * 0.26, xR = w * 0.74;
+
+    // 1. OLD SWORDSMAN
+    drawCard(xL, y1, "KIẾM SĨ LV1 — BẢN CŨ", "4 khung lắc nhún", "#f87171", (x, y) => {
+      const im = imgs.old_sw;
+      if(!im.complete || !im.naturalWidth) return;
+      const row = swSt === "attack" ? 1 : 0;
+      const dw = 170 * sc, dh = 170 * sc;
+      g.save(); g.translate(x, y); if(PL.flip) g.scale(-1, 1);
+      g.drawImage(im, f4 * 256, row * 256, 256, 256, -dw/2, -dh * 0.92, dw, dh);
+      g.restore();
+    });
+
+    // 2. NEW SWORDSMAN (GFLOW 12f)
+    drawCard(xR, y1, "KIẾM SĨ LV1 — MỚI (GFLOW)", swSt.toUpperCase() + " · 12 khung #" + f12, "#5ee38c", (x, y) => {
+      const im = imgs["sw_" + swSt];
+      if(!im.complete || !im.naturalWidth) return;
+      const fw = 384, fh = 256;
+      const dh = 185 * sc, dw = dh * (fw / fh);
+      g.save(); g.translate(x, y); if(PL.flip) g.scale(-1, 1);
+      if(PL.outline){ g.shadowColor = "rgba(255,255,255,0.85)"; g.shadowBlur = 4; }
+      g.drawImage(im, f12 * fw, 0, fw, fh, -dw/2, -dh * 0.92, dw, dh);
+      g.restore();
+    });
+
+    // 3. OLD ARCHER TOWER
+    drawCard(xL, y2, "THÁP CUNG LV1 — BẢN CŨ", "Ảnh tĩnh 1 khung", "#f87171", (x, y) => {
+      const im = imgs.old_tw;
+      if(!im.complete || !im.naturalWidth) return;
+      const dh = 210 * sc, dw = 210 * sc;
+      g.save(); g.translate(x, y);
+      g.drawImage(im, -dw/2, -dh * 0.95, dw, dh);
+      g.restore();
+    });
+
+    // 4. NEW ARCHER TOWER (GFLOW 12f)
+    drawCard(xR, y2, "THÁP CUNG LV1 — MỚI (GFLOW)", twSt.toUpperCase() + " · 12 khung #" + f12, "#38bdf8", (x, y) => {
+      const im = imgs["tw_" + twSt];
+      if(!im.complete || !im.naturalWidth) return;
+      const fw = 256, fh = 256;
+      const dh = 215 * sc, dw = 215 * sc;
+      g.save(); g.translate(x, y);
+      g.drawImage(im, f12 * fw, 0, fw, fh, -dw/2, -dh * 0.95, dw, dh);
+      g.restore();
+    });
+  }
+  window.initPilotDemo = function(){ PL.t = 0; };
+  requestAnimationFrame(drawPilot);
+  if(location.hash === "#pilot") setPreviewMode("pilot");
 })();
 </script>
 </body>
