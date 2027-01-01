@@ -472,10 +472,16 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.3.1";
+const GAME_VERSION="0.3.2";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.3.2",time:"01/01/2027 12:05",items:[
+  "Ra mắt trọn bộ 3 Boss Map 3 phong cách Thủy Mặc Chibi: Băng Kiếm Tiên (3-1), Phù Thủy Băng Giá & Tượng Ma Nữ Tuyết triệu hồi Khôi Lỗi (3-2), Băng Long Cổ Đại hóa hình Băng Long Tuyết Nữ 2 pha phá trận (3-3) kèm kho hiệu ứng xé màn hình & thay đổi thiên địa 3–5 giây",
+  "Tối ưu chiêu Thiên Định Kiếm gọn nét dễ nhìn, mượt FPS; bổ sung sprite thật cho Sói Thợ Săn, Lính Doanh Trại & Lính Xương; rương chiến đấu tự mở sau 10 giây nếu chưa mở; ẩn nguồn tìm Cổ Vật để giữ trải nghiệm khám phá ngẫu nhiên",
+  "Thiết kế lại HUD chiến đấu 1 hàng gọn đồng nhất (khóa rộng ô DPS không nhấp nhô), Menu full màn hình chuẩn Mobile/Tablet, Chọn Thẻ 3 cột không cắt nửa, bảng Cộng Hưởng bỏ chữ dài sang thẻ chip trực quan, bảng Tổng Kết DPS co giãn gọn và đưa Nhiệm Vụ 3 block xuống cuối bảng",
+  "Khắc phục triệt để lỗi mất dữ liệu lưu khi chuyển tab hoặc đầy bộ nhớ trình duyệt (tự dọn nhật ký cũ, đồng bộ đa tab tức thì và lưu tự động khi rời trang)"
+ ]},
  {version:"0.3.1",time:"01/01/2027 02:05",items:[
   "Đại tu Hệ thống Cổ Vật Cổ Đại với giao diện 2 tab cố định (Trang Bị 4 Bệ Đá & Nâng Cấp 3 Xí Ngầu kiểu 777 có linh vật dẫn trò), kéo thả trực tiếp từng bệ, hiển thị đầy đủ chỉ số theo cấp sao và chuyển Cổ Vật Tiến Hoá Tháp/Tướng sang cộng +1 cấp khởi điểm (giữ trần Lv10)",
   "Sửa triệt để các lỗi chiến đấu quan trọng: vá lỗi 2 Chòi Băng chồng nhau buff quái vô hạn ở Map 3, kích hoạt lại hệ số vàng phút đầu màn 1-1, sửa 15 Khế Ước Mèo NguyeZ không bị mất hiệu lực khi chọn thẻ, kích hoạt đầy đủ Cổ Vật Lò Luyện Cộng Hưởng & Đồng Hồ Cát Ngược theo cấp sao",
