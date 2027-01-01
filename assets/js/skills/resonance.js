@@ -337,45 +337,93 @@ function updateAlliedUnits(dt){
 
 function drawAlliedUnits(c,tsec){
  if(!G)return;
- /* Vẽ Lính Doanh Trại (nhỏ như quái, bé hơn Tướng rõ rệt) */
+ /* Vẽ Lính Doanh Trại bằng sprite Chibi thật (thu nhỏ gọn hơn Tướng chính) */
  if(G.barracksSoldiers&&G.barracksSoldiers.length){
   for(let i=0;i<G.barracksSoldiers.length;i++){
    const s=G.barracksSoldiers[i];
    if(s.dead)continue;
-   const bob=Math.sin(tsec*9+i)*1.8;
+   const bob=Math.sin(tsec*9+i)*1.4;
    c.save();
-   c.translate(s.x,s.y+bob);
-   c.fillStyle="rgba(0,0,0,0.28)";c.beginPath();c.ellipse(0,3,10,4,0,0,Math.PI*2);c.fill();
-   c.fillStyle=s.undead?"#a855f7":s.kind==="shield"?"#38bdf8":s.kind==="archer"?"#4ade80":"#f59e0b";
-   c.strokeStyle=s.undead?"#f3e8ff":"#0f172a";c.lineWidth=1.8;
-   c.beginPath();c.arc(0,-9,8.5,0,Math.PI*2);c.fill();c.stroke();
-   /* Biểu tượng binh chủng nhỏ */
-   c.fillStyle="#ffffff";c.font="700 9px Segoe UI";c.textAlign="center";
-   c.fillText(s.undead?"💀":s.kind==="shield"?"🛡":s.kind==="archer"?"🏹":"⚔",0,-6);
-   /* Thanh máu + giáp ảo nhỏ */
-   const bw=18,frac=clamp(s.hp/Math.max(1,s.maxHp),0,1);
-   c.fillStyle="rgba(0,0,0,0.75)";c.fillRect(-bw/2,-22,bw,3);
-   c.fillStyle=s.undead?"#c084fc":"#4ade80";c.fillRect(-bw/2,-22,bw*frac,3);
+   c.translate(s.x,s.y);
+   /* Bóng + vòng chân phân biệt phe đồng minh */
+   c.fillStyle="rgba(0,0,0,0.28)";c.beginPath();c.ellipse(0,2,11,4.2,0,0,Math.PI*2);c.fill();
+   c.strokeStyle=s.undead?"rgba(192,132,252,0.8)":(s.buffedLv10?"rgba(253,224,71,0.85)":"rgba(74,222,128,0.72)");
+   c.lineWidth=1.6;c.beginPath();c.ellipse(0,2,12,4.6,0,0,Math.PI*2);c.stroke();
+   let drew=false;
+   if(s.undead&&typeof IMG!=="undefined"&&IMG.pg_skeleton&&IMG.pg_skeleton.complete&&IMG.pg_skeleton.naturalWidth){
+    const img=IMG.pg_skeleton,fw=56,fh=64,cols=6;
+    const f=Math.floor(tsec*9+i)%cols;
+    const drawH=34,drawW=drawH*(fw/fh);
+    c.save();
+    if(s.face<0)c.scale(-1,1);
+    c.imageSmoothingEnabled=false;
+    c.drawImage(img,f*fw,0,fw,fh,-drawW/2,-drawH+4+bob,drawW,drawH);
+    c.restore();
+    drew=true;
+   }else if(typeof IMG!=="undefined"){
+    const heroKey=s.kind==="shield"?"hero_shieldbearer_lv1":s.kind==="archer"?"hero_archer_lv1":"hero_swordsman_lv1";
+    const img=IMG[heroKey];
+    if(img&&img.complete&&img.naturalWidth){
+     const fw=256,fh=256;
+     const attacking=(s.timer||0)<0.22;
+     const row=attacking?1:0;
+     const col=Math.floor(tsec*(attacking?11:7)+i)%4;
+     const drawSz=40;
+     c.save();
+     if(s.face<0)c.scale(-1,1);
+     c.drawImage(img,col*fw,row*fh,fw,fh,-drawSz/2,-drawSz+6+bob,drawSz,drawSz);
+     c.restore();
+     drew=true;
+    }
+   }
+   if(!drew){
+    c.fillStyle=s.undead?"#a855f7":s.kind==="shield"?"#38bdf8":s.kind==="archer"?"#4ade80":"#f59e0b";
+    c.beginPath();c.arc(0,-10+bob,8.5,0,Math.PI*2);c.fill();
+   }
+   /* Thanh máu + giáp ảo gọn trên đầu */
+   const bw=22,frac=clamp(s.hp/Math.max(1,s.maxHp),0,1);
+   c.fillStyle="rgba(0,0,0,0.75)";c.fillRect(-bw/2,-36,bw,3);
+   c.fillStyle=s.undead?"#c084fc":"#4ade80";c.fillRect(-bw/2,-36,bw*frac,3);
    if(s.shield>0){
     const sf=clamp(s.shield/Math.max(1,s.maxShield||s.maxHp),0,1);
-    c.fillStyle="#38bdf8";c.fillRect(-bw/2,-25,bw*sf,2);
+    c.fillStyle="#38bdf8";c.fillRect(-bw/2,-39,bw*sf,2);
    }
    c.restore();
   }
  }
- /* Vẽ Sói & Lính Xương */
+ /* Vẽ Sói của Thợ Săn & Lính Xương Tử Linh Sư bằng sprite thật */
  if(G.alliedPets&&G.alliedPets.length){
   for(let i=0;i<G.alliedPets.length;i++){
    const p=G.alliedPets[i];
    if(p.dead)continue;
-   const r=p.giant?12:8.5;
-   c.save();c.translate(p.x,p.y+Math.sin(tsec*10+i)*2);
-   c.fillStyle="rgba(0,0,0,0.28)";c.beginPath();c.ellipse(0,3,r+2,4,0,0,Math.PI*2);c.fill();
-   c.fillStyle=p.kind==="wolf"?"#84cc16":"#c084fc";
-   c.strokeStyle=p.giant?"#fde047":"#111827";c.lineWidth=2;
-   c.beginPath();c.arc(0,-r,r,0,Math.PI*2);c.fill();c.stroke();
-   c.fillStyle="#fff";c.font="700 10px Segoe UI";c.textAlign="center";
-   c.fillText(p.kind==="wolf"?"🐺":"💀",0,-r+3.5);
+   const bob=Math.sin(tsec*10+i)*1.4;
+   const isWolf=p.kind==="wolf";
+   const scale=p.giant?1.35:1.0;
+   c.save();c.translate(p.x,p.y);
+   /* Bóng + vòng chân phân biệt đồng minh (Sói xanh ngọc, Xương tím ma) */
+   c.fillStyle="rgba(0,0,0,0.28)";c.beginPath();c.ellipse(0,2,13*scale,4.8*scale,0,0,Math.PI*2);c.fill();
+   c.strokeStyle=isWolf?(p.giant?"rgba(253,224,71,0.9)":"rgba(74,222,128,0.85)"):"rgba(192,132,252,0.85)";
+   c.lineWidth=1.8;c.beginPath();c.ellipse(0,2,14*scale,5.2*scale,0,0,Math.PI*2);c.stroke();
+   let drew=false;
+   if(typeof IMG!=="undefined"){
+    const img=isWolf?IMG.pg_wolf:IMG.pg_skeleton;
+    if(img&&img.complete&&img.naturalWidth){
+     const fw=isWolf?72:56,fh=isWolf?62:64,cols=6;
+     const f=Math.floor(tsec*11+i)%cols;
+     const drawH=(isWolf?36:35)*scale,drawW=drawH*(fw/fh);
+     c.save();
+     if((p.face||1)<0)c.scale(-1,1);
+     c.imageSmoothingEnabled=false;
+     c.drawImage(img,f*fw,0,fw,fh,-drawW/2,-drawH+5+bob,drawW,drawH);
+     c.restore();
+     drew=true;
+    }
+   }
+   if(!drew){
+    const r=p.giant?12:8.5;
+    c.fillStyle=isWolf?"#84cc16":"#c084fc";
+    c.beginPath();c.arc(0,-r+bob,r,0,Math.PI*2);c.fill();
+   }
    c.restore();
   }
  }
@@ -412,47 +460,73 @@ function drawAlliedUnits(c,tsec){
  }
 }
 
-/* ==================== 2. HỆ CỘNG HƯỞNG ĐỘI HÌNH (MỞ TỪ MAP 3 — 12+1 CỘNG HƯỞNG) ==================== */
+/* ==================== 2. HỆ CỘNG HƯỞNG ĐỘI HÌNH (MỞ TỪ MAP 3 — 13 CỘNG HƯỞNG) ==================== */
 const RESONANCE_DEFS=[
  {id:"predator_hunt",name:"Săn Mồi",icon:"🏹",towers:["archer"],heroes:["hunter","archer"],cd:5.5,
-  recipeVi:"Thợ Săn + Tháp Cung + Cung Thủ (Lv10)",
-  descVi:"Định kỳ bắn 2 Siêu Tên vào 2 trong 5 quái nhiều máu nhất gần Lâu Đài, đẩy trôi ra rìa màn hình và hất dạt mọi quái trên đường."},
+  chips:[{k:"h",id:"hunter",n:"Thợ Săn"},{k:"t",id:"archer",n:"Tháp Cung"},{k:"h",id:"archer",n:"Cung Thủ"}],
+  tags:[{c:"dmg",t:"🏹 2 Siêu Tên"},{c:"cc",t:"💨 Đẩy lùi rìa"}],
+  recipeVi:"Thợ Săn + Tháp Cung + Cung Thủ",
+  descVi:"2 Siêu Tên · Đẩy lùi rìa"},
  {id:"venom_storm",name:"Bão Độc",icon:"☠️",towers:["wind","venom"],heroes:["alchemist"],cd:6.5,
-  recipeVi:"Tháp Gió + Tháp Độc + Nhà Giả Kim (Lv10)",
-  descVi:"Tạo Vòng Xoáy Độc di chuyển kéo cụm quái vào tâm và lây lan độc xuyên giáp diện rộng."},
+  chips:[{k:"t",id:"wind",n:"Tháp Gió"},{k:"t",id:"venom",n:"Tháp Độc"},{k:"h",id:"alchemist",n:"Giả Kim"}],
+  tags:[{c:"cc",t:"🌪️ Hút gom quái"},{c:"dmg",t:"☠️ Độc xuyên giáp"}],
+  recipeVi:"Tháp Gió + Tháp Độc + Giả Kim",
+  descVi:"Hút gom quái · Độc xuyên giáp"},
  {id:"fire_cyclone",name:"Lốc Lửa",icon:"🔥",towers:["wind","flame"],heroes:["pyromancer"],cd:6.5,
-  recipeVi:"Tháp Gió + Tháp Lửa + Pháp Sư Lửa (Lv10)",
-  descVi:"Phóng Lốc Lửa cuồn cuộn đẩy quái ra xa Lâu Đài và để lại vệt lửa thiêu đốt dày đặc."},
+  chips:[{k:"t",id:"wind",n:"Tháp Gió"},{k:"t",id:"flame",n:"Tháp Lửa"},{k:"h",id:"pyromancer",n:"PS Lửa"}],
+  tags:[{c:"cc",t:"🌪️ Đẩy lùi quái"},{c:"dmg",t:"🔥 Vệt lửa thiêu đốt"}],
+  recipeVi:"Tháp Gió + Tháp Lửa + PS Lửa",
+  descVi:"Đẩy lùi · Vệt lửa thiêu đốt"},
  {id:"electro_storm",name:"Bão Điện",icon:"⚡",towers:["wind","tesla"],heroes:["cryomancer"],cd:5.5,
-  recipeVi:"Tháp Gió + Tháp Sét + Pháp Sư Băng (Lv10)",
-  descVi:"Phóng Chuỗi Sét Băng nhảy liên hoàn tới 14 quái đang chậm/đóng băng, nổ điện diện rộng."},
+  chips:[{k:"t",id:"wind",n:"Tháp Gió"},{k:"t",id:"tesla",n:"Tháp Sét"},{k:"h",id:"cryomancer",n:"PS Băng"}],
+  tags:[{c:"dmg",t:"⚡ Sét nhảy 14 mục tiêu"},{c:"cc",t:"❄️ Ưu tiên quái chậm"}],
+  recipeVi:"Tháp Gió + Tháp Sét + PS Băng",
+  descVi:"Sét nhảy 14 mục tiêu · Nổ điện"},
  {id:"acid_rain",name:"Mưa Axit",icon:"🧪",towers:["venom","spear"],heroes:["alchemist"],cd:6.0,
-  recipeVi:"Tháp Độc + Nhà Giả Kim + Tháp Thương (Lv10)",
-  descVi:"Phóng 3 Vệt Axit Xuyên Hàng cày nát đội hình quái, bào 35% Giáp và rút máu diện rộng."},
+  chips:[{k:"t",id:"venom",n:"Tháp Độc"},{k:"h",id:"alchemist",n:"Giả Kim"},{k:"t",id:"spear",n:"Tháp Thương"}],
+  tags:[{c:"dmg",t:"🧪 3 Vệt xuyên hàng"},{c:"deb",t:"🛡 -35% Giáp"}],
+  recipeVi:"Tháp Độc + Giả Kim + Tháp Thương",
+  descVi:"3 Vệt xuyên hàng · -35% Giáp"},
  {id:"ice_hell",name:"Địa Ngục Băng",icon:"❄️",towers:["frost","quake"],heroes:["golem"],cd:6.5,
-  recipeVi:"Tháp Băng + Tháp Địa Chấn + Golem (Lv10)",
-  descVi:"Chấn động làm nổ tung toàn bộ quái đang chậm/đóng băng thành mảnh băng sắc nhọn gây sát thương lan."},
+  chips:[{k:"t",id:"frost",n:"Tháp Băng"},{k:"t",id:"quake",n:"Địa Chấn"},{k:"h",id:"golem",n:"Golem"}],
+  tags:[{c:"dmg",t:"❄️ Nổ mảnh băng AoE"},{c:"cc",t:"🧊 Kích trên quái chậm"}],
+  recipeVi:"Tháp Băng + Địa Chấn + Golem",
+  descVi:"Nổ mảnh băng AoE"},
  {id:"undead_legion",name:"Quân Đoàn Bất Tử",icon:"💀",towers:["barracks"],heroes:["necromancer"],cd:0,
-  recipeVi:"Tháp Doanh Trại + Tử Linh Sư (Lv10)",
-  descVi:"Mọi lính Doanh Trại ngã xuống có 50% hồi sinh ngay thành Lính Xương cùng binh chủng mạnh hơn."},
+  chips:[{k:"t",id:"barracks",n:"Doanh Trại"},{k:"h",id:"necromancer",n:"Tử Linh Sư"}],
+  tags:[{c:"buf",t:"💀 50% Hồi sinh Xương"},{c:"buf",t:"⚔️ Lính mạnh hơn"}],
+  recipeVi:"Doanh Trại + Tử Linh Sư",
+  descVi:"50% Hồi sinh thành Lính Xương"},
  {id:"field_hospital",name:"Y Viện Dã Chiến",icon:"🏥",towers:["barracks","heal"],heroes:["priest"],cd:5.0,
-  recipeVi:"Tháp Doanh Trại + Mục Sư + Tháp Hồi Phục (Lv10)",
-  descVi:"Tỏa Thánh Vực hồi đầy máu, bơm giáp ảo cho toàn bộ lính Doanh Trại và giảm 35% hồi chiêu gọi lính."},
+  chips:[{k:"t",id:"barracks",n:"Doanh Trại"},{k:"h",id:"priest",n:"Mục Sư"},{k:"t",id:"heal",n:"Hồi Phục"}],
+  tags:[{c:"buf",t:"💚 Hồi đầy HP + Giáp ảo"},{c:"buf",t:"⏱ -35% Hồi gọi lính"}],
+  recipeVi:"Doanh Trại + Mục Sư + Hồi Phục",
+  descVi:"Hồi đầy HP + Giáp ảo · -35% Hồi"},
  {id:"folk_band",name:"Ban Nhạc Dân Dã",icon:"🎵",towers:[],heroes:["bard"],extraCommonHeroes:2,cd:6.0,
-  recipeVi:"Thi Sĩ Lv10 + 2 Tướng Thường Lv10",
-  descVi:"Tỏa Sóng Âm Phấn Khích làm choáng quái xung quanh và tăng +40% tốc đánh cho toàn bộ Tướng trong 3,5 giây."},
+  chips:[{k:"h",id:"bard",n:"Thi Sĩ"},{k:"c",id:"common2",n:"+2 Tướng Thường"}],
+  tags:[{c:"cc",t:"💫 Choáng AoE"},{c:"buf",t:"⚡ +40% Tốc đánh Tướng (3.5s)"}],
+  recipeVi:"Thi Sĩ + 2 Tướng Thường",
+  descVi:"Choáng AoE · +40% Tốc đánh"},
  {id:"alchemy_guild",name:"Hội Giả Kim",icon:"⚗️",towers:["venom","flame"],heroes:["alchemist"],cd:6.0,
-  recipeVi:"Nhà Giả Kim + Tháp Độc + Tháp Lửa (Lv10)",
-  descVi:"Trút 6 Bình Phản Ứng Độc-Hỏa xuống các cụm quái đông nhất, tạo chuỗi nổ cháy-độc chồng lớp."},
+  chips:[{k:"h",id:"alchemist",n:"Giả Kim"},{k:"t",id:"venom",n:"Tháp Độc"},{k:"t",id:"flame",n:"Tháp Lửa"}],
+  tags:[{c:"dmg",t:"⚗️ 6 Bình Độc-Hỏa"},{c:"dmg",t:"💥 Nổ chuỗi chồng lớp"}],
+  recipeVi:"Giả Kim + Tháp Độc + Tháp Lửa",
+  descVi:"6 Bình Độc-Hỏa · Nổ chuỗi"},
  {id:"cavalry_charge",name:"Kỵ Binh Xung Phong",icon:"🐎",towers:["barracks","wind"],heroes:["knight"],cd:6.5,
-  recipeVi:"Kỵ Sĩ + Tháp Doanh Trại + Tháp Gió (Lv10)",
-  descVi:"Gọi Đoàn Kỵ Binh Gió xung phong càn quét cả làn đường, giẫm nát và hất văng bầy quái ra xa."},
+  chips:[{k:"h",id:"knight",n:"Kỵ Sĩ"},{k:"t",id:"barracks",n:"Doanh Trại"},{k:"t",id:"wind",n:"Tháp Gió"}],
+  tags:[{c:"dmg",t:"🐎 Càn quét làn đường"},{c:"cc",t:"💨 Hất văng quái"}],
+  recipeVi:"Kỵ Sĩ + Doanh Trại + Tháp Gió",
+  descVi:"Càn quét làn đường · Hất văng"},
  {id:"fantasy_mages",name:"Pháp Sư Fantasy",icon:"🐉",towers:[],heroes:["dragon","pyromancer","cryomancer"],cd:7.0,
-  recipeVi:"Rồng Con + Pháp Sư Lửa + Pháp Sư Băng (Lv10)",
-  descVi:"Giáng 5 Thiên Thạch Băng-Hỏa liên hoàn xuống các cụm quái đông nhất, vừa đóng băng vừa nổ lửa cực mạnh."},
+  chips:[{k:"h",id:"dragon",n:"Rồng Con"},{k:"h",id:"pyromancer",n:"PS Lửa"},{k:"h",id:"cryomancer",n:"PS Băng"}],
+  tags:[{c:"dmg",t:"☄️ 5 Thiên Thạch"},{c:"cc",t:"❄️🔥 Đóng băng + Nổ lửa"}],
+  recipeVi:"Rồng Con + PS Lửa + PS Băng",
+  descVi:"5 Thiên Thạch Băng-Hỏa"},
  {id:"technology",name:"Công Nghệ",icon:"⚙️",towers:["cannon","tech"],heroes:["engineer"],cd:6.5,
-  recipeVi:"Tháp Pháo + Kỹ Sư + Tháp Công Nghệ (≥2/3 Lv10)",
-  descVi:"Gọi Oanh Tạc Không Kích rải 6 quả Bom Chùm Hạng Nặng dọc làn quái đông nhất, nổ diện rộng, làm choáng và để lại bãi mìn phụ."}
+  chips:[{k:"t",id:"cannon",n:"Tháp Pháo"},{k:"h",id:"engineer",n:"Kỹ Sư"},{k:"t",id:"tech",n:"Tháp CN"}],
+  tags:[{c:"dmg",t:"💣 6 Bom Không Kích"},{c:"cc",t:"💫 Choáng + Mìn phụ"}],
+  recipeVi:"Tháp Pháo + Kỹ Sư + Tháp CN",
+  descVi:"6 Bom Không Kích · Choáng + Mìn"}
 ];
 
 function isResonanceUnlocked(){
@@ -535,6 +609,7 @@ function refreshResonances(){
  });
  const prevBoosted=G.resBoosted||new Set();
  G.resonances=next;
+ G.activeResonances=next;
  G.resBoosted=boosted;
  let boostChanged=prevBoosted.size!==boosted.size;
  if(!boostChanged){for(const k of boosted){if(!prevBoosted.has(k)){boostChanged=true;break}}}
@@ -557,14 +632,43 @@ function renderResonanceModalList(){
  const list=$("resList");
  if(!list)return;
  const disc=(save&&save.discoveredResonances)||{};
+ const isTowerEvo=t=>typeof isEvolvedTower==="function"?isEvolvedTower(t):(t.level||1)>=10;
+ const isHeroEvo=m=>typeof isEvolvedMinion==="function"?isEvolvedMinion(m):(m.level||1)>=10;
  list.innerHTML=RESONANCE_DEFS.map(def=>{
   const isAct=hasResonance(def.id);
   const isDisc=!!disc[def.id]||isAct;
   const cls=isAct?"res-item active":isDisc?"res-item discovered":"res-item locked";
-  const status=def.comingSoon?"Sắp mở":isAct?"ĐANG KÍCH HOẠT (+15%)":isDisc?"Đã khám phá":"Chưa mở";
-  const recipe=isDisc?escHTML(def.recipeVi):"??? (Đoán từ tên — đủ đội hình và ít nhất 2/3 đạt Lv10)";
-  const desc=isDisc?escHTML(def.descVi):"Hiệu ứng ẩn — tự mở từ Map 3 khi có đủ thành viên và ≥2/3 đạt Lv10.";
-  return '<div class="'+cls+'"><div class="res-head"><b>'+def.icon+' '+escHTML(def.name)+'</b><span class="res-st">'+status+'</span></div><div class="res-rec">'+recipe+'</div><div class="res-desc">'+desc+'</div></div>';
+  const badge=isAct?'<span class="res-st on">● BẬT +15%</span>':isDisc?'<span class="res-st">✓ Đã mở</span>':'<span class="res-st lk">🔒</span>';
+  const cdBadge=def.cd>0?'<span class="res-cd">⏱ '+def.cd+'s</span>':'<span class="res-cd">∞ Nội tại</span>';
+  let chipsHtml="";
+  if(isDisc){
+   chipsHtml=(def.chips||[]).map(ch=>{
+    let st="";
+    if(G&&ch.k==="t"){
+     const t=G.towers&&G.towers[ch.id];
+     if(t&&t.hp>0)st=isTowerEvo(t)?" evo":" own";
+    }else if(G&&ch.k==="h"){
+     const m=G.minions&&G.minions[ch.id];
+     if(m)st=isHeroEvo(m)?" evo":" own";
+    }else if(G&&ch.k==="c"){
+     const cs=Object.values(G.minions||{}).filter(m=>m&&m.def&&m.def.tier==="common"&&!(def.heroes||[]).includes(m.def.id));
+     if(cs.length>=(def.extraCommonHeroes||2))st=cs.filter(m=>isHeroEvo(m)).length>=(def.extraCommonHeroes||2)?" evo":" own";
+    }
+    const pre=ch.k==="t"?"🗼":ch.k==="h"?"⚔️":"⭐";
+    return '<span class="res-chip'+st+'">'+pre+' '+escHTML(ch.n)+(st===" evo"?" ★":"")+'</span>';
+   }).join("");
+  }else{
+   const cnt=(def.chips||[]).length||3;
+   chipsHtml=Array.from({length:cnt},()=>'<span class="res-chip unk">?</span>').join("");
+  }
+  const tagsHtml=isDisc
+   ?(def.tags||[]).map(tg=>'<span class="res-tag '+tg.c+'">'+tg.t+'</span>').join("")
+   :'<span class="res-tag lk">🔒 Tự mở khi đủ đội hình Lv10</span>';
+  return '<div class="'+cls+'">'
+   +'<div class="res-head"><b class="res-name"><span class="res-ic">'+def.icon+'</span>'+escHTML(def.name)+'</b><div class="res-meta">'+(isDisc?cdBadge:"")+badge+'</div></div>'
+   +'<div class="res-chips">'+chipsHtml+'</div>'
+   +'<div class="res-tags">'+tagsHtml+'</div>'
+   +'</div>';
  }).join("");
 }
 

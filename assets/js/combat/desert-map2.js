@@ -400,6 +400,7 @@ function updateDesertBossSkills(m,dt,tx,ty,targetKind,target){
    // Quất đuôi 3–5 tia độc (kích hoạt hoạt ảnh Skill 2 chậm mượt phi tuyến cho Boss 2-1 Anime)
    m.skill2AnimT=1.65;m.skill2Dur=1.65;
    fx("melee/whip-crack",m.x+(m.face||1)*34*bs,m.y-46*bs,{scale:1.4*bs,layer:3});
+   if(typeof triggerBossCinematic==="function")triggerBossCinematic("boss_2_1","skill",{x:m.x,y:m.y,tx:tx,ty:ty,phase:phase,scale:bs});
    const nBolts=phase>=5?5:3;
    for(let i=0;i<nBolts;i++){
     const off=(i-(nBolts-1)/2)*52;
@@ -421,6 +422,7 @@ function updateDesertBossSkills(m,dt,tx,ty,targetKind,target){
    G.bossBeams.push({sx:m.x,sy:m.y-60,tx:pt.x,ty:pt.y,t:1.8,fired:false,dmg:percentOfInt(m.dmg,140)});
    fx("holy/holy-cast",m.x,m.y-58*bs,{scale:1.35*bs,layer:3});
    fx("telegraphs/lock-on-reticle",pt.x,pt.y-18,{scale:1.3,life:1.75,layer:3});
+   if(typeof triggerBossCinematic==="function")triggerBossCinematic("boss_2_2","ult",{x:m.x,y:m.y,tx:pt.x,ty:pt.y,phase:phase,scale:bs});
    addText(m.x,m.y-74,"Tia Nắng Hủy Diệt!","#ffe066",18);
   }else if(phase>=2&&Math.random()<0.5){
    // Lời Nguyền Cát Lún + Giáp Cát
@@ -442,6 +444,7 @@ function updateDesertBossSkills(m,dt,tx,ty,targetKind,target){
   m.skill2AnimT=1.75;m.skill2Dur=1.75;
   if(phase>=2&&Math.random()<0.48){
    // Nuốt Chửng Vùng Cát (Xoáy Cát kéo Tướng + nổ)
+   if(typeof triggerBossCinematic==="function")triggerBossCinematic("boss_2_3","ult",{x:m.x,y:m.y,tx:tx,ty:ty,phase:phase,scale:bs});
    if(!G.sandVortices)G.sandVortices=[];
    G.sandVortices.push({x:tx,y:ty,r:130,life:2.6,dmg:percentOfInt(m.dmg,120)});
    fx("wind/whirlwind",tx,ty,{scale:1.8,life:2.5,layer:2});

@@ -2407,63 +2407,42 @@ function render(dt){
   for(const v of G.mouseVfx){
    const p=clamp(v.t/Math.max(0.01,v.dur),0,1);
    if(v.kind==="thienDinh"){
-    const cx=v.x,cy=v.y,ah=Math.max(18,v.armHalf||44);
-    /* Pha 1 (0..0.18): tụ lực mảnh -> Pha 2 (0.18..0.48): bùng kiếm quang dày -> Pha 3 (0.48..1): thu mảnh & tan dần */
-    let widthMul,alpha;
-    if(p<0.18){
-     const k=p/0.18;
-     widthMul=0.14+0.86*k*k;
-     alpha=0.55+0.45*k;
-    }else if(p<0.48){
-     const k=(p-0.18)/0.30;
-     widthMul=1.08-0.22*k;
-     alpha=1;
-    }else{
-     const k=(p-0.48)/0.52;
-     widthMul=Math.max(0.08,0.86*(1-k*0.85));
-     alpha=Math.pow(1-k,1.35);
-    }
-    const drawCrossBeam=(wPx,color,aMul)=>{
-     ctx.globalAlpha=clamp(alpha*aMul,0,1);
-     ctx.fillStyle=color;
-     ctx.fillRect(0,cy-wPx*0.5,W,wPx);
-     ctx.fillRect(cx-wPx*0.5,0,wPx,H);
-    };
-    const baseW=ah*1.35*widthMul;
-    /* 3 lớp ánh sáng liền mạch suốt toàn map: ngoài hổ phách -> giữa vàng chói -> lõi trắng vàng sắc lẹm */
-    drawCrossBeam(baseW*1.55,"rgba(255,155,35,0.42)",1);
-    drawCrossBeam(baseW*0.82,"rgba(255,222,92,0.85)",1);
-    drawCrossBeam(Math.max(3,baseW*0.30),"#fffbe6",1);
-    /* 2 viền sắc nét chạy dọc mép đường kiếm ở pha dư chấn */
-    if(p>=0.18&&p<0.85){
-     const edgeA=alpha*0.7;
-     ctx.globalAlpha=edgeA;
-     ctx.strokeStyle="#fff3b0";ctx.lineWidth=1.8;
-     const off=baseW*0.42;
-     ctx.beginPath();
-     ctx.moveTo(0,cy-off);ctx.lineTo(W,cy-off);
-     ctx.moveTo(0,cy+off);ctx.lineTo(W,cy+off);
-     ctx.moveTo(cx-off,0);ctx.lineTo(cx-off,H);
-     ctx.moveTo(cx+off,0);ctx.lineTo(cx+off,H);
-     ctx.stroke();
-    }
-    /* Ngôi sao kiếm quang 4 cánh + vòng chấn động tại giao điểm (cx, cy) */
-    const starR=v.r*(p<0.25?0.6+p*2.6:1.25-p*0.45);
-    ctx.globalAlpha=clamp(alpha*0.95,0,1);
-    ctx.fillStyle="#fffbe6";
-    ctx.beginPath();
-    for(let i=0;i<8;i++){
-     const ang=i*Math.PI/4;
-     const rad=(i%2===0)?starR:starR*0.18;
-     const px=cx+Math.cos(ang)*rad,py=cy+Math.sin(ang)*rad;
-     if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
-    }
-    ctx.closePath();ctx.fill();
-    /* Vòng tròn kiếm khí mở rộng từ tâm */
-    const ringR=v.r*(0.35+0.95*Math.pow(p,0.55));
-    ctx.globalAlpha=clamp((1-p)*0.85,0,1);
-    ctx.strokeStyle="#ffe27a";ctx.lineWidth=Math.max(2,7*(1-p));
+    /* Thiên Định Kiếm mới: mảnh, dịu mắt, kéo dài chậm rãi dễ nhìn, không lóa trắng & không nặng FPS */
+    const cx=v.x,cy=v.y;
+    const reachK=Math.min(1,p/0.22);
+    const fade=p<0.22?(0.35+0.65*reachK):Math.pow(1-(p-0.22)/0.78,1.25);
+    const extW=Math.max(W,H)*(0.18+0.82*reachK);
+    const outerW=Math.max(6,Math.min(16,(v.armHalf||34)*0.32))*(0.4+0.6*fade);
+    const coreW=Math.max(1.8,outerW*0.28);
+
+    /* Lớp hào quang hổ phách mảnh & dịu (alpha tối đa 0.42) */
+    ctx.globalAlpha=clamp(fade*0.42,0,0.42);
+    ctx.fillStyle="#f59e0b";
+    ctx.fillRect(cx-extW,cy-outerW*0.5,extW*2,outerW);
+    ctx.fillRect(cx-outerW*0.5,cy-extW,outerW,extW*2);
+
+    /* Lõi kiếm quang mảnh sắc nét (alpha tối đa 0.72, không chói lóa) */
+    ctx.globalAlpha=clamp(fade*0.72,0,0.72);
+    ctx.fillStyle="#fef08a";
+    ctx.fillRect(cx-extW,cy-coreW*0.5,extW*2,coreW);
+    ctx.fillRect(cx-coreW*0.5,cy-extW,coreW,extW*2);
+
+    /* 1 vòng kiếm khí mảnh mở rộng chậm từ tâm (cx, cy) */
+    const ringR=Math.min(130,(v.r||75)*(0.3+0.85*Math.pow(p,0.6)));
+    ctx.globalAlpha=clamp(fade*0.62,0,0.62);
+    ctx.strokeStyle="#fde047";ctx.lineWidth=Math.max(1.5,3.2*(1-p));
     ctx.beginPath();ctx.arc(cx,cy,ringR,0,Math.PI*2);ctx.stroke();
+
+    /* Giao điểm nhỏ gọn (dấu sao mảnh 4 cánh, không che quái) */
+    const sR=Math.min(36,(v.r||60)*0.38)*(0.6+0.4*fade);
+    ctx.globalAlpha=clamp(fade*0.78,0,0.78);
+    ctx.fillStyle="#fffbeb";
+    ctx.beginPath();
+    ctx.moveTo(cx,cy-sR);ctx.lineTo(cx+sR*0.16,cy-sR*0.16);
+    ctx.lineTo(cx+sR,cy);ctx.lineTo(cx+sR*0.16,cy+sR*0.16);
+    ctx.lineTo(cx,cy+sR);ctx.lineTo(cx-sR*0.16,cy+sR*0.16);
+    ctx.lineTo(cx-sR,cy);ctx.lineTo(cx-sR*0.16,cy-sR*0.16);
+    ctx.closePath();ctx.fill();
    }else if(v.kind==="thienThu"){
     const cx=v.x,cy=v.y,r=v.r||90;
     /* Pha rơi nặng (0..0.22): ấn chưởng giáng từ trên cao xuống mặt đất;
@@ -2656,11 +2635,13 @@ function render(dt){
    ctx.restore();
   }
  }
+ if(typeof drawBossCinematicBack==="function")drawBossCinematicBack(ctx,W,H,tsec);
  if(typeof drawDesertOverlays==="function")drawDesertOverlays(ctx,tsec);
  if(typeof drawAlliedUnits==="function")drawAlliedUnits(ctx,tsec);
  if(typeof drawResonanceFx==="function")drawResonanceFx(ctx,tsec);
  if(typeof drawFrostOverlays==="function")drawFrostOverlays(ctx,tsec);
  if(typeof drawThanThongOverlays==="function")drawThanThongOverlays(ctx,tsec);
+ if(typeof drawBossCinematicFront==="function")drawBossCinematicFront(ctx,W,H,tsec);
  ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(0,0,0,.55)";
  let lastTextSize=-1;
  for(const t of G.texts){

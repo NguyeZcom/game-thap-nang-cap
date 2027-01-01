@@ -42,7 +42,7 @@ const WORLD_STAGE_CONFIG={
  "2-3":{id:"2-3",map:2,globalMul:3.75,timeScaleMul:1.36,spawnMul:1.62,goldMul:4.90,bossTime:255,bossHpMul:1.40,bossDmgMul:1.20,eliteRate:0.105,eliteCap:25,eliteShardChance:0.09,bossNormalSpawn:true},
  "3-1":{id:"3-1",map:3,globalMul:5.60,timeScaleMul:1.42,spawnMul:1.78,goldMul:6.80,bossTime:270,bossHpMul:1.35,bossDmgMul:1.15,eliteRate:0.115,eliteCap:28,eliteShardChance:0.10,bossNormalSpawn:true},
  "3-2":{id:"3-2",map:3,globalMul:6.80,timeScaleMul:1.48,spawnMul:1.90,goldMul:8.60,bossTime:285,bossHpMul:1.38,bossDmgMul:1.18,eliteRate:0.125,eliteCap:32,eliteShardChance:0.11,bossNormalSpawn:true},
- "3-3":{id:"3-3",map:3,globalMul:8.20,timeScaleMul:1.54,spawnMul:2.05,goldMul:10.80,bossTime:300,bossHpMul:1.42,bossDmgMul:1.22,eliteRate:0.135,eliteCap:36,eliteShardChance:0.12,bossNormalSpawn:true},
+ "3-3":{id:"3-3",map:3,globalMul:8.20,timeScaleMul:1.44,spawnMul:2.05,goldMul:10.80,bossTime:330,bossHpMul:1.42,bossDmgMul:1.22,eliteRate:0.135,eliteCap:36,eliteShardChance:0.12,bossNormalSpawn:true},
 };
 function worldStageConfig(){
  const id=G&&G.worldStageId;

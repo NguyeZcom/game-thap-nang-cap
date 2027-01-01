@@ -269,7 +269,7 @@ const RELICS=[
 function relicDef(id){return RELICS.find(r=>r.id===id)||null}
 function relicLinesHTML(def,owned,lv){
  const list=(def&&typeof def.linesForLevel==="function")?def.linesForLevel(lv||relicOwnedLevel(def.id)||1):(def&&def.lines);
- if(!owned||!def||!list)return '<div class="rl-lines"><div class="rl-line note"><span>•</span><span>Cổ vật chưa mở khoá · Hạ Boss cuối mỗi bản đồ (<b>1-3, 2-3, 3-3</b>) hoặc mở tại tab <b>Nâng Cấp</b></span></div></div>';
+ if(!owned||!def||!list)return '<div class="rl-lines"><div class="rl-line note"><span>•</span><span>Cổ vật cổ đại chưa được khai phá · Hãy tiếp tục hành trình để hữu duyên tìm thấy.</span></div></div>';
  return '<div class="rl-lines">'+list.map(l=>{
   const pfx=l.t==="pos"?"▲":l.t==="neg"?"▼":"•";
   return '<div class="rl-line '+l.t+'"><span>'+pfx+'</span><span>'+l.s+'</span></div>';
@@ -509,19 +509,60 @@ function prob3d6AtLeast(target){
  return Math.round(ok/216*1000)/10;
 }
 
-function rollBossRelicDrop(stageId){
- if(!stageId||!/-3$/.test(stageId)||typeof save==="undefined"||!save)return null;
+/* BẢNG NGUỒN RỚT ẨN CỐ ĐỊNH (KHÔNG BAO GIỜ HIỂN THỊ CÁCH TÌM TRÊN UI GAME)
+   Mỗi Cổ Vật có điều kiện ẩn cố định gắn với hành trình tự nhiên của người chơi
+   để tạo cảm giác bất ngờ "hữu duyên nhặt được". */
+function evaluateHiddenRelicDropsOnEnd(g,stageId){
+ if(!g||!stageId||typeof save==="undefined"||!save)return null;
+ if(!relicsUnlocked())return null;
  if(!save.relics)migrateRelicsFromSkillTree(save);
  if(!save.relicCopies)save.relicCopies={};
- const pool=RELICS.filter(r=>!r.starter);
- const chosen=pool[Math.floor(Math.random()*pool.length)];
- if(!chosen)return null;
- if(relicOwnedLevel(chosen.id)<=0){
-  save.relics[chosen.id]=1;persist();
-  return {relic:chosen,isCopy:false};
+ const mapIdx=stageId.indexOf("3-")===0?3:stageId.indexOf("2-")===0?2:1;
+ const towers=Object.values(g.towers||{});
+ const minions=Object.values(g.minions||{});
+ const towersLv5=towers.filter(t=>t&&(t.level||1)>=5).length;
+ const towersLv10=towers.filter(t=>t&&(t.level||1)>=10).length;
+ const minionsLv10=minions.filter(m=>m&&(m.level||1)>=10).length;
+ const hpRatio=(g.maxHp>0)?((g.hp||0)/g.maxHp):0;
+ const bossDur=(g.bossStartTime!=null&&g.bossKillTime!=null)?Math.max(0,g.bossKillTime-g.bossStartTime):999;
+ const hasRes=!!(g.activeResonances&&Object.keys(g.activeResonances).some(k=>g.activeResonances[k]));
+ const conds=[
+  {id:"relic_shared_fate",    ok:stageId==="1-3"&&g.victory},
+  {id:"relic_vanguard_tower", ok:g.victory&&((stageId==="2-1")||(mapIdx>=2&&towersLv5>=4))},
+  {id:"relic_tower_evo",      ok:(stageId!=="1-1"&&stageId!=="1-2")&&towersLv10>=2},
+  {id:"relic_hero_evo",       ok:(stageId!=="1-1"&&stageId!=="1-2")&&minionsLv10>=2},
+  {id:"relic_crown_lord",     ok:g.victory&&mapIdx>=2&&minions.length>=4&&(stageId==="2-2"||stageId==="2-3"||mapIdx>=3)},
+  {id:"relic_kingdom_shield", ok:g.victory&&mapIdx>=2&&hpRatio>=0.85},
+  {id:"relic_thunder_glove",  ok:mapIdx>=2&&(g.giantCount||0)>=1&&(g.victory||g.wave>=8)},
+  {id:"relic_resonance_forge",ok:mapIdx>=3&&hasRes},
+  {id:"relic_king_slayer",    ok:g.victory&&(stageId==="2-3"||(mapIdx>=2&&bossDur<=60))},
+  {id:"relic_cursed_dice",    ok:mapIdx>=2&&(((g.chestsOpenedByTier&&((g.chestsOpenedByTier[4]||0)+(g.chestsOpenedByTier[5]||0))>=1))||(g.victory&&stageId==="2-3"))},
+  {id:"relic_meo_pouch",      ok:(save.lifetimeGoldEarned||0)>=500000||(mapIdx>=2&&(g.goldRun||0)>=60000)},
+  {id:"relic_hourglass",      ok:g.victory&&(stageId==="3-3"||(mapIdx>=3&&g.minHpRatio!=null&&g.minHpRatio<=0.20))}
+ ];
+ for(const c of conds){
+  if(c.ok&&relicOwnedLevel(c.id)<=0){
+   const def=relicDef(c.id);
+   if(def){
+    save.relics[def.id]=1;persist();
+    return {relic:def,isCopy:false};
+   }
+  }
  }
- save.relicCopies[chosen.id]=(save.relicCopies[chosen.id]||0)+1;persist();
- return {relic:chosen,isCopy:true,copies:save.relicCopies[chosen.id]};
+ /* Hạ Boss cuối Map (-3): nếu không mở thêm cổ vật mới theo điều kiện ẩn, rơi 1 Bản Sao (+2 điểm xí ngầu) */
+ if(g.victory&&/-3$/.test(stageId)){
+  const ownedPool=RELICS.filter(r=>!r.starter&&relicOwnedLevel(r.id)>0);
+  const chosen=ownedPool.length?ownedPool[Math.floor(Math.random()*ownedPool.length)]:null;
+  if(chosen){
+   save.relicCopies[chosen.id]=(save.relicCopies[chosen.id]||0)+1;persist();
+   return {relic:chosen,isCopy:true,copies:save.relicCopies[chosen.id]};
+  }
+ }
+ return null;
+}
+
+function rollBossRelicDrop(stageId){
+ return evaluateHiddenRelicDropsOnEnd(typeof G!=="undefined"?G:null,stageId);
 }
 
 function applyRelicsOnRunStart(g){

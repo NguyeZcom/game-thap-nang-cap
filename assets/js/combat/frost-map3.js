@@ -413,28 +413,79 @@ function updateFrostEnvironment(dt){
  updateFrostHuts(dt);
  updateFrostGeyser(dt);
  updateFrostPlantedSwords(dt);
+ /* Cập nhật Tượng Ma Nữ Tuyết của Boss 3-2 (Phase 2+): summon vô vàn Khôi Lỗi Băng liên tục */
+ if(G.frostMaidenStatue){
+  if(!G.boss||G.boss.dead||!G.boss.def||G.boss.def.id!=="boss_3_2"){
+   G.frostMaidenStatue=null;
+  }else{
+   const st=G.frostMaidenStatue;
+   st.pulseT=(st.pulseT||0)+dt;
+   st.summonT=(st.summonT||0)-dt;
+   if(st.summonT<=0){
+    const ph=G.boss.phase||2;
+    st.summonT=ph>=5?1.85:ph>=4?2.25:ph>=3?2.65:3.1;
+    const batch=ph>=5?6:ph>=4?5:ph>=3?4:3;
+    const cap=(typeof swarmAliveCap==="function")?swarmAliveCap():500;
+    const puppetTypes=["f_skeleton","f_wisp","f_golem"];
+    for(let k=0;k<batch;k++){
+     if(aliveMonsters()>=cap)break;
+     const ang=rand(0,Math.PI*2),rad=rand(42,92);
+     const px=clamp(st.x+Math.cos(ang)*rad,45,W-45);
+     const py=clamp(st.y+Math.sin(ang)*rad,55,H-45);
+     const pm=spawnMonster(puppetTypes[k%puppetTypes.length],px,py);
+     if(pm){pm.isFrostPuppet=true;pm.speed*=1.12;}
+    }
+    fx("shadow/necro-summon-circle",st.x,st.y+8,{scale:1.45,layer:2});
+    fx("ice/frost-nova",st.x,st.y,{scale:1.15,layer:2,alpha:0.75});
+   }
+  }
+ }
+ /* Cập nhật Phân Thân Huyễn Ảnh của Boss 3-3 (Băng Long Tuyết Nữ) */
+ if(G.frostDragonClones&&G.frostDragonClones.length){
+  for(let i=G.frostDragonClones.length-1;i>=0;i--){
+   const cl=G.frostDragonClones[i];
+   cl.life-=dt;
+   if(cl.life<=0||!G.boss||G.boss.dead){G.frostDragonClones.splice(i,1);continue;}
+   cl.ang=(cl.ang||0)+cl.spd*dt;
+   cl.x=clamp(CX+Math.cos(cl.ang)*cl.rad,60,W-60);
+   cl.y=clamp(CY+Math.sin(cl.ang)*cl.rad*0.72,80,H-70);
+   cl.shootT=(cl.shootT||1.6)-dt;
+   if(cl.shootT<=0){
+    cl.shootT=1.85;
+    const aliveM=Object.values(G.minions||{}).filter(mn=>mn&&mn.alive);
+    const tgt=aliveM.length?aliveM[irand(0,aliveM.length-1)]:null;
+    const gx=tgt?tgt.x:CX,gy=tgt?tgt.y:CY;
+    G.eProjectiles.push({x:cl.x,y:cl.y-36,tx:gx,ty:gy,speed:360,bossAoeR:68,impactX:gx,impactY:gy,
+     dmg:Math.max(15,Math.ceil((G.boss.dmg||60)*0.45)),towerDmg:Math.max(15,Math.ceil((G.boss.dmg||60)*0.55)),
+     pctMaxHp:0,dead:false,isFrostSword:true,targetKind:tgt?"minion":"castle",targetRef:tgt,attacker:G.boss,
+     fxInst:fx("projectiles/holy-lance-flight",cl.x,cl.y-36,{scale:0.95,layer:2,loop:true,life:2.2})});
+   }
+  }
+ }
  if(G.screenRifts&&G.screenRifts.length){
   G.screenRifts=G.screenRifts.filter(rf=>{rf.t-=dt;return rf.t>0;});
  }
 }
 
 /* ==================== CỰ KIẾM BĂNG CẮM ĐẤT (BOSS 3-1 ULTI — PHÁ 10 HIT CHUỘT) ==================== */
-function spawnPlantedFrostSword(targetTower){
+function spawnPlantedFrostSword(targetTower,bossScale){
  if(!G||!targetTower||targetTower.hp<=0)return;
  if(!G.frostPlantedSwords)G.frostPlantedSwords=[];
  /* Giới hạn tối đa 2 thanh cắm đất cùng lúc để tránh rối màn */
  if(G.frostPlantedSwords.length>=2)return;
+ const sc=Math.max(1,Number(bossScale)||1);
  const ang=Math.atan2(targetTower.y-CY,targetTower.x-CX)+rand(-0.6,0.6);
  const x=clamp(targetTower.x+Math.cos(ang)*52,70,W-70);
  const y=clamp(targetTower.y+Math.sin(ang)*46,85,H-70);
  G.frostPlantedSwords.push({
   x,y,targetId:targetTower.def?targetTower.def.id:null,targetRef:targetTower,
-  hp:10,maxHp:10,hitCd:0,dmgTick:0.45,shakeT:0,stormFxT:0
+  hp:10,maxHp:10,life:18,scale:sc,hitCd:0,dmgTick:0.45,shakeT:0,stormFxT:0
  });
- /* Holy sword fall — Phi kiếm rơi cắm phập xuống đất gây dmg liên tục */
- fx("holy/holy-sword-fall",x,y-18,{scale:1.55,layer:3});
- fx("impacts/ground-slam",x,y,{scale:1.4,layer:2});
- fx("lightning/storm-field",x,y-6,{scale:1.35,layer:2,life:1.2});
+ /* Holy sword fall — Phi kiếm rơi cắm phập xuống đất gây dmg liên tục (to theo phaseScale của Boss) */
+ fx("holy/holy-sword-fall",x,y-18,{scale:1.55*sc,layer:3});
+ fx("impacts/ground-slam",x,y,{scale:1.4*sc,layer:2});
+ fx("lightning/storm-field",x,y-6,{scale:1.35*sc,layer:2,life:1.2});
+ if(typeof playSkyPillar==="function")playSkyPillar(x,y,{width:52,scale:sc,dur:0.9,main:"#38bdf8",glow:"#e0f9ff",ink:"#060b14"});
  addText(x,y-76,"⚔️ CỰ KIẾM CẮM ĐẤT! PHÁ NGAY 10 HIT!","#ff6b81",19);
  sfx("boom");
 }
@@ -445,6 +496,12 @@ function updateFrostPlantedSwords(dt){
   const sw=G.frostPlantedSwords[i];
   const t=sw.targetRef||(sw.targetId&&G.towers?G.towers[sw.targetId]:null);
   if(!t||t.hp<=0){
+   fx("holy/spirit-mend",sw.x,sw.y-24,{scale:1.35,layer:3});
+   G.frostPlantedSwords.splice(i,1);
+   continue;
+  }
+  sw.life=(sw.life==null?18:sw.life)-dt;
+  if(sw.life<=0){
    fx("holy/spirit-mend",sw.x,sw.y-24,{scale:1.35,layer:3});
    G.frostPlantedSwords.splice(i,1);
    continue;
@@ -532,16 +589,33 @@ function updateFrostBossSkills(m,dt,tx,ty,targetKind,target){
     targetKind:pick.kind,targetRef:pick.ref,attacker:m,
     fxInst:fx("projectiles/holy-lance-flight",handX,handY+spreadY,{scale:1.25,layer:3,loop:true,life:2.5})});
    fx(swordCount>=3?"melee/x-slash":"melee/quickdraw-slash",gx,gy-16,{scale:1.15,layer:3});
-   G.screenRifts.push({x:gx,y:gy,ang:rand(-0.95,0.95),len:165+swordCount*14,t:0.42+i*0.06,maxT:0.42+i*0.06,heavy:swordCount>=3});
+   G.screenRifts.push({x:gx,y:gy,ang:rand(-0.95,0.95),len:(165+swordCount*14)*bs,t:0.42+i*0.06,maxT:0.42+i*0.06,heavy:swordCount>=3});
+  }
+  if(typeof triggerBossCinematic==="function"){
+   triggerBossCinematic("boss_3_1",swordCount>=3?"ult":"skill",{x:m.x,y:m.y,tx:tx,ty:ty,phase:phase,scale:bs});
   }
   freezeRandomAlly(10);
   if(phase>=3)freezeRandomAlly(10);
   /* Cắm 1 thanh Cự Kiếm Băng xuống đất cạnh 1 Trụ phụ -> gây sát thương liên tục, phải phá bằng chuột 10 hit */
   if(aliveT.length){
    const pickTower=aliveT[irand(0,aliveT.length-1)];
-   spawnPlantedFrostSword(pickTower);
+   spawnPlantedFrostSword(pickTower,bs);
   }
  }else if(sp==="frost_witch"){
+  if(typeof triggerBossCinematic==="function"){
+   triggerBossCinematic("boss_3_2",phase>=4?"ult":"skill",{x:m.x,y:m.y,tx:tx,ty:ty,phase:phase,scale:m.phaseScale||1});
+  }
+  /* Phase 2+ Boss 3-2: Triệu hồi Tượng Ma Nữ Tuyết Thủy Mặc & summon vô vàn Khôi Lỗi Băng liên tục */
+  if(phase>=2&&!G.frostMaidenStatue){
+   const stX=clamp(m.x+(m.x<CX?95:-95),110,W-110);
+   const stY=clamp(m.y-16,130,H-110);
+   G.frostMaidenStatue={x:stX,y:stY,summonT:0.6,pulseT:0,phase:phase};
+   if(typeof playRuneCircle==="function")playRuneCircle(stX,stY,{radius:130,scale:1.25,dur:2.4,style:"bagua",main:"#60a5fa",glow:"#e0f2fe",ink:"#070a1c"});
+   if(typeof playDomainShift==="function")playDomainShift({dur:4.0,style:"ink_rune",main:"#60a5fa",glow:"#ddd6fe",dark:"#0d112b",ink:"#070a1c",intensity:0.9,scale:1.2,label:"TƯỢNG MA NỮ TUYẾT GIÁNG LÂM"});
+   addText(stX,stY-92,"❄️ TƯỢNG MA NỮ TUYẾT! KHÔI LỖI TRÀN SÂN!","#a5f3fc",20);
+   sfx("roar");
+  }
+  if(G.frostMaidenStatue)G.frostMaidenStatue.phase=phase;
   if(phase>=2&&Math.random()<0.45){
    freezeRandomAlly(11);
   }else{
@@ -555,16 +629,109 @@ function updateFrostBossSkills(m,dt,tx,ty,targetKind,target){
    }
   }
  }else if(sp==="frost_dragon"){
-  if(phase>=3&&Math.random()<0.45){
-   freezeRandomAlly(12);
-   for(let i=0;i<5;i++)if(aliveMonsters()<MONSTER_ALIVE_CAP)spawnMonster("f_icedrake",m.x+rand(-110,110),m.y+rand(-80,80));
+  /* BOSS 3-3: 2 HÌNH THÁI (P1: Đầu Rồng Băng -> P2: Hóa Hình Băng Long Tuyết Nữ Triệu Thương Đinh Ba)
+     + Tuyệt kỹ Hàn Băng Tuyệt Diệt Thương (Nhất Kích Tất Sát phá 3 tháp lúc Hóa Hình & 4-5 tháp lúc gần cuối)
+     + Thiên Thương Phá Trận (đóng băng 2-3 Tháp liên tục >=1/3 thời gian, buộc dựa vào Tướng)
+     + Phân Thân Huyễn Ảnh (2-3 ảo ảnh lướt quanh sân bắn đinh ba) */
+  const bs=m.phaseScale||1;
+  const totalCur=(m.hp||0)+(m.armor||0);
+  const totalMax=Math.max(1,(m.maxHp||1)+(m.maxArmor||0));
+  const hpFrac=totalCur/totalMax;
+
+  /* Hàm Nhất Kích Tất Sát N Tháp (bỏ qua khiên/bất tử thường, phá vỡ ngay lập tức kèm Đổi Thiên Địa 4.8s + Xé Màn + Cột Sáng Đinh Ba) */
+  const castTridentAnnihilate=(killCount,titleTxt)=>{
+   m.skill2AnimT=1.95;m.skill2Dur=1.95;
+   if(typeof triggerBossCinematic==="function"){
+    triggerBossCinematic("boss_3_3","ult",{x:m.x,y:m.y,tx:CX,ty:CY,phase:phase,scale:bs*1.15});
+   }
+   addText(CX,CY-140,titleTxt,"#7dd3fc",24);
+   sfx("boom");sfx("roar");
+   G.shake=Math.max(G.shake,save.settings.shake?18:0);
+   const aliveT=Object.values(G.towers||{}).filter(t=>t&&t.hp>0);
+   // Trộn ngẫu nhiên chọn đúng killCount tháp để Nhất Kích Tất Sát
+   for(let i=aliveT.length-1;i>0;i--){
+    const j=irand(0,i);const tmp=aliveT[i];aliveT[i]=aliveT[j];aliveT[j]=tmp;
+   }
+   const victims=aliveT.slice(0,Math.min(killCount,aliveT.length));
+   victims.forEach((tw,idx)=>{
+    setTimeout(()=>{
+     if(!G||G.over||!tw||tw.hp<=0)return;
+     if(typeof playSkyPillar==="function")playSkyPillar(tw.x,tw.y,{width:86,scale:bs,dur:1.15,main:"#22d3ee",glow:"#f0fdff",ink:"#030812"});
+     if(typeof playScreenSlash==="function")playScreenSlash(tw.x,tw.y,{len:420,scale:bs,dur:0.65,heavy:idx===0,main:"#22d3ee",glow:"#ffffff",ink:"#030812"});
+     fx("holy/holy-sword-fall",tw.x,tw.y-24,{scale:1.9*bs,layer:3});
+     fx("ice/ice-shatter",tw.x,tw.y-18,{scale:1.8*bs,layer:3});
+     tw.invulnT=0;tw.shield=0;tw.armor=0;tw.hp=0;
+     if(typeof destroySubTowerOnZeroHp==="function")destroySubTowerOnZeroHp(tw);
+     addText(tw.x,tw.y-72,"🔱 NHẤT KÍCH PHÁ TRỤ!","#ff5c7c",19);
+     sfx("boom");
+    },260+idx*220);
+   });
+  };
+
+  /* 1. HÓA HÌNH BĂNG LONG TUYẾT NỮ (khi <= 62% tổng sức bền hoặc vào Phase 3) -> Nhất Kích Tất Sát 3 Tháp! */
+  if((m.bossForm||1)<2&&(hpFrac<=0.62||phase>=3)){
+   m.bossForm=2;
+   m.frostDragonFinalAnnihilated=false;
+   if(m.def)m.def.titleName="Băng Long Tuyết Nữ";
+   castTridentAnnihilate(3,"🔱 HÓA HÌNH BĂNG LONG TUYẾT NỮ · HÀN BĂNG TUYỆT DIỆT THƯƠNG!");
+   /* Tạo ngay 2 Phân Thân Huyễn Ảnh */
+   if(!G.frostDragonClones)G.frostDragonClones=[];
+   for(let c=0;c<2;c++){
+    G.frostDragonClones.push({ang:c*Math.PI+0.5,rad:260,spd:c===0?0.75:-0.75,life:14,shootT:1.2+c*0.6,x:m.x,y:m.y});
+   }
+   return;
+  }
+
+  /* 2. GIAI ĐOẠN GẦN CUỐI (<= 22% tổng sức bền hoặc Phase 5) -> Nhất Kích Tất Sát thêm 4-5 Tháp! */
+  if((m.bossForm||1)>=2&&!m.frostDragonFinalAnnihilated&&(hpFrac<=0.22||phase>=5)){
+   m.frostDragonFinalAnnihilated=true;
+   castTridentAnnihilate(irand(4,5),"🔱 THIÊN THƯƠNG TẬN DIỆT · PHÁ HỦY TOÀN TRẬN!");
+   if(!G.frostDragonClones)G.frostDragonClones=[];
+   for(let c=0;c<3;c++){
+    G.frostDragonClones.push({ang:c*(Math.PI*2/3),rad:245,spd:0.9,life:16,shootT:1.0+c*0.4,x:m.x,y:m.y});
+   }
+   return;
+  }
+
+  /* 3. CHU KỲ CHIÊU THỨC THƯỜNG: Thiên Thương Phá Trận (đóng băng 2-3 Tháp liên tục >=1/3 thời gian) & Phân Thân Huyễn Ảnh */
+  m.frostTridentCycle=(m.frostTridentCycle||0)+1;
+  if(m.frostTridentCycle%2===1){
+   /* Thiên Thương Phá Trận: đóng băng 2-3 Tháp trong 11s -> buộc Tướng gánh sát thương */
+   m.skill2AnimT=1.55;m.skill2Dur=1.55;
+   const aliveT=Object.values(G.towers||{}).filter(t=>t&&t.hp>0&&!(t.frozenT>0));
+   const freezeN=Math.min((m.bossForm||1)>=2?3:2,aliveT.length);
+   for(let k=0;k<freezeN;k++){
+    const pick=aliveT.splice(irand(0,aliveT.length-1),1)[0];
+    if(pick){
+     pick.frozenT=11.5;pick.frozenHits=0;pick.frozenMaxHits=frostBreakHitsForStage();
+     if(typeof playSkyPillar==="function")playSkyPillar(pick.x,pick.y,{width:48,scale:bs*0.85,dur:0.85,main:"#22d3ee",glow:"#e0f9ff",ink:"#030812"});
+     fx("ice/freeze-encase",pick.x,pick.y-20,{scale:1.4,layer:3,life:1.5});
+    }
+   }
+   addText(m.x,m.y-88,"🔱 THIÊN THƯƠNG PHÁ TRẬN · ĐÓNG BĂNG THÁP!","#67e8f9",20);
+   if(typeof triggerBossCinematic==="function"){
+    triggerBossCinematic("boss_3_3","skill",{x:m.x,y:m.y,tx:tx,ty:ty,phase:phase,scale:bs});
+   }
+  }else if((m.bossForm||1)>=2&&(!G.frostDragonClones||G.frostDragonClones.length<2)){
+   /* Phân Thân Huyễn Ảnh */
+   if(!G.frostDragonClones)G.frostDragonClones=[];
+   const cnt=phase>=4?3:2;
+   for(let c=0;c<cnt;c++){
+    G.frostDragonClones.push({ang:rand(0,Math.PI*2)+c*2.1,rad:250,spd:(c%2?0.85:-0.85),life:13,shootT:1.1+c*0.4,x:m.x,y:m.y});
+   }
+   addText(m.x,m.y-88,"❄️ PHÂN THÂN HUYỄN ẢNH!","#bae6fd",20);
+   fx("ice/blizzard-nova",m.x,m.y,{scale:1.8*bs,layer:3});
   }else{
+   /* Mưa Hơi Thở Băng / Đinh Ba diện rộng + gọi Ấu Long Băng */
+   if(phase>=3&&Math.random()<0.45){
+    for(let i=0;i<4;i++)if(aliveMonsters()<MONSTER_ALIVE_CAP)spawnMonster("f_icedrake",m.x+rand(-110,110),m.y+rand(-80,80));
+   }
    for(let i=0;i<5;i++){
-    const ox=tx+rand(-120,120),oy=ty+rand(-85,85);
-    G.eProjectiles.push({x:m.x,y:m.y-54,tx:ox,ty:oy,speed:280,bossAoeR:92,impactX:ox,impactY:oy,
-     dmg:percentOfInt(m.dmg,90),towerDmg:percentOfInt(m.dmg,105),pctMaxHp:0,dead:false,
+    const ox=tx+rand(-130,130),oy=ty+rand(-90,90);
+    G.eProjectiles.push({x:m.x,y:m.y-54,tx:ox,ty:oy,speed:300,bossAoeR:96,impactX:ox,impactY:oy,
+     dmg:percentOfInt(m.dmg,90),towerDmg:percentOfInt(m.dmg,105),pctMaxHp:0,dead:false,isFrostSword:(m.bossForm||1)>=2,
      targetKind:"castle",targetRef:null,attacker:m,
-     fxInst:fx("ice/ice-shatter",m.x,m.y-54,{scale:1.05,layer:2,loop:true,life:3})});
+     fxInst:fx("ice/ice-shatter",m.x,m.y-54,{scale:1.1*bs,layer:2,loop:true,life:3})});
    }
   }
  }
@@ -730,7 +897,82 @@ function drawFrostOverlays(c,tsec){
   c.restore();
  });
 
+ // 6.5 Tượng Ma Nữ Tuyết của Boss 3-2 (Phase 2+ — summon vô vàn Khôi Lỗi Băng)
+ if(G.frostMaidenStatue){
+  const st=G.frostMaidenStatue;
+  if(!drawFrostOverlays._statueImg){
+   const im=new Image();
+   im.src=typeof assetURL==="function"?assetURL("assets/ts/boss_3_2_statue.png"):"assets/ts/boss_3_2_statue.png";
+   drawFrostOverlays._statueImg=im;
+  }
+  const bob=Math.sin(tsec*2.4)*5;
+  const pulse=1+Math.sin(tsec*4)*0.06;
+  c.save();
+  /* Vòng mực tàu & băng lam xoay dưới chân Tượng Ma Nữ Tuyết */
+  c.save();
+  c.translate(st.x,st.y+12);
+  c.scale(1,0.48);
+  c.rotate(tsec*0.9);
+  c.strokeStyle="rgba(15,23,42,0.72)";c.lineWidth=10;
+  c.beginPath();c.arc(0,0,66*pulse,0,Math.PI*2);c.stroke();
+  c.strokeStyle="rgba(96,165,250,0.88)";c.lineWidth=3.2;
+  c.beginPath();c.arc(0,0,66*pulse,0,Math.PI*2);c.stroke();
+  c.restore();
+  const im=drawFrostOverlays._statueImg;
+  const sz=138;
+  if(im&&im.complete&&im.naturalWidth){
+   c.drawImage(im,st.x-sz/2,st.y-sz*0.84+bob,sz,sz);
+  }
+  c.font='800 12px "Vollkorn",sans-serif';
+  c.fillStyle="#bae6fd";c.textAlign="center";
+  c.fillText("❄️ Tượng Ma Nữ Tuyết",st.x,st.y-sz*0.86+bob);
+  c.restore();
+ }
+
+ // 6.6 Phân Thân Huyễn Ảnh của Boss 3-3 Băng Long Tuyết Nữ
+ if(G.frostDragonClones&&G.frostDragonClones.length){
+  if(!drawFrostOverlays._cloneImg){
+   const im=new Image();
+   im.src=typeof assetURL==="function"?assetURL("assets/ts/boss_3_3_p2-portrait.png"):"assets/ts/boss_3_3_p2-portrait.png";
+   drawFrostOverlays._cloneImg=im;
+  }
+  const cim=drawFrostOverlays._cloneImg;
+  G.frostDragonClones.forEach(cl=>{
+   c.save();
+   c.globalAlpha=0.58+0.18*Math.sin(tsec*6+cl.ang);
+   const bob=Math.sin(tsec*4+cl.ang)*6;
+   c.fillStyle="rgba(34,211,238,0.22)";
+   c.beginPath();c.ellipse(cl.x,cl.y+8,36,14,0,0,Math.PI*2);c.fill();
+   if(cim&&cim.complete&&cim.naturalWidth){
+    c.drawImage(cim,cl.x-54,cl.y-96+bob,108,108);
+   }
+   c.restore();
+  });
+ }
+
  // 7. Vết Chém Rách Màn Hình của Boss 3-1 Băng Kiếm Tiên (Mực tàu + Tia băng trắng xanh)
+ /* Cập nhật Phân Thân Huyễn Ảnh của Boss 3-3 (Băng Long Tuyết Nữ) */
+ if(G.frostDragonClones&&G.frostDragonClones.length){
+  for(let i=G.frostDragonClones.length-1;i>=0;i--){
+   const cl=G.frostDragonClones[i];
+   cl.life-=dt;
+   if(cl.life<=0||!G.boss||G.boss.dead){G.frostDragonClones.splice(i,1);continue;}
+   cl.ang=(cl.ang||0)+cl.spd*dt;
+   cl.x=clamp(CX+Math.cos(cl.ang)*cl.rad,60,W-60);
+   cl.y=clamp(CY+Math.sin(cl.ang)*cl.rad*0.72,80,H-70);
+   cl.shootT=(cl.shootT||1.6)-dt;
+   if(cl.shootT<=0){
+    cl.shootT=1.85;
+    const aliveM=Object.values(G.minions||{}).filter(mn=>mn&&mn.alive);
+    const tgt=aliveM.length?aliveM[irand(0,aliveM.length-1)]:null;
+    const gx=tgt?tgt.x:CX,gy=tgt?tgt.y:CY;
+    G.eProjectiles.push({x:cl.x,y:cl.y-36,tx:gx,ty:gy,speed:360,bossAoeR:68,impactX:gx,impactY:gy,
+     dmg:Math.max(15,Math.ceil((G.boss.dmg||60)*0.45)),towerDmg:Math.max(15,Math.ceil((G.boss.dmg||60)*0.55)),
+     pctMaxHp:0,dead:false,isFrostSword:true,targetKind:tgt?"minion":"castle",targetRef:tgt,attacker:G.boss,
+     fxInst:fx("projectiles/holy-lance-flight",cl.x,cl.y-36,{scale:0.95,layer:2,loop:true,life:2.2})});
+   }
+  }
+ }
  if(G.screenRifts&&G.screenRifts.length){
   for(let ri=0;ri<G.screenRifts.length;ri++){
    const rf=G.screenRifts[ri];

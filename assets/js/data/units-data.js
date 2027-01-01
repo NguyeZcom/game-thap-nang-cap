@@ -170,7 +170,7 @@ const BOSSES=[
   pool:920000,speed:46,dmg:36,xp:260,gold:210,scale:8.6,baseSize:1.45,lockDur:7,phases:5,
   img:"assets/ts/boss_2_3-portrait.png",special:"dune_leviathan"},
  {id:"boss_3_1",stageId:"3-1",name:"BĂNG KIẾM TIÊN",titleName:"Băng Kiếm Tiên",
-  pool:1740000,speed:54,dmg:50,xp:360,gold:280,scale:8.4,baseSize:1.30,lockDur:6,phases:5,
+  pool:1740000,speed:54,dmg:50,xp:360,gold:280,scale:7.4,baseSize:1.02,lockDur:6,phases:5,
   img:"assets/ts/boss_3_1-portrait.png",special:"frost_swordsman"},
  {id:"boss_3_2",stageId:"3-2",name:"PHÙ THỦY BĂNG GIÁ",titleName:"Phù Thủy Băng Giá",
   pool:2500000,speed:46,dmg:54,xp:430,gold:320,scale:8.5,baseSize:1.38,lockDur:7,phases:5,

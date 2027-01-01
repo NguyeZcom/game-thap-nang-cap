@@ -796,13 +796,14 @@ function freshSaveTemplate(keepSettings){
   mobileView:"balanced",graphics:"ram8",musicVol:3,sfxVol:5,
   uiScale:"default",language:"vi"};
  return{version:SAVE_VERSION,coins:49,starterGold49:true,starterGold50:true,lifetimeGoldEarned:0,gems:0,shards:0,recordWave:0,recordStage:0,runs:0,stats:null,
-  swarmEnabled:false,swarmLevel:0,relics:{},bannedCards:[],stageMissions:{},
+  swarmEnabled:false,swarmLevel:0,
   meta:{},tree:{},workshop:{},labs:{done:{},queue:null},
   cards:{owned:{},equipped:[]},uw:{unlocked:{},levels:{}},tier:1,maxTier:1,skilltree:{},tree58:true,
   relics:{},equippedRelics:[],relicPity:{},relicCopies:{},
   thanThongEquipped:[],discoveredResonances:{},seenBaucuaGuide:false,
   bannedCards:[],stageMissions:{},
   giftCodes:{},worldMap:null,book:null,
+  _savedAt:0,_rev:0,
   goldReset0138:true,fullReset0138:true,fullReset0141:true,
   moneyReset092:true,moneyReset094:true,fullReset095:true,fullReset027:true,
   settings:Object.assign(baseSet,keepSettings||{})};
@@ -817,21 +818,33 @@ function persistSlotsMeta(){
 const WIPE_0290_KEY=SAVE_KEY+"-wipe-031-270101";
 try{
  if(!localStorage.getItem(WIPE_0290_KEY)){
-  let keptSettings=null;
+  /* Dọn log trận cũ TRƯỚC để chắc chắn còn đủ bộ nhớ localStorage, tránh QuotaExceededError gây wipe lặp */
+  try{
+   const logBase=DEBUG_MODE?"thap-nang-cap-run-logs-debug":"thap-nang-cap-run-logs";
+   localStorage.removeItem(logBase);
+   [1,2,3].forEach(id=>localStorage.removeItem(logBase+"-slot-"+id));
+  }catch(e1){}
+  let keptSettings=null,alreadyV031=false;
   try{
    const curMetaRaw=localStorage.getItem(SAVE_SLOTS_META_KEY);
    const curSlot=curMetaRaw&&JSON.parse(curMetaRaw).active||3;
    const prevRaw=localStorage.getItem(saveSlotKey(curSlot))||localStorage.getItem(SAVE_KEY);
-   if(prevRaw){const ps=JSON.parse(prevRaw);if(ps&&ps.settings)keptSettings=ps.settings;}
+   if(prevRaw){
+    const ps=JSON.parse(prevRaw);
+    if(ps&&ps.settings)keptSettings=ps.settings;
+    if(ps&&Number(ps._savedAt||0)>0)alreadyV031=true;
+   }
   }catch(e0){}
-  const fresh=freshSaveTemplate(keptSettings);
-  const str=JSON.stringify(fresh);
-  localStorage.setItem(saveSlotKey(3),str);
-  localStorage.setItem(SAVE_KEY,str);
-  [1,2].forEach(id=>{try{localStorage.removeItem(saveSlotKey(id))}catch(e1){}});
-  try{localStorage.removeItem(DEBUG_MODE?"thap-nang-cap-run-logs-debug":"thap-nang-cap-run-logs")}catch(e1){}
-  saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:Date.now()}};
-  persistSlotsMeta();
+  if(!alreadyV031){
+   const fresh=freshSaveTemplate(keptSettings);
+   fresh._savedAt=Date.now();fresh._rev=1;
+   const str=JSON.stringify(fresh);
+   localStorage.setItem(saveSlotKey(3),str);
+   localStorage.setItem(SAVE_KEY,str);
+   [1,2].forEach(id=>{try{localStorage.removeItem(saveSlotKey(id))}catch(e1){}});
+   saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:fresh._savedAt}};
+   persistSlotsMeta();
+  }
   localStorage.setItem(WIPE_0290_KEY,"1");
  }
 }catch(e){}
@@ -1041,16 +1054,81 @@ if(!save.starterGold50&&!save.starterGold49){
 }
 /* ghi ngay save đã đổi tên đá -> mảnh để lần nạp sau không xử lý lại */
 if(saveMigrated)persist();
-function persist(){
+function freeLocalStorageForSave(){
  try{
-  const str=JSON.stringify(save);
+  const logBase=DEBUG_MODE?"thap-nang-cap-run-logs-debug":"thap-nang-cap-run-logs";
+  localStorage.removeItem(logBase);
+  [1,2,3].forEach(id=>{try{localStorage.removeItem(logBase+"-slot-"+id)}catch(_){}});
+ }catch(_){}
+}
+function persist(){
+ if(!save||typeof save!=="object")return false;
+ const now=Date.now();
+ save._savedAt=now;
+ save._rev=(Number(save._rev)||0)+1;
+ let str="";
+ try{str=JSON.stringify(save)}catch(e){return false;}
+ const writeNow=()=>{
   localStorage.setItem(saveSlotKey(activeSaveSlot),str);
   if(activeSaveSlot===3)localStorage.setItem(SAVE_KEY,str);
   saveSlotsMeta.active=activeSaveSlot;
-  saveSlotsMeta.updatedAt[activeSaveSlot]=Date.now();
+  saveSlotsMeta.updatedAt[activeSaveSlot]=now;
   persistSlotsMeta();
+  try{sessionStorage.setItem(saveSlotKey(activeSaveSlot),str)}catch(_){}
+ };
+ try{
+  writeNow();
   return true;
- }catch(e){return false;}
+ }catch(e){
+  /* Tự giải phóng nhật ký trận nếu kho localStorage đầy (QuotaExceededError) và ghi lại ngay */
+  freeLocalStorageForSave();
+  try{writeNow();return true;}catch(e2){return false;}
+ }
+}
+function syncSaveFromStorageIfNewer(){
+ /* Không ghi đè save khi đang trong trận chưa kết thúc */
+ if(typeof G!=="undefined"&&G&&!G.over&&typeof screen!=="undefined"&&screen==="game")return false;
+ try{
+  const rawMeta=localStorage.getItem(SAVE_SLOTS_META_KEY);
+  if(rawMeta){
+   const m=JSON.parse(rawMeta);
+   if(m&&[1,2,3].includes(Number(m.active)))activeSaveSlot=Number(m.active);
+  }
+  const raw=localStorage.getItem(saveSlotKey(activeSaveSlot))||
+   (activeSaveSlot===3?localStorage.getItem(SAVE_KEY):null);
+  if(!raw)return false;
+  const parsed=JSON.parse(raw);
+  if(!parsed||typeof parsed!=="object")return false;
+  const extAt=Number(parsed._savedAt||0),curAt=Number((save&&save._savedAt)||0);
+  const extRev=Number(parsed._rev||0),curRev=Number((save&&save._rev)||0);
+  if(extAt>curAt||(extAt===curAt&&extRev>curRev)){
+   applyLoadedSaveObject(parsed);
+   if(typeof currencyPills==="function")currencyPills();
+   if(typeof drawSkillTree==="function"&&typeof screen!=="undefined"&&screen==="upgrades")drawSkillTree();
+   return true;
+  }
+ }catch(e){}
+ return false;
+}
+if(typeof document!=="undefined"){
+ document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){
+   persist();
+  }else{
+   syncSaveFromStorageIfNewer();
+  }
+ });
+}
+if(typeof window!=="undefined"){
+ window.addEventListener("pagehide",()=>{persist()});
+ window.addEventListener("beforeunload",()=>{persist()});
+ window.addEventListener("focus",()=>{syncSaveFromStorageIfNewer()});
+ window.addEventListener("storage",e=>{
+  if(!e||!e.key)return;
+  if(e.key===saveSlotKey(activeSaveSlot)||e.key===SAVE_KEY||e.key===SAVE_SLOTS_META_KEY){
+   syncSaveFromStorageIfNewer();
+  }
+ });
 }
 function readSaveSlotInfo(slotId){
  let data=null;

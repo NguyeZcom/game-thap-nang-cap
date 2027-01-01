@@ -548,6 +548,7 @@ function chestOpenDuration(tier){
    chỉ lúc mở mới chọn 3 thẻ, ít nhất 1 thẻ đúng bậc rương,
    2 thẻ còn lại ngẫu nhiên không vượt bậc rương. Rương đã
    mở rồi ẩn xuống giữ nguyên 3 thẻ đã thấy và bậc rương. */
+const CHEST_FORCE_AUTO_SEC=10;
 let chestSeq=0;
 function syncRewardQueue(){
  if(!G)return;
@@ -583,6 +584,7 @@ function queueRewardChest(source,preset,front){
   tierName:CHEST_TIERS[tier],duration:chestOpenDuration(tier),
   context:preset&&preset.context?preset.context:null,
   source:source||"level",
+  waitTimer:CHEST_FORCE_AUTO_SEC,
   opened:false,loggedOpen:false};
  chest.id=++chestSeq;
  /* Rương lên cấp luôn đủ điều kiện tự mở; việc có tự mở hay
@@ -758,21 +760,32 @@ function syncChestLockUI(){
  }
  updateRerollBtn();
 }
-function maybeAutoOpenChest(){
+function maybeAutoOpenChest(dt){
  if(!G||G.over||G.pausedFlag||G.dpsLabNoPopup||G.state!=="playing"||G.pendingPicks>0||
   G.chestOpening||G.openChest)return false;
- if(!save.settings.chestAuto)return false;
  syncRewardQueue();
- /* tự mở rương LÊN CẤP đang chờ, kể cả rương xếp hàng trước
-    khi người chơi bật tùy chọn; chỉ trừ rương đã ẩn xuống */
- const chest=(G.rewardQueue||[]).find(c=>
-  c.source==="level"&&!c.deferred);
- if(!chest)return false;
- /* mobile tự mở: khóa tương tác 2 giây tránh bấm nhầm */
- if(typeof isMobileLayout==="function"&&isMobileLayout()&&!G.bot)
-  chest.lockUntil=performance.now()+CHEST_AUTO_LOCK_MS;
- else chest.lockUntil=0;
- return openRewardChest(true,chest);
+ /* 1. Nếu người chơi bật "Tự mở rương": mở ngay rương lên cấp chưa bị ẩn */
+ if(save.settings.chestAuto){
+  const chest=(G.rewardQueue||[]).find(c=>c.source==="level"&&!c.deferred);
+  if(chest){
+   if(typeof isMobileLayout==="function"&&isMobileLayout()&&!G.bot)
+    chest.lockUntil=performance.now()+CHEST_AUTO_LOCK_MS;
+   else chest.lockUntil=0;
+   return openRewardChest(true,chest);
+  }
+ }
+ /* 2. Luôn tự mở sau 10 giây nếu người chơi không mở (chống để dành rương đánh Boss / khôi phục) */
+ const front=(G.rewardQueue||[])[0];
+ if(!front)return false;
+ if(typeof front.waitTimer!=="number")front.waitTimer=CHEST_FORCE_AUTO_SEC;
+ if(dt>0)front.waitTimer=Math.max(0,front.waitTimer-dt);
+ if(front.waitTimer<=0){
+  if(typeof isMobileLayout==="function"&&isMobileLayout()&&!G.bot)
+   front.lockUntil=performance.now()+CHEST_AUTO_LOCK_MS;
+  else front.lockUntil=0;
+  return openRewardChest(false,front);
+ }
+ return false;
 }
 /* ẩn rương đang mở xuống hàng chờ, chọn phần thưởng sau */
 function deferRewardChest(){
@@ -782,6 +795,7 @@ function deferRewardChest(){
  const chest=G.openChest;
  G.openChest=null;
  chest.auto=false;chest.deferred=true;
+ chest.waitTimer=CHEST_FORCE_AUTO_SEC;
  G.rewardQueue.unshift(chest);
  syncRewardQueue();
  $("levelup").classList.add("hidden");
@@ -1005,7 +1019,8 @@ function updateRewardBtn(){
   /* số trên huy hiệu = đúng số rương chưa chọn thẻ */
   $("rewardCount").textContent=G.rewardPicks;
   const rt=$("rewardTierText");
-  rt.textContent=tr("CHEST_TIER_NAME",{tier:chest.tierName});
+  const secLeft=Math.max(1,Math.ceil(typeof chest.waitTimer==="number"?chest.waitTimer:CHEST_FORCE_AUTO_SEC));
+  rt.textContent=tr("CHEST_TIER_NAME",{tier:chest.tierName})+" · "+secLeft+"s";
   rt.classList.remove("hidden");
  }
 }

@@ -275,20 +275,34 @@ function stageMissionsTooltipHTML(stageId){
  return html;
 }
 
+function missionRewardPillsHTML(rw){
+ if(!rw)return "";
+ const out=[];
+ if(rw.coins)out.push('<span class="ms-rw coin">🪙 '+fmtN(rw.coins)+'</span>');
+ if(rw.gems)out.push('<span class="ms-rw gem">💎 '+fmtN(rw.gems)+'</span>');
+ if(rw.shards)out.push('<span class="ms-rw shard">🔴 '+fmtN(rw.shards)+'</span>');
+ return out.join("");
+}
 function stageMissionsSummaryHTML(){
  const rep=G&&G.stageMissionReport;
  if(!rep||!rep.results||!rep.results.length)return "";
- let html='<div style="margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(255,217,102,.08);border:1.5px solid rgba(255,217,102,.35)">';
- html+='<div style="font-weight:800;font-size:14.5px;color:#ffd966;margin-bottom:6px">📋 Nhiệm Vụ Phụ Màn '+escHTML(rep.stage)+'</div>';
+ const doneCnt=rep.results.filter(r=>r.justCompleted||r.alreadyDone).length;
+ const total=rep.results.length;
+ const pct=total?Math.round((doneCnt/total)*100):0;
+ let html='<div class="ms-stage'+(doneCnt===total?' all-done':'')+'" style="margin-top:10px">';
+ html+='<div class="ms-stage-hd"><div class="ms-stage-title">📋 Nhiệm Vụ Màn '+escHTML(rep.stage)+'</div>'
+  +'<div class="ms-stage-pg"><span>'+doneCnt+'/'+total+'</span><i class="ms-pgbar"><b style="width:'+pct+'%"></b></i></div></div>'
+  +'<div class="ms-cards">';
  rep.results.forEach(r=>{
-  const tag=r.justCompleted
-   ?'<span style="color:#4ade80;font-weight:800">★ HOÀN THÀNH (+'+escHTML(fmtMissionReward(r.reward))+')</span>'
-   :r.alreadyDone
-    ?'<span style="color:#86efac">✔ Đã hoàn thành</span>'
-    :'<span style="color:#cbd5e1">○ '+escHTML(r.detail)+' · Thưởng: '+escHTML(fmtMissionReward(r.reward))+'</span>';
-  html+='<div style="font-size:13px;line-height:1.45;margin-bottom:4px"><b>'+escHTML(r.title)+'</b> — '+escHTML(r.desc)+'<br>'+tag+'</div>';
+  const isDone=!!(r.justCompleted||r.alreadyDone);
+  const st=r.justCompleted?'★ Mới xong':r.alreadyDone?'✔ Xong':'○ '+escHTML(r.detail||'Chưa đạt');
+  html+='<div class="ms-card'+(isDone?' done':'')+'">'
+   +'<div class="ms-card-top"><b class="ms-card-title">'+escHTML(r.title)+'</b><span class="ms-card-st">'+st+'</span></div>'
+   +'<div class="ms-card-desc">'+escHTML(r.desc)+'</div>'
+   +'<div class="ms-card-rw">'+missionRewardPillsHTML(r.reward)+'</div>'
+   +'</div>';
  });
- html+='</div>';
+ html+='</div></div>';
  return html;
 }
 
@@ -319,22 +333,34 @@ function renderMissionsModal(filterMap){
   btn.onclick=()=>{if(typeof sfx==="function")sfx("click");renderMissionsModal(f)};
  });
  listEl.innerHTML="";
+ const rewardPillsHTML=rw=>{
+  if(!rw)return "";
+  const out=[];
+  if(rw.coins)out.push('<span class="ms-rw coin">🪙 '+fmtN(rw.coins)+'</span>');
+  if(rw.gems)out.push('<span class="ms-rw gem">💎 '+fmtN(rw.gems)+'</span>');
+  if(rw.shards)out.push('<span class="ms-rw shard">🔴 '+fmtN(rw.shards)+'</span>');
+  return out.join("");
+ };
  const filtered=visibleStages.filter(sid=>currentMissionsFilter==="all"||sid.indexOf(currentMissionsFilter+"-")===0);
  filtered.forEach(sid=>{
   const items=getStageMissions(sid);
   const pg=stageMissionProgressCount(sid);
+  const pct=pg.total?Math.round((pg.done/pg.total)*100):0;
   const box=document.createElement("div");
-  box.style.cssText="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,217,102,.28)";
-  let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">'+
-   '<b style="color:#ffd966;font-size:15px">🗼 Màn '+escHTML(sid)+'</b>'+
-   '<span style="font-size:12.5px;font-weight:700;color:'+(pg.done===pg.total?'#4ade80':'#cbd5e1')+'">'+pg.done+'/'+pg.total+' hoàn thành</span></div>';
+  box.className="ms-stage"+(pg.done===pg.total?" all-done":"");
+  let h='<div class="ms-stage-hd">'
+   +'<div class="ms-stage-title">🗼 Màn '+escHTML(sid)+'</div>'
+   +'<div class="ms-stage-pg"><span>'+pg.done+'/'+pg.total+'</span><i class="ms-pgbar"><b style="width:'+pct+'%"></b></i></div>'
+   +'</div><div class="ms-cards">';
   items.forEach(m=>{
    const done=isStageMissionDone(m.id);
-   h+='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:5px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px">'+
-    '<div style="color:'+(done?'#86efac':'#eef4fa')+'">'+(done?'✔ ':'○ ')+'<b>'+escHTML(m.title)+'</b> — '+escHTML(m.desc)+'</div>'+
-    '<div style="color:#fde68a;font-weight:700;white-space:nowrap">'+escHTML(fmtMissionReward(m.reward))+'</div>'+
-   '</div>';
+   h+='<div class="ms-card'+(done?' done':'')+'">'
+    +'<div class="ms-card-top"><b class="ms-card-title">'+escHTML(m.title)+'</b><span class="ms-card-st">'+(done?'✔ Xong':'○ Mở')+'</span></div>'
+    +'<div class="ms-card-desc">'+escHTML(m.desc)+'</div>'
+    +'<div class="ms-card-rw">'+rewardPillsHTML(m.reward)+'</div>'
+    +'</div>';
   });
+  h+='</div>';
   box.innerHTML=h;
   listEl.appendChild(box);
  });

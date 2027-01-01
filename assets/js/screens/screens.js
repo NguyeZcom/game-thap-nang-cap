@@ -213,12 +213,12 @@ function awardRunGold(countRun){
   recordPlayerRunFinished(G.victory?"victory":
    G.over?"defeat":"abandoned");
  if(typeof recordWorldMapRun==="function")recordWorldMapRun(G);
- /* Hạ Boss cuối màn (-3): rớt 1 Cổ Vật (trùng -> thành Bản Sao +2 điểm lắc xí ngầu) */
- if(G.victory&&typeof rollBossRelicDrop==="function"){
-  const drop=rollBossRelicDrop(stageId);
+ /* Kiểm tra rớt Cổ Vật ẩn cố định (không ghi cách tìm trên UI để tạo cảm giác ngẫu nhiên) */
+ if(typeof evaluateHiddenRelicDropsOnEnd==="function"){
+  const drop=evaluateHiddenRelicDropsOnEnd(G,stageId);
   if(drop){
    G.relicDrop=drop;
-   if(typeof logEvent==="function")logEvent("relic_drop",{detail:(drop.isCopy?"Bản sao Cổ Vật ":"Mở khoá Cổ Vật ")+drop.relic.name});
+   if(typeof logEvent==="function")logEvent("relic_drop",{detail:(drop.isCopy?"Bản sao Cổ Vật ":"Khai phá Cổ Vật ")+drop.relic.name});
   }
  }
  persist();

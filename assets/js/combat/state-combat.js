@@ -381,6 +381,16 @@ function damageMonster(m,amount,el,opts){
   dmg=Math.ceil(dmg*G.relicTrapDmgMul);
  if(G&&G.relicResonanceDmgMul&&opts&&opts.source&&String(opts.source).toLowerCase().indexOf("cộng hưởng")>=0)
   dmg=Math.ceil(dmg*G.relicResonanceDmgMul);
+ /* Boss 3-3 Băng Long Cổ Đại: Long Giáp Băng Cổ giảm 45% sát thương nếu đội hình KHÔNG kích hoạt Cộng Hưởng Đội Hình!
+    Khi đã kích Cộng Hưởng -> phá vỡ Long Giáp (nhận 100% sát thương & đòn Cộng Hưởng gây thêm +25%) */
+ if(m.boss&&m.def&&m.def.id==="boss_3_3"){
+  const activeRes=G&&G.activeResonances&&Object.keys(G.activeResonances).some(k=>G.activeResonances[k]);
+  if(!activeRes){
+   dmg=Math.max(1,percentOfInt(dmg,55));
+  }else if(opts&&opts.source&&String(opts.source).toLowerCase().indexOf("cộng hưởng")>=0){
+   dmg=Math.ceil(dmg*1.25);
+  }
+ }
  /* giáp % hiệu lực = giáp gốc + buff giáp (portal/bao vây) - giáp
     đã bị bẫy Độc đốt; bẫy Ánh Sáng xóa buff giáp/tốc độ.
     Chỉ giảm sát thương VẬT LÝ; phép và đòn xuyên giáp bỏ qua. */

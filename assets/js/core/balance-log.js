@@ -47,7 +47,7 @@ function runLogKey(){
  const slot=(typeof activeSaveSlot!=="undefined"&&activeSaveSlot)?activeSaveSlot:3;
  return slot===3?RUN_LOG_KEY_BASE:(RUN_LOG_KEY_BASE+"-slot-"+slot);
 }
-const RUN_LOG_MAX_RUNS=250,RUN_LOG_MAX_BYTES=5*1024*1024;
+const RUN_LOG_MAX_RUNS=40,RUN_LOG_MAX_BYTES=400*1024;
 function compactChestSummary(chests){
  if(!Array.isArray(chests))return chests&&typeof chests==="object"?chests:{total:0,byTier:{}};
  const byTier={};
@@ -500,15 +500,6 @@ function renderBalanceReport(){
  /* ----- hàng thẻ chỉ số chính: icon rõ nghĩa, gọn diện tích ----- */
  if(hero){
   hero.innerHTML="";
-  if(typeof stageMissionsSummaryHTML==="function"){
-   const mHtml=stageMissionsSummaryHTML();
-   if(mHtml){
-    const wrap=document.createElement("div");
-    wrap.style.gridColumn="1 / -1";
-    wrap.innerHTML=mHtml;
-    hero.appendChild(wrap);
-   }
-  }
   const bossDur=G.bossStartTime!=null
    ?fmtT((G.bossKillTime!=null?G.bossKillTime:G.time)-G.bossStartTime):null;
   const tiles=[
@@ -585,6 +576,14 @@ function renderBalanceReport(){
  r.damage.slice(0,5).forEach((d,i)=>dmgRow(d,i,box));
  const detail=mk("div","hidden");detail.id="sumDetail";
  box.appendChild(detail);
+ if(typeof stageMissionsSummaryHTML==="function"){
+  const mHtml=stageMissionsSummaryHTML();
+  if(mHtml){
+   const mWrap=document.createElement("div");
+   mWrap.innerHTML=mHtml;
+   box.appendChild(mWrap);
+  }
+ }
  const section=title=>{const s=mk("section","logsec");
   s.appendChild(mk("h4",null,title));detail.appendChild(s);return s};
  const rows=(parent,list,empty)=>{

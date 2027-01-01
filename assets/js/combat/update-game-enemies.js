@@ -224,8 +224,14 @@ function applyMouseEffects(){
      2 đường kiếm quang liền mạch xuyên suốt toàn bản đồ (ngang + dọc)
      với 3 lớp hào quang + dư chấn kiếm khí, không còn vệt rời rạc. */
   if(!G.mouseVfx)G.mouseVfx=[];
-  G.mouseVfx.push({kind:"thienDinh",x:mouse.x,y:mouse.y,r:radius,armHalf:armHalf,t:0,dur:1.50});
-  if(G.mouseVfx.length>12)G.mouseVfx.shift();
+  /* Giữ tối đa 3 Thiên Định Kiếm đồng thời để dịu mắt & 0 giật lag */
+  const tdCount=G.mouseVfx.filter(x=>x.kind==="thienDinh").length;
+  if(tdCount>=3){
+   const oldIdx=G.mouseVfx.findIndex(x=>x.kind==="thienDinh");
+   if(oldIdx>=0)G.mouseVfx.splice(oldIdx,1);
+  }
+  G.mouseVfx.push({kind:"thienDinh",x:mouse.x,y:mouse.y,r:radius,armHalf:armHalf,t:0,dur:1.75});
+  if(G.mouseVfx.length>8)G.mouseVfx.shift();
   fx("telegraphs/aoe-cross-warn",mouse.x,mouse.y,
    {scale:radius*2/103,layer:1,alpha:0.75,rate:0.55,life:1.15});
   fx("holy/holy-sword-fall",mouse.x,mouse.y-radius*0.25,
@@ -266,6 +272,7 @@ function updateGame(dt){
  if(G.teamInvulnT>0)G.teamInvulnT=Math.max(0,G.teamInvulnT-dt);
  if(typeof updateDesertEnvironment==="function")updateDesertEnvironment(dt);
  if(typeof updateFrostEnvironment==="function")updateFrostEnvironment(dt);
+ if(typeof updateBossCinematicVfx==="function")updateBossCinematicVfx(dt);
  if(typeof updateThanThongHudBar==="function")updateThanThongHudBar(dt);
  if(G.synRefreshT==null||G.synRefreshT<=0){
   G.synRefreshT=1;
@@ -590,7 +597,7 @@ function updateGame(dt){
     trừ khi Ngài bật tự mở rương khi lên cấp trong Cài đặt */
  if(G.pendingPicks>0&&G.state==="playing")openLevelUp();
  else if(G.bot&&G.rewardPicks>0&&G.state==="playing")openLevelUp("reward");
- else if(typeof maybeAutoOpenChest==="function")maybeAutoOpenChest();
+ else if(typeof maybeAutoOpenChest==="function")maybeAutoOpenChest(dt);
  updateRewardBtn();
  updateHud();
 }
@@ -861,10 +868,11 @@ function updateMonsters(dt){
   if(m.def.behavior==="ranged"&&!m.boss&&m.def.atkRange){
    stopD=Math.max(stopD,m.def.atkRange);
   }
-  /* Boss 3-1 Băng Kiếm Tiên: đứng giữ tầm ra lệnh Phi Kiếm rất xa (~360px)
-     để ngoài tầm phần lớn Trụ đứng yên -> Tướng cơ động lao lên đánh có lợi thế rõ rệt */
+  /* Boss 3-1 Băng Kiếm Tiên: đứng giữ tầm ra lệnh Phi Kiếm rất xa (~410px, giới hạn trong khung màn hình)
+     để ngoài tầm phần lớn Trụ đứng yên -> Tướng cơ động lao lên đánh có lợi thế rõ rệt mà Boss không rớt mép */
   if(m.boss&&m.def&&m.def.id==="boss_3_1"){
-   stopD=Math.max(stopD,360);
+   const maxSafeDist=Math.max(260,Math.min(410,Math.min(W,H)*0.42));
+   stopD=Math.max(stopD,maxSafeDist);
   }
   if(typeof checkDesertBurrowSurface==="function")checkDesertBurrowSurface(m,d);
   if(m.boss){
@@ -897,7 +905,8 @@ function updateMonsters(dt){
       delta=dir*rand(0.95,1.75);
      }
      m.dashDelta=delta;
-     m.dashR=(m.def&&m.def.id==="boss_1_3"?300:m.def&&m.def.id==="boss_3_1"?375:150)+((m.phaseScale||1)-1)*46;
+     const b31DashR=Math.max(270,Math.min(420,Math.min(W,H)*0.43));
+     m.dashR=(m.def&&m.def.id==="boss_1_3"?300:m.def&&m.def.id==="boss_3_1"?b31DashR:150)+((m.phaseScale||1)-1)*(m.def&&m.def.id==="boss_3_1"?24:46);
      const dashSpeed=m.speed*4.0*(1+0.18*((m.phase||1)-1));
      m.dashDur=Math.max(0.55,distFast(Math.abs(m.dashDelta)*m.dashR,Math.abs(m.dashFromR-m.dashR))/dashSpeed);
      m.dashT=m.dashDur;m.dashFxT=0;
@@ -1422,6 +1431,9 @@ function updateBoss(m,dt){
   m.x=nx;m.y=ny;m.prevX=nx;m.prevY=ny;m.atkT=Math.max(m.atkT,0.6);m.dashT=0;m.repositionT=3.2;
   fx("shadow/void-rift",nx,ny-30,{scale:1.9*grow,layer:3});
   fxPool("bossRoar",nx,ny-40*grow,{scale:1.6*grow,layer:3});
+  if(typeof triggerBossCinematic==="function"&&m.def&&m.def.id){
+   triggerBossCinematic(m.def.id,"phase",{x:nx,y:ny,tx:CX,ty:CY,phase:newPhase,scale:grow});
+  }
   logEvent("boss_teleport",{detail:bTitle+" giai đoạn "+newPhase+
    " biến thân sang vị trí khác"});
   /* gọi một đàn quái vòng tròn xung quanh boss tràn vào

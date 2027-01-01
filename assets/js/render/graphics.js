@@ -83,6 +83,9 @@ function getBossStrip(bPref,stKey){
   else if(bPref==="boss23")path="assets/bosses/boss_2_3/boss_2_3_p1_"+bk+".png";
   else if(bPref==="boss23p2")path="assets/bosses/boss_2_3/boss_2_3_p2_"+bk+".png";
   else if(bPref==="boss31")path="assets/bosses/boss_3_1/boss_3_1_"+bk+".png";
+  else if(bPref==="boss32")path="assets/bosses/boss_3_2/boss_3_2_"+bk+".png";
+  else if(bPref==="boss33")path="assets/bosses/boss_3_3/boss_3_3_p1_"+(bk==="attack"||bk==="skill2"?"attack":"idle")+".png";
+  else if(bPref==="boss33p2")path="assets/bosses/boss_3_3/boss_3_3_p2_"+bk+".png";
   if(path){
    const im=loadImg(path);
    if(im&&im.decode)im.onload=()=>im.decode().catch(()=>{});
@@ -91,10 +94,8 @@ function getBossStrip(bPref,stKey){
  }
  return IMG[k];
 }
-/* Boss Map 3 (3-2, 3-3): dùng bộ Tiny Swords tạm trong lúc chờ vẽ bộ Thủy Mặc */
-const TS_BOSS_MAP={
- boss_3_2:"shaman",boss_3_3:"bomber"
-};
+/* Boss Map 3 (3-1, 3-2, 3-3): toàn bộ đã dùng bộ Thủy Mặc 256px riêng */
+const TS_BOSS_MAP={};
 Object.values(TS_BOSS_MAP).forEach(tsId=>{
  tsImg(tsId+"-idle");tsImg(tsId+"-run");tsImg(tsId+"-attack");
 });
@@ -569,10 +570,10 @@ function drawChar(id,x,y,o){
     Object.assign({},o,{outline:HERO_OUTLINE});
    blitFrame(img,f*fs,row*fs,fs,fs,-w/2,-cfg.anchorY*s,w,w,oo,id,c);
   }
- }else if(id==="boss"||id==="boss_1_2"||id==="boss_1_3"||id==="boss_2_1"||id==="boss_2_2"||id==="boss_2_3"||id==="boss_3_1"){
-  const isP2=(id==="boss_1_3"||id==="boss_2_3")&&(o.bossForm||1)>=2;
-  const isHiRes256=id==="boss_2_1"||id==="boss_2_2"||id==="boss_2_3"||id==="boss_3_1";
-  const bPref=id==="boss_3_1"?"boss31":id==="boss_2_3"?(isP2?"boss23p2":"boss23"):id==="boss_2_2"?"boss22":id==="boss_2_1"?"boss21":id==="boss_1_3"?(isP2?"boss13p2":"boss13"):id==="boss_1_2"?"boss12":"boss11";
+ }else if(id==="boss"||id==="boss_1_2"||id==="boss_1_3"||id==="boss_2_1"||id==="boss_2_2"||id==="boss_2_3"||id==="boss_3_1"||id==="boss_3_2"||id==="boss_3_3"){
+  const isP2=(id==="boss_1_3"||id==="boss_2_3"||id==="boss_3_3")&&(o.bossForm||1)>=2;
+  const isHiRes256=id==="boss_2_1"||id==="boss_2_2"||id==="boss_2_3"||id==="boss_3_1"||id==="boss_3_2"||id==="boss_3_3";
+  const bPref=id==="boss_3_3"?(isP2?"boss33p2":"boss33"):id==="boss_3_2"?"boss32":id==="boss_3_1"?"boss31":id==="boss_2_3"?(isP2?"boss23p2":"boss23"):id==="boss_2_2"?"boss22":id==="boss_2_1"?"boss21":id==="boss_1_3"?(isP2?"boss13p2":"boss13"):id==="boss_1_2"?"boss12":"boss11";
   const stKey=BOSS11_STRIPS[anim]?anim:(anim==="attack"?"attack":anim==="run"?"run":"idle");
   const cfg=BOSS11_STRIPS[stKey],img=getBossStrip(bPref,stKey);
   if(img&&img.complete&&img.naturalWidth){
@@ -580,15 +581,11 @@ function drawChar(id,x,y,o){
    const f=(stKey==="attack"||stKey==="skill2")
     ?bossNonLinearFrame(o.prog||0,cfg.frames)
     :Math.floor(t*cfg.fps+(o.phase||0))%cfg.frames;
-   /* Cân tỉ lệ tăng dần tự nhiên: 2-1 (0.72) < 2-2 (0.80) < 2-3 (0.86/0.94) < 3-1 (0.88) */
-   const bs=s*(id==="boss_3_1"?0.88:id==="boss_2_3"?(isP2?0.94:0.86):id==="boss_2_2"?0.80:id==="boss_2_1"?0.72:id==="boss_1_3"?(isP2?2.62:2.48):id==="boss_1_2"?2.45:2.35);
+   /* Cân tỉ lệ tăng dần tự nhiên: 2-1 (0.72) < 2-2 (0.80) < 2-3 (0.86/0.94) < 3-1/3-2 (0.88) < 3-3 (0.96/1.02) */
+   const bs=s*(id==="boss_3_3"?(isP2?0.98:1.06):id==="boss_3_2"?0.88:id==="boss_3_1"?0.88:id==="boss_2_3"?(isP2?0.94:0.86):id==="boss_2_2"?0.80:id==="boss_2_1"?0.72:id==="boss_1_3"?(isP2?2.62:2.48):id==="boss_1_2"?2.45:2.35);
    const prevSmooth=c.imageSmoothingEnabled;
    c.imageSmoothingEnabled=isHiRes256;
-   /* Chuyển động 2.5D có trọng lượng cho từng Boss (nhấp nhô / lấy đà / lao đòn / giật lùi):
-      - Boss bay/lơ lửng (2-2 Pharaoh, 2-3 P2 Long Cát cánh vàng, 3-1 Băng Kiếm Tiên): bay êm 60 FPS
-      - Boss bộ binh nặng (1-1, 1-2, 1-3, 2-1, 2-3 P1): bước chân nảy có độ nặng khi chạy
-      - Khi đánh / skill2: co người tích lực (prog < 0.42) -> lao vút tới (0.42..0.74) -> hồi về */
-   const isFloater=id==="boss_3_1"||id==="boss_2_2"||(id==="boss_2_3"&&isP2);
+   const isFloater=id==="boss_3_1"||id==="boss_3_2"||id==="boss_3_3"||id==="boss_2_2"||(id==="boss_2_3"&&isP2);
    let offX=0,offY=0,scX=1,scY=1,tilt=0;
    const ph=o.phase||0;
    if(stKey==="attack"||stKey==="skill2"){
