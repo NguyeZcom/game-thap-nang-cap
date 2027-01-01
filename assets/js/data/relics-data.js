@@ -498,9 +498,11 @@ function relicPityBonus(id){return Math.max(0,Math.floor(Number((save&&save.reli
 function relicCopiesCount(id){return Math.max(0,Math.floor(Number((save&&save.relicCopies&&save.relicCopies[id])||0)))}
 function relicDiceTarget(def,curLv){
  if(!def||curLv<=0)return 3;
- if(def.maxLevel<=3)return curLv===1?8:11;
- /* Giảm nhẹ đều xác suất mỗi lần lên sao (3d6): 1->2: >=7 (90,7%), 2->3: >=9 (74,1%), 3->4: >=11 (50%), 4->5: >=13 (25,9%) */
- return [3,7,9,11,13][clamp(curLv,0,4)]||13;
+ /* 3d6 chuẩn (216 kết quả):
+    - Cổ vật 3 sao: 1->2 >=10 (62,5%), 2->3 >=14 (16,2%)
+    - Cổ vật 5 sao: 1->2 >=9 (74,1%), 2->3 >=11 (50,0%), 3->4 >=13 (25,9%), 4->5 >=14 (16,2%) */
+ if(def.maxLevel<=3)return curLv===1?10:14;
+ return [3,9,11,13,14][clamp(curLv,0,4)]||14;
 }
 function prob3d6AtLeast(target){
  if(target<=3)return 100;
