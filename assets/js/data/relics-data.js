@@ -112,8 +112,8 @@ const RELICS=[
   linesForLevel(lv){
    const ex=relicStepBonusPct(lv,5);
    return [
-    {t:"pos",s:"Toàn bộ Tướng <b>+"+(35+ex)+"% Sát Thương</b> & <b>+"+(25+ex)+"% Tốc Đánh</b>"},
-    {t:"pos",s:"Giảm <b>40%</b> thời gian hồi sinh Tướng"},
+    {t:"pos",s:"Toàn bộ Tướng <b>+"+(15+ex)+"% Sát Thương</b> & <b>+"+(10+ex)+"% Tốc Đánh</b>"},
+    {t:"pos",s:"Giảm <b>25%</b> thời gian hồi sinh Tướng"},
     {t:"neg",s:"Giảm <b>-2 ô Tháp phụ</b> (tối thiểu còn 1 ô)"}
    ];
   }
@@ -133,8 +133,8 @@ const RELICS=[
   linesForLevel(lv){
    const ex=relicStepBonusPct(lv,5);
    return [
-    {t:"pos",s:"Cung Lâu Đài <b>+2 mũi tên</b> & <b>+"+(35+ex)+"% Sát Thương</b>"},
-    {t:"pos",s:"Lâu Đài giảm <b>"+Math.min(50,25+Math.round(ex/2))+"%</b> sát thương nhận vào"},
+    {t:"pos",s:"Cung Lâu Đài <b>+1 mũi tên</b> & <b>+"+(10+ex)+"% Sát Thương</b>"},
+    {t:"pos",s:"Lâu Đài giảm <b>"+Math.min(35,10+Math.round(ex/2))+"%</b> sát thương nhận vào"},
     {t:"neg",s:"Tốc độ di chuyển Tướng <b>-15%</b>"}
    ];
   }
@@ -154,8 +154,8 @@ const RELICS=[
   linesForLevel(lv){
    const ex=relicStepBonusPct(lv,5);
    return [
-    {t:"pos",s:"Vòng chuột mở rộng <b>+"+(30+ex)+"%</b>"},
-    {t:"pos",s:"Tỉ lệ kích hoạt Thiên Thủ & Thiên Định Kiếm <b>×"+(1.8+ex/100).toFixed(2).replace(".",",")+"</b>"},
+    {t:"pos",s:"Vòng chuột mở rộng <b>+"+(10+ex)+"%</b>"},
+    {t:"pos",s:"Tỉ lệ kích hoạt Thiên Thủ & Thiên Định Kiếm <b>×"+(1.25+ex/100).toFixed(2).replace(".",",")+"</b>"},
     {t:"neg",s:"Tháp phụ giảm <b>-12% Sát Thương</b>"}
    ];
   }
@@ -175,8 +175,8 @@ const RELICS=[
   linesForLevel(lv){
    const ex=relicStepBonusPct(lv,5);
    return [
-    {t:"pos",s:"Sát thương Cộng Hưởng & Bẫy <b>+"+(45+ex)+"%</b>"},
-    {t:"pos",s:"Giảm <b>"+Math.min(50,25+Math.round(ex/2))+"%</b> thời gian hồi chiêu Cộng Hưởng"}
+    {t:"pos",s:"Sát thương Cộng Hưởng & Bẫy <b>+"+(15+ex)+"%</b>"},
+    {t:"pos",s:"Giảm <b>"+Math.min(35,10+Math.round(ex/2))+"%</b> thời gian hồi chiêu Cộng Hưởng"}
    ];
   }
  },
@@ -195,8 +195,8 @@ const RELICS=[
   linesForLevel(lv){
    const ex=relicStepBonusPct(lv,5);
    return [
-    {t:"pos",s:"Sát thương lên Boss & Tinh Anh <b>+"+(35+ex)+"%</b>"},
-    {t:"pos",s:"Làm chậm tích tầng Boss Cuồng Nộ <b>"+Math.min(75,40+ex)+"%</b>"},
+    {t:"pos",s:"Sát thương lên Boss & Tinh Anh <b>+"+(10+ex)+"%</b>"},
+    {t:"pos",s:"Làm chậm tích tầng Boss Cuồng Nộ <b>"+Math.min(50,15+ex)+"%</b>"},
     {t:"neg",s:"Quái thường tăng <b>+15% Máu</b>"}
    ];
   }
@@ -216,7 +216,7 @@ const RELICS=[
   linesForLevel(lv){
    const ex=relicStepBonusPct(lv,5);
    return [
-    {t:"pos",s:"Mỗi khi mở Rương có <b>"+Math.min(85,35+ex)+"%</b> tự thăng <b>+1 bậc</b> (tới Thần Thoại)"},
+    {t:"pos",s:"Mỗi khi mở Rương có <b>"+Math.min(45,10+ex)+"%</b> tự thăng <b>+1 bậc</b> (tới Thần Thoại)"},
     {t:"neg",s:"Toàn bộ quái tăng <b>+15% Máu</b>"}
    ];
   }
@@ -236,7 +236,7 @@ const RELICS=[
   linesForLevel(lv){
    const ex=relicStepBonusPct(lv,5);
    return [
-    {t:"pos",s:"Toàn trận <b>+"+(25+ex)+"% Vàng</b> & <b>+"+(20+ex)+"% Linh Thạch</b>"},
+    {t:"pos",s:"Toàn trận <b>+"+(10+ex)+"% Vàng</b> & <b>+"+(10+ex)+"% Linh Thạch</b>"},
     {t:"pos",s:"Tự động hút vàng & EXP nằm đất sau <b>3 giây</b>"},
     {t:"neg",s:"Lâu Đài giảm <b>-20% Máu tối đa</b>"}
    ];
@@ -256,10 +256,10 @@ const RELICS=[
   ],
   linesForLevel(lv){
    const ex=relicStepBonusPct(lv,5);
-   const sec=(5+ex/20).toFixed(2).replace(/\.00$/,"").replace(".",",");
+   const sec=(3+ex/20).toFixed(2).replace(/\.00$/,"").replace(".",",");
    return [
     {t:"note",s:"Kích hoạt <b>1 lần duy nhất</b> mỗi trận khi Lâu Đài chạm <b>0 HP</b>"},
-    {t:"pos",s:"Đóng băng toàn bản đồ <b>"+sec+" giây</b> & hồi ngay <b>"+(50+ex)+"% Máu Lâu Đài</b>"},
+    {t:"pos",s:"Đóng băng toàn bản đồ <b>"+sec+" giây</b> & hồi ngay <b>"+(25+ex)+"% Máu Lâu Đài</b>"},
     {t:"pos",s:"Hồi sinh tức thì toàn bộ Tướng đang ngã"}
    ];
   }
@@ -308,45 +308,45 @@ function relicNextGainRows(def,curLv){
   case "relic_vanguard_tower":
    return [{lbl:"Phạm vi Tháp +1 cấp sẵn",cur:curLv===1?"Thường":"Thường + Hiếm",nxt:nxtLv===2?"Thường + Hiếm":"Thường + Hiếm + Sử Thi",delta:"Mở thêm bậc"}];
   case "relic_tower_evo":
-   return [{lbl:"Giảm cấp tiến hoá Tháp (Lv10→Lv9)",cur:curLv===1?"Thường":"Thường + Hiếm",nxt:nxtLv===2?"Thường + Hiếm":"Thường + Hiếm + Sử Thi",delta:"Mở thêm bậc"}];
+   return [{lbl:"Phạm vi Tháp +1 cấp khởi điểm",cur:curLv===1?"Thường":"Thường + Hiếm",nxt:nxtLv===2?"Thường + Hiếm":"Thường + Hiếm + Sử Thi",delta:"Mở thêm bậc"}];
   case "relic_hero_evo":
-   return [{lbl:"Giảm cấp tiến hoá Tướng (Lv10→Lv9)",cur:curLv===1?"Thường":"Thường + Hiếm",nxt:nxtLv===2?"Thường + Hiếm":"Thường + Hiếm + Sử Thi",delta:"Mở thêm bậc"}];
+   return [{lbl:"Phạm vi Tướng +1 cấp khởi điểm",cur:curLv===1?"Thường":"Thường + Hiếm",nxt:nxtLv===2?"Thường + Hiếm":"Thường + Hiếm + Sử Thi",delta:"Mở thêm bậc"}];
   case "relic_crown_lord":
    return [
-    {lbl:"Sát thương toàn bộ Tướng",cur:"+"+(35+cEx)+"%",nxt:"+"+(35+nEx)+"%",delta:step},
-    {lbl:"Tốc đánh toàn bộ Tướng",cur:"+"+(25+cEx)+"%",nxt:"+"+(25+nEx)+"%",delta:step}
+    {lbl:"Sát thương toàn bộ Tướng",cur:"+"+(15+cEx)+"%",nxt:"+"+(15+nEx)+"%",delta:step},
+    {lbl:"Tốc đánh toàn bộ Tướng",cur:"+"+(10+cEx)+"%",nxt:"+"+(10+nEx)+"%",delta:step}
    ];
   case "relic_kingdom_shield":
    return [
-    {lbl:"Sát thương Cung Lâu Đài",cur:"+"+(35+cEx)+"%",nxt:"+"+(35+nEx)+"%",delta:step},
-    {lbl:"Giảm sát thương Lâu Đài nhận",cur:(25+Math.round(cEx/2))+"%",nxt:(25+Math.round(nEx/2))+"%",delta:isFinal?"+5%":"+2.5%"}
+    {lbl:"Sát thương Cung Lâu Đài",cur:"+"+(10+cEx)+"%",nxt:"+"+(10+nEx)+"%",delta:step},
+    {lbl:"Giảm sát thương Lâu Đài nhận",cur:(10+Math.round(cEx/2))+"%",nxt:(10+Math.round(nEx/2))+"%",delta:isFinal?"+5%":"+2.5%"}
    ];
   case "relic_thunder_glove":
    return [
-    {lbl:"Mở rộng vòng chuột",cur:"+"+(30+cEx)+"%",nxt:"+"+(30+nEx)+"%",delta:step},
-    {lbl:"Tỉ lệ kích hoạt Thiên Thủ / Kiếm",cur:"×"+(1.8+cEx/100).toFixed(2),nxt:"×"+(1.8+nEx/100).toFixed(2),delta:step}
+    {lbl:"Mở rộng vòng chuột",cur:"+"+(10+cEx)+"%",nxt:"+"+(10+nEx)+"%",delta:step},
+    {lbl:"Tỉ lệ kích hoạt Thiên Thủ / Kiếm",cur:"×"+(1.25+cEx/100).toFixed(2),nxt:"×"+(1.25+nEx/100).toFixed(2),delta:step}
    ];
   case "relic_resonance_forge":
    return [
-    {lbl:"Sát thương Cộng Hưởng & Bẫy",cur:"+"+(45+cEx)+"%",nxt:"+"+(45+nEx)+"%",delta:step},
-    {lbl:"Giảm hồi chiêu Cộng Hưởng",cur:(25+Math.round(cEx/2))+"%",nxt:(25+Math.round(nEx/2))+"%",delta:isFinal?"+5%":"+2.5%"}
+    {lbl:"Sát thương Cộng Hưởng & Bẫy",cur:"+"+(15+cEx)+"%",nxt:"+"+(15+nEx)+"%",delta:step},
+    {lbl:"Giảm hồi chiêu Cộng Hưởng",cur:(10+Math.round(cEx/2))+"%",nxt:(10+Math.round(nEx/2))+"%",delta:isFinal?"+5%":"+2.5%"}
    ];
   case "relic_king_slayer":
    return [
-    {lbl:"Sát thương lên Boss & Tinh Anh",cur:"+"+(35+cEx)+"%",nxt:"+"+(35+nEx)+"%",delta:step},
-    {lbl:"Làm chậm Boss Cuồng Nộ",cur:(40+cEx)+"%",nxt:(40+nEx)+"%",delta:step}
+    {lbl:"Sát thương lên Boss & Tinh Anh",cur:"+"+(10+cEx)+"%",nxt:"+"+(10+nEx)+"%",delta:step},
+    {lbl:"Làm chậm Boss Cuồng Nộ",cur:(15+cEx)+"%",nxt:(15+nEx)+"%",delta:step}
    ];
   case "relic_cursed_dice":
-   return [{lbl:"Tỉ lệ Rương tự thăng +1 bậc",cur:(35+cEx)+"%",nxt:(35+nEx)+"%",delta:step}];
+   return [{lbl:"Tỉ lệ Rương tự thăng +1 bậc",cur:(10+cEx)+"%",nxt:(10+nEx)+"%",delta:step}];
   case "relic_meo_pouch":
    return [
-    {lbl:"Vàng nhận toàn trận",cur:"+"+(25+cEx)+"%",nxt:"+"+(25+nEx)+"%",delta:step},
-    {lbl:"Linh Thạch nhận toàn trận",cur:"+"+(20+cEx)+"%",nxt:"+"+(20+nEx)+"%",delta:step}
+    {lbl:"Vàng nhận toàn trận",cur:"+"+(10+cEx)+"%",nxt:"+"+(10+nEx)+"%",delta:step},
+    {lbl:"Linh Thạch nhận toàn trận",cur:"+"+(10+cEx)+"%",nxt:"+"+(10+nEx)+"%",delta:step}
    ];
   case "relic_hourglass":
    return [
-    {lbl:"Hồi Máu Lâu Đài khi cứu nguy",cur:(50+cEx)+"%",nxt:(50+nEx)+"%",delta:step},
-    {lbl:"Thời gian đóng băng bản đồ",cur:(5+cEx/20).toFixed(1)+"s",nxt:(5+nEx/20).toFixed(1)+"s",delta:isFinal?"+0.5s":"+0.25s"}
+    {lbl:"Hồi Máu Lâu Đài khi cứu nguy",cur:(25+cEx)+"%",nxt:(25+nEx)+"%",delta:step},
+    {lbl:"Thời gian đóng băng bản đồ",cur:(3+cEx/20).toFixed(1)+"s",nxt:(3+nEx/20).toFixed(1)+"s",delta:isFinal?"+0.5s":"+0.25s"}
    ];
   default:
    return [];
@@ -578,39 +578,39 @@ function applyRelicsOnRunStart(g){
   const ex=rdef?relicStepBonusPct(rlv,rdef.maxLevel):0;
   if(eq==="relic_crown_lord"){
    g.slots=Math.max(1,(g.slots||2)-2);
-   g.minionDmgPercent=(g.minionDmgPercent||100)+35+ex;
-   g.minionRateBonus=(g.minionRateBonus||0)+(25+ex)/100;
-   g.relicRespawnMul=0.60;
+   g.minionDmgPercent=(g.minionDmgPercent||100)+15+ex;
+   g.minionRateBonus=(g.minionRateBonus||0)+(10+ex)/100;
+   g.relicRespawnMul=0.75;
   }else if(eq==="relic_kingdom_shield"){
-   g.castleBowPactArrows=(g.castleBowPactArrows||0)+2;
-   g.castleBowPactDmgMul=(g.castleBowPactDmgMul||1)*(1+(35+ex)/100);
-   g.relicCastleDmgTakenMul=Math.max(0.50,1-(25+Math.round(ex/2))/100);
+   g.castleBowPactArrows=(g.castleBowPactArrows||0)+1;
+   g.castleBowPactDmgMul=(g.castleBowPactDmgMul||1)*(1+(10+ex)/100);
+   g.relicCastleDmgTakenMul=Math.max(0.65,1-(10+Math.round(ex/2))/100);
    g.relicHeroSpeedMul=0.85;
   }else if(eq==="relic_thunder_glove"){
-   g.mouseRadius=Math.round((g.mouseRadius||72)*(1+(30+ex)/100));
-   g.relicMouseProcMul=1.80+ex/100;
+   g.mouseRadius=Math.round((g.mouseRadius||72)*(1+(10+ex)/100));
+   g.relicMouseProcMul=1.25+ex/100;
    g.towerDmgPercent=Math.max(40,(g.towerDmgPercent||100)-12);
   }else if(eq==="relic_resonance_forge"){
-   g.relicResonanceDmgMul=1+(45+ex)/100;
-   g.relicResonanceCdMul=Math.max(0.50,1-(25+Math.round(ex/2))/100);
-   g.relicTrapDmgMul=1+(45+ex)/100;
+   g.relicResonanceDmgMul=1+(15+ex)/100;
+   g.relicResonanceCdMul=Math.max(0.65,1-(10+Math.round(ex/2))/100);
+   g.relicTrapDmgMul=1+(15+ex)/100;
   }else if(eq==="relic_king_slayer"){
-   g.relicBossEliteDmgMul=1+(35+ex)/100;
-   g.relicBossEnrageSlow=Math.max(0.25,1-(40+ex)/100);
+   g.relicBossEliteDmgMul=1+(10+ex)/100;
+   g.relicBossEnrageSlow=Math.max(0.50,1-(15+ex)/100);
    g.relicNormalHpMul=1.15;
   }else if(eq==="relic_cursed_dice"){
-   g.relicChestUpgradeChance=Math.min(0.85,(35+ex)/100);
+   g.relicChestUpgradeChance=Math.min(0.45,(10+ex)/100);
    g.pactEnemyHpMul=(g.pactEnemyHpMul||1)*1.15;
   }else if(eq==="relic_meo_pouch"){
-   g.goldPercent=(g.goldPercent||100)+25+ex;
-   g.pactGemMul=(g.pactGemMul||1)*(1+(20+ex)/100);
+   g.goldPercent=(g.goldPercent||100)+10+ex;
+   g.pactGemMul=(g.pactGemMul||1)*(1+(10+ex)/100);
    g.relicAutoPickupSec=3.0;
    g.maxHp=Math.max(100,Math.round((g.maxHp||1000)*0.80));
    g.hp=Math.min(g.hp,g.maxHp);
   }else if(eq==="relic_hourglass"){
    g.relicHourglassReady=true;
-   g.relicHourglassHealPct=(50+ex)/100;
-   g.relicHourglassFreezeSec=5+ex/20;
+   g.relicHourglassHealPct=(25+ex)/100;
+   g.relicHourglassFreezeSec=3+ex/20;
   }
  }
 }
@@ -618,8 +618,8 @@ function applyRelicsOnRunStart(g){
 function tryTriggerHourglassRevive(){
  if(!G||!G.relicHourglassReady||relicLevel("relic_hourglass")<1)return false;
  G.relicHourglassReady=false;
- const healPct=clamp(Number(G.relicHourglassHealPct||0.50),0.50,0.85);
- const freezeSec=Math.max(5.0,Number(G.relicHourglassFreezeSec||5.0));
+ const healPct=clamp(Number(G.relicHourglassHealPct||0.25),0.25,0.55);
+ const freezeSec=Math.max(3.0,Number(G.relicHourglassFreezeSec||3.0));
  const bossFreezeSec=Math.max(3.0,Math.round(freezeSec*0.6*10)/10);
  G.hp=Math.max(1,Math.ceil((G.maxHp||1000)*healPct));
  for(const m of G.monsters||[]){if(!m||m.dead)continue;m.freezeT=Math.max(m.freezeT||0,m.boss?bossFreezeSec:freezeSec);}
@@ -946,11 +946,15 @@ function doRelicUpgradeRoll(id){
  const [d1,d2,d3]=finalDice;
  const sum=d1+d2+d3;
  const isTriple=(d1===d2&&d2===d3);
+ const isSuperTriple=isTriple&&(d1===1||d1===6);
  const total=sum+pity+(useCopy?2:0);
  const didWin=(isTriple||total>=target);
+ const maxLv=Math.min(5,def.maxLevel||5);
+ const gainLv=isSuperTriple?2:1;
+ const newLv=didWin?Math.min(maxLv,lv+gainLv):lv;
  if(!save.relicPity)save.relicPity={};
  if(didWin){
-  save.relics[def.id]=lv+1;
+  save.relics[def.id]=newLv;
   save.relicPity[def.id]=0;
   if(isTriple){
    save.coins+=Math.floor((cost.coins||0)*0.5);
@@ -1036,11 +1040,13 @@ function doRelicUpgradeRoll(id){
      relicMascotMood="win";
      if(isTriple){
       relicMascotText=RELIC_MASCOT_LINES.jackpot;
-      relicRollMsg="🎉 TAM HOA ("+d1+"-"+d2+"-"+d3+")! Lên "+(lv+1)+"★ & hoàn 50% nguyên liệu!";
+      relicRollMsg=isSuperTriple
+       ?("🌟 ĐẠI TAM HOA ("+d1+"-"+d2+"-"+d3+")! Nhảy thẳng lên "+newLv+"★ (+2 cấp) & hoàn 50%!")
+       :("🎉 TAM HOA ("+d1+"-"+d2+"-"+d3+")! Lên "+newLv+"★ & hoàn 50% nguyên liệu!");
       if(typeof sfx==="function")sfx("chest",{tier:5,dur:0.7});
      }else{
       relicMascotText=RELIC_MASCOT_LINES.win;
-      relicRollMsg="✅ THÀNH CÔNG! ("+d1+"+"+d2+"+"+d3+(pity||useCopy?" +"+(pity+(useCopy?2:0)):"")+" = "+total+" ≥ "+target+") → Lên "+(lv+1)+"★!";
+      relicRollMsg="✅ THÀNH CÔNG! ("+d1+"+"+d2+"+"+d3+(pity||useCopy?" +"+(pity+(useCopy?2:0)):"")+" = "+total+" ≥ "+target+") → Lên "+newLv+"★!";
       if(typeof sfx==="function")sfx("level");
      }
      if(fxLayer&&sRect)spawnRelicBurst(fxLayer,sRect.width/2,sRect.height*0.48,"win",16);
@@ -1332,6 +1338,7 @@ function renderRelicsModal(){
     '<div class="rl-dice-row" id="rlDiceRow">'+relicRollDice.map((v,i)=>rlDieFaceHTML(v,relicDieStates[i])).join("")+'</div>'+
     '<div class="rl-upg-odds">'+
      '<span>Cần <b style="color:#ffd94d">≥ '+effT+' nút</b> (<b style="color:#86efac">'+String(pct).replace(".",",")+'%</b>)'+(pity>0?' · <span style="color:#7dd3fc">+'+pity+' chống xui</span>':'')+'</span>'+
+     '<span style="font-size:12px;color:#f9a8d4">★ Tam Hoa: chắc chắn lên · 1-1-1 / 6-6-6: +2★</span>'+
      (copies>0?('<label class="rl-copy-chk"><input type="checkbox" id="rlChkCopy"'+(useCopy?" checked":"")+'> +2 nút (1 Bản Sao · có '+copies+')</label>'):'')+
     '</div>'+
     relicCostPillsHTML(cost)+
