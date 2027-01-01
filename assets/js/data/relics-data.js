@@ -499,7 +499,8 @@ function relicCopiesCount(id){return Math.max(0,Math.floor(Number((save&&save.re
 function relicDiceTarget(def,curLv){
  if(!def||curLv<=0)return 3;
  if(def.maxLevel<=3)return curLv===1?8:11;
- return [3,8,10,12,13][clamp(curLv,0,4)]||13;
+ /* Giảm nhẹ đều xác suất mỗi lần lên sao (3d6): 1->2: >=7 (90,7%), 2->3: >=9 (74,1%), 3->4: >=11 (50%), 4->5: >=13 (25,9%) */
+ return [3,7,9,11,13][clamp(curLv,0,4)]||13;
 }
 function prob3d6AtLeast(target){
  if(target<=3)return 100;
@@ -1317,53 +1318,44 @@ function renderRelicsModal(){
   let stageInner="";
   if(selLv>=sel.maxLevel){
    stageInner=
-    walletHtml+mascotHtml+
-    '<div style="font-size:17px;font-weight:800;color:#86efac;padding:18px 0">✔ Cổ Vật đã đạt số sao tối đa ('+relicStarsHTML(selLv)+')</div>';
+    '<div style="font-size:16px;font-weight:800;color:#86efac;padding:16px 0">✔ Đã đạt tối đa ('+relicStarsHTML(selLv)+')</div>';
   }else if(selLv===0){
    stageInner=
-    walletHtml+mascotHtml+
     relicUpgradeDiffHTML(sel,0)+
-    '<div style="font-size:14px;color:#fde68a">Mở khoá lần đầu chắc chắn <b>100%</b></div>'+
     relicCostPillsHTML(cost)+
-    '<button type="button" class="rl-ui-btn primary" id="rlBtnDirectUnlock" style="padding:8px 28px"'+(can?"":" disabled")+'>🔓 Mở Khoá (1★)</button>';
+    '<button type="button" class="rl-ui-btn primary" id="rlBtnDirectUnlock" style="padding:8px 28px"'+(can?"":" disabled")+'>🔓 Mở Khoá 1★ (100%)</button>';
   }else{
    stageInner=
-    walletHtml+mascotHtml+
     relicUpgradeDiffHTML(sel,selLv)+
     '<div class="rl-dice-row" id="rlDiceRow">'+relicRollDice.map((v,i)=>rlDieFaceHTML(v,relicDieStates[i])).join("")+'</div>'+
-    '<div style="display:flex;flex-direction:column;gap:4px;align-items:center;font-size:14.5px;text-align:center;z-index:2">'+
-     '<div><b style="color:#ffd54f">'+selLv+'★ → '+(selLv+1)+'★</b> · Cần <b style="color:#ffd94d;font-size:17px">≥ '+effT+' nút</b> (<b style="color:#86efac">'+String(pct).replace(".",",")+'%</b>)'+(pity>0?' · <span style="color:#7dd3fc">Chống xui +'+pity+'</span>':'')+'</div>'+
-     '<div style="font-size:12.5px;color:#f9a8d4">★ Tam Hoa: Thắng ngay + hoàn 50%</div>'+
-     (copies>0?('<label style="font-size:13px;color:#fde68a;display:flex;align-items:center;gap:7px;cursor:pointer;margin-top:2px"><input type="checkbox" id="rlChkCopy"'+(useCopy?" checked":"")+'> Dùng 1 Bản Sao (<b>+2 nút</b> · có '+copies+')</label>'):'')+
+    '<div class="rl-upg-odds">'+
+     '<span>Cần <b style="color:#ffd94d">≥ '+effT+' nút</b> (<b style="color:#86efac">'+String(pct).replace(".",",")+'%</b>)'+(pity>0?' · <span style="color:#7dd3fc">+'+pity+' chống xui</span>':'')+'</span>'+
+     (copies>0?('<label class="rl-copy-chk"><input type="checkbox" id="rlChkCopy"'+(useCopy?" checked":"")+'> +2 nút (1 Bản Sao · có '+copies+')</label>'):'')+
     '</div>'+
     relicCostPillsHTML(cost)+
-    '<button type="button" class="rl-ui-btn primary" id="rlBtnRollUpg" style="padding:8px 28px;z-index:2"'+(can?"":" disabled")+'>'+(relicRollBusy?"🎲 Đang lắc 3 xí ngầu...":"🎲 Nâng Cấp Lên "+(selLv+1)+"★")+'</button>';
+    '<button type="button" class="rl-ui-btn primary" id="rlBtnRollUpg" style="padding:8px 28px;z-index:2"'+(can?"":" disabled")+'>'+(relicRollBusy?"🎲 Đang lắc...":"🎲 Nâng Lên "+(selLv+1)+"★")+'</button>';
   }
 
   host.innerHTML=
    '<div class="rl-upg-body">'+
     '<div class="rl-parchment">'+
      relicFilterBarHTML()+
-     '<div class="rl-upg-list">'+(listHtml||'<div style="padding:16px;text-align:center;color:#6e4a28;font-weight:700">Không có cổ vật.</div>')+'</div>'+
+     '<div class="rl-upg-list">'+(listHtml||'<div style="padding:14px;text-align:center;color:#6e4a28;font-weight:700">Không có cổ vật.</div>')+'</div>'+
     '</div>'+
     '<div class="rl-parchment rl-upg-main">'+
      '<div class="rl-upg-head">'+
-      '<div style="position:relative;width:72px;height:72px;display:flex;align-items:center;justify-content:center;flex:none">'+
-       (selLv>0?('<img class="rl-art" src="'+relicAssetPath(sel.img)+'" style="width:68px;height:68px;animation:none">'):'<div class="rl-unk" style="width:68px;height:68px;font-size:56px">?</div>')+
+      '<div class="rl-upg-thumb">'+(selLv>0?('<img class="rl-art" src="'+relicAssetPath(sel.img)+'" style="width:52px;height:52px;animation:none">'):'<div class="rl-unk" style="width:52px;height:52px;font-size:40px">?</div>')+'</div>'+
+      '<div class="rl-upg-meta">'+
+       '<b class="rl-name t-'+(selLv>0?sel.rarity:"common")+'" style="font-size:17.5px;text-align:left;margin:0">#'+sel.num+' · '+(selLv>0?sel.name:"???")+'</b>'+
+       '<div class="rl-upg-subrow">'+(selLv>0?('<span class="rl-stars" style="font-size:14px">'+relicStarsHTML(selLv)+'</span>'+(selLv<sel.maxLevel?('<span style="color:#b45309;font-weight:900">→ '+(selLv+1)+'★</span>'):'')):'<span class="rl-ins-rarity">Chưa mở</span>')+'</div>'+
       '</div>'+
-      '<div style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:180px">'+
-       '<b class="rl-name t-'+(selLv>0?sel.rarity:"common")+'" style="font-size:20px;text-align:left;margin:0">#'+sel.num+' · '+(selLv>0?sel.name:"???")+'</b>'+
-       '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
-        '<span class="rl-ins-rarity">'+(selLv>0?("Phẩm chất: "+selRm.label):"Chưa mở khoá")+'</span>'+
-        '<span class="rl-stars" style="font-size:16px">'+(selLv>0?relicStarsHTML(selLv):"")+'</span>'+
-       '</div>'+
-      '</div>'+
+      walletHtml+
      '</div>'+
-     '<div class="rl-ins-box" style="flex:0 0 auto">'+relicLinesHTML(sel,selLv>0,selLv)+'</div>'+
      '<div class="rl-upg-stage">'+
       '<div class="rl-fx-layer" id="rlFxLayer"></div>'+
       stageInner+
-      (relicRollMsg?('<div style="font-size:14.5px;font-weight:800;text-align:center;z-index:2;color:'+(relicRollMsg.indexOf("THÀNH CÔNG")>=0||relicRollMsg.indexOf("TAM HOA")>=0||relicRollMsg.indexOf("Đã mở")>=0?"#86efac":"#fda4af")+'">'+relicRollMsg+'</div>'):'')+
+      (relicRollMsg?('<div class="rl-upg-msg" style="color:'+(relicRollMsg.indexOf("THÀNH CÔNG")>=0||relicRollMsg.indexOf("TAM HOA")>=0||relicRollMsg.indexOf("Đã mở")>=0?"#86efac":"#fda4af")+'">'+relicRollMsg+'</div>'):'')+
+      mascotHtml+
      '</div>'+
     '</div>'+
    '</div>';

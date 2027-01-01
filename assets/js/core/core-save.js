@@ -480,6 +480,7 @@ const VERSION_CHANGELOG=[
   "Ra mắt trọn bộ 3 Boss Map 3 phong cách Thủy Mặc Chibi: Băng Kiếm Tiên (3-1), Phù Thủy Băng Giá & Tượng Ma Nữ Tuyết triệu hồi Khôi Lỗi (3-2), Băng Long Cổ Đại hóa hình Băng Long Tuyết Nữ 2 pha phá trận (3-3) kèm kho hiệu ứng xé màn hình & thay đổi thiên địa 3–5 giây",
   "Tối ưu chiêu Thiên Định Kiếm gọn nét dễ nhìn, mượt FPS; bổ sung sprite thật cho Sói Thợ Săn, Lính Doanh Trại & Lính Xương; rương chiến đấu tự mở sau 10 giây nếu chưa mở; ẩn nguồn tìm Cổ Vật để giữ trải nghiệm khám phá ngẫu nhiên",
   "Thiết kế lại HUD chiến đấu 1 hàng gọn đồng nhất (khóa rộng ô DPS không nhấp nhô), Menu full màn hình chuẩn Mobile/Tablet, Chọn Thẻ 3 cột không cắt nửa, bảng Cộng Hưởng bỏ chữ dài sang thẻ chip trực quan, bảng Tổng Kết DPS co giãn gọn và đưa Nhiệm Vụ 3 block xuống cuối bảng",
+  "Nâng nhánh Lâu Đài lên trần Lv20 kèm tăng đều giá các nút Cây Kỹ Năng đang quá rẻ; làm lại Khế Ước Mèo NguyeZ, toàn bộ bảng dạng list trên PC/Tablet thành lưới đa cột gọn và tối ưu tab Nâng Cấp Cổ Vật (bỏ lặp chữ, giảm nhẹ đều xác suất gieo 3 xí ngầu theo sao)",
   "Khắc phục triệt để lỗi mất dữ liệu lưu khi chuyển tab hoặc đầy bộ nhớ trình duyệt (tự dọn nhật ký cũ, đồng bộ đa tab tức thì và lưu tự động khi rời trang)"
  ]},
  {version:"0.3.1",time:"01/01/2027 02:05",items:[

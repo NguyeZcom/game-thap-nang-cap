@@ -4354,6 +4354,70 @@ body.paused #permBar{
  .ms-cards{grid-template-columns:1fr;gap:6px}
  .ms-card{padding:6px 8px}
 }
+
+/* 8. KHẾ ƯỚC MÈO NGUYEZ & TOÀN BỘ MODAL DẠNG LIST TRÊN PC/TABLET — CÂN ĐỐI ĐA CỘT, KHÔNG THỪA TRỐNG PHẢI */
+#meoPactModal .panel{width:min(780px,95vw)!important;padding:16px 18px!important}
+.pact-hdr{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px;text-align:left}
+.pact-hdr img{width:54px;height:54px;border-radius:50%;border:2.5px solid #ffd94d;flex:none}
+.pact-hdr h2{margin:0!important;font-size:24px!important}
+#meoPactSub{margin:2px 0 0!important;color:#cbd5e1!important;font-size:14px!important;font-weight:700!important}
+#meoPactList{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:10px 0 12px!important}
+.pact-card{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:8px!important;padding:12px 11px!important;border-radius:12px!important;
+ border:2px solid rgba(255,217,77,.65)!important;background:rgba(12,20,26,.94)!important;
+ text-align:center!important;
+}
+.pact-nm{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:4px!important;font-size:17px!important;line-height:1.2!important;padding-bottom:6px;
+ border-bottom:1px dashed rgba(255,217,77,.25);
+}
+.pact-ic{font-size:28px!important;line-height:1!important}
+.pact-up,.pact-dn{
+ display:flex!important;align-items:center!important;gap:7px!important;text-align:left!important;
+ padding:6px 8px!important;border-radius:8px!important;font-size:13.5px!important;line-height:1.3!important;
+}
+.pact-up{background:rgba(34,197,94,.14)!important;border:1px solid rgba(74,222,128,.32)!important}
+.pact-dn{background:rgba(239,68,68,.14)!important;border:1px solid rgba(248,113,113,.32)!important}
+.pact-sign{width:20px!important;height:20px!important;font-size:14px!important;margin-top:0!important}
+#btnMeoPactSkip{min-height:44px!important;font-size:15px!important;padding:8px 16px!important}
+@media (max-width:600px){
+ #meoPactList{grid-template-columns:1fr!important;gap:8px!important}
+ .pact-nm{flex-direction:row!important;justify-content:flex-start!important;gap:8px!important;font-size:15.5px!important}
+ .pact-ic{font-size:22px!important}
+}
+
+/* Chuyển toàn bộ các danh sách 1 cột rộng trên PC/Tablet sang lưới cân đối, hết trống bên phải */
+@media (min-width:641px){
+ #saveSlotsList{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+ #sumDetail:not(.hidden){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 14px!important;align-items:start!important}
+ #sumDetail .logsec{margin:0!important;padding:8px 10px!important;border-radius:9px!important;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.08)!important}
+ #sumDetail .logsec:has(.logdmg),#sumDetail .logsec:has(.loglist){grid-column:1/-1!important}
+ .creditlist{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+}
+@media (min-width:840px){
+ #ttSkillGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+ .res-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media (min-width:601px) and (max-width:839px){
+ .res-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
+/* 9. TAB NÂNG CẤP CỔ VẬT — GỌN SẠCH, KHÔNG LẶP TEXT, KHÔNG THỪA PHẢI */
+.rl-upg-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;flex-wrap:wrap!important;padding-bottom:6px;border-bottom:2px solid rgba(107,68,35,.22)}
+.rl-upg-thumb{width:54px;height:54px;display:flex;align-items:center;justify-content:center;flex:none}
+.rl-upg-meta{display:flex;flex-direction:column;gap:2px;flex:1 1 160px;min-width:0}
+.rl-upg-subrow{display:flex;align-items:center;gap:6px;font-size:13px}
+.rl-upg-head .rl-wallet{margin-left:auto!important;gap:5px!important}
+.rl-upg-stage{padding:12px 14px!important;gap:8px!important;justify-content:center!important}
+.rl-upg-odds{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px;color:#e2e8f0;z-index:2}
+.rl-copy-chk{font-size:12.5px;color:#fde68a;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.rl-upg-msg{font-size:14px;font-weight:800;text-align:center;z-index:2}
+.rl-upg-stage .rl-mascot-row{margin-top:2px!important;padding:4px 8px!important;max-width:100%!important}
+.rl-upg-stage .rl-mascot-wrap{width:42px!important;height:42px!important}
+.rl-upg-stage .rl-mascot-img{width:40px!important;height:40px!important}
+.rl-upg-stage .rl-mb-txt{font-size:12.5px!important;line-height:1.25!important}
 </style>
 </head>
 <body>
@@ -5024,15 +5088,15 @@ body.paused #permBar{
 
 <!-- POPUP KHẾ ƯỚC MÈO NGUYEZ (WAVE 4 & WAVE 8) -->
 <div id="meoPactModal" class="overlay modal hidden"><div class="panel">
-  <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px">
-    <img src="assets/baucua/meo-nguyez.webp" alt="Mèo NguyeZ" style="width:70px;height:70px;border-radius:50%;border:2.5px solid #ffd94d">
+  <div class="pact-hdr">
+    <img src="assets/baucua/meo-nguyez.webp" alt="Mèo NguyeZ">
     <div>
-      <h2 style="margin:0;font-size:28px">Khế Ước Mèo NguyeZ</h2>
+      <h2>Khế Ước Mèo NguyeZ</h2>
       <p id="meoPactSub"></p>
     </div>
   </div>
   <div id="meoPactList"></div>
-  <div class="rowbtns"><button class="mbtn" id="btnMeoPactSkip" style="justify-content:center;font-size:18px;padding:14px 18px">Bỏ qua, chơi an toàn (nhát gan)</button></div>
+  <div class="rowbtns"><button class="mbtn" id="btnMeoPactSkip" style="justify-content:center">Bỏ qua, chơi an toàn (nhát gan)</button></div>
 </div></div>
 
 <!-- SỚI BẦU CUA NGAY TRONG CÂY KỸ NĂNG -->
@@ -5457,7 +5521,7 @@ if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "Vollkorn"
 <script src="assets/js/audio/audio.js?v=0.3.1r14"></script>
 <script src="assets/js/render/graphics.js?v=0.3.1"></script>
 <script src="assets/js/data/units-data.js?v=0.3.1r16"></script>
-<script src="assets/js/data/relics-data.js?v=0.3.1r15"></script>
+<script src="assets/js/data/relics-data.js?v=0.3.2"></script>
 <script src="assets/js/data/stage-missions.js?v=0.3.1r18"></script>
 <script src="assets/js/data/registry.js?v=0.3.1"></script>
 <script src="assets/js/combat/state-combat.js?v=0.3.1r16"></script>
@@ -5478,7 +5542,7 @@ if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "Vollkorn"
 <script src="assets/js/screens/screens.js?v=0.3.1r16"></script>
 <script src="assets/js/screens/world-map.js?v=0.3.1r14"></script>
 <script src="assets/js/screens/world-map-fx.js?v=0.3.1"></script>
-<script src="assets/js/progression/skilltree.js?v=0.3.1"></script>
+<script src="assets/js/progression/skilltree.js?v=0.3.2"></script>
 <script src="assets/js/progression/workshop-ui.js?v=0.3.1r14"></script>
 <script src="assets/js/screens/tutorial-vn.js?v=0.3.1"></script>
 <script src="assets/js/screens/baucua.js?v=0.3.1"></script>

@@ -57,21 +57,26 @@ const TREE_P=[25,41,68,111,183,301,495,813,1338,2200];
    Máu Lv1 nay +10% (300 -> 330), Lv2 +25% (375), giá
    Lv1 999 vàng, Lv2 2.633 vàng. Số mũi tên nút 101 và
    hồi máu nút 106 giữ đúng số Ngài chốt riêng. */
-const CASTLE_BOW_PCT=[5,12,25,45,80,140,260,500,1000,2200];
-/* Nút 108 Sát Thương Cung Lâu Đài Bậc 2 (0.2.34, Ngài chốt):
-   cộng TRỰC TIẾP sát thương mỗi mũi tên, không theo %.
-   0.2.41 dốc dần đầu cấp, trần +1.100 giữ nguyên. Cùng
-   cấp 10, nút 101 cho 1.380/mũi và 18 mũi, nút 108 cộng
-   1.100/mũi, chiếm 44% tổng 2.480/mũi. */
-const CASTLE_BOW_TIER2_FLAT=[8,18,35,70,140,280,500,800,1000,1100];
-const CASTLE_SHIELD_MAX=[15,35,70,130,240,450,900,1800,4000,9000];
-const CASTLE_HP_PCT=[10,25,50,90,160,300,600,1200,2600,6600];
-const CASTLE_ARMOR_PCT=[10,25,50,100,200,400,800,1600,3300,6600];
-/* Nút 106 Hồi Máu Lâu Đài (0.2.32, Ngài chốt): hồi theo
-   % máu tối đa mỗi giây, Lv1 0,5% -> Lv10 3%. Máu tối đa
-   trần 20.100 (300 +6600% nút 104 sau x3) thì hồi
-   101 -> 603 máu/giây. */
-const CASTLE_REGEN_PCT=[0.5,0.7,0.9,1.1,1.3,1.6,1.9,2.2,2.6,3];
+const CASTLE_BOW_PCT=[
+ 5,11,20,32,48,70,100,140,195,270,
+ 370,500,660,860,1100,1380,1700,2060,2460,2900];
+/* Nút 108 Sát Thương Cung Lâu Đài Bậc 2 (Lv20): cộng thẳng sát thương mỗi mũi tên */
+const CASTLE_BOW_TIER2_FLAT=[
+ 8,16,28,44,66,95,132,178,235,305,
+ 390,490,605,735,880,1040,1210,1390,1580,1780];
+const CASTLE_SHIELD_MAX=[
+ 20,45,85,145,230,350,520,750,1060,1480,
+ 2020,2700,3550,4600,5850,7300,8950,10800,12850,15000];
+const CASTLE_HP_PCT=[
+ 10,22,38,60,90,130,185,260,360,490,
+ 660,880,1160,1520,1980,2560,3280,4160,5250,6600];
+const CASTLE_ARMOR_PCT=[
+ 10,22,38,60,90,130,185,260,360,490,
+ 660,880,1160,1520,1980,2560,3280,4160,5250,6600];
+/* Nút 106 Hồi Máu Lâu Đài (Lv20): hồi theo % máu tối đa mỗi giây (0,3% -> 3,0%) */
+const CASTLE_REGEN_PCT=[
+ 0.3,0.4,0.5,0.6,0.75,0.9,1.05,1.2,1.35,1.5,
+ 1.65,1.8,1.95,2.1,2.25,2.4,2.55,2.7,2.85,3];
 const TREE_PH=[13,21,34,56,92,151,248,407,669,1100];
 /* MÁU % · GIÁP SỐ CỐ ĐỊNH (0.1.52, Ngài chốt): Máu mỗi tháp /
    Tướng khác nhau nên nút Máu ghi % (0% -> 25%); Giáp cố định
@@ -146,14 +151,23 @@ const TREE_COST_P20=[
  {coins:11500000,gems:750000,shards:50},{coins:15000000,gems:980000,shards:60}];
 const CRIT_RATE_20=[2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40];
 const CRIT_DMG_20=[15,30,48,68,92,120,152,188,228,272,320,372,428,488,552,620,692,768,848,935];
-const TREE_COST_P=[333,1053,3332,10538,33333,53561,86066,138296,222222,333333];
-/* Giá nhánh Lâu Đài 0.2.41: cấp đầu đắt hơn thang chung
-   x3/x2,5/x2/x1,5/x1,25/x1,1/x1,05 rồi giữ 3 cấp cuối;
-   nút 108 giá riêng cao hơn vì cộng trực tiếp mỗi mũi. */
-const CASTLE_NODE_COSTS=[999,2633,6664,15807,41666,58917,
- 90369,138296,222222,333333];
-const CASTLE_BOW_TIER2_COSTS=[1998,5686,15994,44260,119999,
- 176751,271107,414888,666666,999999];
+const TREE_COST_P=[1200,3400,9200,24000,58000,115000,210000,360000,580000,900000];
+/* Giá nhánh Lâu Đài Lv20 (v0.3.2): tăng cao dần theo cấp (Vàng + Linh Thạch + Đá Đỏ),
+   giữ vai trò đóng góp quan trọng ngang 1–2 tháp mạnh nhưng không thể max quá sớm. */
+const CASTLE_NODE_COSTS_20=[
+ {coins:1500},{coins:4200},{coins:11000},{coins:26000,gems:1200},{coins:55000,gems:3200},
+ {coins:105000,gems:6800},{coins:185000,gems:12000,shards:1},{coins:310000,gems:20000,shards:2},
+ {coins:500000,gems:32000,shards:4},{coins:780000,gems:48000,shards:6},
+ {coins:1180000,gems:74000,shards:9},{coins:1720000,gems:108000,shards:12},
+ {coins:2450000,gems:155000,shards:16},{coins:3450000,gems:220000,shards:21},
+ {coins:4750000,gems:300000,shards:27},{coins:6400000,gems:405000,shards:34},
+ {coins:8500000,gems:540000,shards:42},{coins:11100000,gems:705000,shards:51},
+ {coins:14200000,gems:905000,shards:60},{coins:18000000,gems:1150000,shards:70}];
+const CASTLE_BOW_TIER2_COSTS_20=CASTLE_NODE_COSTS_20.map(c=>({
+ coins:Math.round((c.coins||0)*1.6),
+ gems:c.gems?Math.round(c.gems*1.6):0,
+ shards:c.shards?Math.ceil(c.shards*1.5):0
+}));
 /* ----- SÁT THƯƠNG CHUỘT 3 BẬC (0.2.3, Ngài chốt rút từ 5 Bậc) -----
    Chỉ còn 3 nút: Bậc 1 Chung 004, Bậc 2 Tháp phụ 215,
    Bậc 3 Tướng 313. Bỏ hẳn nút 011 (Bậc 5 cũ) và 416
@@ -343,11 +357,11 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
  /* An Ủi Vàng Bậc 1 (013) + nhánh lên trên An Ủi Linh Thạch Bậc 1 (019) */
  treeNode("013","chung","An Ủi Vàng Bậc 1","icons/tree/013-comfort-coin.svg",-2880,-960,
   {vals:[19,49,99,219,399],kind:"comfort",max:5,
-   costs:goldCosts([99,299,599,999,1999]),
+   costs:goldCosts([400,1100,2600,5500,11000]),
    effLabel:"An Ủi Vàng Bậc 1"});
  treeNode("019","chung","An Ủi Linh Thạch Bậc 1","icons/p_gem.svg",-2880,-1440,
   {vals:[2,4,7,15,27],kind:"comfortGem",max:5,
-   costs:goldCosts([199,599,1299,2499,4999]),
+   costs:goldCosts([600,1600,3800,8000,16000]),
    effLabel:"An Ủi Linh Thạch Bậc 1"});
  treeLink("009","013");treeLink("013","019");
  /* Bậc 2 mở tự nhiên theo nhánh cha & tài nguyên (không khóa cứng theo Map) */
@@ -416,30 +430,30 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
   {vals:[1],kind:"centerOpen",center:true,important:true,max:1,
    costs:[{coins:50}],lines:["Khai mở cây kỹ năng","Lâu Đài bắt đầu bắn tên"]});
  treeNode("101","castle","Sát Thương Cung Lâu Đài Bậc 1","icons/p_castlebow.svg",-960,480,
-  {vals:CASTLE_BOW_PCT,fmt:"bowDmg",
-   costs:goldCosts([300,900,2400,6000,14000,26000,44000,72000,115000,180000]),
+  {vals:CASTLE_BOW_PCT,fmt:"bowDmg",max:20,
+   costs:CASTLE_NODE_COSTS_20,
    effLabel:"Sát Thương Cung Lâu Đài Bậc 1"});
- /* 108 Cung Bậc 2: đặt thẳng ngay dưới 101 trên đúng ô lưới 480, chỉ mở sau khi 101 đạt MAX */
+ /* 108 Cung Bậc 2: đặt thẳng ngay dưới 101 trên đúng ô lưới 480, chỉ mở sau khi 101 đạt MAX (Lv20) */
  treeNode("108","castle","Sát Thương Cung Lâu Đài Bậc 2",
   "icons/tree/412-split-arrows.svg",-960,960,
-  {vals:CASTLE_BOW_TIER2_FLAT,fmt:"bowDmgFlat",important:true,
-   costs:goldCosts(CASTLE_BOW_TIER2_COSTS),
+  {vals:CASTLE_BOW_TIER2_FLAT,fmt:"bowDmgFlat",important:true,max:20,
+   costs:CASTLE_BOW_TIER2_COSTS_20,
    effLabel:"Sát Thương Cung Lâu Đài Bậc 2"});
  treeNode("102","castle","Khiên Lâu Đài","icons/p_aegis.svg",-1440,480,
-  {vals:CASTLE_SHIELD_MAX,fmt:"shield",costs:goldCosts(CASTLE_NODE_COSTS),
+  {vals:CASTLE_SHIELD_MAX,fmt:"shield",max:20,costs:CASTLE_NODE_COSTS_20,
    effLabel:"Khiên lâu đài"});
  treeNode("103","castle","Tốc Độ Bắn Cung","icons/p_speed.svg",-1440,1440,
-  {vals:CASTLE_BOW_PCT,costs:goldCosts(CASTLE_NODE_COSTS),
+  {vals:CASTLE_BOW_PCT,max:20,costs:CASTLE_NODE_COSTS_20,
    effLabel:"Tốc độ bắn cung lâu đài"});
  treeNode("104","castle","Máu Lâu Đài","icons/p_towerhp.svg",-1440,960,
-  {vals:CASTLE_HP_PCT,costs:goldCosts(CASTLE_NODE_COSTS),
+  {vals:CASTLE_HP_PCT,max:20,costs:CASTLE_NODE_COSTS_20,
    effLabel:"Máu lâu đài"});
  treeNode("105","castle","Giáp Lâu Đài","icons/p_shield.svg",-1920,480,
-  {vals:CASTLE_ARMOR_PCT,armorFlat:CASTLE_ARMOR_FLAT,
-   costs:goldCosts(CASTLE_NODE_COSTS),
+  {vals:CASTLE_ARMOR_PCT,armorFlat:CASTLE_ARMOR_FLAT,max:20,
+   costs:CASTLE_NODE_COSTS_20,
    effLabel:"Giáp lâu đài (lớp riêng)"});
  treeNode("106","castle","Hồi Máu Lâu Đài","icons/p_regen.svg",-1920,960,
-  {vals:CASTLE_REGEN_PCT,fmt:"regenPct",costs:goldCosts(CASTLE_NODE_COSTS),
+  {vals:CASTLE_REGEN_PCT,fmt:"regenPct",max:20,costs:CASTLE_NODE_COSTS_20,
    effLabel:"Hồi máu lâu đài"});
  treeLink("107","101");treeLink("101","108");treeLink("101","102");treeLink("102","104");
  treeLink("104","103");
@@ -912,7 +926,7 @@ function skillUnlocked(id){
  if(id==="n003")return skillLv(id)>0||nhanPhamGateLv()>=1;
  if(id==="n017")return skillLv("n003")>=3;
  /* Các nút Bậc 2 chỉ mở sau khi MAX Bậc 1 tương ứng */
- if(id==="n108")return skillLv("n101")>=10;
+ if(id==="n108")return skillLv("n101")>=20;
  if(id==="n020")return skillLv("n013")>=5;
  if(id==="n021")return skillLv("n019")>=5;
  if(id==="n314")return skillLv("n213")>=1&&skillLv("n302")>=1;
@@ -936,7 +950,7 @@ function treeNodeVisible(node){
  if(node.id==="n003")
   return NHAN_PHAM_CORNERS.every(id=>treeNodeVisible(treeNodeById(id)));
  if(node.id==="n017")return skillLv("n003")>=3;
- if(node.id==="n108")return skillLv("n101")>=10;
+ if(node.id==="n108")return skillLv("n101")>=20;
  if(node.id==="n020")return skillLv("n013")>=5;
  if(node.id==="n021")return skillLv("n019")>=5;
  if(node.id==="n314")return skillLv("n213")>=1&&skillLv("n302")>=1;
@@ -1004,9 +1018,9 @@ let treeBonusCache=null;
    Tổng mũi theo cấp nút: Lv0: 1, Lv1: 2, Lv2: 3, Lv3: 4,
    Lv4: 5, Lv5: 6, Lv6: 7, Lv7: 8, Lv8: 10, Lv9: 13,
    Lv10: 18; hàm này trả số mũi cộng thêm trên mũi gốc 1. */
-const BOW_ARROWS_EXTRA_BY_LV=[0,1,2,3,4,5,6,7,9,12,17];
+const BOW_ARROWS_EXTRA_BY_LV=[0,1,1,2,2,3,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17];
 function bowArrowsExtra(lv){
- return BOW_ARROWS_EXTRA_BY_LV[Math.max(0,Math.min(10,lv||0))];
+ return BOW_ARROWS_EXTRA_BY_LV[Math.max(0,Math.min(20,lv||0))];
 }
 /* Giáp số cố định của một nút ở cấp hiện tại (0 nếu chưa nâng) */
 function nodeArmorFlat(code){
