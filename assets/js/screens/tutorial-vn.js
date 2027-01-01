@@ -279,3 +279,21 @@ function startBaucuaTutorial(){
   }
  });
 }
+
+/* ==================== HƯỚNG DẪN LINH VẬT MÈO SAU MÀN 1-1 (CHỈ VÀO NÚT BẢN ĐỒ — THOẠI TẠM "...") ==================== */
+function startMap11WorldMapTutorial(){
+ const steps=[
+  {
+   speaker:"mascot",
+   text:"...",
+   target:"#btnUpWorldMap",
+   dialogPos:"top"
+  }
+ ];
+ startVnTutorial(steps,()=>{
+  if(typeof save!=="undefined"&&save){
+   save.seenMap11Guide=true;
+   if(typeof persist==="function")persist();
+  }
+ });
+}

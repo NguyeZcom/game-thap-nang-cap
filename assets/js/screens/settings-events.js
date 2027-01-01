@@ -538,10 +538,16 @@ function bookCard(icon,name,sub,subClass){
    nhau. Chỉ hiện đơn vị người chơi đã mở; hình Tiến hoá
    Lv10 và tên Tiến hoá chỉ hiện khi đơn vị đó đã đạt
    Lv10, chưa đạt thì chỉ dạng thường, không lộ trước. */
+function bookMysteryCard(){
+ const card=document.createElement("div");
+ card.className="bookcard book-unk";
+ card.innerHTML='<div class="book-q">?</div><b>???</b>';
+ return card;
+}
 function bookUnitCard(kind,def){
  const openedLv=typeof bookOpenedLevel==="function"
   ?bookOpenedLevel(kind,def.id):0;
- if(openedLv<1)return null;
+ if(openedLv<1)return bookMysteryCard();
  const card=document.createElement("div");
  card.className="bookcard "+(kind==="heroes"?"bookhero":"booktower");
  const forms=document.createElement("div");forms.className="evoforms";
@@ -556,7 +562,7 @@ function bookUnitCard(kind,def){
   if(kind==="heroes"&&def.id==="knight")img.className="evo-knight";
   img.alt=def.name+" Lv"+lv;
   const cap=document.createElement("figcaption");
-  cap.textContent="Lv"+lv+(lv===10?tr("BOOK_EVO_2"):"");
+  cap.textContent="Lv"+lv+(lv===10?" ★":"");
   fig.appendChild(img);fig.appendChild(cap);
   forms.appendChild(fig);
  });
@@ -565,14 +571,19 @@ function bookUnitCard(kind,def){
  card.appendChild(b);
  const sm=document.createElement("small");
  sm.className="rarity-"+unitTierKey(def);
- sm.textContent=unitTier(def).name+
-  (openedLv>=10&&def.evo?" · Lv10 "+def.evo.name:"");
+ sm.textContent=unitTier(def).name+(openedLv>=10&&def.evo?" · "+def.evo.name:"");
  card.appendChild(sm);
- if(def.desc){
-  const d=document.createElement("small");
-  d.className="bookdesc";d.textContent=def.desc;
-  card.appendChild(d);
- }
+ /* Chỉ số icon gọn — KHÔNG wall of text */
+ const chips=document.createElement("div");
+ chips.className="book-statrow";
+ const hp=def.hp?("❤️ "+fmtBig(def.hp)):"";
+ const dmg=def.dmg?("⚔️ "+fmtBig(def.dmg)):"";
+ const rate=def.rate?("⚡ "+(1/Math.max(0.05,def.rate)).toFixed(1)+"/s"):"";
+ const rng=def.range?("🎯 "+Math.round(def.range)):"";
+ [hp,dmg,rate,rng].filter(Boolean).forEach(txt=>{
+  const sp=document.createElement("span");sp.textContent=txt;chips.appendChild(sp);
+ });
+ card.appendChild(chips);
  return card;
 }
 function bookHeroCard(m){return bookUnitCard("heroes",m)}
@@ -731,10 +742,10 @@ function renderBook(tab){
   achBanner.style.cssText="margin:0 0 10px;padding:9px 14px;border-radius:11px;background:rgba(245,185,33,.28);border:1.5px solid rgba(146,96,16,.58);color:#4a2c0c;font-weight:800;font-size:14.5px;text-align:center";
   achBanner.textContent="🏆 Đã đạt "+achUnlocked+"/"+achTotal+" Chiến Tích · +"+achUnlocked+"% Sát thương · +"+achUnlocked+"% Vàng";
   body.insertBefore(achBanner,body.firstChild);
-  achievementRows.filter(row=>row.unlocked).forEach(row=>{
+  achievementRows.forEach(row=>{
    const d=document.createElement("div");
    d.className="achslot"+(row.unlocked?" unlocked":" locked");
-   const star=document.createElement("span");star.className="star";star.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#33241a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><polygon points="32.0,8.0 38.3,23.3 54.8,24.6 42.3,35.3 46.1,51.4 32.0,42.8 17.9,51.4 21.7,35.3 9.2,24.6 25.7,23.3" fill="#ffd23c" /></g></svg>';
+   const star=document.createElement("span");star.className="star ach-ic";star.textContent=row.ic||"🏆";
    const name=document.createElement("b");name.className="achname";
    name.textContent=row.name;
    const desc=document.createElement("small");desc.className="achdesc";
@@ -749,8 +760,7 @@ function renderBook(tab){
     ?formatPlayDuration(row.current):fmtN(row.current);
    const targetText=row.metric==="playSeconds"
     ?formatPlayDuration(row.target):fmtN(row.target);
-   meta.textContent=tr(row.unlocked?"BOOK_ACH_UNLOCKED":"BOOK_ACH_LOCKED")+
-    " · "+tr("BOOK_ACH_PROGRESS",{current:currentText,target:targetText});
+   meta.textContent=(row.unlocked?"✔ ":"")+currentText+" / "+targetText;
    d.appendChild(star);d.appendChild(name);d.appendChild(desc);
    d.appendChild(progress);d.appendChild(meta);slots.appendChild(d);
   });
@@ -767,14 +777,16 @@ function renderBook(tab){
  else if(bookTab==="thap")
   TOWERS.forEach(t=>{const c=bookTowerCard(t);if(c)grid.appendChild(c)});
  else if(bookTab==="quai")
-  MONSTERS.filter(m=>bookOpenedLevel("monsters",m.id)>=1)
-   .forEach(m=>grid.appendChild(bookCard(
-    typeof monsterPortraitPath==="function"?monsterPortraitPath(m):("assets/chars/pg/"+m.id+"-portrait.png"),m.name,
-    (m.code?m.code+" · ":"")+"Wave "+m.fromWave)));
+  MONSTERS.forEach(m=>{
+   if(bookOpenedLevel("monsters",m.id)<1){grid.appendChild(bookMysteryCard());return}
+   const sub="❤️ "+fmtBig(m.hp||0)+" · ⚔️ "+fmtBig(m.dmg||0)+" · W"+(m.fromWave||1);
+   grid.appendChild(bookCard(
+    typeof monsterPortraitPath==="function"?monsterPortraitPath(m):("assets/chars/pg/"+m.id+"-portrait.png"),m.name,sub));
+  });
  else if(bookTab==="boss")
   BOSSES.filter(b=>bookOpenedLevel("bosses",b.id)>=1)
    .forEach(b=>grid.appendChild(bookCard(b.img||null,b.name,
-    b.stageId?"Boss "+b.stageId:"Boss")));
+    (b.stageId?"Boss "+b.stageId:"Boss")+(b.hp?" · ❤️ "+fmtBig(b.hp):""))));
  else{
   /* Nâng Cấp: chỉ hệ nào đã có ít nhất một nút được nâng
      mới hiện; Nhân Phẩm chỉ hiện khi nút 003 đã mở.
@@ -912,10 +924,19 @@ if(typeof initBaucua==="function")initBaucua();
  $("btnExit").onclick=()=>{audioInit();sfx("click");askExit()};
  $("btnUpPlay").onclick=()=>{sfx("click");startNextIncompleteRun()};
  $("btnUpMenu").onclick=()=>{sfx("click");toMenu()};
- $("btnSumUp").onclick=()=>{sfx("click");openUpgrades()};
- $("btnSumPlay").onclick=()=>{sfx("click");startNextIncompleteRun()};
- $("btnSumMenu").onclick=()=>{sfx("click");toMenu()};
- $("btnSumContinue").onclick=()=>{sfx("click");continueStage()};
+ const afterSummaryMaybeMap11Guide=(fallbackFn)=>{
+  if(G&&G.pendingMap11Guide&&save&&!save.seenMap11Guide){
+   G.pendingMap11Guide=false;
+   openUpgrades();
+   setTimeout(()=>{if(typeof startMap11WorldMapTutorial==="function")startMap11WorldMapTutorial()},280);
+   return;
+  }
+  fallbackFn();
+ };
+ $("btnSumUp").onclick=()=>{sfx("click");afterSummaryMaybeMap11Guide(()=>openUpgrades())};
+ $("btnSumPlay").onclick=()=>{sfx("click");afterSummaryMaybeMap11Guide(()=>startNextIncompleteRun())};
+ $("btnSumMenu").onclick=()=>{sfx("click");afterSummaryMaybeMap11Guide(()=>toMenu())};
+ $("btnSumContinue").onclick=()=>{sfx("click");afterSummaryMaybeMap11Guide(()=>continueStage())};
  $("btnPause").onclick=onPauseButton;
  $("rewardBtn").onclick=()=>{audioInit();openRewardChest()};
  $("btnPlaceCancel").onclick=()=>cancelPlacing();

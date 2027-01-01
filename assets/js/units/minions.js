@@ -1284,10 +1284,16 @@ function updateMinions(dt){
    if(ev.count>0||d<95){
     const ax=ev.count>0?ev.x:(mn.x-target.x)/(d||1);
     const ay=ev.count>0?ev.y:(mn.y-target.y)/(d||1);
-    /* trộn thêm hướng vòng cung quanh Lâu Đài để không bị ép vào góc */
+    /* trộn thêm hướng vòng cung quanh Lâu Đài kèm khóa hướng 0,75s chống đổi dấu giật trái phải */
     const ca=Math.atan2(mn.y-CY,mn.x-CX);
     const txDir=-Math.sin(ca),tyDir=Math.cos(ca);
-    const sgn=(ax*txDir+ay*tyDir)>=0?1:-1;
+    const dot=ax*txDir+ay*tyDir;
+    mn._kiteSignT=Math.max(0,(mn._kiteSignT||0)-dt);
+    if(!mn._kiteSign||mn._kiteSignT<=0||Math.abs(dot)>0.35){
+     const want=dot>=0?1:-1;
+     if(want!==mn._kiteSign){mn._kiteSign=want;mn._kiteSignT=0.75;}
+    }
+    const sgn=mn._kiteSign||1;
     const kx=clamp(mn.x+(ax*0.72+txDir*sgn*0.45)*90,56,W-56);
     const ky=clamp(mn.y+(ay*0.72+tyDir*sgn*0.45)*90,80,H-56);
     moveMinion(mn,kx,ky,dt,1.15);

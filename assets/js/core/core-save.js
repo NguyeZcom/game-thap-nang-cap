@@ -472,10 +472,17 @@
    & bù x2 sát thương hiệu ứng; sửa triệt để lỗi rách hình VFX
    Thiên Thủ; nâng thang sát thương chuột 30 cấp (base 30, Lv10
    1.020 ngang trụ Lv10 ở Map 2) và x2 Phạm Vi Vòng Chuột. */
-const GAME_VERSION="0.3.2";
+const GAME_VERSION="0.3.3";
 /* Lịch sử cập nhật hiển thị khi bấm nút phiên bản (Menu / Cài Đặt).
    Mỗi lần push phiên bản mới luôn thêm 1 mục mới lên đầu kèm ngày giờ. */
 const VERSION_CHANGELOG=[
+ {version:"0.3.3",time:"01/01/2027 19:35",items:[
+  "Tối ưu hệ thống gửi log về Drive (bỏ gửi lặp 10 phút; chỉ gửi sau khi kết thúc trận có dữ liệu mới, khử trùng theo mã thiết bị + nội dung, cooldown 3 phút, giới hạn 120KB/file và ghi đè đúng 1 file duy nhất mỗi thiết bị)",
+  "Làm lại Sách Chiến Tích gọn bằng icon chỉ số (Quái, Tháp, Tướng chưa gặp hiện dấu ?; riêng Boss chỉ hiện Boss đã gặp) và thiết kế lại 17 Thành Tựu gắt hơn gắn với Nhiệm Vụ Phụ, tiến trình lâu dài và sự kiện đơn lẻ đáng nhớ",
+  "Tăng độ trâu, sát thương và tốc đánh Boss Màn 1 (1-1, 1-2, 1-3) thêm ~12–14%; thêm màn hình Thắng Boss Lần Đầu + Rương Thưởng Phá Đảo riêng (mở rương xong mới qua tổng kết) và hướng dẫn Linh Vật Mèo chỉ vào nút Bản Đồ sau khi qua 1-1",
+  "Sửa triệt để các lỗi từ báo cáo kiểm định: khóa vòng đời overlay Tiến hoá chống kẹt khi ảnh tải chậm, siết trường hợp biên Reroll / Cấm thẻ / Rương bản đồ giữ đúng rank, đổi tên Tháp Kỹ Thuật, thống nhất nguồn Đá Đỏ Map 2–3, giới hạn trần gọi quái Boss, giữ tầm nảy Tháp Ánh Sáng, chống đổi dấu kite Tướng và bảo vệ save hỏng khi chuyển slot",
+  "Ghi nhận đợt cân bằng kinh tế, mật độ bầy quái (320→620) và đường cong Boss 9 màn, nâng nhánh Lâu Đài lên Lv20, chuẩn hóa chỉ số Cổ Vật (10%→35%) cùng luật Tam Hoa (+1★ / +2★) và tỉ lệ 3d6 (74,1%→16,2%)"
+ ]},
  {version:"0.3.2",time:"01/01/2027 12:05",items:[
   "Ra mắt trọn bộ 3 Boss Map 3 phong cách Thủy Mặc Chibi: Băng Kiếm Tiên (3-1), Phù Thủy Băng Giá & Tượng Ma Nữ Tuyết triệu hồi Khôi Lỗi (3-2), Băng Long Cổ Đại hóa hình Băng Long Tuyết Nữ 2 pha phá trận (3-3) kèm kho hiệu ứng xé màn hình & thay đổi thiên địa 3–5 giây",
   "Tối ưu chiêu Thiên Định Kiếm gọn nét dễ nhìn, mượt FPS; bổ sung sprite thật cho Sói Thợ Săn, Lính Doanh Trại & Lính Xương; rương chiến đấu tự mở sau 10 giây nếu chưa mở; ẩn nguồn tìm Cổ Vật để giữ trải nghiệm khám phá ngẫu nhiên",
@@ -1199,18 +1206,27 @@ function switchSaveSlot(slotId){
  activeSaveSlot=slotId;
  saveSlotsMeta.active=slotId;
  persistSlotsMeta();
- let loaded=null;
+ let loaded=null,rawFound=null;
  try{
-  const raw=localStorage.getItem(saveSlotKey(slotId))||
+  rawFound=localStorage.getItem(saveSlotKey(slotId))||
    (slotId===3?localStorage.getItem(SAVE_KEY):null);
-  if(raw)loaded=JSON.parse(raw);
- }catch(e){}
+  if(rawFound)loaded=JSON.parse(rawFound);
+ }catch(e){
+  /* Save hỏng JSON: sao lưu bản gốc để không mất dữ liệu, không tự ghi đè sạch */
+  if(rawFound){
+   try{localStorage.setItem(saveSlotKey(slotId)+"-corrupt-bak",rawFound)}catch(_){}
+  }
+  loaded=null;
+ }
  if(loaded&&typeof loaded==="object"){
   applyLoadedSaveObject(loaded);
- }else{
+ }else if(!rawFound){
   const fresh=makeCleanFreshSlotSave();
   applyLoadedSaveObject(fresh);
   persist();
+ }else{
+  const fresh=makeCleanFreshSlotSave();
+  applyLoadedSaveObject(fresh);
  }
  if(typeof renderSaveSlots==="function")renderSaveSlots();
  return true;
@@ -1373,27 +1389,27 @@ function playerStats(){
  return save.stats&&typeof save.stats==="object"
   ?save.stats:ensurePlayerStats(false);
 }
+/* Hệ Thành Tựu v0.3.3 (khung nền gắt & liên kết Nhiệm Vụ — Ngài sẽ bổ sung thêm sau):
+   Bỏ các mốc quá dễ (1 trận, 10 phút, 1 thắng...); tập trung vào Nhiệm Vụ Phụ,
+   hành trình cày lâu dài và các sự kiện đơn lẻ đáng nhớ. */
 const PLAYER_ACHIEVEMENTS=[
- {id:"first_battle",name:"Trận Đầu Tiên",desc:"Hoàn thành 1 trận",metric:"runsFinished",target:1,unit:"trận"},
- {id:"play_10_minutes",name:"Khởi Động",desc:"Chơi tổng cộng 10 phút",metric:"playSeconds",target:600,unit:"giây"},
- {id:"play_1_hour",name:"Thủ Thành Bền Bỉ",desc:"Chơi tổng cộng 1 giờ",metric:"playSeconds",target:3600,unit:"giây"},
- {id:"play_10_hours",name:"Cột Mốc Lâu Đài",desc:"Chơi tổng cộng 10 giờ",metric:"playSeconds",target:36000,unit:"giây"},
- {id:"battles_10",name:"Mười Trận Máu Lửa",desc:"Hoàn thành 10 trận",metric:"runsFinished",target:10,unit:"trận"},
- {id:"battles_50",name:"Năm Mươi Trận",desc:"Hoàn thành 50 trận",metric:"runsFinished",target:50,unit:"trận"},
- {id:"first_victory",name:"Hạ Boss Đầu Tiên",desc:"Thắng 1 trận",metric:"victories",target:1,unit:"trận thắng"},
- {id:"victories_5",name:"Khắc Tinh Của Boss",desc:"Thắng 5 trận",metric:"victories",target:5,unit:"trận thắng"},
- {id:"boss_10",name:"Săn Boss",desc:"Hạ 10 Boss",metric:"bossKills",target:10,unit:"Boss"},
- {id:"kills_1000",name:"Ngàn Quái",desc:"Hạ 1.000 quái",metric:"kills",target:1000,unit:"quái"},
- {id:"kills_10000",name:"Vạn Quái",desc:"Hạ 10.000 quái",metric:"kills",target:10000,unit:"quái"},
- {id:"kills_100000",name:"Biển Quái Không Qua",desc:"Hạ 100.000 quái",metric:"kills",target:100000,unit:"quái"},
- {id:"gold_10000",name:"Kho Vàng Đầu Tiên",desc:"Kiếm tổng cộng 10.000 vàng",metric:"goldEarned",target:10000,unit:"vàng"},
- {id:"gold_100000",name:"Phú Hộ Lâu Đài",desc:"Kiếm tổng cộng 100.000 vàng",metric:"goldEarned",target:100000,unit:"vàng"},
- {id:"gold_1000000",name:"Kho Báu Vương Quốc",desc:"Kiếm tổng cộng 1.000.000 vàng",metric:"goldEarned",target:1000000,unit:"vàng"},
- {id:"gems_1000",name:"Ngàn Linh Thạch",desc:"Kiếm tổng cộng 1.000 Linh Thạch",metric:"gemsEarned",target:1000,unit:"Linh Thạch"},
- {id:"shards_10",name:"Mảnh Vỡ Đầu Tiên",desc:"Kiếm tổng cộng 10 Mảnh Vỡ Tinh Thể",metric:"shardsEarned",target:10,unit:"Mảnh"},
- {id:"chests_50",name:"Năm Mươi Rương",desc:"Mở 50 rương phần thưởng",metric:"chestsOpened",target:50,unit:"rương"},
- {id:"cards_100",name:"Trăm Thẻ",desc:"Chọn 100 thẻ",metric:"cardsPicked",target:100,unit:"thẻ"},
- {id:"stage_2",name:"Tiến Vào Màn 2",desc:"Đạt màn 2",metric:"recordStage",target:2,unit:"màn"},
+ {id:"missions_9",ic:"📋",name:"Người Thực Thi",desc:"Hoàn thành 9 Nhiệm Vụ Phụ",metric:"missionsDone",target:9,unit:"nhiệm vụ"},
+ {id:"missions_18",ic:"📜",name:"Chinh Phạt Kỷ Luật",desc:"Hoàn thành 18 Nhiệm Vụ Phụ",metric:"missionsDone",target:18,unit:"nhiệm vụ"},
+ {id:"missions_27",ic:"👑",name:"Tuyệt Đối Hoàn Hảo",desc:"Hoàn thành toàn bộ 27 Nhiệm Vụ Phụ",metric:"missionsDone",target:27,unit:"nhiệm vụ"},
+ {id:"kills_10000",ic:"💀",name:"Đồ Sát Vạn Quái",desc:"Hạ 10.000 quái",metric:"kills",target:10000,unit:"quái"},
+ {id:"kills_100000",ic:"☠️",name:"Biển Quái Không Qua",desc:"Hạ 100.000 quái",metric:"kills",target:100000,unit:"quái"},
+ {id:"boss_15",ic:"⚔️",name:"Thợ Săn Quỷ Vương",desc:"Hạ 15 Boss",metric:"bossKills",target:15,unit:"Boss"},
+ {id:"boss_50",ic:"🔥",name:"Ác Mộng Của Boss",desc:"Hạ 50 Boss",metric:"bossKills",target:50,unit:"Boss"},
+ {id:"gold_1m",ic:"🪙",name:"Kho Báu Vương Quốc",desc:"Tích lũy 1.000.000 Vàng",metric:"goldEarned",target:1000000,unit:"vàng"},
+ {id:"gold_20m",ic:"💰",name:"Đế Chế Hoàng Kim",desc:"Tích lũy 20.000.000 Vàng",metric:"goldEarned",target:20000000,unit:"vàng"},
+ {id:"gems_50000",ic:"💎",name:"Kho Mỏ Linh Thạch",desc:"Tích lũy 50.000 Linh Thạch",metric:"gemsEarned",target:50000,unit:"Linh Thạch"},
+ {id:"shards_200",ic:"🔴",name:"Thợ Rèn Đá Đỏ",desc:"Tích lũy 200 Đá Đỏ",metric:"shardsEarned",target:200,unit:"Đá Đỏ"},
+ {id:"play_5h",ic:"⏳",name:"Chiến Binh Trường Chinh",desc:"Chơi tổng cộng 5 giờ",metric:"playSeconds",target:18000,unit:"giây"},
+ {id:"evt_flawless_boss",ic:"🛡️",name:"Bất Bại Trước Vương",desc:"Thắng Boss không vỡ Tháp nào",metric:"evtFlawlessBoss",target:1,unit:"lần"},
+ {id:"evt_speed_boss",ic:"⚡",name:"Nhất Kích Đoạt Mệnh",desc:"Hạ Boss trong 45 giây",metric:"evtSpeedBoss",target:1,unit:"lần"},
+ {id:"evt_clear_2_3",ic:"🏜️",name:"Chinh Phục Sa Mạc",desc:"Đánh bại Boss 2-3",metric:"evtClear23",target:1,unit:"lần"},
+ {id:"evt_clear_3_3",ic:"🐉",name:"Đồ Long Tuyết Đỉnh",desc:"Đánh bại Boss 3-3 Băng Long",metric:"evtClear33",target:1,unit:"lần"},
+ {id:"evt_resonance_2",ic:"✨",name:"Bậc Thầy Cộng Hưởng",desc:"Kích hoạt ≥ 2 Cộng Hưởng cùng lúc",metric:"evtResonance2",target:1,unit:"lần"}
 ];
 function playerMetricValue(metric){
  const stats=playerStats();
@@ -1403,6 +1419,15 @@ function playerMetricValue(metric){
  if(metric==="shardsEarned")return stats.resourcesEarned.shards;
  if(metric==="recordStage")return Math.floor(cleanStatNum(save.recordStage));
  if(metric==="recordWave")return Math.floor(cleanStatNum(save.recordWave));
+ if(metric==="missionsDone"){
+  const sm=(save&&save.stageMissions)||{};
+  return Object.keys(sm).filter(k=>!!sm[k]).length;
+ }
+ if(metric==="evtClear23")return (typeof worldStageCompleted==="function"&&worldStageCompleted("2-3"))?1:0;
+ if(metric==="evtClear33")return (typeof worldStageCompleted==="function"&&worldStageCompleted("3-3"))?1:0;
+ if(metric==="evtFlawlessBoss")return cleanStatNum(stats.evtFlawlessBoss);
+ if(metric==="evtSpeedBoss")return cleanStatNum(stats.evtSpeedBoss);
+ if(metric==="evtResonance2")return cleanStatNum(stats.evtResonance2);
  return cleanStatNum(stats[metric]);
 }
 function refreshPlayerAchievements(markNew){
@@ -1426,7 +1451,7 @@ function playerAchievementRows(){
   const current=playerMetricValue(def.metric);
   const saved=stats.achievements[def.id]||null;
   const unlocked=current>=def.target||!!saved;
-  return{id:def.id,name:def.name,description:def.desc,
+  return{id:def.id,ic:def.ic||"🏆",name:def.name,description:def.desc,
    metric:def.metric,unit:def.unit,
    current:def.metric==="playSeconds"
     ?Math.floor(current):Math.floor(current),

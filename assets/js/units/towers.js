@@ -440,9 +440,10 @@ function updateTowers(dt){
     const seen=new Set([first]);
     targets.push(first);
     let cur=first;
+    const maxBounceDist2=(range*1.18)*(range*1.18);
     while(targets.length<maxBeam){
      const nxt=typeof gridFindNearest==="function"
-      ?gridFindNearest(cur.x,cur.y,220,m=>!m.dead&&!seen.has(m))
+      ?gridFindNearest(cur.x,cur.y,220,m=>!m.dead&&!seen.has(m)&&dist2(m.x,m.y,t.x,t.y)<=maxBounceDist2)
       :null;
      if(!nxt)break;
      seen.add(nxt);targets.push(nxt);cur=nxt;

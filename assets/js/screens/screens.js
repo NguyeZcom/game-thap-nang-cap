@@ -179,19 +179,24 @@ function awardRunGold(countRun){
    :Math.max(1,G.stage||1);
  }
  G.shardsEarned=Math.round(((G.shardsRun||0)+bossShards)*10)/10;
- /* THƯỞNG PHÁ ĐẢO BOSS LẦN ĐẦU (Đợt 2 chống lạm phát, giữ nhịp 7-15 ván/màn):
-    +35% Vàng trận, +25% Linh Thạch trận + cục Linh Thạch cố định vừa phải + 1..2 Đá Đỏ */
+ /* THƯỞNG PHÁ ĐẢO BOSS LẦN ĐẦU (Mục 5 — v0.3.3):
+    KHÔNG cộng dồn sẵn vào tổng kết! Lưu vào G.firstClearPending để người chơi
+    mở rương thưởng riêng trên màn hình thắng Boss lần đầu, nhận xong mới qua tổng kết. */
  const FIRST_CLEAR_GEMS={"1-1":100,"1-2":200,"1-3":350,"2-1":650,"2-2":950,"2-3":1350,"3-1":1900,"3-2":2600,"3-3":3500};
  const isFirstClear=!!G.victory&&(typeof worldStageCompleted==="function"?!worldStageCompleted(stageId):false);
  if(isFirstClear){
   const fcGold=Math.ceil(G.coinsEarned*0.35);
   const fcGems=Math.ceil(G.gemsEarned*0.25)+(FIRST_CLEAR_GEMS[stageId]||200);
   const fcShards=mapIdx===3?2:(mapIdx===2?1.5:1);
+  const bDef=typeof bossDefForStage==="function"?bossDefForStage():null;
+  G.firstClearPending={
+   stageId,
+   bossName:(bDef&&(bDef.titleName||bDef.name))||("Boss "+stageId),
+   bossImg:(bDef&&bDef.img)||"",
+   gold:fcGold,gems:fcGems,shards:fcShards,claimed:false
+  };
   G.firstClearBonus={gold:fcGold,gems:fcGems,shards:fcShards};
-  G.coinsEarned+=fcGold;
-  G.gemsEarned+=fcGems;
-  G.shardsEarned=Math.round((G.shardsEarned+fcShards)*10)/10;
-  if(typeof logEvent==="function")logEvent("first_clear_bonus",{detail:"Phá đảo lần đầu "+stageId+": +"+fcGold+" vàng, +"+fcGems+" Linh Thạch, +"+fcShards+" Đá Đỏ"});
+  if(typeof logEvent==="function")logEvent("first_clear_bonus",{detail:"Phá đảo lần đầu "+stageId+" (chờ mở rương): +"+fcGold+" vàng, +"+fcGems+" Linh Thạch, +"+fcShards+" Đá Đỏ"});
  }
  /* Nhiệm vụ phụ từng màn (Mục #11): kiểm chứng & cộng thưởng 1 lần/nhiệm vụ */
  if(typeof evaluateStageMissionsOnEnd==="function"){
@@ -269,11 +274,75 @@ function gameOver(victory){
   G.shake=Math.max(G.shake,save.settings.shake?14:0);
   sfx("boom");
  }
+ /* Ghi nhận thành tựu sự kiện đơn lẻ đáng nhớ khi thắng Boss */
+ if(victory&&typeof addPlayerStat==="function"){
+  const brokenTowers=Object.values(G.towers||{}).some(t=>t&&(t.broken||t.hp<=0))||(G.destroyedTowersCount||0)>0;
+  if(!brokenTowers)addPlayerStat("evtFlawlessBoss",1);
+  if(G.bossStartTime!=null&&G.bossKillTime!=null&&(G.bossKillTime-G.bossStartTime)<=45)addPlayerStat("evtSpeedBoss",1);
+ }
+ if(victory&&G.worldStageId==="1-1"&&save&&!save.seenMap11Guide){
+  G.pendingMap11Guide=true;
+ }
  $("sumTitle").textContent=victory
   ?(tr("SUMMARY_VICTORY",{n:G.stage})+(G.firstClearBonus?" · 🏆 PHÁ ĐẢO LẦN ĐẦU!":""))
   :tr("SUMMARY_DEFEAT");
  /* thẻ chỉ số + báo cáo gọn do renderBalanceReport dựng */
  renderBalanceReport();
  if(typeof debugOnRunEnd==="function")debugOnRunEnd(victory);
- setTimeout(()=>{if(G&&G.over){show("summary",true);menuStats()}},victory?500:1100);
+ setTimeout(()=>{
+  if(!G||!G.over)return;
+  if(victory&&G.firstClearPending&&!G.firstClearPending.claimed&&typeof openFirstBossClearModal==="function"){
+   openFirstBossClearModal();
+  }else{
+   show("summary",true);menuStats();
+  }
+ },victory?500:1100);
+}
+function openFirstBossClearModal(){
+ const m=$("firstBossClearModal"),p=G&&G.firstClearPending;
+ if(!m||!p){show("summary",true);menuStats();return}
+ const title=$("fbcTitle"),sub=$("fbcSub"),img=$("fbcBossImg"),
+  rwBox=$("fbcRewards"),btnOpen=$("btnFbcOpen"),btnNext=$("btnFbcNext");
+ if(title)title.textContent="🏆 ĐÃ ĐÁNH BẠI BOSS "+p.bossName.toUpperCase()+"!";
+ if(sub)sub.textContent="Chiến thắng lần đầu Màn "+p.stageId+" · Bấm mở Rương Thưởng Phá Đảo!";
+ if(img){
+  if(p.bossImg){img.src=assetURL(p.bossImg);img.classList.remove("hidden")}
+  else img.classList.add("hidden");
+ }
+ if(rwBox){
+  rwBox.classList.add("hidden");
+  rwBox.innerHTML=
+   '<span class="ms-rw coin">🪙 +'+fmtN(p.gold)+' Vàng</span>'+
+   '<span class="ms-rw gem">💎 +'+fmtN(p.gems)+' Linh Thạch</span>'+
+   '<span class="ms-rw shard">🔴 +'+fmtN(p.shards)+' Đá Đỏ</span>';
+ }
+ if(btnOpen){
+  btnOpen.classList.remove("hidden");btnOpen.disabled=false;
+  btnOpen.onclick=()=>{
+   if(!G||!G.firstClearPending||G.firstClearPending.claimed)return;
+   const fc=G.firstClearPending;
+   fc.claimed=true;
+   save.coins=(save.coins||0)+fc.gold;
+   addLifetimeGold(fc.gold);
+   save.gems=(save.gems||0)+fc.gems;
+   save.shards=Math.round(((save.shards||0)+fc.shards)*10)/10;
+   if(typeof addEarnedResources==="function")addEarnedResources({gems:fc.gems,shards:fc.shards});
+   persist();
+   if(typeof sfx==="function")sfx("chest",{tier:5,dur:0.65});
+   if(rwBox)rwBox.classList.remove("hidden");
+   btnOpen.classList.add("hidden");
+   if(btnNext)btnNext.classList.remove("hidden");
+   menuStats();
+  };
+ }
+ if(btnNext){
+  btnNext.classList.add("hidden");
+  btnNext.onclick=()=>{
+   show("firstBossClearModal",false);
+   renderBalanceReport();
+   show("summary",true);
+   menuStats();
+  };
+ }
+ show("firstBossClearModal",true);
 }

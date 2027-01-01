@@ -778,7 +778,7 @@ function startBossIntro(def){
    lại. Hàng chờ chỉ phát khi đóng màn chọn thẻ / bỏ tạm
    dừng, không chồng lên màn chọn thẻ hay giới thiệu Boss. */
 const UNIT_INTRO_MS=3500;
-let unitIntroTimer=null,unitIntroDone=null;
+let unitIntroTimer=null,unitIntroDone=null,unitIntroGen=0;
 function queueUnitIntro(kind,def){
  if(!G||G.over||!def)return false;
  if(!G.unitIntroQueue)G.unitIntroQueue=[];
@@ -800,6 +800,7 @@ function hideUnitIntro(){
  if(o){o.classList.add("hidden");o.classList.remove("show")}
 }
 function cancelUnitIntro(){
+ unitIntroGen++;
  if(unitIntroTimer){clearTimeout(unitIntroTimer);unitIntroTimer=null}
  unitIntroDone=null;hideUnitIntro();
  if(G)G.unitIntroQueue=[];
@@ -813,7 +814,9 @@ function startUnitIntroQueue(onDone){
  unitIntroDone=typeof onDone==="function"?onDone:null;
  const run=G;
  const next=()=>{
-  if(G!==run||!G||G.over){unitIntroDone=null;return}
+  unitIntroGen++;
+  const myGen=unitIntroGen;
+  if(G!==run||!G||G.over){unitIntroDone=null;hideUnitIntro();return}
   const item=G.unitIntroQueue.shift();
   if(!item){
    hideUnitIntro();
@@ -828,11 +831,18 @@ function startUnitIntroQueue(onDone){
   if(stageEl)stageEl.textContent=tr(item.kind==="tower"
    ?"UNIT_INTRO_TOWER":"UNIT_INTRO_HERO");
   if(nameEl)nameEl.textContent=item.name;
-  if(lineEl)lineEl.textContent=item.baseName+" — "+item.desc;
+  if(lineEl)lineEl.textContent=item.baseName+" · "+item.desc;
   if(typeof syncPlacingCursor==="function")syncPlacingCursor();
   if(typeof updateRewardBtn==="function")updateRewardBtn();
+  /* Cho phép bấm/chạm để đóng ngay, không bao giờ kẹt toàn màn hình */
+  overlay.onclick=()=>{
+   if(myGen!==unitIntroGen)return;
+   if(unitIntroTimer){clearTimeout(unitIntroTimer);unitIntroTimer=null;}
+   next();
+  };
   setIntroImageAndShow(img,assetURL(item.img),()=>{
-   if(G!==run||!G||G.over)return;
+   /* Chặn callback tải ảnh muộn hiện lại overlay sau khi timer đã tắt */
+   if(myGen!==unitIntroGen||G!==run||!G||G.over||G.state!=="unitIntro")return;
    overlay.classList.remove("hidden","show");
    void overlay.offsetWidth; /* chạy lại hoạt ảnh từ đầu */
    overlay.classList.add("show");
@@ -880,7 +890,7 @@ function spawnBoss(){
   (bossCfg?bossCfg.globalMul:1)*bDmgMul);
  const initScale=bossPhaseScale(1,def);
  const boss={def,x,y,prevX:x,prevY:y,hp,maxHp:hp,armor:maxArmor,maxArmor,elite:false,
-  speed:def.speed*diff,dmg:baseDmg,baseDmg,
+  speed:def.speed*diff,dmg:baseDmg,baseDmg,atkRate:def.atkRate||0.85,
   trapBaseDmg:Math.ceil(16*Math.pow(1.25,G.stage-1)*diff*
    (G.stage===1?1.3:1)*(bossCfg?bossCfg.globalMul:1)*bDmgMul),
   xp:def.xp*1.4*Math.pow(1.3,G.stage-1),gold:def.gold*1.6,

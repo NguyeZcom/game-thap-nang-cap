@@ -122,8 +122,10 @@ function updateStageMissionsTrack(){
   trk.minionsBuilt[m.def.id]=true;
   if((m.level||1)>=10)mLv10++;
  });
- trk.maxTowerCount=Math.max(trk.maxTowerCount,Object.keys(trk.towersBuilt).length);
- trk.maxMinionCount=Math.max(trk.maxMinionCount,Object.keys(trk.minionsBuilt).length);
+ const liveTowers=tws.filter(t=>t&&t.def&&t.hp>0).length;
+ const liveMinions=mns.filter(m=>m&&m.def).length;
+ trk.maxTowerCount=Math.max(trk.maxTowerCount,liveTowers,Object.keys(trk.towersBuilt).length);
+ trk.maxMinionCount=Math.max(trk.maxMinionCount,liveMinions,Object.keys(trk.minionsBuilt).length);
  trk.maxTowersLv10=Math.max(trk.maxTowersLv10,tLv10);
  trk.maxMinionsLv10=Math.max(trk.maxMinionsLv10,mLv10);
  if(G.damageTaken&&G.damageTaken.castle>trk.castleHpLost){

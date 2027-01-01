@@ -347,16 +347,7 @@ function desertOnMonsterDeath(m){
  if(d.dustCloud){
   fx("smoke/dust-puff",m.x,m.y,{scale:1.2,layer:1,alpha:0.85});
  }
- // Tinh Anh Map 2 có tỉ lệ rơi thẳng 0,5 Đá Đỏ (trần 4 Đá Đỏ/trận để tránh lạm phát)
- if(m.elite&&!m.boss&&isDesertRun()&&(G.desertEliteShards||0)<4){
-  const cfg=worldStageConfig();
-  const ch=cfg&&cfg.eliteShardChance?cfg.eliteShardChance:0;
-  if(ch>0&&Math.random()<ch){
-   G.desertEliteShards=Math.round(((G.desertEliteShards||0)+0.5)*10)/10;
-   G.shardsRun=Math.round(((G.shardsRun||0)+0.5)*10)/10;
-   addText(m.x,m.y-52,"+0,5 Đá Đỏ!","#ff7878",17);
-  }
- }
+ // Nguồn rơi Đá Đỏ tinh anh/khổng lồ đã thống nhất 1 nguồn duy nhất tại state-combat.js (tránh chồng 2 nguồn Map 2)
 }
 
 /* Kỹ năng 5 Phase cho 3 Boss Map 2 (2-1, 2-2, 2-3) */

@@ -472,7 +472,7 @@ function treeLink(a,b,via){SKILL_LINKS.push({a:"n"+a,b:"n"+b,
  const tierRows=[
   ["204","205","206","Thường (Cung, Pháo, Gió)",-480,1],
   ["207","208","209","Hiếm (Băng, Độc, Lửa, Sét, Thương, Doanh Trại)",0,1.5],
-  ["210","211","212","Sử thi (Địa Chấn, Hố Đen, Ánh Sáng, Hồi Phục, Công Nghệ)",480,2.25]];
+  ["210","211","212","Sử thi (Địa Chấn, Hố Đen, Ánh Sáng, Hồi Phục, Kỹ Thuật)",480,2.25]];
  tierRows.forEach(([hp,dmg,rate,label,y,costMul])=>{
   const tCosts=goldCosts(TREE_COST_P.map(c=>Math.round(c*costMul)));
   treeNode(hp,"towers","Phòng Thủ Tháp "+label,"icons/p_fortify.svg",2400,y,

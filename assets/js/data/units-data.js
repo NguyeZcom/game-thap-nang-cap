@@ -39,7 +39,7 @@ const TOWERS=[
  {id:"wind",name:"Tháp Gió",desc:"Tạo lốc xoáy quanh tháp kèm phóng lưỡi gió xuyên tầm xa, gây sát thương & đẩy nhẹ quái",tier:"common",range:265,rate:0.38,dmg:13,el:"wind",dmgType:"magic",behavior:"wind",proj:"wind/wind-blade",hit:"wind/air-burst",icon:"wind/tornado",hidden5:"Lv5 ẩn: thêm 1 cơn lốc (tổng 2 lốc quay đối xứng) + lưỡi gió xuyên tầm xa",hidden10:"Lv10: tổng 4 lốc xoáy quay đều quanh tháp + phóng 2 lưỡi gió xuyên 2 mục tiêu",evo:{name:"Cuồng Phong Tháp",color:"#7dd3fc",desc:"4 cơn lốc xoáy + 2 lưỡi gió xuyên tầm xa, đẩy nhẹ & rút máu ổn định"}},
  {id:"spear",name:"Tháp Thương",desc:"Phóng thương xuyên hàng, càng xuyên nhiều quái càng mạnh",tier:"rare",range:295,rate:1.25,dmg:16,el:"nature",dmgType:"physical",behavior:"spear",proj:"projectiles/holy-lance-flight",hit:"melee/lance-charge-cone",icon:"melee/spear-thrust",hidden5:"Lv5 ẩn: bắn 4 mũi thương thông minh (1 mũi Top 5 HP cao nhất, 1 mũi Công trình/Rương, 1 mũi xuyên đông nhất, 1 mũi quét phụ)",hidden10:"Lv10: bắn 6 mũi thương bay Zíc-Zắc góc rộng 4 khúc xuyên cụm quái; bay qua Bẫy Chông tăng +50% sát thương",evo:{name:"Thần Thương Tháp",color:"#fbbf24",desc:"6 mũi thương Zíc-Zắc góc rộng 4 khúc, tự khóa Top HP, Công trình & cụm đông nhất"}},
  {id:"barracks",name:"Tháp Doanh Trại",desc:"Gọi xen kẽ lính khiên, lính cung, lính kiếm; lính còn sống được cộng dồn nhiều đạo quân",tier:"rare",range:245,rate:14.0,dmg:24,el:"holy",dmgType:"physical",behavior:"barracks",icon:"holy/paladin-aura",hidden5:"Lv5 ẩn: mỗi cấp thêm +2 lính và cho phép cộng dồn tối đa 2 đạo quân sống song song",hidden10:"Lv10: cho phép cộng dồn tối đa 3 đạo quân sống song song cùng lúc trong tầm tháp",evo:{name:"Hoàng Gia Doanh Trại",color:"#f59e0b",desc:"Cộng dồn tới 3 đạo quân tinh nhuệ chiến đấu cùng lúc (tối đa 48 lính)"}},
- {id:"tech",name:"Tháp Công Nghệ",desc:"3 vũ khí cùng lúc: Súng liên thanh đa mục tiêu, Bom hạng nặng nổ siêu rộng & rải Bãi Mìn quanh tháp",tier:"epic",range:265,rate:0.35,dmg:78,el:"lightning",dmgType:"mixed",behavior:"tech",proj:"projectiles/arrow-flight",hit:"explosions/cluster-bomb",icon:"explosions/cluster-bomb",hidden5:"Lv5 ẩn: Súng bắn 3 mục tiêu cùng lúc, rải 3 quả Mìn mỗi đợt",hidden10:"Lv10: Súng bắn 4 mục tiêu, Bom nổ rộng 165 để lại vệt cháy 2s, rải 4 Mìn mỗi 6s",evo:{name:"Pháo Đài Công Nghệ",color:"#38bdf8",desc:"Súng 4 mục tiêu + Bom nổ siêu rộng để lại cháy + Bãi Mìn dày đặc"}},
+ {id:"tech",name:"Tháp Kỹ Thuật",desc:"3 vũ khí cùng lúc: Súng liên thanh đa mục tiêu, Bom hạng nặng nổ siêu rộng & rải Bãi Mìn quanh tháp",tier:"epic",range:265,rate:0.35,dmg:78,el:"lightning",dmgType:"mixed",behavior:"tech",proj:"projectiles/arrow-flight",hit:"explosions/cluster-bomb",icon:"explosions/cluster-bomb",hidden5:"Lv5 ẩn: Súng bắn 3 mục tiêu cùng lúc, rải 3 quả Mìn mỗi đợt",hidden10:"Lv10: Súng bắn 4 mục tiêu, Bom nổ rộng 165 để lại vệt cháy 2s, rải 4 Mìn mỗi 6s",evo:{name:"Pháo Đài Kỹ Thuật",color:"#38bdf8",desc:"Súng 4 mục tiêu + Bom nổ siêu rộng để lại cháy + Bãi Mìn dày đặc"}},
 ];
 /* hp dưới đây là máu gốc trước buff x2 (0.1.43); máu tối đa
    thật qua minionMaxHp() và không bao giờ thấp hơn sàn 75%
@@ -152,13 +152,13 @@ const BOSSES=[
     trận: rơi thực tế còn nhân 1,6 lúc spawn, hệ số kích
     thước, % vàng người chơi và hệ số vàng pha Boss x0,68 */
  {id:"boss",stageId:"1-1",name:"HỘ VỆ CỔNG CỔ",titleName:"Hộ Vệ Cổng Cổ",
-  pool:120000,speed:40,dmg:20,xp:80,gold:85,scale:7.5,baseSize:1.00,lockDur:6,phases:4,
+  pool:136000,speed:42,dmg:23,atkRate:0.75,xp:80,gold:85,scale:7.5,baseSize:1.00,lockDur:6,phases:4,
   img:"assets/ts/boss_1_1-portrait.png"},
  {id:"boss_1_2",stageId:"1-2",name:"CHIẾN TƯỚNG GIÁP ĐỎ",titleName:"Chiến Tướng Giáp Đỏ",
-  pool:146000,speed:44,dmg:22,xp:100,gold:100,scale:7.8,baseSize:1.08,lockDur:5,phases:5,
+  pool:165000,speed:46,dmg:25,atkRate:0.75,xp:100,gold:100,scale:7.8,baseSize:1.08,lockDur:5,phases:5,
   img:"assets/ts/boss_1_2-portrait.png",special:"thorns"},
  {id:"boss_1_3",stageId:"1-3",name:"QUỶ VƯƠNG THUỐC NỔ",titleName:"Quỷ Vương Thuốc Nổ",
-  pool:245000,speed:48,dmg:25,xp:125,gold:120,scale:8.0,baseSize:1.16,lockDur:6,phases:5,
+  pool:278000,speed:50,dmg:28,atkRate:0.75,xp:125,gold:120,scale:8.0,baseSize:1.16,lockDur:6,phases:5,
   img:"assets/ts/boss_1_3-portrait.png",special:"barrage"},
  {id:"boss_2_1",stageId:"2-1",name:"BỌ CẠP CHÚA CÁT ĐỘC",titleName:"Bọ Cạp Chúa Cát Độc",
   pool:405000,speed:48,dmg:28,xp:165,gold:145,scale:8.0,baseSize:1.24,lockDur:6,phases:5,

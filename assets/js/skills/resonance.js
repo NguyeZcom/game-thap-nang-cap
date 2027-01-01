@@ -34,7 +34,7 @@ function spawnTechMine(t,dmg,evolved){
  const my=clamp(t.y+Math.sin(ang)*rad,55,H-45);
  G.techMines.push({
   x:mx,y:my,dmg,r:evolved?88:78,trigR:34,life:22,
-  source:"Tháp · "+(t.def?t.def.name:"Tháp Công Nghệ"),dead:false
+  source:"Tháp · "+(t.def?t.def.name:"Tháp Kỹ Thuật"),dead:false
  });
  fx("crafting/forge-sparks",mx,my-4,{scale:0.65,layer:1});
 }
@@ -523,9 +523,9 @@ const RESONANCE_DEFS=[
   recipeVi:"Rồng Con + PS Lửa + PS Băng",
   descVi:"5 Thiên Thạch Băng-Hỏa"},
  {id:"technology",name:"Công Nghệ",icon:"⚙️",towers:["cannon","tech"],heroes:["engineer"],cd:6.5,
-  chips:[{k:"t",id:"cannon",n:"Tháp Pháo"},{k:"h",id:"engineer",n:"Kỹ Sư"},{k:"t",id:"tech",n:"Tháp CN"}],
+  chips:[{k:"t",id:"cannon",n:"Tháp Pháo"},{k:"h",id:"engineer",n:"Kỹ Sư"},{k:"t",id:"tech",n:"Tháp Kỹ Thuật"}],
   tags:[{c:"dmg",t:"💣 6 Bom Không Kích"},{c:"cc",t:"💫 Choáng + Mìn phụ"}],
-  recipeVi:"Tháp Pháo + Kỹ Sư + Tháp CN",
+  recipeVi:"Tháp Pháo + Kỹ Sư + Tháp Kỹ Thuật",
   descVi:"6 Bom Không Kích · Choáng + Mìn"}
 ];
 
@@ -558,12 +558,12 @@ function checkResonanceCondition(def){
  }
  for(let i=0;i<def.heroes.length;i++){
   const m=G.minions&&G.minions[def.heroes[i]];
-  if(!m)return false;
+  if(!m||!m.alive)return false;
   total++;
   if(isHeroEvo(m))lv10Count++;
  }
  if(def.extraCommonHeroes){
-  const commons=Object.values(G.minions||{}).filter(m=>m&&m.def&&m.def.tier==="common"&&!def.heroes.includes(m.def.id));
+  const commons=Object.values(G.minions||{}).filter(m=>m&&m.alive&&m.def&&m.def.tier==="common"&&!def.heroes.includes(m.def.id));
   if(commons.length<def.extraCommonHeroes)return false;
   total+=def.extraCommonHeroes;
   const lv10Commons=commons.filter(m=>isHeroEvo(m)).length;
@@ -594,9 +594,9 @@ function refreshResonances(){
    def.towers.forEach(id=>boosted.add("tower:"+id));
    def.heroes.forEach(id=>boosted.add("hero:"+id));
    if(def.extraCommonHeroes){
-    Object.values(G.minions||{}).forEach(m=>{
-     if(m&&m.def&&m.def.tier==="common"&&(m.level||1)>=10)boosted.add("hero:"+m.def.id);
-    });
+    const commons=Object.values(G.minions||{}).filter(m=>m&&m.alive&&m.def&&m.def.tier==="common"&&!def.heroes.includes(m.def.id))
+     .sort((a,b)=>(b.level||1)-(a.level||1)).slice(0,def.extraCommonHeroes);
+    commons.forEach(m=>boosted.add("hero:"+m.def.id));
    }
    if(!prev[def.id]){
     newlyActivated.push(def);
@@ -624,6 +624,7 @@ function refreshResonances(){
   if(typeof logEvent==="function")logEvent("resonance_active",{detail:"Kích hoạt Cộng Hưởng "+def.name});
  });
  const activeCount=Object.keys(next).length;
+ if(activeCount>=2&&typeof addPlayerStat==="function")addPlayerStat("evtResonance2",1);
  if(btn)btn.textContent="✨ Cộng Hưởng ("+activeCount+")";
  renderResonanceModalList();
 }

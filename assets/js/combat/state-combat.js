@@ -707,17 +707,22 @@ function killMonster(m){
   spawnPickup("xp",xpVal,m.x,m.y-8);
   if(goldDrops)spawnPickup("gold",goldVal,m.x+rand(-14,14),m.y-4);
  }
- /* Đá đỏ rớt tỉ lệ thấp từ quái tinh anh thật (3%) / khổng lồ (8%)
-    CHỈ từ màn 2 trở đi (màn 1 chỉ rớt khi hạ Boss). */
- const isMap2Plus=(G.worldStageId&&!G.worldStageId.startsWith("1-"))||(G.stage||1)>=2;
- if(isMap2Plus&&!m.boss&&(m.elite||m.giant)){
-  const dropP=m.giant?0.08:0.03;
+ /* Nguồn rơi Đá Đỏ duy nhất từ Tinh Anh / Khổng Lồ (Map 2+ theo đúng eliteShardChance của cấu hình màn,
+    có trần trận Map 2 = 5, Map 3 = 7 để chống chồng nguồn và lạm phát). */
+ const stCfgShard=typeof worldStageConfig==="function"?worldStageConfig():null;
+ const shardMap=stCfgShard&&stCfgShard.map?stCfgShard.map:((G.stage||1)>=3?3:(G.stage||1));
+ const eliteShardCap=shardMap>=3?7:5;
+ if(shardMap>=2&&!m.boss&&(m.elite||m.giant)&&(G.eliteShardsDropped||0)<eliteShardCap){
+  const cfgCh=stCfgShard&&stCfgShard.eliteShardChance?stCfgShard.eliteShardChance:0.06;
+  const dropP=m.giant?Math.max(0.08,cfgCh):cfgCh;
+  const amt=m.giant?1:0.5;
   if(Math.random()<dropP){
-   G.shardsRun=(G.shardsRun||0)+1;
-   addText(m.x,m.y-58,"+1 Đá Đỏ","#ff5c7c",17);
+   G.eliteShardsDropped=Math.round(((G.eliteShardsDropped||0)+amt)*10)/10;
+   G.shardsRun=Math.round(((G.shardsRun||0)+amt)*10)/10;
+   addText(m.x,m.y-58,"+"+String(amt).replace(".",",")+" Đá Đỏ","#ff5c7c",17);
    fx("ui/loot-beam",m.x,m.y-24,{scale:1.1,layer:3});
    sfx("card");
-   logEvent("shard_drop",{detail:m.def.name+" rớt +1 Đá Đỏ"});
+   logEvent("shard_drop",{detail:m.def.name+" rớt +"+amt+" Đá Đỏ"});
   }
  }
  if(G.economy){G.economy.xpDropped+=xpVal;

@@ -115,6 +115,8 @@ function appendRunLog(){
   while(logs.length>1){logs.shift();
    try{localStorage.setItem(runLogKey(),JSON.stringify(logs));break}catch(e2){}}
  }
+ /* Tự động gửi log tối ưu sau khi kết thúc trận (khử trùng theo mã thiết bị + nội dung, cooldown 180s) */
+ if(typeof scheduleAutoLogUploadOnRunEnd==="function")scheduleAutoLogUploadOnRunEnd(entry,logs.length);
  /* Khi test trên máy (localhost/127.0.0.1), tự gửi ngầm JSON báo cáo
     về dev_server.py để lưu thẳng ra reports/local-latest-report.json */
  try{
@@ -978,6 +980,10 @@ function exportBalanceLog(source){
    dán URL Web App vào PLAYER_LOG_UPLOAD_URL bên dưới là nút 1-click hoạt động ngay. */
 const PLAYER_LOG_UPLOAD_URL="https://script.google.com/macros/s/AKfycbxOp9M-b14DQGN0uCd_9w9YMVob84WWNf3HfGOLdlksM3wwkEbyBIp_DpojcG1hAU98/exec";
 const PLAYER_LOG_PUBLIC_KEY="TTT_PLAYER_LOG_2026_PUBLIC";
+const AUTO_LOG_COOLDOWN_MS=180000; /* 3 phút giữa 2 lần gửi tự động sau trận */
+const MANUAL_LOG_COOLDOWN_MS=30000; /* 30 giây cho nút bấm thủ công */
+const MAX_UPLOAD_BYTES=120000; /* Trần mỗi file gửi lên Drive: 120 KB */
+const LAST_UPLOAD_STATE_KEY="ttt_last_log_upload_v1";
 let lastLogUploadAt=0;
 
 const DEVICE_LOG_ID_KEY="ttt_device_log_id_v1";
@@ -996,11 +1002,40 @@ function getDeviceLogId(){
  }
 }
 function makeShortLogId(){return getDeviceLogId();}
+function readLastUploadState(){
+ try{
+  const raw=localStorage.getItem(LAST_UPLOAD_STATE_KEY);
+  const o=raw?JSON.parse(raw):null;
+  return (o&&typeof o==="object")?o:{at:0,sig:""};
+ }catch(_){return {at:0,sig:""};}
+}
+function writeLastUploadState(at,sig){
+ try{localStorage.setItem(LAST_UPLOAD_STATE_KEY,JSON.stringify({at:at||Date.now(),sig:sig||""}))}catch(_){}
+}
+function computeLogContentSig(doc,logId){
+ const hist=Array.isArray(doc&&doc.runHistory)?doc.runHistory:[];
+ const last=hist[hist.length-1]||null;
+ const cur=doc&&doc.currentRun;
+ const runs=Number((doc&&doc.playerProgress&&doc.playerProgress.runs)||hist.length||0);
+ return [
+  logId,
+  runs,
+  hist.length,
+  (last&&last.startedAt)||(cur&&cur.startedAt)||"",
+  (last&&last.result)||(cur&&cur.result)||"",
+  Math.round(Number((last&&last.timeSeconds)||(cur&&cur.timeSeconds)||0)),
+  Math.round(Number((last&&last.coinsEarned)||(cur&&cur.coinsEarned)||0))
+ ].join("|");
+}
 
 async function uploadBalanceLogOneClick(source,btnEl){
+ const isAuto=String(source||"").indexOf("auto_")===0;
  const now=Date.now();
- if(now-lastLogUploadAt<30000){
-  const wait=Math.ceil((30000-(now-lastLogUploadAt))/1000);
+ const prev=readLastUploadState();
+ const lastAt=Math.max(lastLogUploadAt,Number(prev.at)||0);
+ const cdMs=isAuto?AUTO_LOG_COOLDOWN_MS:MANUAL_LOG_COOLDOWN_MS;
+ if(now-lastAt<cdMs){
+  const wait=Math.ceil((cdMs-(now-lastAt))/1000);
   if(btnEl){
    const old=btnEl.dataset.origLabel||btnEl.textContent;
    btnEl.dataset.origLabel=old;
@@ -1017,7 +1052,7 @@ async function uploadBalanceLogOneClick(source,btnEl){
    btnEl.textContent="⚠ Chưa gắn URL (đã tải .json)";
    setTimeout(()=>{if(btnEl)btnEl.textContent=old},2600);
   }
-  exportBalanceLog(source);
+  if(!isAuto)exportBalanceLog(source);
   return {ok:false,reason:"no_endpoint"};
  }
  const logId=makeShortLogId();
@@ -1028,10 +1063,17 @@ async function uploadBalanceLogOneClick(source,btnEl){
   if(Array.isArray(doc.runHistory)&&doc.runHistory.length>5){
    doc.runHistory=doc.runHistory.slice(-5);
   }
+  const contentSig=computeLogContentSig(doc,logId);
+  if(isAuto&&contentSig&&contentSig===prev.sig){
+   return {ok:false,reason:"duplicate"};
+  }
   const cur=doc.currentRun||(doc.runHistory&&doc.runHistory[doc.runHistory.length-1])||null;
   const payload={
    key:PLAYER_LOG_PUBLIC_KEY,
    logId,
+   contentSig,
+   upsert:true,
+   maxFilesPerDevice:1,
    meta:{
     version:typeof GAME_VERSION!=="undefined"?GAME_VERSION:"",
     stage:(G&&G.worldStageId)||(cur&&cur.progress&&cur.progress.worldStageId)||(cur&&cur.stage)||"",
@@ -1046,8 +1088,8 @@ async function uploadBalanceLogOneClick(source,btnEl){
    report:doc
   };
   let body=JSON.stringify(payload);
-  if(body.length>200000){
-   payload.report={currentRun:doc.currentRun,playerProgress:doc.playerProgress,trimmed:true};
+  if(body.length>MAX_UPLOAD_BYTES){
+   payload.report={currentRun:doc.currentRun,runHistory:(doc.runHistory||[]).slice(-2),playerProgress:doc.playerProgress,trimmed:true};
    body=JSON.stringify(payload);
   }
   /* text/plain + no-cors tránh lỗi CORS preflight với Google Apps Script Web App */
@@ -1058,6 +1100,7 @@ async function uploadBalanceLogOneClick(source,btnEl){
    body
   });
   lastLogUploadAt=Date.now();
+  writeLastUploadState(lastLogUploadAt,contentSig);
   if(btnEl){
    btnEl.textContent="✅ Đã gửi yêu cầu ("+logId+")";
    setTimeout(()=>{if(btnEl){btnEl.disabled=false;btnEl.textContent=origLabel}},4000);
@@ -1072,22 +1115,14 @@ async function uploadBalanceLogOneClick(source,btnEl){
  }
 }
 
-/* TỰ ĐỘNG GỬI LOG NGẦM MỖI 10 PHÚT (600s, Ngài chốt 31/12/2026):
-   - Mỗi thiết bị dùng đúng 1 mã định danh duy nhất (TTT-DEV-XXXXXX).
-   - Yêu cầu tối thiểu 5 ván/màn chơi (histLen >= 5) mới tự gửi.
-   - Chỉ gửi khi có tiến triển mới (tránh tab treo gửi trùng). */
-if(typeof window!=="undefined"&&!window.__tttAutoLog10mInit){
- window.__tttAutoLog10mInit=true;
- let lastAutoSig="";
- setInterval(()=>{
-  try{
-   const histLen=(typeof loadRunLogs==="function")?loadRunLogs().length:0;
-   if(histLen<5)return;
-   const sig=Math.floor((G&&G.time)||0)+"|"+((G&&G.kills)||0)+"|"+histLen;
-   if(sig===lastAutoSig)return;
-   if(Date.now()-lastLogUploadAt<540000)return;
-   lastAutoSig=sig;
-   uploadBalanceLogOneClick("auto_10m",null).catch(()=>{});
-  }catch(_){}
- },600000);
+/* TỰ ĐỘNG GỬI LOG TỐI ƯU (v0.3.3 — BỎ SPAM 10 PHÚT):
+   - Chỉ kích hoạt khi có trận mới vừa kết thúc (appendRunLog).
+   - Khử trùng bền vững qua localStorage (deviceId + contentSig).
+   - Tối đa 1 lần mỗi 3 phút (180s), tối đa 120KB/file, ghi đè đúng 1 file/thiết bị trên Drive. */
+function scheduleAutoLogUploadOnRunEnd(entry,histLen){
+ try{
+  if(typeof location!=="undefined"&&(location.hostname==="localhost"||location.hostname==="127.0.0.1"))return;
+  if(!entry||(histLen||0)<1)return;
+  setTimeout(()=>{uploadBalanceLogOneClick("auto_run_end",null).catch(()=>{})},1200);
+ }catch(_){}
 }

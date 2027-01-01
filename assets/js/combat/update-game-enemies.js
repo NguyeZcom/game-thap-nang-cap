@@ -1453,8 +1453,11 @@ function updateBoss(m,dt){
  m.summonT-=dt;
  if(m.summonT<=0){
   m.summonT=Math.max(7,13-m.phase*1.5);
-  /* 0.1.79: đàn Boss gọi ra giảm 20% số lượng, làm tròn */
-  const n=Math.round((4+m.phase*2)*0.8);
+  /* Giới hạn theo trần quái sống tối đa để Boss gọi quái không vượt trần */
+  const cap=(typeof maxAliveMonsters==="function")?maxAliveMonsters():360;
+  const alive=(typeof aliveMonsters==="function")?aliveMonsters():(G.monsters?G.monsters.length:0);
+  const want=Math.round((4+m.phase*2)*0.8);
+  const n=Math.max(0,Math.min(want,cap-alive));
   for(let i=0;i<n;i++){
    const a=rand(0,Math.PI*2);
    const mon=spawnMonster(null,m.x+Math.cos(a)*rand(70,150),m.y+Math.sin(a)*rand(50,115));

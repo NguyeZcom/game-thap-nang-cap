@@ -575,10 +575,10 @@ function queueRewardChest(source,preset,front){
  let tier=preset&&preset.tier
   ?clamp(Math.floor(preset.tier),1,5)
   :rollChestTierForSource(source||"level");
- /* Cổ Vật Xúc Xắc Bị Nguyền: 35% cơ hội tự thăng +1 bậc Rương (kể cả lên Thần Thoại!) */
- if(G&&G.relicChestUpgradeChance>0&&tier<5&&Math.random()<G.relicChestUpgradeChance){
+ /* Cổ Vật Ấn Ký Vận May: cơ hội tự thăng +1 bậc Rương (KHÔNG áp cho rương bản đồ đã lộ rank sẵn!) */
+ if(source!=="map"&&G&&G.relicChestUpgradeChance>0&&tier<5&&Math.random()<G.relicChestUpgradeChance){
   tier=Math.min(5,tier+1);
-  if(typeof addText==="function")addText(CX,CY-120,"🎲 Xúc Xắc Bị Nguyền · Thăng Bậc Rương!","#ffd94d",17);
+  if(typeof addText==="function")addText(CX,CY-120,"🎲 Ấn Ký Vận May · Thăng Bậc Rương!","#ffd94d",17);
  }
  const chest={options:null,tier:tier,
   tierName:CHEST_TIERS[tier],duration:chestOpenDuration(tier),
@@ -937,36 +937,46 @@ function banSelectedCard(card,context){
  }
  if(!G.bannedInRun)G.bannedInRun={};
  const key=card.kind+":"+card.def.id;
+ const curOpts=(pickMode==="reward"&&G.openChest&&Array.isArray(G.openChest.options))
+  ?G.openChest.options.slice()
+  :(Array.isArray(lastCardOptions)?lastCardOptions.slice():[]);
+ const idx=curOpts.indexOf(card);
+ const chestTier=(pickMode==="reward"&&G.openChest)?G.openChest.tier:null;
+ const usedKeys=new Set(curOpts.filter(c=>c&&c!==card&&c.def).map(c=>c.kind+":"+c.def.id));
+ usedKeys.add(key);
+ const otherHasChestTier=chestTier&&curOpts.some(c=>c&&c!==card&&cardTierIndex(c)===chestTier);
+ /* Tìm thẻ thay thế hợp lệ TRƯỚC khi trừ lượt cấm (bảo toàn đủ 3 thẻ & đúng bậc rương) */
+ const prevBanned=G.bannedInRun[key];
+ const magBefore=G.magnetCardOffers||0;
  G.bannedInRun[key]=true;
+ let replacement=null;
+ for(let tries=0;tries<8&&!replacement;tries++){
+  const fresh=makeCardOptions(context||lastCardContext||"normal",chestTier||undefined)||[];
+  const valid=fresh.filter(c=>c&&c.def&&!usedKeys.has(c.kind+":"+c.def.id)&&!(typeof isCardBanned==="function"&&isCardBanned(c.kind,c.def.id)));
+  if(chestTier&&!otherHasChestTier){
+   replacement=valid.find(c=>cardTierIndex(c)===chestTier)||null;
+  }else{
+   replacement=valid[0]||null;
+  }
+ }
+ /* Khôi phục đếm Nam Châm nếu thẻ thay không phải Nam Châm */
+ G.magnetCardOffers=magBefore+((replacement&&replacement.kind==="power"&&replacement.def&&replacement.def.id==="p_magnet")?1:0);
+ if(!replacement||idx<0){
+  if(prevBanned===undefined)delete G.bannedInRun[key];
+  else G.bannedInRun[key]=prevBanned;
+  G.banMode=false;clearPendingBanUI();updateBanBtn();
+  const hint=$("lvHint");
+  if(hint){hint.textContent="Không còn thẻ thay thế hợp lệ cùng bậc để cấm lá này (không trừ lượt).";hint.classList.remove("hidden")}
+  sfx("click");
+  return false;
+ }
  G.bansLeft=Math.max(0,(G.bansLeft||0)-1);
  G.bansUsed=(G.bansUsed||0)+1;
  G.banMode=false;
  clearPendingBanUI();
  const cardName=card.title||card.def.name||key;
  logEvent("card_ban",{detail:"Tao nghỉ chơi với mày: cấm "+cardName+" ("+key+") suốt trận, còn "+G.bansLeft+" lượt"});
- /* Thay thế riêng ô thẻ vừa cấm bằng 1 thẻ mới không bị cấm,
-    giữ nguyên 2 lá còn lại và giữ nguyên bậc rương nếu đang mở rương */
- const curOpts=(pickMode==="reward"&&G.openChest&&Array.isArray(G.openChest.options))
-  ?G.openChest.options.slice()
-  :(Array.isArray(lastCardOptions)?lastCardOptions.slice():[]);
- const idx=curOpts.indexOf(card);
- const chestTier=(pickMode==="reward"&&G.openChest)?G.openChest.tier:null;
- const fresh=makeCardOptions(context||lastCardContext||"normal",chestTier);
- const usedKeys=new Set(curOpts.filter(c=>c&&c!==card&&c.def).map(c=>c.kind+":"+c.def.id));
- usedKeys.add(key);
- /* v0.3.1: nếu vừa cấm lá đúng rank duy nhất của rương, ưu tiên thay bằng lá mới có đúng rank đó */
- const otherHasChestTier=chestTier&&curOpts.some(c=>c&&c!==card&&c.tier===chestTier);
- let replacement=null;
- if(chestTier&&!otherHasChestTier){
-  replacement=fresh.find(c=>c&&c.def&&c.tier===chestTier&&!usedKeys.has(c.kind+":"+c.def.id))||null;
- }
- if(!replacement){
-  replacement=fresh.find(c=>c&&c.def&&!usedKeys.has(c.kind+":"+c.def.id))||null;
- }
- if(idx>=0){
-  if(replacement)curOpts[idx]=replacement;
-  else curOpts.splice(idx,1);
- }
+ curOpts[idx]=replacement;
  if(pickMode==="reward"&&G.openChest)G.openChest.options=curOpts;
  sfx("boom");
  renderCardOptions(curOpts,context||lastCardContext||"normal");
@@ -982,22 +992,32 @@ function rerollCardOptions(){
  if(chestInteractionLocked())return false;
  if($("levelup").classList.contains("hidden"))return false;
  if((G.rerollsLeft||0)<=0)return false;
+ /* Hủy trạng thái đang chờ xác nhận cấm cũ trước khi reroll */
+ G.banMode=false;clearPendingBanUI();
  const context=lastCardContext||"normal";
+ const magBefore=G.magnetCardOffers||0;
  let options;
  if(pickMode==="reward"){
   if(!G.openChest)return false;
   options=makeCardOptions(context,G.openChest.tier);
-  options=sanitizeStaleRestoreOptions(options,context,
-   G.openChest.tier);
-  options=offerRestoreIfPending(options,G.openChest.tier,
-   G.openChest);
-  G.openChest.options=options;
+  options=sanitizeStaleRestoreOptions(options,context,G.openChest.tier);
+  options=offerRestoreIfPending(options,G.openChest.tier,G.openChest);
  }else{
   options=makeCardOptions(context);
   options=sanitizeStaleRestoreOptions(options,context,null);
   options=offerRestoreIfPending(options,null,"immediate");
  }
- if(!options||!options.length)return false;
+ const validRank=!(pickMode==="reward"&&G.openChest)||
+  (Array.isArray(options)&&options.some(c=>cardTierIndex(c)===G.openChest.tier));
+ if(!Array.isArray(options)||options.length<3||!validRank){
+  G.magnetCardOffers=magBefore;
+  updateBanBtn();
+  const hint=$("lvHint");
+  if(hint){hint.textContent="Không đủ 3 thẻ hợp lệ để đổi (không trừ lượt).";hint.classList.remove("hidden")}
+  sfx("click");
+  return false;
+ }
+ if(pickMode==="reward"&&G.openChest)G.openChest.options=options;
  G.rerollsLeft--;G.rerollsUsed=(G.rerollsUsed||0)+1;
  logEvent("reroll",{detail:"Thay Lòng Đổi Dạ: chọn lại phần "+
   "thưởng, còn "+G.rerollsLeft+" lượt trong trận"});
