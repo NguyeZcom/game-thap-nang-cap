@@ -301,9 +301,10 @@ function gameOver(victory){
 function openFirstBossClearModal(){
  const m=$("firstBossClearModal"),p=G&&G.firstClearPending;
  if(!m||!p){show("summary",true);menuStats();return}
- const title=$("fbcTitle"),sub=$("fbcSub"),img=$("fbcBossImg"),
+ const title=$("fbcTitle"),bossNameEl=$("fbcBossName"),sub=$("fbcSub"),img=$("fbcBossImg"),
   rwBox=$("fbcRewards"),btnOpen=$("btnFbcOpen"),btnNext=$("btnFbcNext");
- if(title)title.textContent="🏆 ĐÃ ĐÁNH BẠI BOSS "+p.bossName.toUpperCase()+"!";
+ if(title)title.textContent="🏆 ĐÃ ĐÁNH BẠI BOSS!";
+ if(bossNameEl)bossNameEl.textContent=p.bossName.toUpperCase();
  if(sub)sub.textContent="Chiến thắng lần đầu Màn "+p.stageId+" · Bấm mở Rương Thưởng Phá Đảo!";
  if(img){
   if(p.bossImg){img.src=assetURL(p.bossImg);img.classList.remove("hidden")}

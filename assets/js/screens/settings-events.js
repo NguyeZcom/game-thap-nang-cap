@@ -940,10 +940,17 @@ if(typeof initBaucua==="function")initBaucua();
  $("btnPause").onclick=onPauseButton;
  $("rewardBtn").onclick=()=>{audioInit();openRewardChest()};
  $("btnPlaceCancel").onclick=()=>cancelPlacing();
- $("dpsToggle").onclick=()=>{
-  const box=$("dpsBox");box.classList.toggle("collapsed");
-  $("dpsToggle").textContent=box.classList.contains("collapsed")?"+":"–";
-  sfx("click")};
+ const toggleDpsBox=e=>{
+  if(e)e.stopPropagation();
+  const box=$("dpsBox");if(!box)return;
+  box.classList.toggle("collapsed");
+  const isCol=box.classList.contains("collapsed");
+  const tg=$("dpsToggle");if(tg)tg.textContent=isCol?"+":"–";
+  if(!isCol&&typeof renderDpsPanel==="function")renderDpsPanel(true);
+  sfx("click");
+ };
+ if($("dpsToggle"))$("dpsToggle").onclick=toggleDpsBox;
+ if($("dpsHead"))$("dpsHead").onclick=toggleDpsBox;
  $("btnLogJson").onclick=()=>{sfx("click");exportBalanceLog("summary")};
  if($("btnLogUpload"))$("btnLogUpload").onclick=e=>{sfx("click");if(typeof uploadBalanceLogOneClick==="function")uploadBalanceLogOneClick("summary",e.currentTarget)};
  /* xuất báo cáo JSON ngay trong Cài đặt: mở từ menu (chưa vào

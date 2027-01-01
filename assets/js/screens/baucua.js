@@ -363,6 +363,67 @@ function bcAnimateDiceRoll(targetFaces,onDone){
  requestAnimationFrame(frame);
 }
 
+function bcCalcRollNet(bets,results){
+ const counts=[0,0,0,0,0,0];
+ results.forEach(fi=>counts[fi]++);
+ let betSum=0,payout=0;
+ for(let i=0;i<6;i++){
+  const amt=bets[i]||0;
+  betSum+=amt;
+  if(amt>0&&counts[i]>0)payout+=amt*(1+counts[i]);
+ }
+ return payout-betSum;
+}
+
+function bcRollWeightedTriple(bets,betSum,bias){
+ const weights=bets.map(b=>{
+  if(b<=0||betSum<=0)return 1.0;
+  const share=b/betSum;
+  return Math.max(0.24,1.0-bias*(0.52+0.48*share));
+ });
+ const totalW=weights.reduce((a,b)=>a+b,0);
+ const res=[];
+ for(let d=0;d<3;d++){
+  let r=Math.random()*totalW;
+  let pick=5;
+  for(let i=0;i<6;i++){
+   r-=weights[i];
+   if(r<=0){pick=i;break}
+  }
+  res.push(pick);
+ }
+ return res;
+}
+
+/* Sới Xí Ngầu (v0.3.3r2): trừng phạt con bạc, tỉ lệ thua thực tế luôn >= 60% mọi kiểu đặt (nặng hơn khi All-in >= 40% vốn) */
+function bcRollDiceForBets(bets,availBal){
+ const betSum=bets.reduce((a,b)=>a+(b||0),0);
+ const totalBal=Math.max(0,availBal)+betSum;
+ const heavy=totalBal>0&&(betSum/totalBal)>=0.40;
+ const bias=heavy?0.34:0.25;
+ const pWinReroll=heavy?0.26:0.16;
+ const pDrawReroll=heavy?0.90:0.88;
+ let res=bcRollWeightedTriple(bets,betSum,bias);
+ let net=bcCalcRollNet(bets,res);
+ for(let k=0;k<6&&net===0;k++){
+  if(Math.random()<pDrawReroll){
+   res=bcRollWeightedTriple(bets,betSum,bias);
+   net=bcCalcRollNet(bets,res);
+  }else break;
+ }
+ if(net>0&&Math.random()<pWinReroll){
+  res=bcRollWeightedTriple(bets,betSum,bias);
+  net=bcCalcRollNet(bets,res);
+  for(let k=0;k<3&&net===0;k++){
+   if(Math.random()<pDrawReroll){
+    res=bcRollWeightedTriple(bets,betSum,bias);
+    net=bcCalcRollNet(bets,res);
+   }else break;
+  }
+ }
+ return res;
+}
+
 function bcStartRoll(){
  if(BC.rolling||BC.awaitingOpen)return;
  audioInit();
@@ -389,11 +450,7 @@ function bcStartRoll(){
  BC.dice.forEach(d=>{if(d.slotEl)d.slotEl.classList.remove("landed")});
  bcRender();
 
- const results=[
-  Math.floor(Math.random()*6),
-  Math.floor(Math.random()*6),
-  Math.floor(Math.random()*6)
- ];
+ const results=bcRollDiceForBets(BC.bets,bcBal());
 
  if(BC.bowlMode){
   const lid=$("bcBowlLid"),plate=$("bcPlate"),hint=$("bcBowlHint");

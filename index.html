@@ -3968,17 +3968,17 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
  #upgrades .upfoot .mbtn .ic svg{width:22px!important;height:22px!important}
 }
 
-/* 2. HUD TRONG TRẬN — 1 HÀNG CO GIÃN CHỦ ĐỘNG (ĐỀU KHOẢNG CÁCH, TỰ NỞ KHI THỪA CHỖ & TỰ CO KHI HẸP) */
+/* 2. HUD TRONG TRẬN — 1 HÀNG GỌN CÂN ĐỐI (MÀN RỘNG ƯU TIÊN ỐNG MÁU/EXP NỞ RỘNG, #runStats ÔM SÁT KHÔNG TRÀN THỪA) */
 #topbar{
  position:absolute!important;top:6px!important;left:8px!important;right:8px!important;
- padding:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
- gap:8px!important;flex-wrap:nowrap!important;pointer-events:none!important;z-index:8!important;
+ padding:0!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ gap:8px!important;flex-wrap:nowrap!important;pointer-events:none!important;z-index:15!important;
 }
 #vitalsPill{
  pointer-events:auto!important;
  display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;
  gap:2px!important;padding:2px 8px!important;
- width:auto!important;min-width:140px!important;max-width:290px!important;flex:1.1 1 190px!important;
+ width:auto!important;min-width:140px!important;max-width:520px!important;flex:1 1 220px!important;
  height:40px!important;min-height:40px!important;box-sizing:border-box!important;
  border-width:8px!important;border-image-width:8px!important;
 }
@@ -3993,40 +3993,41 @@ button.px3-ui-btn:disabled,.mbtn.px3-mbtn:disabled{
 #vitalsPill #lvtext{font-size:11px!important;line-height:1!important;font-weight:900!important;color:#ffd94d!important;min-width:18px!important;white-space:nowrap!important;flex:none!important;font-variant-numeric:tabular-nums!important}
 #runStats{
  pointer-events:auto!important;
- display:flex!important;align-items:center!important;justify-content:space-evenly!important;flex-wrap:nowrap!important;
- padding:0 6px!important;gap:0!important;
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;
+ padding:0 4px!important;gap:0!important;
  height:40px!important;min-height:40px!important;box-sizing:border-box!important;
- flex:2 1 320px!important;min-width:0!important;overflow-x:auto!important;scrollbar-width:none;
+ flex:0 1 auto!important;width:auto!important;min-width:0!important;overflow-x:auto!important;scrollbar-width:none;
  border-width:8px!important;border-image-width:8px!important;
 }
 #runStats::-webkit-scrollbar{display:none}
-#runStats .statseg{flex:1 1 auto!important;min-width:max-content!important;justify-content:center!important;height:24px!important;padding:0 5px!important;font-size:13px!important;gap:4px!important;font-variant-numeric:tabular-nums!important}
+#runStats .statseg{flex:0 0 auto!important;min-width:max-content!important;justify-content:center!important;height:24px!important;padding:0 8px!important;font-size:13px!important;gap:4px!important;font-variant-numeric:tabular-nums!important}
 #runStats .statseg svg{width:14px!important;height:14px!important}
 #runStats .statseg-wave{color:#ffd94d!important;font-weight:900!important}
 
-/* Cụm phải trên: DPS + Pause cùng 1 hàng, khóa cứng bề rộng DPS để không nhấp nhô khi số thay đổi */
+/* Cụm phải trên: DPS + Pause cùng 1 hàng, khóa cứng bề rộng DPS & bấm được toàn ô DPS */
 #hudRight{
- margin-left:0!important;display:flex!important;align-items:center!important;
- gap:6px!important;flex:0 0 auto!important;pointer-events:auto!important;
+ margin-left:auto!important;display:flex!important;align-items:center!important;
+ gap:6px!important;flex:0 0 auto!important;pointer-events:auto!important;position:relative!important;z-index:20!important;
 }
 #dpsBox,#hudbtns,#btnPause{zoom:1!important}
 #dpsBox,#dpsBox.collapsed,#dpsBox:not(.collapsed){
  position:relative!important;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;
  height:40px!important;min-height:40px!important;box-sizing:border-box!important;
- width:152px!important;min-width:152px!important;max-width:152px!important;
+ width:156px!important;min-width:156px!important;max-width:156px!important;
  padding:0 4px 0 8px!important;
  border-width:8px!important;border-image-width:8px!important;
  display:flex!important;align-items:center!important;box-shadow:none!important;overflow:visible!important;
- z-index:12!important;
+ pointer-events:auto!important;cursor:pointer!important;z-index:20!important;
 }
-#dpsHead{display:flex!important;align-items:center!important;gap:5px!important;width:100%!important;height:100%!important;flex-wrap:nowrap!important;white-space:nowrap!important}
-#dpsHead b{font-size:13.5px!important;line-height:1!important;flex:none!important}
-#dpsTotal{font-size:12.5px!important;line-height:1!important;flex:1 1 auto!important;min-width:0!important;text-align:right!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-variant-numeric:tabular-nums!important}
+#dpsHead{display:flex!important;align-items:center!important;gap:5px!important;width:100%!important;height:100%!important;flex-wrap:nowrap!important;white-space:nowrap!important;pointer-events:auto!important;cursor:pointer!important}
+#dpsHead b{font-size:13.5px!important;line-height:1!important;flex:none!important;pointer-events:none}
+#dpsTotal{font-size:12.5px!important;line-height:1!important;flex:1 1 auto!important;min-width:0!important;text-align:right!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-variant-numeric:tabular-nums!important;pointer-events:none}
 #dpsToggle{
  width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;
  padding:0!important;font-size:14px!important;line-height:1!important;
  border-width:4px!important;border-image-width:4px!important;
  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ pointer-events:auto!important;cursor:pointer!important;position:relative!important;z-index:2!important;
 }
 #dpsBox:not(.collapsed) #dpsRows{
  position:absolute!important;top:calc(100% + 10px)!important;right:-8px!important;left:auto!important;
@@ -5057,14 +5058,15 @@ body.paused #permBar{
 
 <!-- POPUP THẮNG BOSS LẦN ĐẦU + RƯƠNG THƯỞNG RIÊNG (MỤC 5) -->
 <div id="firstBossClearModal" class="overlay modal hidden" role="dialog" aria-label="Thắng Boss Lần Đầu" style="z-index:25">
-  <div class="panel" style="width:min(480px,94vw);text-align:center">
-    <h2 id="fbcTitle" style="font-size:24px;margin-bottom:6px">🏆 ĐÃ ĐÁNH BẠI BOSS!</h2>
-    <p id="fbcSub" style="margin:0 0 12px;font-size:14px;color:#fde68a;font-weight:700"></p>
-    <img id="fbcBossImg" src="" alt="Boss" style="width:108px;height:108px;object-fit:contain;margin:0 auto 10px;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))">
+  <div class="panel" style="width:min(500px,94vw);max-width:94vw;text-align:center;overflow-x:hidden;padding:20px 22px 18px">
+    <h2 id="fbcTitle" style="font-size:clamp(18px,3.2vw,23px);margin-bottom:8px;max-width:100%">🏆 ĐÃ ĐÁNH BẠI BOSS!</h2>
+    <div id="fbcBossName" style="font-size:clamp(17px,3vw,22px);font-weight:900;color:#ffe066;letter-spacing:.4px;text-shadow:0 2px 8px rgba(0,0,0,.75);margin:2px 0 4px"></div>
+    <p id="fbcSub" style="margin:0 0 12px;font-size:13.5px;color:#e5e7eb;font-weight:600;line-height:1.4"></p>
+    <img id="fbcBossImg" src="" alt="Boss" style="width:112px;height:112px;object-fit:contain;margin:0 auto 12px;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))">
     <div id="fbcRewards" class="hidden" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0"></div>
     <div class="rowbtns" style="margin-top:10px;justify-content:center">
-      <button type="button" class="mbtn primary" id="btnFbcOpen" style="justify-content:center">🎁 Mở Rương Thưởng Phá Đảo</button>
-      <button type="button" class="mbtn primary hidden" id="btnFbcNext" style="justify-content:center">📊 Xem Tổng Kết Trận</button>
+      <button type="button" class="mbtn primary" id="btnFbcOpen" style="justify-content:center;color:#fffef5;text-shadow:0 1px 3px rgba(0,0,0,.75)">🎁 Mở Rương Thưởng Phá Đảo</button>
+      <button type="button" class="mbtn primary hidden" id="btnFbcNext" style="justify-content:center;color:#fffef5;text-shadow:0 1px 3px rgba(0,0,0,.75)">📊 Xem Tổng Kết Trận</button>
     </div>
   </div>
 </div>
@@ -5542,7 +5544,7 @@ if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "Vollkorn"
 <script src="assets/js/effects/boss-vfx-cinematic.js?v=0.3.1r17"></script>
 <script src="assets/js/audio/audio.js?v=0.3.1r14"></script>
 <script src="assets/js/render/graphics.js?v=0.3.1"></script>
-<script src="assets/js/data/units-data.js?v=0.3.3"></script>
+<script src="assets/js/data/units-data.js?v=0.3.3r2"></script>
 <script src="assets/js/data/relics-data.js?v=0.3.3"></script>
 <script src="assets/js/data/stage-missions.js?v=0.3.3"></script>
 <script src="assets/js/data/registry.js?v=0.3.1"></script>
@@ -5553,22 +5555,22 @@ if(document.fonts&&document.fonts.load){document.fonts.load('400 32px "Vollkorn"
 <script src="assets/js/units/enemies.js?v=0.3.3"></script>
 <script src="assets/js/skills/skills.js?v=0.3.1"></script>
 <script src="assets/js/skills/advanced-systems.js?v=0.3.1r15"></script>
-<script src="assets/js/skills/resonance.js?v=0.3.3"></script>
+<script src="assets/js/skills/resonance.js?v=0.3.3r2"></script>
 <script src="assets/js/cards/roguelite-cards.js?v=0.3.3"></script>
 <script src="assets/js/combat/update-game-enemies.js?v=0.3.3"></script>
 <script src="assets/js/units/towers.js?v=0.3.3"></script>
 <script src="assets/js/units/minions.js?v=0.3.3"></script>
 <script src="assets/js/combat/projectiles-zones.js?v=0.3.1"></script>
-<script src="assets/js/render/render.js?v=0.3.1"></script>
+<script src="assets/js/render/render.js?v=0.3.3r2"></script>
 <script src="assets/js/screens/hud-card-ui.js?v=0.3.3"></script>
-<script src="assets/js/screens/screens.js?v=0.3.3"></script>
+<script src="assets/js/screens/screens.js?v=0.3.3r2"></script>
 <script src="assets/js/screens/world-map.js?v=0.3.1r14"></script>
 <script src="assets/js/screens/world-map-fx.js?v=0.3.1"></script>
 <script src="assets/js/progression/skilltree.js?v=0.3.3"></script>
 <script src="assets/js/progression/workshop-ui.js?v=0.3.1r14"></script>
 <script src="assets/js/screens/tutorial-vn.js?v=0.3.3"></script>
-<script src="assets/js/screens/baucua.js?v=0.3.1"></script>
-<script src="assets/js/screens/settings-events.js?v=0.3.3"></script>
+<script src="assets/js/screens/baucua.js?v=0.3.3r2"></script>
+<script src="assets/js/screens/settings-events.js?v=0.3.3r2"></script>
 <script src="assets/js/screens/pixel-ui-skin.js?v=0.3.1r2"></script>
 <script src="assets/js/screens/story-intro.js?v=0.3.1"></script>
 <script src="assets/js/core/story-debug.js?v=0.3.1"></script>

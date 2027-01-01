@@ -39,45 +39,50 @@ function spawnTechMine(t,dmg,evolved){
  fx("crafting/forge-sparks",mx,my-4,{scale:0.65,layer:1});
 }
 
-/* Chu kỳ tái tạo của Tháp Doanh Trại (đã kiểm chứng giả lập):
-   Gốc 14s; có Mục Sư hoặc Tháp Hồi Phục giảm -20% (11,2s); có cả hai giảm -30% (9,8s);
-   có Cộng Hưởng Y Viện Dã Chiến giảm tiếp -35% (tối thiểu 6,5s). */
+/* Chu kỳ tái tạo của Tháp Doanh Trại (v0.3.3r2):
+   Gốc 8.5s; có Mục Sư hoặc Tháp Hồi Phục giảm -20% (6.8s); có cả hai giảm -30% (5.95s);
+   có Cộng Hưởng Y Viện Dã Chiến giảm tiếp -35% (tối thiểu 4.5s). */
 function barracksSpawnInterval(t){
- let cd=(t&&t.def&&t.def.rate)||14.0;
+ let cd=(t&&t.def&&t.def.rate)||8.5;
  const hasPriest=!!(G&&G.minions&&G.minions.priest&&G.minions.priest.alive);
  const hasHealT=!!(G&&G.towers&&G.towers.heal&&G.towers.heal.hp>0);
  if(hasPriest&&hasHealT)cd*=0.70;
  else if(hasPriest||hasHealT)cd*=0.80;
  if(typeof hasResonance==="function"&&hasResonance("field_hospital"))cd*=0.65;
- return Math.max(6.5,cd);
+ return Math.max(4.5,cd);
 }
 
-/* Số lượng lính mỗi đợt của Tháp Doanh Trại (STT 14):
-   Lv1-4: +1 lính/cấp (1,2,3,4); từ Lv5: +2 lính/cấp (6,8,10,12,14,16). */
+/* Số lượng lính mỗi đợt của Tháp Doanh Trại (v0.3.3r2):
+   Lv1 gọi ngay đủ bộ 3 (Khiên/Cung/Kiếm), tăng đều +1 lính/cấp tới Lv10 = 12 lính/đợt. */
 function barracksCountForLevel(lv){
  lv=Math.max(1,Math.floor(lv||1));
- return lv<=4?lv:4+(lv-4)*2;
+ return 2+lv;
 }
 
-/* Chỉ số lính = 10% Máu & 10% Sát thương Tướng tương ứng cùng cấp; có Tướng Lv10 cùng loại trên sân -> +15% chỉ số */
+/* Thủ theo chỉ số Tháp (Máu & Giáp Tháp Doanh Trại); Công theo nhánh Tướng (48% ST Tướng tương ứng cùng cấp).
+   Có Tướng Lv10 cùng loại trên sân -> +15% cả Thủ & Công. */
 function createBarracksSoldier(t,kind,idx,total){
  const heroId=kind==="shield"?"shieldbearer":kind==="archer"?"archer":"swordsman";
  const hDef=(typeof MINIONS!=="undefined"&&MINIONS.find(m=>m.id===heroId))||{hp:150,dmg:15,rate:0.8,speed:100,range:60};
  const lv=t.level||1;
- const baseHp=typeof minionMaxHp==="function"
-  ?Math.max(18,Math.ceil(minionMaxHp(hDef,lv)*0.10))
-  :Math.max(18,Math.ceil(hDef.hp*0.10*(1+lv*0.65)));
+ /* Thủ theo Tháp: lấy từ Máu tối đa & Giáp tối đa của Tháp Doanh Trại */
+ const towerHpRef=(t&&t.maxHp>0)?t.maxHp:(typeof towerMaxHp==="function"?towerMaxHp(t.def,lv):820);
+ const towerArmorRef=(t&&t.maxArmor>0)?t.maxArmor:(typeof towerMaxArmor==="function"?towerMaxArmor(t.def,lv):180);
+ const hpRatio=kind==="shield"?0.18:kind==="sword"?0.13:0.09;
+ const baseHp=Math.max(45,Math.ceil(towerHpRef*hpRatio));
+ const armorReduce=Math.min(0.45,towerArmorRef/(towerArmorRef+400));
+ /* Công theo nhánh Tướng: 48% sát thương của Tướng tương ứng cùng cấp */
  const baseDmg=typeof minionDamageFor==="function"
-  ?Math.max(6,Math.ceil(minionDamageFor(hDef,lv)*0.10))
-  :Math.max(6,Math.ceil(hDef.dmg*0.10*(1+lv*0.65)));
+  ?Math.max(18,Math.ceil(minionDamageFor(hDef,lv)*0.48))
+  :Math.max(18,Math.ceil(hDef.dmg*0.48*(1+lv*0.65)));
  const hasLv10Hero=!!(G&&G.minions&&G.minions[heroId]&&(G.minions[heroId].level||1)>=10);
  const resMul=(typeof resonanceStatMul==="function")?resonanceStatMul("tower","barracks"):1;
  const goldMul=(t&&t.divineGoldT>0)?2.0:1;
  const mul=(hasLv10Hero?1.15:1)*resMul;
  const maxHp=Math.ceil(baseHp*mul);
- const dmg=Math.max(3,Math.ceil(baseDmg*mul*goldMul));
+ const dmg=Math.max(5,Math.ceil(baseDmg*mul*goldMul));
  const hasSupport=!!((G.minions&&G.minions.priest&&G.minions.priest.alive)||(G.towers&&G.towers.heal&&G.towers.heal.hp>0));
- const shieldInit=hasSupport?Math.ceil(maxHp*0.35):0;
+ const shieldInit=hasSupport?Math.ceil(maxHp*0.35):Math.ceil(towerArmorRef*(kind==="shield"?0.25:0.12));
  const ang=(idx/Math.max(1,total))*Math.PI*2+rand(-0.25,0.25);
  const rad=rand(32,Math.min(95,towerRange(t)*0.45));
  return{
@@ -85,7 +90,8 @@ function createBarracksSoldier(t,kind,idx,total){
   x:clamp(t.x+Math.cos(ang)*rad,40,W-40),
   y:clamp(t.y+Math.sin(ang)*rad,50,H-40),
   homeX:t.x,homeY:t.y,maxR:towerRange(t),
-  hp:maxHp,maxHp,shield:shieldInit,maxShield:Math.ceil(maxHp*0.65),
+  hp:maxHp,maxHp,shield:shieldInit,maxShield:Math.max(shieldInit,Math.ceil(maxHp*0.65)),
+  armorReduce,
   dmg,rate:hDef.rate||0.85,timer:rand(0.05,0.35),
   speed:(hDef.speed||100)*1.05,
   range:kind==="archer"?Math.min(185,towerRange(t)*0.75):46,
@@ -101,10 +107,10 @@ function spawnBarracksWave(t){
  t._barracksWaveSeq=(t._barracksWaveSeq||0)+1;
  const waveId=t._barracksWaveSeq;
  const startOff=t._barracksCycle;
- /* Cơ chế Stack đạo quân (Ngài chốt):
-    Lv1-4 tối đa 1 đạo, Lv5-9 tối đa 2 đạo, Lv10 tối đa 3 đạo sống song song.
-    Trong cùng 1 đợt phân bổ xen kẽ khiên / cung / kiếm, không dùng cơ chế 50% gọi thêm. */
- const maxWaves=lv>=10?3:lv>=5?2:1;
+ /* Cơ chế Stack đạo quân ngay từ đầu (v0.3.3r2):
+    Lv1-4 tối đa 3 đạo, Lv5-9 tối đa 4 đạo, Lv10 tối đa 5 đạo sống song song (tối đa 60 lính).
+    Trong cùng 1 đợt phân bổ xen kẽ đều khiên / cung / kiếm. */
+ const maxWaves=lv>=10?5:lv>=5?4:3;
  const aliveWaves=[];
  for(let i=0;i<G.barracksSoldiers.length;i++){
   const s=G.barracksSoldiers[i];
@@ -247,9 +253,11 @@ function updateAlliedUnits(dt){
      fireProjectile(s.x,s.y-12,tgt,{dmg:s.dmg,el:"nature",projFx:"projectiles/arrow-flight",hitFx:"impacts/hit-spark",projScale:0.65,source:src,dmgType:"physical"});
     }else{
      damageMonster(tgt,s.dmg,s.undead?"shadow":"holy",{source:src,dmgType:"physical",quietFx:true});
-     /* Quái đánh trả nhẹ vào lính cận chiến (không đánh trả khi đang bị choáng/đóng băng) */
+     /* Quái đánh trả nhẹ vào lính cận chiến (giảm theo Giáp Tháp & loại lính; không đánh trả khi choáng/đóng băng) */
      if(!tgt.dead&&!(tgt.stunT>0)&&!(tgt.freezeT>0)){
-      const ret=Math.max(1,Math.ceil((tgt.dmg||6)*0.45));
+      const retMul=s.kind==="shield"?0.18:0.25;
+      const armorMul=1-(s.armorReduce||0);
+      const ret=Math.max(1,Math.ceil((tgt.dmg||6)*retMul*armorMul));
       if(s.shield>0){const ab=Math.min(s.shield,ret);s.shield-=ab;s.hp-=(ret-ab);}
       else s.hp-=ret;
      }

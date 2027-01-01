@@ -34,7 +34,7 @@ function drawAuraRing(x,y,rx,color,tsec,strong){
    - Lv10 Tiến hoá (x1,48): 136-154px (thân người thật ~3/4 Tháp Lv10) */
 const MINION_BODY={swordsman:[221,98],shieldbearer:[209,98],
  archer:[196,92],pyromancer:[207,94],cryomancer:[196,94],
- assassin:[196,92],knight:[181,100],priest:[203,94],
+ assassin:[196,92],knight:[181,128],priest:[203,94],
  golem:[196,104],dragon:[190,96],
  hunter:[202,96],alchemist:[201,94],bard:[201,94],
  engineer:[204,96],necromancer:[211,98]};
