@@ -357,7 +357,7 @@
 .si-player-svg[data-mood="angry"]   .si-pmood-angry,
 .si-player-svg[data-mood="deadpan"] .si-pmood-deadpan{display:block}
 
-/* Hoạt ảnh linh hồn Mẫu 5 */
+/* Hoạt ảnh linh hồn Mẫu 5: chỉ viền trắng phần đầu mèo, thân ma trong suốt phát sáng + 5 đốm linh hồn xoay bay quanh */
 @keyframes siGhostFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(-1.5deg)}}
 @keyframes siGhostTail{
   0%,100%{transform:skewX(0deg) scaleX(1) scaleY(1) rotate(0deg)}
@@ -366,70 +366,133 @@
   75%{transform:skewX(-6.5deg) scaleX(.96) scaleY(1.04) rotate(-2.6deg)}
 }
 @keyframes siGhostHead{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-5px) rotate(1.4deg)}}
+@keyframes siSoulOrbitA{
+  0%{transform:translate(0px,0px) scale(.82);opacity:.45}
+  25%{transform:translate(92px,-28px) scale(1.15);opacity:1}
+  50%{transform:translate(16px,-56px) scale(.92);opacity:.68}
+  75%{transform:translate(-84px,-20px) scale(1.1);opacity:.96}
+  100%{transform:translate(0px,0px) scale(.82);opacity:.45}
+}
+@keyframes siSoulOrbitB{
+  0%{transform:translate(0px,0px) scale(1.05);opacity:.92}
+  25%{transform:translate(-88px,-34px) scale(.78);opacity:.5}
+  50%{transform:translate(-10px,-72px) scale(1.18);opacity:1}
+  75%{transform:translate(86px,-30px) scale(.86);opacity:.62}
+  100%{transform:translate(0px,0px) scale(1.05);opacity:.92}
+}
+@keyframes siSoulRise{
+  0%{transform:translateY(14px) scale(.55);opacity:0}
+  35%{opacity:.95}
+  100%{transform:translateY(-68px) scale(1.1);opacity:0}
+}
 .si-ghost-wrap{animation:siGhostFloat 2.8s ease-in-out infinite;transform-origin:center}
-.si-ghost-body{transform-origin:230px 305px;animation:siGhostTail 1.85s ease-in-out infinite}
+.si-ghost-body{
+  transform-origin:230px 305px;animation:siGhostTail 1.85s ease-in-out infinite;
+  filter:drop-shadow(0 0 14px rgba(94,234,212,.75)) drop-shadow(0 0 28px rgba(45,212,191,.35));
+}
 .si-ghost-head{transform-origin:230px 260px;animation:siGhostHead 2.2s ease-in-out infinite}
+.si-soul-orb-1{animation:siSoulOrbitA 3.6s ease-in-out infinite}
+.si-soul-orb-2{animation:siSoulOrbitB 4.2s ease-in-out infinite}
+.si-soul-orb-3{animation:siSoulOrbitA 4.9s ease-in-out -1.8s infinite}
+.si-soul-rise-1{animation:siSoulRise 2.4s ease-out infinite}
+.si-soul-rise-2{animation:siSoulRise 2.9s ease-out -1.2s infinite}
 
-/* Popup tài sản +49 / -49 Vàng */
+/* Cụm phần thưởng Người Chơi (trái trên nhân vật): +49 Vàng & +1 Linh Vật xếp chung 1 cột chuẩn UI gỗ-vàng của game */
+.si-player-rewards{
+  position:absolute;
+  left:calc(50% - min(630px,48vw) + 12px);
+  top:max(78px,10dvh);
+  z-index:14;display:flex;flex-direction:column;align-items:flex-start;gap:12px;
+  pointer-events:none;
+}
 .si-wealth-card{
-  position:absolute;z-index:12;display:none;align-items:center;gap:10px;
-  padding:10px 18px;border-radius:14px;
-  background:linear-gradient(180deg,rgba(28,22,16,.95),rgba(16,12,8,.97));
-  border:2px solid #e5b94c;box-shadow:0 14px 36px rgba(0,0,0,.82);
+  position:relative;display:none;align-items:center;gap:14px;
+  padding:12px 18px;border-radius:14px;min-width:270px;max-width:min(430px,44vw);
+  background:linear-gradient(180deg,#3d2615 0%,#26160b 100%);
+  border:3px solid #d4a13b;
+  box-shadow:inset 0 1px 0 rgba(255,235,170,.38),inset 0 0 0 1.5px rgba(26,14,6,.85),0 14px 34px rgba(0,0,0,.84);
   font-family:var(--font-title,"Vollkorn",serif);color:#fff6dc;
   animation:siPopIn .38s cubic-bezier(.22,1,.36,1) both;
 }
 .si-wealth-card.show{display:flex}
-.si-wealth-card.player-card{left:clamp(14px,6vw,110px);bottom:min(540px,64dvh);border-color:#4ade80}
-.si-wealth-card.king-card{right:clamp(14px,8vw,150px);top:max(58px,7dvh);border-color:#f59e0b}
-.si-wealth-ic{width:38px;height:38px;flex:0 0 38px}
-.si-wealth-meta{display:flex;flex-direction:column;gap:2px}
-.si-wealth-label{font-family:var(--font-body,"Philosopher",sans-serif);font-size:13px;color:#d6c7a1}
-.si-wealth-num{font-size:clamp(18px,2.1vw,24px);font-weight:800;color:#ffe680;font-variant-numeric:tabular-nums}
-.si-delta{
-  position:absolute;right:12px;top:-15px;padding:3px 10px;border-radius:999px;
-  font-family:var(--font-body,"Philosopher",sans-serif);font-size:14px;font-weight:900;
-  box-shadow:0 4px 12px rgba(0,0,0,.6);animation:siDeltaPop .52s cubic-bezier(.22,1,.36,1) both;
+.si-wealth-card.player-card{border-color:#57c97a}
+.si-wealth-card.king-card{
+  position:absolute;z-index:14;
+  right:calc(50% - min(630px,48vw) + 12px);
+  top:max(78px,10dvh);
+  border-color:#e5a93b;
 }
-.si-delta.plus{background:#15803d;color:#dcfce7;border:1.5px solid #86efac}
-.si-delta.minus{background:#b91c1c;color:#fee2e2;border:1.5px solid #fca5a5}
+.si-wealth-ic{width:46px;height:46px;flex:0 0 46px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.65))}
+.si-wealth-meta{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.si-wealth-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.si-wealth-label{
+  font-family:var(--font-body,"Philosopher",sans-serif);
+  font-size:clamp(13.5px,1.2vw,16px);font-weight:700;color:#ead9b3;white-space:nowrap;
+}
+.si-wealth-num{
+  font-size:clamp(22px,2.3vw,30px);font-weight:900;color:#ffe680;line-height:1.1;
+  font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.82);white-space:nowrap;
+}
+.si-delta{
+  flex:0 0 auto;padding:3px 11px;border-radius:999px;
+  font-family:var(--font-body,"Philosopher",sans-serif);font-size:clamp(13px,1.15vw,15px);font-weight:900;
+  white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.55);
+  animation:siDeltaPop .52s cubic-bezier(.22,1,.36,1) both;
+}
+.si-delta.plus{background:linear-gradient(180deg,#1f9d4c,#146c33);color:#ecfdf5;border:1.5px solid #86efac}
+.si-delta.minus{background:linear-gradient(180deg,#dc2626,#991b1b);color:#fef2f2;border:1.5px solid #fca5a5}
 #siMascotToast{
-  position:absolute;left:50%;top:max(56px,6dvh);transform:translateX(-50%);z-index:14;
-  display:none;align-items:center;gap:12px;padding:10px 20px;border-radius:16px;
-  background:linear-gradient(180deg,rgba(16,44,48,.95),rgba(10,24,30,.97));
-  border:2px solid #5eead4;box-shadow:0 16px 40px rgba(0,0,0,.82);
-  font-family:var(--font-title,"Vollkorn",serif);font-size:clamp(16px,2vw,22px);font-weight:800;color:#ccfbf1;
-  white-space:nowrap;animation:siPopIn .42s cubic-bezier(.22,1,.36,1) both;
+  position:relative;display:none;align-items:center;gap:14px;
+  padding:11px 18px;border-radius:14px;min-width:270px;max-width:min(430px,44vw);
+  background:linear-gradient(180deg,#1a4046 0%,#0f272c 100%);
+  border:3px solid #5eead4;
+  box-shadow:inset 0 1px 0 rgba(167,243,208,.35),inset 0 0 0 1.5px rgba(8,22,26,.85),0 14px 34px rgba(0,0,0,.84);
+  font-family:var(--font-title,"Vollkorn",serif);font-size:clamp(17px,1.6vw,22px);font-weight:800;color:#d6fff8;
+  text-shadow:0 2px 6px rgba(0,0,0,.82);white-space:nowrap;
+  animation:siPopIn .42s cubic-bezier(.22,1,.36,1) both;
 }
 #siMascotToast.show{display:flex}
-#siMascotToast img{width:46px;height:46px;object-fit:contain}
+#siMascotToast img{width:48px;height:48px;flex:0 0 48px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(0,0,0,.65))}
+
+/* Linh Vật đứng nổi gọn gàng bên phải Người Chơi (KHÔNG che mặt/thân Người Chơi trên mọi màn PC) */
 #siSideMascot{
-  position:absolute;left:31.5%;bottom:264px;width:132px;height:170px;z-index:5;
-  display:none;pointer-events:none;filter:drop-shadow(0 12px 24px rgba(0,0,0,.78));
+  position:absolute;
+  left:calc(50% - min(630px,48vw) + 286px);
+  bottom:256px;width:146px;height:190px;z-index:5;
+  display:none;pointer-events:none;
 }
 #siSideMascot.throwing{display:block;animation:siMascotArc 1.05s cubic-bezier(.22,.9,.32,1) forwards}
 #siSideMascot.settled{display:block}
 @keyframes siMascotArc{
-  0%{left:64%;bottom:360px;transform:scale(.45) rotate(22deg);opacity:.3}
-  45%{left:47%;bottom:510px;transform:scale(1.12) rotate(-18deg);opacity:1}
-  82%{left:30.5%;bottom:250px;transform:scale(.96) rotate(8deg);opacity:1}
-  100%{left:31.5%;bottom:264px;transform:scale(1) rotate(0deg);opacity:1}
+  0%{left:62%;bottom:380px;transform:scale(.45) rotate(22deg);opacity:.3}
+  45%{left:48%;bottom:510px;transform:scale(1.12) rotate(-16deg);opacity:1}
+  82%{left:calc(50% - min(630px,48vw) + 276px);bottom:244px;transform:scale(.96) rotate(7deg);opacity:1}
+  100%{left:calc(50% - min(630px,48vw) + 286px);bottom:256px;transform:scale(1) rotate(0deg);opacity:1}
 }
+
+/* Nút Bắt Đầu Hành Trình: đặt góc phải dưới chuẩn nút Chơi game, khung rộng vừa khít chữ */
 #siBtnStart{
-  position:absolute;left:43%;top:37%;transform:translate(-50%,-50%);z-index:22;
-  display:none;align-items:center;gap:10px;cursor:pointer;
-  background:transparent;border-style:solid;border-color:transparent;border-width:16px 30px;
-  border-image:url("${u("assets/ui/dialogue-frame-wood.webp")}") 130 140 130 140 fill / 24px 32px stretch;
-  padding:8px 22px;font-family:var(--font-title,"Vollkorn",serif);font-size:clamp(19px,2.3vw,29px);
-  font-weight:900;color:#ffe88a;letter-spacing:.5px;text-shadow:0 3px 8px #000;
-  filter:drop-shadow(0 16px 36px rgba(0,0,0,.88)) drop-shadow(0 0 18px rgba(250,204,21,.45));
-  animation:siBtnPop .45s cubic-bezier(.22,1,.36,1) both;transition:transform .16s ease;
+  position:fixed;
+  right:max(24px,env(safe-area-inset-right));
+  bottom:max(22px,env(safe-area-inset-bottom));
+  z-index:26;
+  display:none;align-items:center;justify-content:center;gap:10px;cursor:pointer;
+  padding:15px 30px;border-radius:14px;min-height:58px;white-space:nowrap;
+  background:linear-gradient(180deg,#ffd44d 0%,#e39b18 55%,#b86d08 100%);
+  border:3.5px solid #3d2108;
+  box-shadow:inset 0 2px 0 rgba(255,250,210,.78),inset 0 -3px 0 rgba(110,56,4,.55),0 14px 32px rgba(0,0,0,.85),0 0 24px rgba(255,204,51,.55);
+  font-family:var(--font-title,"Vollkorn",serif);font-size:clamp(19px,1.8vw,25px);
+  font-weight:900;color:#2b1404;letter-spacing:.4px;
+  text-shadow:0 1px 0 rgba(255,244,195,.75);
+  animation:siBtnPop .42s cubic-bezier(.22,1,.36,1) both;
+  transition:transform .16s ease,filter .16s ease;
 }
 #siBtnStart.show{display:inline-flex}
-#siBtnStart:hover{transform:translate(-50%,-52%) scale(1.06)}
-@keyframes siBtnPop{0%{opacity:0;transform:translate(-50%,-58%) scale(.88)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#siBtnStart:hover{transform:translateY(-3px) scale(1.04);filter:brightness(1.08)}
+#siBtnStart:active{transform:translateY(0) scale(.98)}
+@keyframes siBtnPop{0%{opacity:0;transform:translateY(16px) scale(.9)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes siPopIn{0%{opacity:0;transform:translateY(-14px) scale(.9)}100%{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes siDeltaPop{0%{opacity:0;transform:translateY(10px) scale(.6)}65%{opacity:1;transform:translateY(-4px) scale(1.12)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes siDeltaPop{0%{opacity:0;transform:scale(.65)}65%{opacity:1;transform:scale(1.1)}100%{opacity:1;transform:scale(1)}}
 
 /* RESPONSIVE MOBILE (Dọc & Ngang nhỏ — tối ưu mượt máy yếu, bỏ blur/shadow nặng, nút bấm lớn dễ chạm) */
 @media (max-width:768px){
@@ -450,25 +513,25 @@
   .si-vn-chars{width:98vw;bottom:104px;height:min(440px,56dvh);padding:0 4px}
   .si-vn-char.left{width:34vw;height:74%}
   .si-vn-char.right{width:52vw;height:102%}
-  .si-wealth-card{padding:7px 12px;gap:8px;border-radius:11px}
-  .si-wealth-card.player-card{left:8px;bottom:auto;top:54px}
-  .si-wealth-card.king-card{right:8px;top:116px}
-  .si-wealth-ic{width:28px;height:28px;flex:0 0 28px}
-  .si-wealth-label{font-size:11px}
-  .si-wealth-num{font-size:15px}
-  .si-delta{font-size:11.5px;top:-12px;padding:2px 8px}
-  #siSideMascot{left:28%;bottom:205px;width:90px;height:118px}
-  #siBtnStart{left:50%;top:36%;border-width:12px 22px;border-image-width:18px 24px;padding:6px 16px;font-size:18px}
-  #siMascotToast{top:54px;padding:8px 14px;font-size:15px}
-  #siMascotToast img{width:34px;height:34px}
+  .si-player-rewards{left:8px;top:54px;gap:8px}
+  .si-wealth-card{padding:8px 12px;gap:8px;border-radius:11px;min-width:0;max-width:calc(100vw - 16px)}
+  .si-wealth-card.king-card{right:8px;top:148px}
+  .si-wealth-ic{width:32px;height:32px;flex:0 0 32px}
+  .si-wealth-label{font-size:12px}
+  .si-wealth-num{font-size:17px}
+  .si-delta{font-size:11.5px;padding:2px 8px}
+  #siSideMascot{left:36vw;bottom:205px;width:96px;height:126px}
+  #siBtnStart{right:12px;bottom:max(14px,env(safe-area-inset-bottom));padding:11px 20px;min-height:48px;font-size:17px}
+  #siMascotToast{padding:8px 12px;font-size:14.5px;min-width:0;max-width:calc(100vw - 16px)}
+  #siMascotToast img{width:34px;height:34px;flex:0 0 34px}
 }
 @media (max-height:520px){
   .si-sub-box,.si-vn-box{border-width:18px 22px;border-image-width:24px 28px;padding:4px 8px 2px}
   .si-sub-tag,.si-vn-name{top:-42px;font-size:17px}
   .si-sub-text,.si-vn-text{font-size:16px;min-height:46px}
   .si-vn-chars{bottom:84px;height:72dvh}
-  #siSideMascot{bottom:168px;width:86px;height:112px}
-  #siBtnStart{left:43%;top:36%;font-size:18px}
+  #siSideMascot{bottom:168px;width:92px;height:118px}
+  #siBtnStart{right:14px;bottom:12px;padding:10px 20px;min-height:44px;font-size:17px}
 }`;
     const st = document.createElement("style");
     st.id = "storyIntroStyle";
@@ -509,41 +572,34 @@
       </div>
       <div id="siFlyClone"></div>
       <div id="siVnOverlay">
-        <div id="siPlayerGoldCard" class="si-wealth-card player-card">
-          <span class="si-delta plus">+49 Vàng</span>
-          <svg class="si-wealth-ic" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#f59e0b" stroke="#fef08a" stroke-width="4"/><circle cx="32" cy="32" r="18" fill="#fbbf24" stroke="#b45309" stroke-width="3"/><text x="32" y="40" text-anchor="middle" font-size="24" font-weight="900" fill="#78350f">V</text></svg>
-          <div class="si-wealth-meta">
-            <span class="si-wealth-label" id="siPlayerGoldLab">Tài sản Người Chơi</span>
-            <span class="si-wealth-num" id="siPlayerGoldNum">0 Vàng</span>
+        <div class="si-player-rewards">
+          <div id="siPlayerGoldCard" class="si-wealth-card player-card">
+            <svg class="si-wealth-ic" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#f59e0b" stroke="#fef08a" stroke-width="4"/><circle cx="32" cy="32" r="18" fill="#fbbf24" stroke="#b45309" stroke-width="3"/><text x="32" y="40" text-anchor="middle" font-size="24" font-weight="900" fill="#78350f">V</text></svg>
+            <div class="si-wealth-meta">
+              <div class="si-wealth-top">
+                <span class="si-wealth-label" id="siPlayerGoldLab">Tài sản Người Chơi</span>
+                <span class="si-delta plus">+49 Vàng</span>
+              </div>
+              <span class="si-wealth-num" id="siPlayerGoldNum">0 Vàng</span>
+            </div>
+          </div>
+          <div id="siMascotToast">
+            <img src="${u("assets/story/vn-mascot-ghost.webp")}" alt="">
+            <span id="siMascotToastTxt">Người Chơi +1 Lizg Zật Zô Zụng</span>
           </div>
         </div>
         <div id="siKingGoldCard" class="si-wealth-card king-card">
-          <span class="si-delta minus">-49 Vàng</span>
           <svg class="si-wealth-ic" viewBox="0 0 64 64"><path d="M10 46L14 20l12 10 6-16 6 16 12-10 4 26z" fill="#fbbf24" stroke="#fef08a" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="46" width="40" height="8" rx="3" fill="#b45309" stroke="#fef08a" stroke-width="2.5"/></svg>
           <div class="si-wealth-meta">
-            <span class="si-wealth-label">Tài sản Nhà Vua - Ngèo Cực Ngèo</span>
+            <div class="si-wealth-top">
+              <span class="si-wealth-label">Tài sản Nhà Vua - Ngèo Cực Ngèo</span>
+              <span class="si-delta minus">-49 Vàng</span>
+            </div>
             <span class="si-wealth-num" id="siKingGoldNum">335.039.435.111 Vàng</span>
           </div>
         </div>
-        <div id="siMascotToast">
-          <img src="${u("assets/story/vn-mascot-ghost.webp")}" alt="">
-          <span id="siMascotToastTxt">Người Chơi +1 Lizg Zật Zô Zụng</span>
-        </div>
         <div id="siSideMascot">
-          <svg class="si-player-svg" viewBox="-34 -34 528 682" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <filter id="siPaperCutGhost" x="-16%" y="-16%" width="132%" height="132%">
-                <feMorphology in="SourceAlpha" operator="dilate" radius="11" result="dil"/>
-                <feFlood flood-color="#faf6ec" result="col"/>
-                <feComposite in="col" in2="dil" operator="in" result="brd"/>
-                <feMerge><feMergeNode in="brd"/><feMergeNode in="SourceGraphic"/></feMerge>
-              </filter>
-            </defs>
-            <g class="si-ghost-wrap" filter="url(#siPaperCutGhost)">
-              <g class="si-ghost-body"><image href="${u("assets/story/vn-mascot-ghost-body.webp")}" x="0" y="0" width="460" height="614"/></g>
-              <g class="si-ghost-head"><image href="${u("assets/story/vn-mascot-ghost-head.webp")}" x="0" y="0" width="460" height="614"/></g>
-            </g>
-          </svg>
+          <img class="si-ghost-wrap" src="${u("assets/story/vn-mascot-ghost-anim.webp?r=9")}" alt="Lizg Zật Zô Zụng" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 12px 22px rgba(0,0,0,.72))">
         </div>
         <button id="siBtnStart" type="button">⚔ Bắt Đầu Hành Trình</button>
         <div class="si-vn-chars">
@@ -742,6 +798,19 @@
 
   function stripPlain(h){ return h.replace(/<[^>]+>/g, ""); }
 
+  function isCjkChar(ch){
+    return !!ch && /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/.test(ch);
+  }
+
+  function isCjkLanguage(){
+    try{
+      const lang = (typeof save === "object" && save && save.settings && save.settings.lang)
+        || (typeof document !== "undefined" && document.documentElement && document.documentElement.lang)
+        || "";
+      return /^(zh|ja|ko)/i.test(String(lang));
+    }catch(_){ return false; }
+  }
+
   function typeText(el, fullHtml, onDone){
     clearTimers();
     ST.fullText = fullHtml;
@@ -749,7 +818,9 @@
     ST.typedLen = 0;
     el.innerHTML = "";
     const isMobile = window.innerWidth <= 768;
-    const stepSize = isMobile ? 2 : 1;
+    const cjkLang = isCjkLanguage();
+    /* x2 tốc độ chạy chữ (PC 32ms, Mobile 38ms); riêng tiếng Trung/Nhật/Hàn chậm hơn chút để dễ đọc */
+    const stepSize = (isMobile && !cjkLang) ? 2 : 1;
     function step(){
       ST.typedLen = Math.min(plain.length, ST.typedLen + stepSize);
       if(ST.typedLen >= plain.length){
@@ -760,13 +831,15 @@
       }
       const ch = plain[ST.typedLen - 1];
       el.innerHTML = buildRichSlice(ST.fullText, ST.typedLen);
-      let delay = isMobile ? 76 : 64;
-      if(ch === "\n") delay = 260;
-      else if(ch === "." || ch === "!" || ch === "?") delay = 150;
-      else if(ch === ",") delay = 90;
+      const cjkNow = cjkLang || isCjkChar(ch);
+      /* Tốc độ chạy chữ nhanh sắc nét (PC 14ms, Mobile 18ms; tiếng Trung/CJK 26ms) */
+      let delay = cjkNow ? 26 : (isMobile ? 18 : 14);
+      if(ch === "\n") delay = cjkNow ? 95 : 65;
+      else if(ch === "." || ch === "!" || ch === "?" || ch === "。" || ch === "！" || ch === "？") delay = cjkNow ? 70 : 45;
+      else if(ch === "," || ch === "，" || ch === "、") delay = cjkNow ? 40 : 25;
       ST.typingTimer = setTimeout(step, delay);
     }
-    ST.typingTimer = setTimeout(step, 180);
+    ST.typingTimer = setTimeout(step, 40);
   }
 
   function finishTyping(el){
@@ -790,10 +863,13 @@
     if(ST.autoTimer){ clearTimeout(ST.autoTimer); ST.autoTimer = null; }
     if(isReview || !ST.auto || ST.mode !== "comic" || ST.phase !== "full") return;
     const elapsed = performance.now() - ST.panelStartMs;
-    const targetMs = ST.idx === 0 ? 13000 : 10000;
+    const isLastPanel = ST.idx === COMIC_PANELS.length - 1;
+    /* Giữ nguyên tổng thời lượng khung 1-5 (13s / 10s); riêng khung cuối thứ 6 rút ngắn còn 6.5s */
+    const targetMs = ST.idx === 0 ? 13000 : (isLastPanel ? 6500 : 10000);
+    const minHoldMs = isLastPanel ? 1800 : 2400;
     ST.autoTimer = setTimeout(() => {
       if(ST.auto && ST.mode === "comic" && ST.phase === "full") shrinkIntoSlot(false);
-    }, Math.max(targetMs - elapsed, 2400));
+    }, Math.max(targetMs - elapsed, minHoldMs));
   }
 
   function openComicFull(i, isReview){

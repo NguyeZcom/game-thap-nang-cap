@@ -13,6 +13,40 @@
 
 const ONBOARD_DONE_KEY="ttt_onboard_tut_done_v1";
 
+const VN_TUT_SFX_MAP={
+ mascotPop:{src:"assets/audio/sfx/story-mascot-pop.mp3",vol:0.72},
+ pageTurn:{src:"assets/audio/sfx/story-page-turn.mp3",vol:0.55},
+ panelSnap:{src:"assets/audio/sfx/story-panel-snap.mp3",vol:0.65},
+ contHint:{src:"assets/audio/sfx/story-continue.mp3",vol:0.42},
+ typeTick:{src:"assets/audio/sfx/story-coin-tick.mp3",vol:0.12},
+ itemGet:{src:"assets/audio/sfx/story-item-get.mp3",vol:0.68}
+};
+const VN_TUT_SFX_BANK={};
+
+function vnTutPlaySfx(key){
+ try{
+  if(typeof save==="object"&&save&&save.settings&&save.settings.sfx===false)return;
+  const spec=VN_TUT_SFX_MAP[key];
+  if(!spec)return;
+  let mul=0.7;
+  if(typeof save==="object"&&save&&save.settings){
+   const v=Number(save.settings.sfxVol);
+   if(Number.isFinite(v))mul=Math.max(0,Math.min(1,v/10));
+  }
+  if(mul<=0)return;
+  let base=VN_TUT_SFX_BANK[key];
+  if(!base&&typeof Audio==="function"){
+   base=new Audio(vnTutAsset(spec.src));
+   base.preload="auto";
+   VN_TUT_SFX_BANK[key]=base;
+  }
+  if(!base)return;
+  const a=base.cloneNode(true);
+  a.volume=Math.min(1,spec.vol*mul);
+  a.play().catch(()=>{});
+ }catch(_){}
+}
+
 const VN_TUT={
  active:false,
  steps:[],
@@ -20,9 +54,13 @@ const VN_TUT={
  onDone:null,
  onSkip:null,
  rootEl:null,
+ typingTimer:null,
+ typingFull:"",
+ typingDoneCb:null,
  appendTimer:null,
  autoTimer:null,
  appended:false,
+ lastCluster:null,
  lastPortraitKey:""
 };
 
@@ -38,8 +76,126 @@ function vnTutAsset(p){
 }
 
 function vnTutClearTimers(){
+ if(VN_TUT.typingTimer){clearTimeout(VN_TUT.typingTimer);VN_TUT.typingTimer=null;}
+ VN_TUT.typingDoneCb=null;
  if(VN_TUT.appendTimer){clearTimeout(VN_TUT.appendTimer);VN_TUT.appendTimer=null;}
  if(VN_TUT.autoTimer){clearTimeout(VN_TUT.autoTimer);VN_TUT.autoTimer=null;}
+}
+
+function vnTutIsCjkLang(){
+ try{
+  const lang=(typeof save==="object"&&save&&save.settings&&save.settings.lang)
+   ||(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"";
+  return /^(zh|ja|ko)/i.test(String(lang));
+ }catch(_){return false;}
+}
+
+function vnTutBuildRichSlice(htmlStr,maxChars){
+ let out="",count=0,i=0;
+ const openTags=[];
+ while(i<htmlStr.length&&count<maxChars){
+  if(htmlStr[i]==="<"){
+   const closeIdx=htmlStr.indexOf(">",i);
+   if(closeIdx===-1)break;
+   const tag=htmlStr.slice(i,closeIdx+1);
+   out+=tag;
+   if(/^<\//.test(tag)){openTags.pop();}
+   else if(!/\/>$/.test(tag)&&!/^<br\b/i.test(tag)){
+    const m=tag.match(/^<([a-zA-Z0-9-]+)/);
+    if(m)openTags.push(m[1]);
+   }
+   i=closeIdx+1;
+  }else{
+   const cp=htmlStr.codePointAt(i);
+   const ch=String.fromCodePoint(cp);
+   out+=ch;
+   count+=1;
+   i+=ch.length;
+  }
+ }
+ for(let k=openTags.length-1;k>=0;k--)out+="</"+openTags[k]+">";
+ return out;
+}
+
+function vnTutStripTags(h){return String(h||"").replace(/<[^>]+>/g,"");}
+
+/* Tô màu nổi bật mọi từ khóa quan trọng trong hộp thoại hướng dẫn (dùng ranh giới Unicode chuẩn tiếng Việt) */
+function vnTutFormatRich(raw){
+ const s=String(raw||"");
+ if(/<span\b/i.test(s))return s;
+ const rules=[
+  [/(?<![\p{L}\p{N}])(Đốt Thời Gian)(?![\p{L}\p{N}])/giu,'<span class="vnhl-gold">$1</span>'],
+  [/(?<![\p{L}\p{N}])(Chơi Thua Vào Đây|Chơi thua)(?![\p{L}\p{N}])/giu,'<span class="vnhl-teal">$1</span>'],
+  [/(?<![\p{L}\p{N}])(Chiến Tích)(?![\p{L}\p{N}])/giu,'<span class="vnhl-amber">$1</span>'],
+  [/(?<![\p{L}\p{N}])(Nhân Phẩm)(?![\p{L}\p{N}])/giu,'<span class="vnhl-luck">$1</span>'],
+  [/(?<![\p{L}\p{N}])(cấp 10)(?![\p{L}\p{N}])/giu,'<span class="vnhl-evo">$1</span>'],
+  [/(?<![\p{L}\p{N}])(Hiếm)(?![\p{L}\p{N}])/gu,'<span class="vnhl-green">$1</span>'],
+  [/(?<![\p{L}\p{N}])(Tháp)(?![\p{L}\p{N}])/gu,'<span class="vnhl-sky">$1</span>'],
+  [/(?<![\p{L}\p{N}])(Tướng)(?![\p{L}\p{N}])/gu,'<span class="vnhl-green">$1</span>'],
+  [/(?<![\p{L}\p{N}])(2h|refund|DEV)(?![\p{L}\p{N}])/giu,'<span class="vnhl-red">$1</span>'],
+  [/(?<![\p{L}\p{N}])(vàng|tài sản|rương)(?![\p{L}\p{N}])/giu,'<span class="vnhl-gold">$1</span>'],
+  [/(?<![\p{L}\p{N}])(nhiệm vụ|thống kê trận đấu|nút ở giữa)(?![\p{L}\p{N}])/giu,'<span class="vnhl-teal">$1</span>']
+ ];
+ let out=s;
+ rules.forEach(([re,rep])=>{out=out.replace(re,rep);});
+ return out;
+}
+
+function vnTutFinishTyping(){
+ if(!VN_TUT.typingTimer)return false;
+ clearTimeout(VN_TUT.typingTimer);
+ VN_TUT.typingTimer=null;
+ const txtEl=$("vnTutText");
+ if(txtEl)txtEl.innerHTML=VN_TUT.typingFull;
+ const cb=VN_TUT.typingDoneCb;
+ VN_TUT.typingDoneCb=null;
+ if(typeof cb==="function")cb();
+ return true;
+}
+
+function vnTutTypeText(el,text,prefixHtml,onDone){
+ if(VN_TUT.typingTimer){clearTimeout(VN_TUT.typingTimer);VN_TUT.typingTimer=null;}
+ const basePrefix=prefixHtml||"";
+ const richPart=vnTutFormatRich(text);
+ const plain=Array.from(vnTutStripTags(richPart));
+ VN_TUT.typingFull=basePrefix+richPart;
+ VN_TUT.typingDoneCb=onDone||null;
+ if(!el||!plain.length){
+  if(el)el.innerHTML=VN_TUT.typingFull;
+  const cb=VN_TUT.typingDoneCb;VN_TUT.typingDoneCb=null;
+  if(typeof cb==="function")cb();
+  return;
+ }
+ const cjkLang=vnTutIsCjkLang();
+ const isMobile=(window.innerWidth||1280)<=768;
+ const stepSize=(isMobile&&!cjkLang)?2:1;
+ let pos=0,tickCount=0;
+ el.innerHTML=basePrefix;
+ const tick=()=>{
+  pos=Math.min(plain.length,pos+stepSize);
+  el.innerHTML=basePrefix+vnTutBuildRichSlice(richPart,pos);
+  if(pos>=plain.length){
+   VN_TUT.typingTimer=null;
+   vnTutPlaySfx("contHint");
+   const cb=VN_TUT.typingDoneCb;VN_TUT.typingDoneCb=null;
+   if(typeof cb==="function")cb();
+   return;
+  }
+  const ch=plain[pos-1];
+  tickCount++;
+  if(tickCount%4===1&&ch&&!/\s/.test(ch))vnTutPlaySfx("typeTick");
+  const cjkNow=cjkLang||/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/.test(ch);
+  let delay=cjkNow?26:(isMobile?18:14);
+  if(ch==="\n")delay=cjkNow?95:65;
+  else if(ch==="."||ch==="!"||ch==="?"||ch==="。"||ch==="！"||ch==="？")delay=cjkNow?70:45;
+  else if(ch===","||ch==="，"||ch==="、")delay=cjkNow?40:25;
+  VN_TUT.typingTimer=setTimeout(tick,delay);
+ };
+ VN_TUT.typingTimer=setTimeout(tick,40);
+}
+
+function vnTutGhostMascotHTML(){
+ return '<img class="vntut-char right vntut-ghost-box" id="vnTutCharRight" src="'+vnTutAsset("assets/story/vn-mascot-ghost-anim.webp?r=9")+'" alt="Lizg Zật Zô Zụng">';
 }
 
 function vnTutEnsureDOM(){
@@ -51,12 +207,12 @@ function vnTutEnsureDOM(){
   '<div class="vntut-spots" id="vnTutSpots"></div>'+
   '<div class="vntut-arrows" id="vnTutArrows"></div>'+
   '<div class="vntut-dialog pos-bottom" id="vnTutDialog">'+
-   '<img class="vntut-char left" id="vnTutCharLeft" src="'+vnTutAsset("assets/baucua/meo-nguyez.webp")+'" alt="Mèo NguyeZ">'+
-   '<img class="vntut-char right" id="vnTutCharRight" src="'+vnTutAsset("assets/story/vn-player-base.webp")+'" alt="Người Chơi">'+
+   '<img class="vntut-char left vntut-player-img" id="vnTutCharLeft" src="'+vnTutAsset("assets/story/vn-player-base.webp")+'" alt="Người Chơi">'+
+   vnTutGhostMascotHTML()+
    '<div class="vntut-box">'+
     '<div class="vntut-namebar">'+
-     '<span class="vntut-speaker" id="vnTutSpeaker">Mèo NguyeZ</span>'+
-     '<span class="vntut-step" id="vnTutStep">1 / 5</span>'+
+     '<span class="vntut-speaker" id="vnTutSpeaker">Lizg Zật Zô Zụng</span>'+
+     '<span class="vntut-step" id="vnTutStep">1 / 6</span>'+
      '<button type="button" class="vntut-skip" id="vnTutSkip">Bỏ qua ✕</button>'+
     '</div>'+
     '<div class="vntut-text" id="vnTutText">...</div>'+
@@ -73,6 +229,7 @@ function vnTutEnsureDOM(){
   }
   const step=VN_TUT.steps[VN_TUT.idx];
   if(step&&step.allowClickTarget){
+   if(vnTutFinishTyping()){e.stopPropagation();return;}
    /* Khi bước yêu cầu người chơi bấm đúng nút/vùng đang spotlight:
       bấm vào hộp thoại chỉ hiện tiếp phần append (nếu đang chờ) chứ không bỏ qua bước */
    if(step.appendText&&!VN_TUT.appended){
@@ -82,6 +239,7 @@ function vnTutEnsureDOM(){
    return;
   }
   e.stopPropagation();
+  if(vnTutFinishTyping())return;
   if(step&&step.appendText&&!VN_TUT.appended){
    vnTutRevealAppend();
    return;
@@ -92,20 +250,8 @@ function vnTutEnsureDOM(){
  return root;
 }
 
-function vnTutSetPortraits(mode){
- const leftEl=$("vnTutCharLeft"),rightEl=$("vnTutCharRight");
- if(!leftEl||!rightEl)return;
- if(mode==="cat-left"){
-  leftEl.src=vnTutAsset("assets/baucua/meo-nguyez.webp");
-  leftEl.alt="Mèo NguyeZ";
-  rightEl.src=vnTutAsset("assets/story/vn-player-base.webp");
-  rightEl.alt="Người Chơi";
- }else{
-  leftEl.src=vnTutAsset("assets/story/vn-player-base.webp");
-  leftEl.alt="Người Chơi";
-  rightEl.src=vnTutAsset("assets/story/vn-mascot-ghost.webp");
-  rightEl.alt="Lizg Zật Zô Zụng";
- }
+function vnTutSetPortraits(){
+ /* Chuẩn vĩnh viễn: Người Chơi luôn bên TRÁI, Linh Vật Mèo linh hồn luôn bên PHẢI */
 }
 
 function vnTutMeasureRect(selectorSpec){
@@ -250,10 +396,11 @@ function vnTutRevealAppend(){
  VN_TUT.appended=true;
  if(VN_TUT.appendTimer){clearTimeout(VN_TUT.appendTimer);VN_TUT.appendTimer=null;}
  const txtEl=$("vnTutText"),hintEl=$("vnTutHint");
- if(txtEl)txtEl.textContent=(step.text||"")+"\n"+step.appendText;
- if(hintEl)hintEl.textContent=step.allowClickTarget
-  ?(step.hint||"👆 Bấm vào mục được chỉ định để tiếp tục")
-  :(step.hint||"Nhấp để tiếp tục ▶");
+ vnTutTypeText(txtEl,step.appendText,vnTutFormatRich(step.text||"")+"<br>",()=>{
+  if(hintEl)hintEl.textContent=step.allowClickTarget
+   ?(step.hint||"👆 Bấm vào mục được chỉ định để tiếp tục")
+   :(step.hint||"Nhấp để tiếp tục ▶");
+ });
 }
 
 function vnTutRenderStep(){
@@ -278,21 +425,27 @@ function vnTutRenderStep(){
   }
  }
 
- const portraitMode=step.portraitMode||"default";
- vnTutSetPortraits(portraitMode);
-
  const spkEl=$("vnTutSpeaker"),txtEl=$("vnTutText"),stEl=$("vnTutStep"),hintEl=$("vnTutHint");
  const leftEl=$("vnTutCharLeft"),rightEl=$("vnTutCharRight");
- const isCatLeft=(portraitMode==="cat-left");
  const isPlayer=(step.speaker==="player");
 
  if(spkEl){
-  spkEl.textContent=step.speakerName||(isCatLeft
-   ?(isPlayer?"Người Chơi":"Mèo NguyeZ")
-   :(isPlayer?"Người Chơi":"Lizg Zật Zô Zụng"));
+  spkEl.textContent=step.speakerName||(isPlayer?"Người Chơi":"Lizg Zật Zô Zụng");
  }
- if(txtEl)txtEl.textContent=step.text||"...";
- if(stEl)stEl.textContent=(VN_TUT.idx+1)+" / "+VN_TUT.steps.length;
+ if(stEl){
+  if(step.cluster!=null){
+   const visClusters=[];
+   VN_TUT.steps.forEach(s=>{
+    if(s&&typeof s.skipIf==="function"&&s.skipIf())return;
+    const c=s.cluster!=null?s.cluster:0;
+    if(!visClusters.includes(c))visClusters.push(c);
+   });
+   const cIdx=Math.max(1,visClusters.indexOf(step.cluster)+1);
+   stEl.textContent=cIdx+" / "+Math.max(1,visClusters.length);
+  }else{
+   stEl.textContent=(VN_TUT.idx+1)+" / "+VN_TUT.steps.length;
+  }
+ }
  if(hintEl){
   if(step.appendText){
    hintEl.textContent="...";
@@ -303,24 +456,30 @@ function vnTutRenderStep(){
   }
  }
 
- if(isCatLeft){
-  if(leftEl)leftEl.classList.toggle("speaking",!isPlayer);
-  if(rightEl)rightEl.classList.toggle("speaking",isPlayer);
- }else{
-  if(leftEl)leftEl.classList.toggle("speaking",isPlayer);
-  if(rightEl)rightEl.classList.toggle("speaking",!isPlayer);
- }
+ if(leftEl)leftEl.classList.toggle("speaking",isPlayer);
+ if(rightEl)rightEl.classList.toggle("speaking",!isPlayer);
 
  if(typeof step.onEnter==="function"){
   try{step.onEnter();}catch(_){}
  }
 
+ /* Phát SFX rõ ràng từng mục: đổi cụm -> pageTurn, mở nút cho bấm -> panelSnap */
+ const curCluster=step.cluster!=null?step.cluster:VN_TUT.idx;
+ if(VN_TUT.lastCluster!==null&&curCluster!==VN_TUT.lastCluster){
+  vnTutPlaySfx(step.allowClickTarget?"panelSnap":"pageTurn");
+ }else if(step.allowClickTarget&&VN_TUT.idx>0){
+  vnTutPlaySfx("panelSnap");
+ }
+ VN_TUT.lastCluster=curCluster;
+
  vnTutUpdateGeometry();
  requestAnimationFrame(vnTutUpdateGeometry);
 
- if(step.appendText&&step.appendAfterMs>0){
-  VN_TUT.appendTimer=setTimeout(()=>vnTutRevealAppend(),step.appendAfterMs);
- }
+ vnTutTypeText(txtEl,step.text||"...","",()=>{
+  if(step.appendText&&step.appendAfterMs>0&&!VN_TUT.appended){
+   VN_TUT.appendTimer=setTimeout(()=>vnTutRevealAppend(),step.appendAfterMs);
+  }
+ });
  if(step.autoNextMs>0){
   VN_TUT.autoTimer=setTimeout(()=>{
    if(VN_TUT.active&&VN_TUT.steps[VN_TUT.idx]===step)vnTutNext();
@@ -361,10 +520,12 @@ function startVnTutorial(steps,onDone,onSkip){
  const root=vnTutEnsureDOM();
  VN_TUT.steps=steps;
  VN_TUT.idx=0;
+ VN_TUT.lastCluster=null;
  VN_TUT.onDone=onDone||null;
  VN_TUT.onSkip=onSkip||null;
  VN_TUT.active=true;
  root.classList.remove("hidden");
+ vnTutPlaySfx("mascotPop");
  window.addEventListener("resize",vnTutUpdateGeometry);
  window.addEventListener("scroll",vnTutUpdateGeometry,true);
  vnTutRenderStep();
@@ -446,42 +607,48 @@ function startOnboardingTutorial(isReplay){
  ONBOARD_TUT.replay=!!isReplay;
  ONBOARD_TUT.phase=1;
 
- const cat={speaker:"mascot",speakerName:"Mèo NguyeZ",portraitMode:"cat-left"};
+ const cat={speaker:"mascot",speakerName:"Lizg Zật Zô Zụng",portraitMode:"cat-left"};
+ const isNarrow=()=>(window.innerWidth||1280)<760;
  const steps=[
+  /* Cụm 1: Mở đầu */
+  Object.assign({},cat,{cluster:1,text:"Nghe cho kỹ đây tên nhân loại kia",dialogPos:"bottom"}),
+  Object.assign({},cat,{cluster:1,text:"Ta không muốn nói nhiều đâu",dialogPos:"bottom"}),
+  Object.assign({},cat,{cluster:1,text:"Cũng méo rảnh mà nhắc đi nhắc lại nhiều lần",dialogPos:"bottom"}),
+  Object.assign({},cat,{cluster:1,text:"Nên vểnh cái tai lên mà nghe cho rõ đây",dialogPos:"bottom"}),
+
+  /* Cụm 2: Chỉ vào phần bên phải Menu - bỏ qua nếu bản mobile hẹp */
+  Object.assign({},cat,{cluster:2,skipIf:isNarrow,rectFn:onboardMenuRightRect,arrowDir:"left",text:"Thấy cái đống hỗn loạn bên phải này không?",dialogPos:"bottom"}),
+  Object.assign({},cat,{cluster:2,skipIf:isNarrow,rectFn:onboardMenuRightRect,arrowDir:"left",text:"Mặc kệ nó, méo cần quan tâm đâu",dialogPos:"bottom"}),
+  Object.assign({},cat,{cluster:2,skipIf:isNarrow,rectFn:onboardMenuRightRect,arrowDir:"left",text:"Nhưng ta vẫn thích chỉ cho ngươi xem, để đỡ phải hỏi nhảm",dialogPos:"bottom"}),
+
+  /* Cụm 3: Chỉ vào thanh menu bên trái */
+  Object.assign({},cat,{cluster:3,target:"#menu .panel",arrowDir:"left",text:"Giờ nhìn sang thanh bên trái này",dialogPos:"bottom"}),
+  Object.assign({},cat,{cluster:3,target:"#menu .panel",arrowDir:"left",text:"Cái đống này nhìn vào là biết, ta cũng không rảnh mà lải nhải",dialogPos:"bottom"}),
+
+  /* Cụm 4: Chỉ vào menu Chiến Tích ở Menu */
+  Object.assign({},cat,{cluster:4,target:"#btnHelp",text:"Nhà ngươi chỉ cần quan tâm 3 điều sau là đủ",dialogPos:"bottom"}),
+  Object.assign({},cat,{cluster:4,target:"#btnHelp",text:"Đầu tiên là cái chiến tích này, nó ghi lại những thành tích của ngươi, để mà Flex vì chẳng ai quan tâm con game cỏ này đâu.",dialogPos:"bottom"}),
+  Object.assign({},cat,{cluster:4,target:"#btnHelp",text:"Nhưng thi thoảng nó sẽ có những ghi chú cực kỳ hữu dụng trong đấy, rảnh rỗi thì nhớ vào mà đọc, không đọc mà cắm đầu chơi thì cũng chả sao, tuỳ chú mày thôi.",dialogPos:"bottom"}),
+
+  /* Cụm 5: Chỉ vào nút menu Đốt Thời Gian, chưa được bấm */
+  Object.assign({},cat,{cluster:5,target:"#btnPlay",text:"Tiếp theo là cái nút Đốt Thời Gian này. Bấm vào là chơi, chơi có chừng mực, điều độ.",dialogPos:"bottom"}),
   Object.assign({},cat,{
-   text:"Nghe cho kỹ đây tên nhân loại kia.\nTa không muốn nói nhiều đâu.\nCũng méo rảnh mà nhắc đi nhắc lại nhiều lần.\nNên vểnh cái tai lên mà nghe cho rõ đây!",
-   dialogPos:"bottom"
-  }),
-  Object.assign({},cat,{
-   skipIf:()=>(window.innerWidth||1280)<760,
-   rectFn:onboardMenuRightRect,
-   arrowDir:"left",
-   text:"Thấy cái đống hỗn loạn bên phải này không?\nMặc kệ nó, méo cần quan tâm đâu.\nNhưng ta vẫn thích chỉ cho ngươi xem, để đỡ phải hỏi nhảm.",
-   dialogPos:"bottom"
-  }),
-  Object.assign({},cat,{
-   target:"#menu .panel",
-   arrowDir:"left",
-   text:"Giờ nhìn sang thanh bên trái này.\nCái đống này nhìn vào là biết, ta cũng không rảnh mà lải nhải.",
-   dialogPos:"bottom"
-  }),
-  Object.assign({},cat,{
-   target:"#btnHelp",
-   text:"Nhà ngươi chỉ cần quan tâm 3 điều sau là đủ.\nĐầu tiên là cái Chiến Tích này, nó ghi lại những thành tích của ngươi, để mà Flex vì chẳng ai quan tâm con game cỏ này đâu.\nNhưng thi thoảng nó sẽ có những ghi chú cực kỳ hữu dụng trong đấy, rảnh rỗi thì nhớ vào mà đọc, không đọc mà cắm đầu chơi thì cũng chả sao, tùy chú mày thôi.",
-   dialogPos:"bottom"
-  }),
-  Object.assign({},cat,{
+   cluster:5,
    target:"#btnPlay",
-   text:"Tiếp theo là cái nút Đốt Thời Gian này. Bấm vào là chơi, chơi có chừng mực, điều độ.\nNhớ để ý chơi gần đủ 2h thì còn refund cho kịp.",
+   text:"Nhớ để ý chơi gần đủ 2h thì còn refund cho kịp.",
    appendAfterMs:2000,
    appendText:"Mà con game này ngắn tẹo như cái chiều cao của ta này, có khi 2h là xong mẹ rồi.",
    dialogPos:"bottom"
   }),
+
+  /* Cụm 6: Chỉ vào nút menu Chơi thua vào đây */
+  Object.assign({},cat,{cluster:6,target:"#btnUpgrades",text:"Cuối cùng là cái này. Thắng hay thua gì ngươi cũng nên vào.",dialogPos:"bottom"}),
   Object.assign({},cat,{
+   cluster:6,
    target:"#btnUpgrades",
    allowClickTarget:true,
-   hint:"👆 Bấm vào nút «Chơi Thua Vào Đây» để tiếp tục!",
-   text:"Cuối cùng là cái này. Thắng hay thua gì ngươi cũng nên vào.\nBấm vào đi, nhanh cái tay lên coi!",
+   hint:"👆 Bấm vào nút «Chơi Thua Vào Đây» để tiếp tục",
+   text:"Bấm vào đi, nhanh cái tay lên coi",
    dialogPos:"bottom"
   })
  ];
@@ -496,30 +663,31 @@ function onboardEnterUpgrades(){
   ONBOARD_TUT.phase=2;
   setTimeout(()=>{
    if(!ONBOARD_TUT.active||ONBOARD_TUT.phase!==2||screen!=="upgrades")return;
-   const cat={speaker:"mascot",speakerName:"Mèo NguyeZ",portraitMode:"cat-left"};
+   const cat={speaker:"mascot",speakerName:"Lizg Zật Zô Zụng",portraitMode:"cat-left"};
    const steps=[
+    Object.assign({},cat,{cluster:1,text:"Đây là nơi mà nhà ngươi sẽ phải săm soi cân đo đong đếm từng li từng tí một.",dialogPos:"bottom"}),
+    Object.assign({},cat,{cluster:1,text:"Có tài sản gì thì dâng lên cho ta, ta sẽ cho ngươi mạnh lên từng tí một.",dialogPos:"bottom"}),
     Object.assign({},cat,{
-     text:"Đây là nơi mà nhà ngươi sẽ phải săm soi cân đo đong đếm từng li từng tí một.\nCó tài sản gì thì dâng lên cho ta, ta sẽ cho ngươi mạnh lên từng tí một.",
-     dialogPos:"bottom"
-    }),
-    Object.assign({},cat,{
+     cluster:2,
      rectFn:onboardCenterNodeRect,
      allowClickTarget:true,
      autoNextMs:3200,
-     hint:"👆 Thử bấm vào nút Lâu Đài ở giữa xem nào...",
-     text:"Giờ thì khai trương cái nút ở giữa ta xem.",
+     hint:"👆 Bấm vào nút ở giữa...",
+     text:"Giờ thì khai trương cái nút ở giữa ta xem",
      dialogPos:"bottom"
     }),
     Object.assign({},cat,{
+     cluster:3,
      rectFn:onboardCenterNodeRect,
-     text:"Ơ! Thằng nghèo kiết xác này! Thôi nhà ngươi lết cái thân đi cày cuốc tiếp đi.",
+     text:"Ơ! Thằng nghèo kiết xác này! Thôi nhà ngươi lết cái thân đi cày cuốc tiếp đi",
      dialogPos:"bottom"
     }),
     Object.assign({},cat,{
+     cluster:4,
      target:"#btnUpPlay",
      allowClickTarget:true,
-     hint:"👆 Bấm nút «Đốt Thời Gian» bên dưới để bắt đầu màn chơi đầu tiên!",
-     text:"Bấm vào Đốt Thời Gian bên dưới để bắt đầu màn chơi đầu tiên đi!",
+     hint:"👆 Bấm nút «Đốt Thời Gian» để bắt đầu màn chơi đầu tiên",
+     text:"Bấm vào Đốt Thời Gian để bắt đầu màn chơi đầu tiên",
      dialogPos:"top"
     })
    ];
@@ -530,29 +698,38 @@ function onboardEnterUpgrades(){
   ONBOARD_TUT.phase=5;
   setTimeout(()=>{
    if(!ONBOARD_TUT.active||ONBOARD_TUT.phase!==5||screen!=="upgrades")return;
-   const cat={speaker:"mascot",speakerName:"Mèo NguyeZ",portraitMode:"cat-left"};
+   const cat={speaker:"mascot",speakerName:"Lizg Zật Zô Zụng",portraitMode:"cat-left"};
    const centerNode=typeof SKILL_NODES!=="undefined"?SKILL_NODES.find(n=>n.center):null;
    const canBuyCenter=!!(centerNode&&typeof nodeCanAfford==="function"&&nodeCanAfford(centerNode)&&typeof skillLv==="function"&&skillLv(centerNode.id)<centerNode.max);
    const steps=[
     Object.assign({},cat,{
+     cluster:1,
      rectFn:onboardCenterNodeRect,
      allowClickTarget:canBuyCenter,
-     hint:canBuyCenter?"👆 Bấm vào nút Lâu Đài ở giữa để khai trương nâng cấp đầu tiên!":"Nhấp để tiếp tục ▶",
+     hint:canBuyCenter?"👆 Nhấn vào nút Lâu Đài ở giữa":"Nhấp để tiếp tục ▶",
      text:"Giờ thì đủ vàng khai trương cái nút rồi đấy, nhấn đi.",
      dialogPos:"bottom"
     }),
     Object.assign({},cat,{
-     rectFn:onboardTreeLeftZoneRect,
-     arrowDir:"right",
-     text:"Giờ thì nhà ngươi thích gì tăng nấy, chơi sao chơi, nhưng đừng để thằng DEV nó lừa vì nhiều nút trời ơi đất hỡi lắm mà nó giấu rất kín.\nKhuyên chú em nên tăng cái khu bên trái trước mà tìm cách đẩy Nhân Phẩm lên tầm cao mới, chứ đã chơi game rác rồi mà còn số đen nữa thì bao giờ mới xong.",
+     cluster:2,
+     text:"Giờ thì nhà ngươi thích gì tăng nấy, chơi sao chơi, nhưng đừng để thằng DEV nó lừa vì nhiều nút trời ơi đất hỡi lắm mà nó giấu rất kín.",
      dialogPos:"bottom"
     }),
     Object.assign({},cat,{
+     cluster:2,
+     rectFn:onboardTreeLeftZoneRect,
+     arrowDir:"right",
+     text:"Khuyên chú em nên tăng cái khu bên trái trước mà tìm cách đẩy Nhân Phẩm lên tầm cao mới, chứ đã chơi game rác rồi mà còn số đen nữa thì bao giờ mới xong.",
+     dialogPos:"bottom"
+    }),
+    Object.assign({},cat,{
+     cluster:3,
      text:"Giờ thì tự lo, cần gì thì gọi, tất nhiên ta không rảnh mà trả lời.",
      dialogPos:"bottom"
     })
    ];
    startVnTutorial(steps,()=>{
+    vnTutPlaySfx("itemGet");
     markOnboardTutCompleted();
    },cancelOnboardTut);
   },1200);
@@ -576,27 +753,21 @@ function onboardOnStartCardsOpened(){
   if(!ONBOARD_TUT.active||ONBOARD_TUT.phase!==3)return;
   const lvEl=$("levelup");
   if(!lvEl||lvEl.classList.contains("hidden"))return;
-  const cat={speaker:"mascot",speakerName:"Mèo NguyeZ",portraitMode:"cat-left"};
+  const cat={speaker:"mascot",speakerName:"Lizg Zật Zô Zụng",portraitMode:"cat-left"};
   const steps=[
+   Object.assign({},cat,{cluster:1,text:"Nhìn cho kỹ vào, lấy giấy bút ra mà ghi lại",dialogPos:"bottom"}),
+   Object.assign({},cat,{cluster:2,target:"#cards",text:"Lên cấp thì mở rương chọn 1 trong 3 thẻ phần thưởng",dialogPos:"bottom"}),
+   Object.assign({},cat,{cluster:2,target:"#cards",text:"Tháp: nó mạnh, trâu, nhưng dễ bị đập trước, sập là phải xây lại, có giới hạn vị trí xây.",dialogPos:"bottom"}),
+   Object.assign({},cat,{cluster:2,target:"#cards",text:"Tướng: cơ động, yếu hơn tí nhưng bị đấm nằm đất tí là bò dậy được, tha hồ mà bóc lột.",dialogPos:"bottom"}),
+   Object.assign({},cat,{cluster:2,target:"#cards",text:"Mấy cái thẻ linh tinh gì đó cũng có trong này, sao cũng được, tự mò đi.",dialogPos:"bottom"}),
+   Object.assign({},cat,{cluster:3,target:"#cards",text:"Nó cũng có cấp bậc các thứ, phụ thuộc vào Nhân Phẩm của nhà ngươi, nên ăn hành ngập mặt cứ đổ thừa do xui chứ đừng tự nhận chơi gà.",dialogPos:"bottom"}),
+   Object.assign({},cat,{cluster:3,target:"#cards",text:"Cái quan trọng bậc nhất là cố mà up một cái gì đó lên cấp 10 cho sớm, đừng có ham hàng Hiếm xịn xò.",dialogPos:"bottom"}),
    Object.assign({},cat,{
-    text:"Nhìn cho kỹ vào, lấy giấy bút ra mà ghi lại.",
-    dialogPos:"bottom"
-   }),
-   Object.assign({},cat,{
-    target:"#cards",
-    text:"Lên cấp thì mở rương chọn 1 trong 3 thẻ phần thưởng.\nTháp: nó mạnh, trâu, nhưng dễ bị đập trước, sập là phải xây lại, có giới hạn vị trí xây.\nTướng: cơ động, yếu hơn tí nhưng bị đấm nằm đất tí là bò dậy được, tha hồ mà bóc lột.\nMấy cái thẻ linh tinh gì đó cũng có trong này, sao cũng được, tự mò đi.",
-    dialogPos:"bottom"
-   }),
-   Object.assign({},cat,{
-    target:"#cards",
-    text:"Nó cũng có cấp bậc các thứ, phụ thuộc vào Nhân Phẩm của nhà ngươi, nên ăn hành ngập mặt cứ đổ thừa do xui chứ đừng tự nhận chơi gà.\nCái quan trọng bậc nhất là cố mà up một cái gì đó lên cấp 10 cho sớm, đừng có ham hàng Hiếm xịn xò.",
-    dialogPos:"bottom"
-   }),
-   Object.assign({},cat,{
+    cluster:4,
     target:"#cards",
     allowClickTarget:true,
     noDim:true,
-    hint:"👆 Chọn bừa 1 trong 3 thẻ ở trên để bắt đầu chiến đấu!",
+    hint:"👆 Chọn bừa 1 thẻ để bắt đầu",
     text:"Giờ thì chọn bừa 1 cái đi.",
     dialogPos:"bottom"
    })
@@ -613,30 +784,32 @@ function onboardOnStartCardChosen(){
 /* ==================== CHẶNG 4: THUA TRẬN ĐẦU -> BẢNG TỔNG KẾT CUỐI TRẬN ==================== */
 function onboardOnSummaryOpened(victory){
  if(!ONBOARD_TUT.active||ONBOARD_TUT.phase!==3)return;
- /* Kích hoạt ngay khi xong trận đầu (đặc biệt khi thua trận đầu) */
  ONBOARD_TUT.phase=4;
  setTimeout(()=>{
   if(!ONBOARD_TUT.active||ONBOARD_TUT.phase!==4)return;
   const sumEl=$("summary");
   if(!sumEl||sumEl.classList.contains("hidden"))return;
-  const cat={speaker:"mascot",speakerName:"Mèo NguyeZ",portraitMode:"cat-left"};
+  const cat={speaker:"mascot",speakerName:"Lizg Zật Zô Zụng",portraitMode:"cat-left"};
   const hasMissionToggle=!!$("btnSumMissionsToggle");
   const steps=[
    Object.assign({},cat,{
+    cluster:1,
     group:["#sumStats","#sumLog"],
     text:"Đây là cái thống kê trận đấu, thực sự chả mấy ai quan tâm đâu.",
     dialogPos:"bottom"
    }),
    Object.assign({},cat,{
+    cluster:2,
     skipIf:()=>!hasMissionToggle,
     target:"#btnSumMissionsToggle",
     text:"Mấy cái nhiệm vụ vớ va vớ vẩn, tí rồi đọc sau.",
     dialogPos:"top"
    }),
    Object.assign({},cat,{
+    cluster:3,
     target:"#btnSumUp",
     allowClickTarget:true,
-    hint:"👆 Nhấn vào «Chơi Thua Vào Đây» để vào Cây Kỹ Năng!",
+    hint:"👆 Nhấn vào «Chơi Thua Vào Đây»",
     text:"Chơi thua thì nhấn vào đây.",
     dialogPos:"top"
    })
