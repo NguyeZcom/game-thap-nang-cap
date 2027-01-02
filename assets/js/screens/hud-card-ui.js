@@ -1380,6 +1380,7 @@ function renderCardOptions(options,context){
  });
  $("levelup").classList.remove("hidden");
  syncChestLockUI();
+ if(context==="start"&&typeof onboardOnStartCardsOpened==="function")onboardOnStartCardsOpened();
  fxPool("card",CX,CY-90,{scale:1.3,layer:3});
  sfx("level");
  if(G.bot)setTimeout(()=>{
@@ -1399,6 +1400,7 @@ function renderCardOptions(options,context){
 }
 function chooseCard(card,context,btnEl){
  if(chestInteractionLocked())return;
+ if(typeof onboardOnStartCardChosen==="function")onboardOnStartCardChosen();
  if(G&&G.banMode){
   selectCardToBan(card,context,btnEl);
   return;

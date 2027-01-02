@@ -165,7 +165,8 @@ function wipePlayerProgress(){
  Object.assign(save,{version:SAVE_VERSION,coins:49,starterGold49:true,starterGold50:true,lifetimeGoldEarned:0,gems:0,
   shards:0,recordWave:0,recordStage:0,runs:0,
   swarmEnabled:false,swarmLevel:0,relics:{},equippedRelics:[],relicPity:{},relicCopies:{},
-  thanThongEquipped:[],discoveredResonances:{},seenBaucuaGuide:false,
+  thanThongEquipped:[],discoveredResonances:{},
+  seenBaucuaGuide:false,seenOnboardGuide:false,seenMap11Guide:false,
   bannedCards:[],stageMissions:{},
   stats:typeof defaultPlayerStats==="function"?defaultPlayerStats():null,
   meta:{},tree:{},
@@ -181,7 +182,14 @@ function wipePlayerProgress(){
  if(typeof treeBonusCache!=="undefined")treeBonusCache=null;
  /* cây về ban đầu, chỉ hiện nút 107, mở nút mới lộ nút con */
  if(typeof resetTreeRevealState==="function")resetTreeRevealState();
+ if(typeof stopVnTutorial==="function")stopVnTutorial(false);
+ if(typeof ONBOARD_TUT==="object"&&ONBOARD_TUT){
+  ONBOARD_TUT.active=false;ONBOARD_TUT.replay=false;ONBOARD_TUT.phase=0;
+ }
  try{localStorage.removeItem(typeof runLogKey==="function"?runLogKey():"thap-nang-cap-run-logs")}catch(e){}
+ try{localStorage.removeItem("ttt_intro_seen_v1")}catch(e){}
+ try{localStorage.removeItem("ttt_onboard_tut_done_v1")}catch(e){}
+ try{if(typeof sessionStorage!=="undefined")sessionStorage.removeItem(SAVE_KEY+"-bak")}catch(e){}
  persist();
 }
 function resetPlaythrough(){
@@ -191,6 +199,10 @@ function resetPlaythrough(){
  show("pause",false);hidePauseTip();
  toMenu();syncSettings();menuStats();
  sfx("level");
+ /* Trở lại cắt cảnh mở đầu game -> đối thoại Lão Vua -> hướng dẫn Mèo như người chơi mới */
+ if(typeof openStoryIntro==="function"){
+  setTimeout(()=>{try{openStoryIntro("comic")}catch(_){}},150);
+ }
 }
 let resetHoldRaf=null,resetHoldStart=0;
 function cancelResetHold(){
@@ -626,7 +638,12 @@ function renderBook(tab){
    row.className="achstage-card"+(ch.unlocked?" done":"");
    row.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px";
    row.innerHTML=`<div><b style="font-family:var(--font-title);font-size:18px;color:#3d260e;display:block">${ch.title}</b><span style="font-size:13.5px;color:#6b4c24">${ch.desc}</span></div>`+
-    (ch.unlocked?`<button class="mbtn" style="width:auto;min-height:42px;height:42px;padding:0 16px;font-size:14px;flex:0 0 auto" onclick="if(typeof openStoryIntro==='function'){openStoryIntro('comic')}">▶ Xem Lại</button>`:`<span class="achstage-badge">🔒 Chưa mở</span>`);
+    (ch.unlocked
+     ?`<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto">`+
+      `<button class="mbtn" style="width:auto;min-height:42px;height:42px;padding:0 14px;font-size:14px;flex:0 0 auto" onclick="if(typeof openStoryIntro==='function'){openStoryIntro('comic')}">▶ Xem Lại</button>`+
+      (ch.id==="prologue"?`<button class="mbtn primary" style="width:auto;min-height:42px;height:42px;padding:0 14px;font-size:14px;flex:0 0 auto" onclick="if(typeof replayOnboardingTutorial==='function'){replayOnboardingTutorial()}">🐱 Hướng Dẫn Lại</button>`:"")+
+      `</div>`
+     :`<span class="achstage-badge">🔒 Chưa mở</span>`);
    wrap.appendChild(row);
   });
   body.appendChild(wrap);

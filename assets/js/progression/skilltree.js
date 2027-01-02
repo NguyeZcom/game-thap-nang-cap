@@ -1200,6 +1200,7 @@ function buySkillNode(node){
   n=>!visibleBefore.has(n.id)&&treeNodeVisible(n));
  if(newlyVisible.length)startTreeReveal(node,newlyVisible);
  drawSkillTree();
+ if(typeof onboardOnSkillNodeBought==="function")onboardOnSkillNodeBought(node);
  return true;
 }
 /* ----- CHUYỂN SAVE CŨ SANG CÂY 58 NÚT (0.1.49) -----
@@ -2690,6 +2691,18 @@ function hideTreeTooltip(){
 }
 function renderTreeDetail(){
  const box=$("treeDetail");if(box)box.classList.add("hidden");
+}
+function treeNodeClientRect(nodeId){
+ const cv=$("treeCanvas");
+ if(!cv||typeof SKILL_NODES==="undefined")return null;
+ const n=SKILL_NODES.find(x=>nodeId?x.id===nodeId:x.center);
+ if(!n)return null;
+ const r=cv.getBoundingClientRect();
+ if(r.width<=0||r.height<=0)return null;
+ const ox=r.width/2+treeView.x,oy=r.height/2+treeView.y,z=treeView.zoom||1;
+ const sz=(n.center?TREE_CENTER_SIZE:TREE_NODE_SIZE)*z;
+ const cx=r.left+ox+n.x*z,cy=r.top+oy+n.y*z;
+ return {left:cx-sz/2,top:cy-sz/2,right:cx+sz/2,bottom:cy+sz/2,width:sz,height:sz};
 }
 function treeNodeAt(clientX,clientY){
  const cv=$("treeCanvas"),r=cv.getBoundingClientRect();

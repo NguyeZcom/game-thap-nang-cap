@@ -826,19 +826,18 @@ let saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:nu
 function persistSlotsMeta(){
  try{localStorage.setItem(SAVE_SLOTS_META_KEY,JSON.stringify(saveSlotsMeta))}catch(e){}
 }
-/* RESET SAVE CŨ ĐÚNG 1 LẦN (v0.3.1, Ngài chốt 01/01/2027):
-   Xóa toàn bộ save cũ ở cả 3 slot + save legacy + nhật ký trận cũ,
-   chỉ giữ lại cài đặt (âm thanh, đồ họa, tỉ lệ UI, ngôn ngữ). */
-const WIPE_0290_KEY=SAVE_KEY+"-wipe-031-270101";
+/* RESET SAVE TOÀN DIỆN ĐÚNG 1 LẦN (v0.3.3r4, 02/01/2027):
+   Xóa toàn bộ save cũ ở cả 3 slot + save legacy + nhật ký trận cũ + cờ cắt cảnh & hướng dẫn đầu game,
+   chỉ giữ lại cài đặt (âm thanh, đồ họa, tỉ lệ UI, ngôn ngữ) để người chơi bắt đầu lại như mới tinh. */
+const WIPE_033_FRESH_KEY=SAVE_KEY+"-wipe-033-fresh-270102";
 try{
- if(!localStorage.getItem(WIPE_0290_KEY)){
-  /* Dọn log trận cũ TRƯỚC để chắc chắn còn đủ bộ nhớ localStorage, tránh QuotaExceededError gây wipe lặp */
+ if(!localStorage.getItem(WIPE_033_FRESH_KEY)){
   try{
    const logBase=DEBUG_MODE?"thap-nang-cap-run-logs-debug":"thap-nang-cap-run-logs";
    localStorage.removeItem(logBase);
    [1,2,3].forEach(id=>localStorage.removeItem(logBase+"-slot-"+id));
   }catch(e1){}
-  let keptSettings=null,alreadyV031=false;
+  let keptSettings=null;
   try{
    const curMetaRaw=localStorage.getItem(SAVE_SLOTS_META_KEY);
    const curSlot=curMetaRaw&&JSON.parse(curMetaRaw).active||3;
@@ -846,20 +845,23 @@ try{
    if(prevRaw){
     const ps=JSON.parse(prevRaw);
     if(ps&&ps.settings)keptSettings=ps.settings;
-    if(ps&&Number(ps._savedAt||0)>0)alreadyV031=true;
    }
   }catch(e0){}
-  if(!alreadyV031){
-   const fresh=freshSaveTemplate(keptSettings);
-   fresh._savedAt=Date.now();fresh._rev=1;
-   const str=JSON.stringify(fresh);
-   localStorage.setItem(saveSlotKey(3),str);
-   localStorage.setItem(SAVE_KEY,str);
-   [1,2].forEach(id=>{try{localStorage.removeItem(saveSlotKey(id))}catch(e1){}});
-   saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:fresh._savedAt}};
-   persistSlotsMeta();
-  }
-  localStorage.setItem(WIPE_0290_KEY,"1");
+  try{localStorage.removeItem("ttt_intro_seen_v1")}catch(e2){}
+  try{localStorage.removeItem("ttt_onboard_tut_done_v1")}catch(e3){}
+  try{if(typeof sessionStorage!=="undefined")sessionStorage.removeItem(SAVE_KEY+"-bak")}catch(e4){}
+  const fresh=freshSaveTemplate(keptSettings);
+  fresh.seenOnboardGuide=false;
+  fresh.seenMap11Guide=false;
+  fresh.seenBaucuaGuide=false;
+  fresh._savedAt=Date.now();fresh._rev=1;
+  const str=JSON.stringify(fresh);
+  localStorage.setItem(saveSlotKey(3),str);
+  localStorage.setItem(SAVE_KEY,str);
+  [1,2].forEach(id=>{try{localStorage.removeItem(saveSlotKey(id))}catch(e1){}});
+  saveSlotsMeta={active:3,names:{1:"",2:"",3:""},updatedAt:{1:null,2:null,3:fresh._savedAt}};
+  persistSlotsMeta();
+  localStorage.setItem(WIPE_033_FRESH_KEY,"1");
  }
 }catch(e){}
 try{

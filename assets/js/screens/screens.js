@@ -295,6 +295,7 @@ function gameOver(victory){
    openFirstBossClearModal();
   }else{
    show("summary",true);menuStats();
+   if(typeof onboardOnSummaryOpened==="function")onboardOnSummaryOpened(victory);
   }
  },victory?500:1100);
 }

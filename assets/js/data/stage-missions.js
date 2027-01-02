@@ -285,16 +285,27 @@ function missionRewardPillsHTML(rw){
  if(rw.shards)out.push('<span class="ms-rw shard">🔴 '+fmtN(rw.shards)+'</span>');
  return out.join("");
 }
+function toggleSummaryMissions(){
+ const cards=$("sumMissionsCards"),btn=$("btnSumMissionsToggle");
+ if(!cards||!btn)return;
+ const willOpen=cards.classList.contains("hidden");
+ cards.classList.toggle("hidden",!willOpen);
+ btn.setAttribute("aria-expanded",willOpen?"true":"false");
+ const arrow=btn.querySelector(".ms-tog-ic");
+ if(arrow)arrow.textContent=willOpen?"▼ Thu gọn":"▶ Xem";
+}
 function stageMissionsSummaryHTML(){
  const rep=G&&G.stageMissionReport;
  if(!rep||!rep.results||!rep.results.length)return "";
  const doneCnt=rep.results.filter(r=>r.justCompleted||r.alreadyDone).length;
  const total=rep.results.length;
  const pct=total?Math.round((doneCnt/total)*100):0;
- let html='<div class="ms-stage'+(doneCnt===total?' all-done':'')+'" style="margin-top:10px">';
- html+='<div class="ms-stage-hd"><div class="ms-stage-title">📋 Nhiệm Vụ Màn '+escHTML(rep.stage)+'</div>'
-  +'<div class="ms-stage-pg"><span>'+doneCnt+'/'+total+'</span><i class="ms-pgbar"><b style="width:'+pct+'%"></b></i></div></div>'
-  +'<div class="ms-cards">';
+ const expandedByDefault=(typeof window!=="undefined"&&(window.innerWidth||1280)>900);
+ let html='<div class="ms-stage'+(doneCnt===total?' all-done':'')+'" id="sumMissionsBox" style="margin-top:6px">';
+ html+='<button type="button" class="ms-stage-hd ms-toggle-btn" id="btnSumMissionsToggle" aria-expanded="'+(expandedByDefault?'true':'false')+'" onclick="toggleSummaryMissions()">'
+  +'<span class="ms-stage-title">📋 Nhiệm Vụ Màn '+escHTML(rep.stage)+'</span>'
+  +'<span class="ms-stage-pg"><span>'+doneCnt+'/'+total+'</span><i class="ms-pgbar"><b style="width:'+pct+'%"></b></i><span class="ms-tog-ic">'+(expandedByDefault?'▼ Thu gọn':'▶ Xem')+'</span></span></button>'
+  +'<div class="ms-cards'+(expandedByDefault?'':' hidden')+'" id="sumMissionsCards">';
  rep.results.forEach(r=>{
   const isDone=!!(r.justCompleted||r.alreadyDone);
   const st=r.justCompleted?'★ Mới xong':r.alreadyDone?'✔ Xong':'○ '+escHTML(r.detail||'Chưa đạt');

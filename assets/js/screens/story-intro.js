@@ -1123,6 +1123,12 @@
     if(typeof updateBgmContext === "function"){
       try{ updateBgmContext(true); }catch(_){}
     }
+    /* Chạy hướng dẫn đầu game của Mèo NguyeZ đúng 1 lần sau đoạn đối thoại với Lão Vua */
+    if(typeof startOnboardingTutorial === "function"){
+      setTimeout(() => {
+        try{ startOnboardingTutorial(false); }catch(_){}
+      }, 320);
+    }
   }
 
   window.isStoryIntroOpen = () => !!ST.open;

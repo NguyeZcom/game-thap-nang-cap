@@ -45,4 +45,5 @@ function openUpgrades(){
  if(typeof pickUpgradesBgm==="function")pickUpgradesBgm(true);
  if(typeof updateBgmContext==="function")updateBgmContext(true);
  renderWorkshop();
+ if(typeof onboardEnterUpgrades==="function")onboardEnterUpgrades();
 }
